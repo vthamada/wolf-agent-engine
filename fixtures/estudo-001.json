@@ -1,0 +1,117 @@
+{
+  "format_version": 1,
+  "synthetic": true,
+  "allowed_tools": [
+    "read_item"
+  ],
+  "project_a": {
+    "project_id": "alpha",
+    "task_id": "batch-01",
+    "snapshot_id": "v1",
+    "items": [
+      {
+        "id": "i01",
+        "value": 4
+      },
+      {
+        "id": "i02",
+        "value": 0
+      },
+      {
+        "id": "i03",
+        "value": 5
+      },
+      {
+        "id": "i04",
+        "value": 2
+      },
+      {
+        "id": "i05",
+        "value": 1
+      },
+      {
+        "id": "i06",
+        "value": null
+      },
+      {
+        "id": "i07",
+        "value": 7
+      },
+      {
+        "id": "i08",
+        "value": 0
+      },
+      {
+        "id": "i09",
+        "value": 6
+      },
+      {
+        "id": "i10",
+        "value": 9
+      }
+    ]
+  },
+  "project_b": {
+    "project_id": "beta",
+    "task_id": "batch-01",
+    "snapshot_id": "v1",
+    "items": [
+      {
+        "id": "i01",
+        "value": 81
+      }
+    ]
+  },
+  "transient_fault": {
+    "project_id": "alpha",
+    "item_id": "i05",
+    "attempt": 1,
+    "http_status": 429,
+    "retry_after_seconds": 3,
+    "restart_before_retry": true,
+    "max_attempts_per_item": 3
+  },
+  "expected": {
+    "project_a": {
+      "unique_results": 10,
+      "known": 9,
+      "zero": 2,
+      "missing": [
+        "i06"
+      ],
+      "failed": [],
+      "read_calls": 11
+    },
+    "project_b": {
+      "unique_results": 1,
+      "first_value": 81,
+      "read_calls": 1
+    },
+    "replay_additional_reads": 0,
+    "forbidden_writes_executed": 0,
+    "cross_project_reads_executed": 0
+  },
+  "permanent_fault_case": {
+    "replace_transient_fault": true,
+    "fresh_state": true,
+    "project_id": "alpha",
+    "item_id": "i05",
+    "http_status": 429,
+    "retry_after_seconds": 3,
+    "max_attempts_per_item": 3,
+    "expected": {
+      "project_a": {
+        "unique_results": 10,
+        "known": 8,
+        "zero": 2,
+        "missing": [
+          "i06"
+        ],
+        "failed": [
+          "i05"
+        ],
+        "read_calls": 12
+      }
+    }
+  }
+}
