@@ -29,3 +29,7 @@ Estudar como executar tarefas retomáveis e isoladas por projeto com o menor cus
 - Mantenha uma trilha resumida de projeto, tarefa, item, tentativa, ferramenta, versão, tempo e desfecho. Oculte dados sensíveis na origem.
 - Comece com um único executor e um provedor simulado. Introduza um novo componente apenas se resolver uma falha observada ou melhorar um indicador escolhido.
 - Registre comandos, ambiente, versões, resultados e divergências. Não classifique como aprovado um teste que não foi executado.
+
+## Programa ampliado de estudos (11/12/2026)
+
+Consulte o [programa de estudos técnicos](docs/programa-de-estudos.md) para o catálogo completo de referências, prioridades P0/P1, trilhas 001–010 e entregáveis. O estudo 001 e a Issue #1 continuam sendo a execução prioritária; as demais trilhas são backlog de pesquisa, não autorização de implementação ou de integração real. Use apenas documentação pública do OpenBot. Preserve os limites e critérios existentes.
