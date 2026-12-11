@@ -29,3 +29,7 @@ A primeira entrega deve demonstrar que dois projetos podem usar o mesmo identifi
 ## Limites desta fase
 
 Usar somente dados sintéticos e conectores simulados. Manter credenciais, históricos, regras de clientes, exemplos reais e arquivos de execução fora deste repositório. Não há necessidade de configurar contas, instalar o OpenBot ou alterar serviços existentes para revisar a proposta.
+
+## Programa de estudos ampliado
+
+O [programa de estudos técnicos](docs/programa-de-estudos.md) reúne 16 referências e dez trilhas de investigação para o núcleo reutilizável, incluindo Hermes Agent, OpenBot, OpenClaw, Codex e protocolos de interoperabilidade. A Issue #1 continua como primeiro ensaio. As referências complementares não são dependências aprovadas.
