@@ -18,6 +18,9 @@ from wolf_local.atualizacao import VERSAO
 TESTES = """test_laboratorio test_evolution test_operacao test_evolution_pesquisa test_missao_mcp test_estudio test_memoria_livre test_conector_mcp test_wolf_engine test_acesso test_governanca test_politicas test_protecao_missao test_cotas test_cofre test_biblioteca test_conhecimento test_equipes test_servico test_consumo test_empresa test_ferramentas test_modulo test_atualizacao test_pesquisa""".split()
 
 
+TESTES.append("test_promocao")
+
+
 def liberar(destino):
     if destino.exists():
         raise FileExistsError("Escolha uma pasta nova.")
@@ -46,7 +49,11 @@ def liberar(destino):
         inventario = {n: sha256(app.read(n)).hexdigest() for n in app.namelist()}
     itens[f"WOLF-Estudio-{VERSAO}.zip"] = pacote
     itens["WOLF-Estudio-fontes.zip"] = fonte
-    manifesto = dict(versao=VERSAO, revisao=rev, assinatura="pendente", testes=TESTES,
+    manifesto = dict(versao=VERSAO, revisao=rev, assinatura="destacada, verificar inventario.sig separadamente",
+                     testes=TESTES, notas="docs/decisoes/039-homologacao.md",
+                     licencas={"Python": "PSF e avisos agregados", "Git": "GPLv2",
+                               "Node": "MIT e avisos de terceiros",
+                               "Windows e Edge": "termos Microsoft", "Chrome": "termos Google"},
                      ambiente=dict(python=sys.version.split()[0], bibliotecas_externas_python=[]),
                      requisitos="Windows com DPAPI e Edge ou Chrome. Node opcional para WebAssembly e Git para engenharia.",
                      arquivos=inventario, somas={n: sha256(b).hexdigest() for n,b in itens.items()})
