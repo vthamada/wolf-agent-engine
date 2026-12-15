@@ -8,6 +8,8 @@ import runpy
 import shutil
 import subprocess
 import sys
+import os
+import secrets
 from tempfile import TemporaryDirectory
 from threading import Thread
 from unittest.mock import patch
@@ -16,7 +18,7 @@ from zipfile import ZipFile
 AQUI = Path(__file__).resolve().parent
 
 
-def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=False):
+def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=False, empresa=False):
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Instale Node.js com WebSocket nativo para o ensaio de navegador.")
@@ -34,7 +36,7 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
         raise ValueError("O ensaio exige o programa empacotado.")
     with patch("estudio.iniciar") as abrir:
         runpy.run_path(str(app), run_name="__main__")
-        abrir.assert_called_once_with(pasta / "dados-estudio-16")
+        abrir.assert_called_once_with(pasta / "dados-estudio-17")
     print("SHA256 do aplicativo", sha256(app.read_bytes()).hexdigest(), flush=True)
     saida.mkdir(exist_ok=False)
     def paralelo(prompt):
@@ -96,13 +98,19 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
         thread = Thread(target=servidor.atender)
         thread.start()
         try:
-            processo = subprocess.run(
-                [node, str(AQUI / "estudio.cjs"), estudio.navegador(), str(pasta / "perfil"), str(saida),
-                 *(["--conversas"] if conversas else []), *(["--livre"] if livre else []),
-                 *(["--misto"] if misto else []), *(["--evolution"] if evolution else [])],
-                input=(servidor.origem + "/#" + servidor.chave).encode(), cwd=pasta,
-                stderr=subprocess.DEVNULL, timeout=240)
-            return processo.returncode
+            def rodada(aprovacoes):
+                return subprocess.run(
+                    [node, str(AQUI / "estudio.cjs"), estudio.navegador(), str(pasta / ("perfil2" if aprovacoes else "perfil")), str(saida),
+                     *(["--aprovacoes"] if aprovacoes else []),
+                     *(["--conversas"] if conversas else []), *(["--livre"] if livre else []),
+                     *(["--misto"] if misto else []), *(["--evolution"] if evolution else []),
+                     *(["--empresa"] if empresa else [])],
+                    env={**os.environ, "WOLF_TESTE_SENHA": senha},
+                    input=(servidor.origem + "/#" + servidor.chave).encode(), cwd=pasta,
+                    stderr=subprocess.DEVNULL, timeout=240).returncode
+            senha = secrets.token_urlsafe(24)
+            falha = rodada(False)
+            return falha if falha or not empresa else rodada(True)
         finally:
             servidor.fim = True
             thread.join()
@@ -110,6 +118,7 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
 
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
+    cli.add_argument("--empresa", action="store_true", help="Testar projeto protegido com contas sintéticas.")
     cli.add_argument("--capturas", type=Path, help="Nova pasta opcional para guardar as capturas.")
     cli.add_argument("--conversas", action="store_true", help="Usar somente a equipe de exemplo em catálogo vazio.")
     cli.add_argument("--livre", action="store_true", help="Testar conversa livre com cliente substituído.")
@@ -119,4 +128,4 @@ if __name__ == "__main__":
     destino = args.capturas
     with TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         sys.exit(validar(Path(tmp), destino.resolve() if destino else Path(tmp) / "capturas",
-                         args.conversas, args.livre, args.misto, args.evolution))
+                         args.conversas, args.livre, args.misto, args.evolution, args.empresa))

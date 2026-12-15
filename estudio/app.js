@@ -46,7 +46,8 @@ const names={integridade:'Integridade',variacao:'Variação',codex:'Codex','clau
 const states={autorizacao:'Aguardando autorização',pronta:'Pronta',espera:'Em espera',preparando:'Preparando',executando:'Em andamento',delegada:'Delegada',coletada:'Coletada',revisao:'Em revisão',incerta:'Requer atenção',aprovacao:'Aguardando aprovação',pausada:'Pausada',concluida:'Concluída',expirada:'Expirada',cancelada:'Cancelada',encerrada:'Encerrada',pendente:'Em andamento',bloqueada:'Bloqueada',confirmada:'Confirmada',conciliada:'Conciliada',invalida:'Inválida',known:'Conhecido',failed:'Falha',missing:'Ausente',rate_limited:'Limite de consultas',reserved:'Reservada'};
 const actions={autorizar:'Autorizar leitura',avancar:'Um passo',processar:'Processar lote',pausar:'Pausar',retomar:'Retomar',transferir:'Transferir',aprovar:'Aprovar relatório',renovar:'Renovar',cancelar:'Cancelar missão',expirar:'Expirar',reconciliar:'Conferir recibo',reconciliar_cota:'Conciliar cota'};
 icons.evolution='M12 21v-7C4 14 3 9 3 5c6 0 9 3 9 9 0-8 3-11 9-11 0 6-2 10-9 11M6 21h12';
-const pages={talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico'};
+icons.company='M3 21h18M5 21V4l10-2v19M15 9h4v12M9 7h2M9 11h2M9 15h2';
+const pages={talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
 const agents=['integridade','variacao'];
 const fontes={nenhuma:'Leitura simples',transitoria:'Falha transitória',permanente:'Falha persistente'};
 const titulo=c=>!c?'Conferência de lote':({'revisao-de-cadastro':'Revisão de cadastro','falha-persistente':'Falha persistente'}[c]||c.replaceAll('-',' ').replace(/^./,m=>m.toUpperCase()));
@@ -127,16 +128,16 @@ function nav(){
  const keepTheme=$('head').contains(document.activeElement)&&document.activeElement.dataset.act==='theme';
  const recent=[{codigo:'',estado:data.dialogo.estado},...data.missoes];
  $('side').innerHTML=`<div class="brand"><button class="home" data-act="go:missions" aria-label="WOLF · Abrir missões">${logo}</button>${tool('sidebar','Recolher navegação','panel')}</div>
- ${btn('new','Nova missão','plus','new')}
+ ${page==='company'?btn('go:missions','Voltar ao piloto','arrow','new'):btn('new','Nova missão','plus','new')}
  <nav><button data-act="search">${ic('search')}Buscar<kbd>Ctrl K</kbd></button>
  ${Object.entries(pages).map(([k,v])=>btn('go:'+k,v,k,page===k?'active':'')).join('')}</nav>
- <section class="recent"><div class="eyebrow">Missões recentes</div>
- ${recent.slice(0,12).map(m=>`<button class="${page==='focus'&&m.codigo===code?'current':''}" data-act="mission:${esc(m.codigo)}">${ic(m.estado==='concluida'?'done':'chat',16)}<span>${esc(titulo(m.codigo))}</span></button>`).join('')}</section>
- <footer>${btn('settings','Preferências','gear')}<div class="workspace"><span>PL</span><div><b>Projeto piloto</b><small>Ambiente local</small></div>${tool('about','Sobre o projeto','book')}</div></footer>`;
+ ${page==='company'?'<section class="emp-note"><strong>Acesso por projeto</strong>Ao voltar ao piloto individual, você sai da sessão empresarial.</section>':`<section class="recent"><div class="eyebrow">Missões recentes</div>
+ ${recent.slice(0,12).map(m=>`<button class="${page==='focus'&&m.codigo===code?'current':''}" data-act="mission:${esc(m.codigo)}">${ic(m.estado==='concluida'?'done':'chat',16)}<span>${esc(titulo(m.codigo))}</span></button>`).join('')}</section>`}
+ <footer>${btn('settings','Preferências','gear')}${page==='company'?btn('exit','Encerrar Estúdio','out'):`<div class="workspace"><span>PL</span><div><b>Projeto piloto</b><small>Ambiente local</small></div>${tool('about','Sobre o projeto','book')}</div>`}</footer>`;
  $('head').innerHTML=`<div class="bread">${tool('sidebar','Abrir navegação','menu')}
  <button class="tool home" data-act="go:missions" aria-label="WOLF · Abrir missões"><img class="logo" src="/wolf.png" alt=""></button>
- ${ic('folder',17)}<button data-act="go:missions">Projeto piloto</button>${ic('next',14)}<b>${page==='focus'?esc(titulo(code)):pages[page]}</b></div>
- <div class="tools"><span class="local"><i></i>${page==='talk'&&liveChat.active()?'Assinaturas':'Simulação local'}</span>${tool('refresh','Atualizar','refresh')}${tool('theme',dark?'Tema claro':'Tema escuro',dark?'sun':'moon')}${page==='focus'?tool('context','Mostrar ou ocultar detalhes','right'):''}</div>`;
+ ${page==='company'?ic('company',17):ic('folder',17)+'<button data-act="go:missions">Projeto piloto</button>'+ic('next',14)}<b>${page==='focus'?esc(titulo(code)):pages[page]}</b></div>
+ <div class="tools"><span class="local"><i></i>${page==='company'?'Acesso protegido':page==='talk'&&liveChat.active()?'Assinaturas':'Simulação local'}</span>${tool('refresh','Atualizar','refresh')}${tool('theme',dark?'Tema claro':'Tema escuro',dark?'sun':'moon')}${page==='focus'?tool('context','Mostrar ou ocultar detalhes','right'):''}</div>`;
  $('side').querySelector('nav .active,.recent .current')?.setAttribute('aria-current','page');
  navState();
  if(keepTheme)$('head').querySelector('[data-act="theme"]')?.focus({preventScroll:true});
@@ -347,7 +348,7 @@ function teamForm(){
  }).join('')}<p>Salvar cria uma nova rodada e arquiva a atual. Os débitos anteriores continuam contados.</p><button type="submit" class="primary">Revisar configuração ${ic('arrow')}</button></form>`;
 }
 function content(){
- if(page==='evolution')return '';
+ if(page==='evolution'||page==='company')return '';
  if(page==='talk')return studioChat.content();
  let desc,html;
  if(page==='team'||page==='groups')return studioGroups.content(page);
@@ -368,6 +369,7 @@ function content(){
 function render(){
  const from=document.activeElement;
  if(page!=='talk')liveChat.reset();
+ if(page!=='company')wolfEmpresa.fechar();
  clearTimeout(waiting);
  sessionStorage.setItem('page',page);
  sessionStorage.setItem('mission',code);
@@ -377,6 +379,7 @@ function render(){
  nav();$('conteudo').innerHTML=page==='focus'?focusPage():content();
  if(page==='talk')studioChat.bind();
  if(page==='evolution')wolfLab.abrir();
+ if(page==='company')wolfEmpresa.abrir();
  document.title=(page==='focus'?titulo(code):pages[page])+' · WOLF';
  $('conteudo').setAttribute('aria-label',document.title);
  $('conteudo').querySelector('.tabs .selected')?.setAttribute('aria-current','page');
@@ -461,7 +464,7 @@ function action(k,v,keyboard){
  case 'context':togglePanel(false);break;
  case 'dismiss':hidePanels();break;
  case 'theme':dark=!dark;sessionStorage.setItem('theme',dark?'dark':'light');document.documentElement.classList.toggle('dark',dark);nav();if($('modal').open)settings();break;
- case 'refresh':refresh();break;
+ case 'refresh':if(page==='company')wolfEmpresa.abrir();else refresh();break;
  case 'search':search();break;
  case 'settings':settings();break;
  case 'about':dialog('WOLF · Estúdio',`<p>As missões são sintéticas. Em Conversas você pode ativar assinaturas individuais de Claude Code, Codex e Antigravity.</p><p>O WOLF guarda os recibos de uso. Os pedidos e as respostas são enviados aos provedores selecionados e salvos com a proteção da conta do Windows. Consulte ou apague as conversas em Histórico local.</p><p><kbd>Ctrl K</kbd> Buscar no projeto &nbsp; <kbd>Esc</kbd> Fechar</p>`);break;

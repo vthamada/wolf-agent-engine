@@ -1,10 +1,26 @@
-# WOLF Estúdio 16 · Candidata à homologação
+# WOLF Estúdio 17 · Candidata à homologação
 
 ## Abrir no Windows
 
 Extraia o ZIP em uma pasta nova onde você possa gravar. Abra **Abrir WOLF.cmd**. O Estúdio precisa de Python 3.12 disponível como `python` e de Edge ou Chrome instalado em Arquivos de Programas. Mantenha o terminal do lançador aberto enquanto usa a janela. Se estiver no repositório, execute `python -I -B -S estudio.py` na raiz.
 
 O Estúdio inicia em simulação local, com dez itens fictícios. Em **Conversas**, só os envios autorizados em **Assinatura** ou **Retomar tarefa** acionam IA externa. Não envie informações de clientes, dados privados ou credenciais. As missões e as rodadas da página Grupos continuam simuladas.
+
+## Empresa no Estúdio 17
+
+Selecione **Empresa** na barra lateral. A passagem por uma tela do piloto individual encerra a sessão protegida. A área empresarial usa uma pasta própria, fora dos dados da interface individual. As senhas são locais, com pelo menos 15 caracteres e até 256 bytes em UTF-8. Não informe credenciais dos provedores.
+
+1. No primeiro acesso, clique em **Configurar primeira organização**. Escolha um identificador e um gestor. Guarde a senha em local seguro. O projeto `administracao` é criado em uma pasta empresarial vazia. Se a empresa já existe, entre com o acesso fornecido pelo gestor.
+2. Em **Contas e consumo**, defina o teto geral da organização por período. Sem teto global não há envio por assinatura. Para uma prova sem consumo, use zero turnos. Evite trocar horários ou copiar o livro de consumo para outra instalação ativa.
+3. Abra **Equipe** e crie o projeto de trabalho. Entre nele como gestor e adicione contas individuais de operador, supervisor e auditor. Cada projeto mantém seus próprios papéis. Use **Senha** para trocar a própria senha. A troca encerra a sessão.
+4. Use **Contas e consumo** para consultar um vínculo, propor uma assinatura, revisar a autorização e acompanhar uma tentativa. Somente o operador titular pode solicitar o envio de texto público. Em caso de interrupção, consulte a chave do turno. Uma tentativa incerta exige conferência pelo auditor. A tela **Conversas** do piloto individual não usa os limites empresariais.
+5. Em **Aprovações**, treine a separação de funções com alterações fictícias. O gestor prepara o piloto, o auditor valida e o supervisor libera a simulação. O operador propõe a mudança. Após aprovação, o mesmo operador aplica na cópia em até cinco minutos e o auditor confere o recibo. A reversão exige uma nova proposta e outra aprovação. Não há gravação nos canais.
+6. Em **Homologação**, defina responsáveis, alcance inicial, revisão e metas. Use treinamento para os exercícios. Somente o responsável pode aceitar a operação real. A tela registra decisões e incidentes, sem iniciar serviços. **Auditoria** mostra os últimos 100 eventos do projeto.
+7. Em **Recuperação**, o gestor pode preparar uma interrupção com dados fictícios. O aplicativo não reinicia o Windows. A prova entre computadores requer uma segunda instalação autorizada e a conferência da soma do pacote por canal independente.
+
+A sessão dura até 15 minutos. Use **Sair** antes de trocar de pessoa. A tela não guarda a senha. Proteja também a conta do sistema operacional e a pasta de dados. O diretório padrão é `%LOCALAPPDATA%\WOLF\Projetos`. Para usar um projeto protegido criado anteriormente pelo terminal, inicie com `python -I -B -S WOLF-Estudio.pyz --projetos "C:\ProjetosWOLF"` e substitua o exemplo pelo caminho absoluto da raiz que contém os projetos. Separe organizações com raízes novas e locais, fora de pastas sincronizadas. O navegador não escolhe diretórios. A migração da interface individual não transporta essa pasta.
+
+Consulte os roteiros em `docs/decisoes/042-estudio-17.md` no ZIP de fontes. A assinatura do kit é temporária para homologação.
 
 ## Novidades da versão 16
 
@@ -32,7 +48,7 @@ A janela é individual. Os controles empresariais ficam no terminal. Na pasta ex
 | `contas diagnostico` | Conferir a presença de executáveis locais. Conta e permissão são verificadas separadamente. |
 | `contas executar --help` | Registrar um vínculo por agente, revisar e consultar limites de uso. |
 | `custodia --help` | Administrar referências de segredos, cópias protegidas e restauração. |
-| `servico --pasta .\dados-estudio-16 avisos --help` | Acompanhar eventos da fila local. |
+| `servico --pasta .\dados-estudio-17 avisos --help` | Acompanhar eventos da fila local. |
 
 O roteiro de treinamento, as aprovações e as restrições de uso estão em `docs/decisoes/040-estudio-15.md` no arquivo de fontes. A cópia do Estúdio e a custódia de um projeto empresarial têm formatos distintos. A migração do Estúdio não move o cofre nem as autorizações empresariais.
 
@@ -54,23 +70,23 @@ O nível 4 permite autorizar antecipadamente apenas o ajuste de 18 para 10, se a
 
 Em **Missão MCP**, selecione um perfil com leitura habilitada e atribua a permissão no projeto. A coleta permanece determinística. Em **Skills**, proponha uma regra de margem ou catálogo, teste, aprove e instale. Experimente com a amostra antes de alterar o limite e testar outra versão. Em **Conhecimento**, cadastre documentos, episódios ou procedimentos com fonte e evidência. Procedimentos ficam pendentes até revisão. O painel de fila mostra o estado do trabalhador quando há agenda configurada.
 
-O Estúdio local não substitui os papéis do controlador empresarial. Para administrar um projeto protegido em outra raiz use `python -I -B -S WOLF-Estudio.pyz empresa --help`. Para consultar a operação contínua, use `python -I -B -S WOLF-Estudio.pyz servico --pasta .\dados-estudio-16 painel`. Nenhuma agenda é autorizada pela instalação.
+O Estúdio local não substitui os papéis do controlador empresarial. Para administrar um projeto protegido em outra raiz use `python -I -B -S WOLF-Estudio.pyz empresa --help`. Para consultar a operação contínua, use `python -I -B -S WOLF-Estudio.pyz servico --pasta .\dados-estudio-17 painel`. Nenhuma agenda é autorizada pela instalação.
 
 ## Atualizar do Estúdio 13
 
-O procedimento aceita as distribuições originais 13, 14 e 15. Ajuste o nome da pasta de origem conforme a edição instalada.
+O procedimento aceita as distribuições originais 13, 14, 15 e 16. Ajuste o nome da pasta de origem conforme a edição instalada.
 
-Encerre o Estúdio, espere os auxiliares, confira as tentativas e guarde a instalação anterior inteira. Use uma pasta local nova por versão e o mesmo perfil Windows. A edição 16 recusa abrir ao lado de `dados-estudio` do piloto anterior. Para migrar, abra um PowerShell na pasta extraída da versão 16 e use caminhos novos para a candidata e o backup. A soma esperada deve vir do registro da entrega.
+Encerre o Estúdio, espere os auxiliares, confira as tentativas e guarde a instalação anterior inteira. Use uma pasta local nova por versão e o mesmo perfil Windows. A edição 17 recusa abrir ao lado de `dados-estudio` do piloto anterior. Para migrar, abra um PowerShell na pasta extraída da versão 17 e use caminhos novos para a candidata e o backup. A soma esperada deve vir do registro da entrega.
 
 ```powershell
-python -I -B -S WOLF-Estudio.pyz --atualizacao atualizar ..\WOLF-Estudio-16.zip ..\candidata --sha256 $somaEsperada --origem ..\WOLF-Estudio-15 --backup ..\copia
+python -I -B -S WOLF-Estudio.pyz --atualizacao atualizar ..\WOLF-Estudio-17.zip ..\candidata --sha256 $somaEsperada --origem ..\WOLF-Estudio-16 --backup ..\copia
 ```
 
 Guarde a soma da cópia indicada no terminal. Abra a candidata e confira o histórico e a fila. Para restaurar, feche a candidata e execute `python -I -B -S WOLF-Estudio.pyz --atualizacao restaurar ..\copia ..\retorno --sha256 $somaDaCopia`. A restauração não inclui alterações posteriores ao backup. Confira possíveis efeitos antes de autorizar novos envios.
 
 ## Retomar uma conversa ou tarefa
 
-Abra o WOLF com a mesma conta do Windows e a mesma pasta `dados-estudio-16`. Em **Conversas**, escolha o grupo ou o agente e selecione **Histórico local**, no topo do canal. Consultar as entregas e ler uma conclusão já salva dispensa conexão aos provedores.
+Abra o WOLF com a mesma conta do Windows e a mesma pasta `dados-estudio-17`. Em **Conversas**, escolha o grupo ou o agente e selecione **Histórico local**, no topo do canal. Consultar as entregas e ler uma conclusão já salva dispensa conexão aos provedores.
 
 Em **Eventos da rodada**, confira os recibos locais na ordem das etapas. Uma entrega parcial confirmada está salva, mas a equipe ainda depende de outras etapas ou foi interrompida antes da conclusão. A última resposta de uma rodada concluída recebe o rótulo **Resposta final confirmada**. A lista de eventos omite nomes personalizados, mensagens e instruções. A conversa e o histórico completo são privados. O recibo identifica o registro local e não comprova o lançamento na fatura do provedor.
 
@@ -199,4 +215,4 @@ Use **Ctrl K** para localizar uma missão, agente ou página do projeto. **Esc**
 
 Use **Preferências → Encerrar Estúdio**. Se fechar apenas a janela, o servidor local termina após cerca de três minutos sem contato. Se a máquina suspender e a conexão cair, reabra pelo lançador e confira o histórico antes de repetir uma ação.
 
-O catálogo fica em `dados-estudio-16` ao lado do programa. Para começar do zero, extraia o pacote em outra pasta nova. Mantenha as cópias e o arquivo de formato separados por versão.
+O catálogo fica em `dados-estudio-17` ao lado do programa. Para começar do zero, extraia o pacote em outra pasta nova. Mantenha as cópias e o arquivo de formato separados por versão.

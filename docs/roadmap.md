@@ -1,14 +1,16 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 14/12/2026 · Estúdio 16 em homologação · Versões 13 a 24**
+**Atualização de 15/12/2026 · Estúdio 17 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
-**56 de 67 itens verificados nos escopos indicados.** A [decisão 041](decisoes/041-estudio-16.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. Os controles empresariais ficam no terminal. A homologação de produção continua aberta.
+**57 de 67 itens verificados nos escopos indicados.** A [decisão 042](decisoes/042-estudio-17.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. O [painel Empresa](guia-estudio.md#empresa-no-estúdio-17) usa o mesmo projeto protegido do terminal. A homologação de produção continua aberta.
 
-**11 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2, 18.4 e 20.3 incluem integração de contas, custos e controles entre ambientes. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
+**10 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2 e 18.4 incluem contas autorizadas, custos entre dispositivos e APIs opcionais. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
+
+Na edição 17, a interface ganhou [contas e consumo](pesquisa/contas17.md), [diário e incidentes](pesquisa/diario17.md), [recuperação](pesquisa/recuperacao17.md), equipe, auditoria e aprovações. A verificação de 20.3 cobre os caminhos protegidos do WOLF. Conversas pessoais e clientes iniciados fora dele continuam fora desse controle.
 
 Na edição 16, o [despacho protegido](pesquisa/despacho16.md) liga a reserva ao cliente e ao recibo, a [recuperação](pesquisa/recuperacao16.md) separa a prova de reinício da transferência entre estações e o [diário de homologação](pesquisa/homologacao16.md) registra o percurso e as decisões por etapa. A [nova rodada do Hermes](pesquisa/hermes16.md) resolveu o bloqueio de ambiente e repetiu a Issue #1.
 
@@ -55,7 +57,7 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 | 15 e E15 | [Biblioteca versionada](pesquisa/biblioteca.md) | Ampliar o catálogo a outros domínios |
 | 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [recuperação de recibos](pesquisa/continuidade15.md), [vínculos por agente](pesquisa/contas15.md) e [Hermes em Docker](pesquisa/hermes16.md) | Reinício físico, contas e franquias entre estações e APIs opcionais |
 | 19 e E19 | [Navegação, teclado e contraste](pesquisa/acessibilidade15.md) e [eventos](decisoes/039-homologacao.md#eventos-no-histórico) | Observação humana, leitores de tela e operação assistida |
-| 20 e E20 | [Projetos protegidos](../wolf_local/empresa.py) e [cofre, cópia e restauração](pesquisa/custodia15.md) | Aplicar a todos os pontos de entrada e validar em outra estação |
+| 20 e E20 | [Projetos protegidos](../wolf_local/empresa.py) e [cofre, cópia e restauração](pesquisa/custodia15.md) | Validar a restauração em outra estação |
 | 21 e E21 | [Olist como referência, ensaio de triagem e simulações de escrita](decisoes/040-estudio-15.md) | Aceite e casos com divergência confirmada. Escritas reais continuam desativadas |
 | E22, 23 e 24 | [Promoção e reversão de regra em duas organizações](decisoes/039-homologacao.md#recuperação-e-promoção), [incidente, branch descartável e parecer independente](pesquisa/pesquisa-supervisionada.md) | Implantação do aplicativo em outras estações, autenticação de revisores e integração aos fluxos de entrega |
 
@@ -172,7 +174,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 
 - [x] **20.1** Implementar autenticação, sessões revogáveis, organizações, projetos, equipes, papéis e separação entre solicitante, executor, aprovador e auditor.
 - [x] **20.2** Isolar dados, memória, busca, arquivos, cache, filas, registros e credenciais. Adotar cofre de segredos com rotação e revogação. Definir a migração da proteção vinculada ao perfil Windows.
-- [ ] **20.3** Aplicar regras de menor privilégio e aprovação por risco no núcleo e nos conectores. Auditar decisões e intervenções sem registrar mensagens brutas ou credenciais.
+- [x] **20.3** Aplicar regras de menor privilégio e aprovação por risco no núcleo e nos conectores. Auditar decisões e intervenções sem registrar mensagens brutas ou credenciais.
 - [ ] **20.4** Definir retenção, exportação, exclusão, cópias protegidas e restauração conjunta do projeto, histórico e livro de consumo. Ensaiar recuperação em outra máquina autorizada.
 
 **Aceite** — dois usuários de empresas diferentes usam os mesmos identificadores de tarefa sem vazamento. Acesso direto indevido, permissão revogada e autoaprovação proibida são recusados. Restaurar o ambiente mantém os recibos e não reativa permissões revogadas.

@@ -3,6 +3,7 @@ const [exe,profile,out]=process.argv.slice(2);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const chrome=spawn(exe,['--headless=new','--user-data-dir='+profile,'--disable-extensions','--disable-background-networking','--disable-sync','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','about:blank'],{windowsHide:true,stdio:'ignore'});
 let ws,n=0,err=[],jobs=new Map();
+process.exitCode=1; // Uma desconexão com verificações pendentes deve reprovar o ensaio.
 const send=(method,params={})=>new Promise((resolve,reject)=>{let id=++n;jobs.set(id,resolve);ws.send(JSON.stringify({id,method,params}))});
 async function js(expression){
  const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -273,6 +274,123 @@ async function evolution(){
  await click('theme');await size(390,844);await act('tab-evolution');await capture('evolution-compacto');
  await act('tab-estoque');await capture('estoque-compacto');
 }
+async function empresa(){
+ const sel=async s=>{await wait('!!document.querySelector('+JSON.stringify(s)+')');await js('document.querySelector('+JSON.stringify(s)+').click()')};
+ const abrir=k=>sel('.emp-wrap nav [data-area="'+k+'"]');
+ const enviar=async(id,d)=>{
+  await wait('!!document.getElementById('+JSON.stringify(id)+')');
+  await js("(()=>{const f=document.getElementById("+JSON.stringify(id)+");for(const [k,v] of Object.entries("+JSON.stringify(d)+"))f.elements[k].value=v;if(!f.checkValidity())throw Error('invalid');f.requestSubmit()})()");
+ };
+ const senha=process.env.WOLF_TESTE_SENHA, organizacao='demonstracao',usuario='gestor';
+ await click('go:company');
+ await wait("!!$('emp-login')");
+ if(!process.argv.includes('--aprovacoes')){
+ await capture('empresa-entrar');
+ await sel('#emp-troca');
+ await enviar('emp-login',{organizacao,usuario,senha,repetir:senha});
+ await wait("!!$('emp-sair')");
+ await check('organizacao protegida',"document.querySelector('.emp-title h1').textContent==='administracao'");
+ await capture('empresa-painel');
+ await abrir('contas');
+ await sel('#ct-consumo');
+ await wait("$('ct-resumo').textContent.includes('Turnos')");
+ await js("$('ct-periodo').value='dia';$('ct-turnos').value='37';$('ct-confirmar-limite').click();$('ct-limitar').click()");
+ await wait("$('ct-aviso').textContent.includes('Limite salvo')");
+ await check('teto geral',"$('ct-resumo').textContent.includes('37')");
+ await capture('empresa-custos');
+ await abrir('equipe');
+ await enviar('emp-projeto',{projeto:'operacao',usuario,senha,repetir:senha});
+ await wait("!!$('emp-login')");
+ await enviar('emp-login',{organizacao,projeto:'operacao',usuario,senha});
+ await wait("!!$('emp-sair')");
+ await check('projeto criado',"document.querySelector('.emp-title h1').textContent==='operacao'");
+ await abrir('equipe');
+ for(const papel of ['operador','supervisor','auditor']){
+  await enviar('emp-criar',{usuario:papel,papel,senha});
+  await wait("!!document.querySelector('[data-usuario="+papel+"]')");
+  await check('perfil '+papel,"!$('emp-projeto')");
+ }
+ await capture('empresa-equipe');
+ await sel('[data-usuario=operador]');
+ await sel('#emp-revisar .primary');
+ await wait("!!document.querySelector('[data-op=reativar]')");
+ await sel('[data-usuario=operador]');
+ await sel('#emp-revisar .primary');
+ await wait("!!document.querySelector('[data-usuario=operador][data-op=suspender]')");
+ await check('reativacao', "!!$('emp-criar')");
+ await abrir('diario');
+ await wait("!!document.querySelector('[data-diario-estado=inicial]')");
+ await capture('empresa-diario');
+ await size(390,844);
+ await capture('empresa-diario-movel');
+ await abrir('contas');
+ await sel('#ct-consumo');
+ await wait("$('ct-resumo').textContent.includes('Turnos')");
+ await check('herda limite da organizacao',"$('ct-resumo').textContent.includes('37')");
+ await capture('empresa-consumo-movel');
+ await size(1440,900);
+ await abrir('recuperacao');
+ await sel('[data-rec-form=preparar] button');
+ await wait("!!document.querySelector('[data-rec-form=retomar]')");
+ await check('resposta antes do corte', "$('emp-detalhes').textContent.includes('1 resposta preservada')");
+ await click('theme');
+ await capture('empresa-recuperacao');
+ await abrir('auditoria');
+ await wait("!!document.querySelector('.emp tbody tr')");
+ await check('trilha sem senha',"!$('emp-detalhes').textContent.includes("+JSON.stringify(senha)+")");
+ await capture('empresa-auditoria');
+ await sel('#emp-sair');
+ await enviar('emp-login',{organizacao,projeto:'operacao',usuario:'operador',senha});
+ await wait("!!$('emp-sair')");
+ await check('menor privilegio',"!document.querySelector('[data-area=equipe],[data-area=auditoria]')");
+ await abrir('contas');
+ await wait("!!$('ct-estado')");
+ await check('sem alterar limite',"!$('ct-limitar')");
+ }else{
+ await enviar('emp-login',{organizacao,projeto:'operacao',usuario,senha});
+ await wait("!!$('emp-sair')");
+ const trocar=async usuario=>{
+  await sel('#emp-sair');
+  await enviar('emp-login',{organizacao,projeto:'operacao',usuario,senha});
+  await wait("!!$('emp-sair')");
+  await abrir('piloto');
+  await wait('!!document.querySelector("[data-reler]")');
+ };
+ const confirmar=async(a,esperado)=>{
+  await sel('[data-piloto='+a+']');
+  await sel('[data-revisao] .primary');
+  await wait("!document.querySelector('[data-revisao]:not([hidden])')&&$('emp-detalhes').textContent.includes("+JSON.stringify(esperado)+")");
+  if(a==='conferir')await wait("!document.querySelector('[data-piloto=conferir]')");
+  await check('piloto '+a,"!!document.querySelector('[data-reler]')");
+ };
+ await abrir('piloto');await confirmar('preparar','Em treinamento');
+ await trocar('auditor');await confirmar('validar','Revisado');
+ await trocar('supervisor');await confirmar('liberar','Em simulação');
+ await trocar('operador');
+ await wait("!!document.querySelector('[data-proposta]')");
+ await js("(()=>{let f=document.querySelector('[data-proposta]');f.elements.codigo.value='teste-01';f.elements.novo.value='9';f.requestSubmit()})()");
+ await sel('[data-revisao] .primary');
+ await wait("$('emp-detalhes').textContent.includes('teste-01')&&!document.querySelector('[data-revisao]:not([hidden])')");
+ await check('operador nao aprova',"!document.querySelector('[data-piloto=aprovar]')");
+ await trocar('supervisor');await confirmar('aprovar','aprovada');
+ await trocar('operador');await confirmar('aplicar','aplicada');
+ await trocar('auditor');await confirmar('conferir','conferida');
+ await check('recibo da copia',"$('emp-detalhes').textContent.includes('Recibo ')");
+ await capture('empresa-aprovacoes');
+ await trocar('operador');await sel('[data-piloto=reverter]');
+ await js("document.querySelector('[data-revisao] input').value='teste-02'");
+ await sel('[data-revisao] .primary');
+ await wait("$('emp-detalhes').textContent.includes('teste-02')&&!document.querySelector('[data-revisao]:not([hidden])')");
+ await trocar('supervisor');await confirmar('aprovar','aprovada');
+ await trocar('operador');await confirmar('aplicar','aplicada');
+ await trocar('auditor');await confirmar('conferir','conferida');
+ await check('reversao na copia',"document.querySelector('.emp-kpi strong').textContent==='12'&&$('emp-detalhes').textContent.split('Recibo ').length===3");
+ }
+ await click('go:missions');await click('go:company');
+ await check('retorno pede nova sessao',"!!$('emp-login')&&!$('emp-sair')");
+ await check('sem credenciais no armazenamento',"![JSON.stringify(localStorage),JSON.stringify(sessionStorage)].join('').includes("+JSON.stringify(senha)+")");
+ if(err.length)throw Error('runtime errors');
+}
 async function main(){
  const url=fs.readFileSync(0,'utf8').trim();
  const portfile=path.join(profile,'DevToolsActivePort');
@@ -280,10 +398,12 @@ async function main(){
  const port=Number(fs.readFileSync(portfile,'utf8').split(/\s/)[0]);
  const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  ws=new WebSocket(tabs.find(x=>x.type==='page'&&x.url==='about:blank').webSocketDebuggerUrl);
+ ws.onclose=event=>{if(process.exitCode===1)console.log("Conexão encerrada",event.code,jobs.size)};
  ws.onmessage=({data})=>{const e=JSON.parse(data);if(e.id) {jobs.get(e.id)?.(e.result);jobs.delete(e.id)}if(e.method==='Runtime.exceptionThrown')err.push(e.params.exceptionDetails.text)};
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
  await send('Page.navigate',{url});await wait("!!document.querySelector('.hero')");await sleep(500);
+ if(process.argv.includes('--empresa'))return empresa();
  await accessibility();
  if(process.argv.includes('--evolution')){
   await evolution();
@@ -413,4 +533,4 @@ async function main(){
  await conversation(false);
  if(err.length)throw Error('runtime errors '+err.length);
 }
-main().catch(e=>{console.log('Falha no navegador. Verifique a última etapa concluída.');process.exitCode=1}).finally(async()=>{if(ws?.readyState===1)ws.send(JSON.stringify({id:++n,method:'Browser.close'}));await sleep(1000);ws?.close();chrome.kill()});
+main().then(()=>{process.exitCode=0}).catch(e=>{console.log(e.name, e.message.startsWith('Timeout')?'Tempo excedido':'Erro'); console.log('Falha no navegador. Verifique a última etapa concluída.');process.exitCode=1}).finally(async()=>{if(ws?.readyState===1)ws.send(JSON.stringify({id:++n,method:'Browser.close'}));await sleep(1000);ws?.close();chrome.kill()});

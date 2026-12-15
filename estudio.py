@@ -15,10 +15,15 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from wolf_local.fila import Fila
+from wolf_local.empresa_ui import Central, Encerrada
 from wolf_local.ia import Homologacao
 from wolf_local.mesa_ui import ErroMesa, Mesa
 
 ARQUIVOS = {"/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
+            "/aprovacoes.js": ("aprovacoes.js", "text/javascript"),
+            "/empresa.js": ("empresa.js", "text/javascript"), "/empresa.css": ("empresa.css", "text/css"),
+            "/contas.js": ("contas.js", "text/javascript"), "/homologacao.js": ("homologacao.js", "text/javascript"),
+            "/recuperacao.js": ("recuperacao.js", "text/javascript"),
             "/laboratorio.js": ("laboratorio.js", "text/javascript"), "/laboratorio.css": ("laboratorio.css", "text/css"),
             "/grupos.js": ("grupos.js", "text/javascript"), "/grupos.css": ("grupos.css", "text/css"),
             "/conversas.js": ("conversas.js", "text/javascript"), "/conversas.css": ("conversas.css", "text/css"),
@@ -26,6 +31,10 @@ ARQUIVOS = {"/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "tex
             "/app.js": ("app.js", "text/javascript"), "/serra.svg": ("serra.svg", "image/svg+xml"),
             "/wolf.png": ("wolf.png", "image/png"),
             "/wolf-minimalista-horizontal.png": ("wolf-minimalista-horizontal.png", "image/png")}
+
+
+def _recusar_constante(_):
+    raise ValueError("Número não finito.")
 
 
 def recurso(nome):
@@ -98,21 +107,45 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         app = self.server
         livre = self.path == "/assinatura"
-        if (self.path not in ("/mesa", "/assinatura", "/laboratorio") or self.headers.get("Host") != app.host
+        limites = {"/empresa/acesso": 4096, "/empresa/piloto": 4096, "/empresa/contas": 98304,
+                   "/empresa/diario": 10 << 20, "/empresa/recuperacao": 10 << 20}
+        empresa = self.path in limites
+        if ((not empresa and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
+                or self.headers.get("Host") != app.host
+                or any(len(self.headers.get_all(k, [])) > 1 for k in
+                       ("Host", "Origin", "X-Wolf", "Content-Length", "Content-Type", "X-Projeto"))
                 or self.headers.get("Origin") != app.origem
                 or not secrets.compare_digest(self.headers.get("X-Wolf", "").encode(), app.chave.encode())
                 or self.headers.get("Content-Type") != "application/json"
                 or self.headers.get("Transfer-Encoding") is not None):
             return self._recusar(403)
         tamanho = self.headers.get("Content-Length", "")
-        if (not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 5
-                or not 1 <= int(tamanho) <= (65536 if self.path == "/laboratorio" else 24576 if livre else 4096)):
+        token = self.headers.get("X-Projeto", "")
+        if empresa and self.path != "/empresa/acesso" and not app.central.habilitada(token):
+            return self._recusar(401)
+        teto = limites.get(self.path, 65536 if self.path == "/laboratorio" else 24576 if livre else 4096)
+        if not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 8 or not 1 <= int(tamanho) <= teto:
             return self._recusar(400)
         try:
             from wolf_local.assinaturas import _unicos
-            dados = json.loads(self.rfile.read(int(tamanho)), object_pairs_hook=_unicos)
+            dados = json.loads(self.rfile.read(int(tamanho)), object_pairs_hook=_unicos,
+                               parse_constant=_recusar_constante)
         except (ValueError, RecursionError):
             return self.enviar(400)
+        if empresa:
+            if app.fim:
+                return self.enviar(410)
+            app.ultimo = time.monotonic()
+            try:
+                resposta = app.central.executar(self.path.split("/")[-1], dados, token)
+            except Encerrada:
+                return self.enviar(401)
+            except PermissionError:
+                return self.enviar(403, {"erro": "Acesso recusado. Confira o projeto, o usuário e o papel."})
+            except Exception:
+                return self.enviar(409, {"erro": "Não foi possível confirmar a operação. Confira os dados e consulte o estado antes de repetir."})
+            app.ultimo = time.monotonic()
+            return self.enviar(200, resposta)
         if livre and dados in ({"acao": "parar"}, {"acao": "andamento"}, {"acao": "sair"}):
             app.ultimo = time.monotonic()
             return self.enviar(200, app.mesa.livre.sinal(dados["acao"] == "parar", dados["acao"] == "sair"))
@@ -153,12 +186,13 @@ class Estudio(ThreadingHTTPServer):
     daemon_threads = False
     allow_reuse_address = False
 
-    def __init__(self, mesa):
+    def __init__(self, mesa, projetos=None):
         super().__init__(("127.0.0.1", 0), Handler)
         self.host = "127.0.0.1:" + str(self.server_port)
         self.origem = "http://" + self.host
         self.chave = secrets.token_urlsafe(32)
         self.mesa = mesa
+        self.central = Central(projetos if projetos is not None else mesa._fila.pasta.parent.parent / "projetos")
         self.trava = Lock()
         self.fim = False
         self.timeout = 1
@@ -183,18 +217,20 @@ def navegador():
     raise OSError("Navegador indisponível.")
 
 
-def iniciar(pasta):
+def iniciar(pasta, *, projetos=None):
     from wolf_local.atualizacao import sessao
     with sessao(pasta):
-        return _iniciar(pasta)
+        return _iniciar(pasta, projetos)
 
 
-def _iniciar(pasta):
+def _iniciar(pasta, projetos=None):
     exe = navegador()
     from wolf_local.servico import iniciar_automatico
     mesa = preparar(pasta)
     iniciar_automatico(mesa.livre.catalogo.arquivo.parent)
-    with Estudio(mesa) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
+    if projetos is None:
+        projetos = Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Projetos"
+    with Estudio(mesa, projetos) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
         proc = subprocess.Popen([exe, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check",
                                  "--disable-extensions", "--disable-background-networking", "--disable-sync",
                                  "--disable-background-mode", "--window-size=1440,940",
@@ -236,7 +272,17 @@ def main():
         sys.argv.pop(1)
         sys.exit(servico())
     try:
-        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio-16")
+        pasta = Path(sys.argv[0]).resolve().parent / "dados-estudio-17"
+        if sys.argv[1:2] == ["--projetos"]:
+            from wolf_local.copia import _local
+            if len(sys.argv) != 3 or not Path(sys.argv[2]).is_absolute():
+                raise ValueError()
+            projetos = _local(Path(sys.argv[2]))
+            if projetos.is_relative_to(pasta) or pasta.is_relative_to(projetos):
+                raise ValueError()
+            iniciar(pasta, projetos=projetos)
+        else:
+            iniciar(pasta)
     except Exception:
         print("Não foi possível abrir o Estúdio. Confira a pasta local, o Python e o Edge ou Chrome.")
         sys.exit(1)

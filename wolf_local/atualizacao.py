@@ -8,7 +8,8 @@ import sqlite3
 import sys
 from zipfile import ZipFile
 
-VERSAO = 16
+VERSAO = 17
+_V16 = "d21327dbd0d4616224eaefac58454ca0401f4ec870d3ba3c4bee0cc7fb383c7b"
 _DADOS = f"dados-estudio-{VERSAO}"
 _V15 = "7758f71c3f93a6fd5417df2f13a5facbaec57a6ff45c629dc7b63e4ff825bffd"
 _V14 = "233a81cebb8ecf39aee6e2db5d55d536d0872f3b6cad7dea119617f23d7363a3"
@@ -50,7 +51,7 @@ def _marca(p, versao=VERSAO):
 
 
 def _versao(soma):
-    return {_ANTIGO: 13, _V14: 14, _V15: 15}.get(soma, VERSAO)
+    return {_ANTIGO: 13, _V14: 14, _V15: 15, _V16: 16}.get(soma, VERSAO)
 
 
 def _dados(versao):
