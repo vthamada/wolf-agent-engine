@@ -1,0 +1,77 @@
+dialog:has(#liveSettings){width:min(620px,95vw);max-height:93dvh;overflow:auto}
+dialog:has(#liveHistoryList){width:min(740px,95vw);max-height:91dvh;overflow:auto}
+#liveHistoryList,#liveResumePanel,#liveErasePanel,#liveResumeProgress{overflow-wrap:anywhere}
+#liveHistoryList>p,#liveResumePanel p{font-size:14px;line-height:1.5}
+#liveHistoryList>.buttons{margin-top:18px;gap:10px;flex-wrap:wrap}
+#liveHistoryList [data-act=liveErase]{color:var(--accent);margin-right:auto}
+.liveRecord{border-top:1px solid var(--line)}
+.liveRecord summary{cursor:pointer;padding:15px 0}
+.liveRecord summary>span,.liveRecordHint,#liveResumeProgress{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.liveRecord summary>span{display:inline-flex;max-width:93%;vertical-align:middle}
+.liveRecord summary>b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;margin-top:8px}
+.liveRecord[open] summary>b{display:none}
+.liveRecord .exchange{margin:0 0 20px}
+.liveRecord .answer p{color:var(--ink)}
+.liveRecordHint{padding:12px;background:var(--side);border-radius:12px;font-size:14px;margin-bottom:14px}
+.liveRecordHint span,#resumeStatus{flex:1 1 145px}
+#liveResumePanel .consent{flex-direction:row;align-items:start;gap:10px;line-height:1.5;margin:18px 0}
+#liveResumePanel .buttons,#liveErasePanel .buttons{flex-wrap:wrap;gap:10px}
+dialog:has(#liveResumeProgress) header button{display:none}
+#resumeWarning:empty{display:none}
+#resumeStop{cursor:pointer}
+.liveProviders{display:grid;gap:8px;padding:14px;border-radius:12px;background:var(--side);font-size:14px}
+.liveBlocked{color:var(--accent);font-size:13px}
+.liveProfile small{overflow-wrap:anywhere}
+.card .table+.table{margin-top:14px}
+#liveSettings p,#liveSettings small{line-height:1.5}
+.liveProfile{display:grid;grid-template-columns:auto minmax(80px,1fr) minmax(0,1.5fr) 74px;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.liveProfile label,#liveSettings .fields label{min-width:0;margin:0}
+.liveProfile b{overflow-wrap:anywhere}
+#liveSettings .consent{flex-direction:row;align-items:flex-start;gap:10px;margin:18px 0;line-height:1.45}
+.consent input{flex:none;width:17px;height:17px;accent-color:var(--accent)}
+#livePlan{background:var(--side);border-radius:12px;padding:14px;margin:-6px 0 16px}
+#livePlan[hidden],#liveSequence[hidden]{display:none}
+.livePlanRow{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-block:10px}
+.livePlanRow label{flex:1 1 155px;min-width:0;margin:0}
+#liveSuggest{flex:1 1 200px;background:var(--bg);color:var(--accent)}
+#liveSuggest:hover{background:var(--warm)}
+#liveSuggest:disabled{background:var(--soft);color:var(--muted);cursor:default}
+#liveEstimate,.liveText .trace,.liveText .author small{overflow-wrap:anywhere}
+.author .liveStage{font-weight:600;color:var(--violet);background:var(--violetbg)}
+.author .liveStage[data-stage=correcao]{color:var(--accent);background:var(--warm)}
+.author .liveStage[data-stage=final]{color:var(--green);background:var(--success)}
+.liveBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+.liveBar .link{font-size:12px}
+.liveText .question,.liveText .answer p{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.liveText .answer>div{flex:1}
+#freeDraft{border:0;resize:vertical;background:transparent;color:var(--ink);width:100%;font:inherit;line-height:1.5;min-height:60px;max-height:24vh;outline:none}
+#who{width:auto;max-width:45%;background:var(--soft);border:none}
+#freeSend{width:38px;height:38px;border-radius:50%;background:var(--button);color:white;flex:none}
+#freeSend:disabled{background:var(--hover);color:var(--muted)}
+#freeStop{color:var(--accent);flex:none}
+#freeSend[hidden],#freeStop[hidden]{display:none}
+#liveWarning:not(:empty){color:var(--accent);margin-top:8px;font-size:13px}
+@container(max-width:600px){
+ .channelTitle .historySwitch{padding:7px}
+ .channelTitle .historySwitch svg{display:block}
+ .channelTitle .historySwitch span{display:none}
+ .liveBar small,.liveBar .link{font-size:11px}
+ .channelTitle .liveSwitch{padding:7px;font-size:12px}
+ .liveFoot .sendBar{gap:6px}
+ #who{font-size:12px;padding:9px 5px}
+ .thread:has(.liveSwitch) .channelTitle>.avatar{display:none}
+}
+@media(max-width:560px){
+ dialog:has(#liveHistoryList),dialog:has(#liveResumePanel){padding:16px}
+ .liveRecord summary>span{gap:6px}
+ .liveRecord .avatar{display:none}
+ .liveRecord .question{max-width:95%}
+ .liveProfile{grid-template-columns:1fr 75px;gap:8px}
+ .liveProfile>.avatar{display:none}
+ .liveProfile>div{grid-column:1/-1}
+ .liveProfile small{display:inline;margin-left:10px}
+ #liveSettings .fields{gap:10px;grid-template-columns:1fr 1fr}
+ #liveSettings .fields label{justify-content:space-between}
+ dialog:has(#liveSettings){padding:17px}
+ #liveSettings .buttons{position:sticky;bottom:-17px;background:var(--bg);padding-block:10px}
+}

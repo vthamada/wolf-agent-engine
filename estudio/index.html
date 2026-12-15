@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WOLF · Estúdio</title>
+<link rel="icon" type="image/png" href="/wolf.png">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/grupos.css">
+<link rel="stylesheet" href="/conversas.css">
+<link rel="stylesheet" href="/livre.css">
+<link rel="stylesheet" href="/laboratorio.css">
+<script defer src="/laboratorio.js"></script>
+<script defer src="/livre.js"></script>
+<script defer src="/grupos.js"></script>
+<script defer src="/conversas.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<a href="#conteudo" class="skip">Ir para o conteúdo</a>
+<div id="shell">
+<aside id="side" aria-label="Navegação principal"></aside>
+<div id="desk">
+<header id="head"></header>
+<div class="split">
+<main tabindex="-1" id="conteudo"><p class="loading">Abrindo projeto…</p></main>
+<aside id="context" tabindex="-1" aria-label="Detalhes da missão"></aside>
+</div>
+</div>
+<button id="shade" data-act="dismiss" aria-label="Fechar painel"></button>
+</div>
+<div id="notice" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="caption"></dialog>
+</body>
+</html>

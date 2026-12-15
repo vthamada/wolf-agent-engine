@@ -1,0 +1,130 @@
+/* Catálogo de agentes e execução de grupos. */
+.library{max-width:1080px;container-type:inline-size}
+.libHead,.libNext,.formFoot,.libBack,.runTitle,.groupActions,.quota,.member,.stepTop,.identity,.groupRow,.blocked,.nameLine{display:flex;align-items:center;gap:12px}
+.libHead,.libNext,.formFoot,.libBack,.runTitle,.quota{justify-content:space-between}
+.libHead p,.examples p,.firstGroup p{margin-top:7px;color:var(--muted)}
+.libHead button,.libNext button,.formFoot button,.member>button,.blocked svg,.groupStage>.tool{flex:none}
+.libraryTabs{margin:22px 0}
+.customGrid,.starterGrid,.profileFields,.palettes{display:grid;gap:16px}
+.customGrid{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}
+.profileCard,.starter,.groupRow,.libNext,.groupStage,.groupActions,.firstGroup{
+ border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:22px}
+.profileCard,.starter{align-items:stretch;text-align:left;flex-direction:column;min-width:0;gap:14px}
+.profileCard:hover,.starter:hover,.groupRow:hover{border-color:var(--muted);background:var(--bg);box-shadow:var(--shadow)}
+.profileCard b,.groupStage b,.groupRow b,.starter b{font-size:16px}
+.identity>svg,.member>div,.groupRow>span:nth-child(2),.stepBody,.nameLine label{flex:1;min-width:0}
+.identity>svg{margin-left:auto;flex:none;color:var(--muted)}
+.identity>span:nth-child(2),.library b,.library p,.runTitle h1,.member b{overflow-wrap:anywhere}
+.instructions{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.6;overflow-wrap:anywhere}
+.tags,.checks,.swatches,.handoff,.firstGroup>div,.portraitStack,.starter>span:last-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tags{margin-top:auto}
+.tags span{padding:4px 9px;background:var(--soft);border-radius:6px;color:var(--body);font-size:12px}
+.quota{border-top:1px solid var(--line);padding-top:12px}
+.examples{margin:30px 0}
+.library .examples h2,.library .firstGroup h2{margin-bottom:0}
+.starterGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.starter{gap:4px;padding:20px}
+.starter .avatar{margin-bottom:8px}
+.starter>span:last-child{color:var(--accent);font-size:13px;font-weight:550;margin-top:11px}
+.libNext,.firstGroup{background:var(--side)}
+.libNext small{margin-top:4px}
+.tone-violet{--tint:var(--violet)}
+.tone-teal{--tint:var(--teal)}
+.tone-blue{--tint:light-dark(#285ac9,#8ab9ff)}
+.tone-orange{--tint:var(--accent)}
+.tone-gray{--tint:var(--body)}
+.tone-rose{--tint:light-dark(#b62262,#ff99c8)}
+.customIcon{color:var(--tint);background:color-mix(in srgb,var(--tint) 12%,var(--bg));height:44px;width:44px;border-radius:13px}
+#modal:has(#agentForm){width:min(620px,95vw)}
+#modal:has(#groupForm){width:min(520px,95vw)}
+#modal:has(form) header{margin-bottom:15px}
+#agentForm,#groupForm{display:flex;flex-direction:column;gap:15px}
+#agentForm label,#groupForm label{margin:0;min-width:0}
+#agentForm input,#agentForm select,#groupForm input,#groupForm select{padding:8px 10px}
+.nameLine{align-items:flex-end}
+#preview .avatar{height:58px;width:58px}
+#preview svg{width:28px;height:28px}
+#agentForm fieldset,#groupForm fieldset{border:0;padding:0;margin:0;min-width:0}
+#agentForm legend,#groupForm legend{font-size:13px;font-weight:550;margin:0 0 7px;padding:0}
+.palettes{grid-template-columns:1.2fr 1fr}
+.swatches{gap:6px}
+.swatches label{position:relative;cursor:pointer}
+.swatches input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.swatches span{border:1px solid var(--line);display:grid;place-items:center;border-radius:8px;width:33px;height:33px}
+.swatches input:checked+span{border-color:var(--ink);background:var(--soft)}
+.swatches input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.swatches span.paint{border-radius:50%;width:29px;height:29px;background:var(--tint);border:0;color:var(--bg)}
+.swatches input:checked+.paint{background:var(--tint);outline:1px solid var(--tint);outline-offset:2px}
+.swatches input:not(:checked)+.paint svg{visibility:hidden}
+#agentForm textarea{border:1px solid var(--line);border-radius:9px;padding:10px;font:400 14px/1.45 "Segoe UI",system-ui,sans-serif;resize:vertical;min-height:62px;background:var(--bg);color:var(--ink)}
+#agentForm textarea:focus-visible{outline:2px solid var(--accent)}
+#agentForm small{font-size:12px}
+#agentForm>small{margin-top:-8px}
+.profileFields{grid-template-columns:1.25fr 1.05fr 1fr;gap:12px}
+.checks label{display:flex;flex-direction:row;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:450;gap:8px}
+.checks label:has(:checked){background:var(--warm);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--bg))}
+.checks input{width:15px;height:15px;accent-color:var(--accent);margin:0}
+.formFoot{padding-top:15px;border-top:1px solid var(--line)}
+dialog .formFoot .primary[type=submit]{width:auto}
+.libBack>div{display:flex;gap:10px;flex-wrap:wrap}
+.libBack{flex-wrap:wrap}
+#modal:has(.groupReceipts){width:min(545px,95vw)}
+.groupReceipts h3{margin:22px 0 14px}
+.groupReceipts p{margin:4px 0 0;color:var(--body)}
+.groupReceipts .receipt{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.groupReceipts .receipt .avatar{width:36px;height:36px}
+.formFoot button:disabled{opacity:.48;cursor:default}
+.member{padding:12px 0;border-bottom:1px solid var(--line);gap:7px}
+.member .avatar{width:34px;height:34px;border-radius:10px}
+.member button{width:28px}
+.member [data-order=up] svg{transform:rotate(180deg)}
+#pool{margin-top:12px}
+.firstGroup{text-align:center;padding:56px 18px;margin-top:28px}
+.firstGroup>div{justify-content:center;gap:18px}
+.firstGroup p{max-width:440px;margin:10px auto 20px}
+.groupRow{display:flex;width:100%;text-align:left;margin-top:16px;gap:18px}
+.portraitStack{flex-wrap:nowrap;gap:0}
+.portraitStack .avatar{border:2px solid var(--bg);border-radius:50%}
+.portraitStack .avatar+.avatar{margin-left:-10px}
+.libBack{margin-bottom:18px}
+.libBack .link{margin-top:0}
+.groupPath{margin:25px 0;list-style:none;padding:0}
+.groupStage{display:flex;align-items:flex-start;gap:15px;margin-top:24px;position:relative}
+.groupStage+.groupStage:before{content:"";position:absolute;bottom:100%;height:25px;left:43px;border-left:1px dashed var(--muted)}
+.activeStage{border-color:var(--accent);box-shadow:0 0 0 3px var(--warm)}
+.stepTop,.groupActions,.runTitle{flex-wrap:wrap}
+.stepTop .badge{margin-left:auto}
+.stepBody p{white-space:pre-wrap;line-height:1.6;margin:8px 0}
+.handoff{margin-top:10px;font-size:13px;color:var(--green);overflow-wrap:anywhere}
+.groupActions{position:sticky;bottom:12px;box-shadow:0 4px 18px #0001;padding:16px;margin-top:24px}
+.groupActions>div,.groupActions>b{flex:1 1 200px;min-width:0}
+.blocked{color:var(--accent)}
+.blocked p{font-size:13px}
+@container(max-width:660px){
+ .starterGrid{grid-template-columns:1fr;gap:10px}
+ .starter{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;padding:14px}
+ .starter .avatar{grid-row:1/3;margin:0}
+ .starter small{grid-column:2}
+ .starter>span:last-child{grid-column:3;grid-row:1/3;font-size:0;margin-top:0}
+ .libHead,.libNext,.groupRow{flex-wrap:wrap}
+ .groupRow{gap:10px}
+ .groupRow .portraitStack .avatar{width:33px;height:33px}
+ .groupRow>span:nth-child(2){min-width:105px}
+ .groupStage{gap:10px;padding:15px}
+ .groupStage .avatar{width:34px;height:34px;border-radius:10px}
+ .groupStage+.groupStage:before{left:31px}
+ .stepTop{gap:6px}
+ .stepTop .badge{margin:0}
+ .groupActions{position:static}
+}
+@media(max-width:570px){
+ #modal:has(#agentForm),#modal:has(#groupForm){padding:18px}
+ .palettes{grid-template-columns:1fr}
+ .profileFields{grid-template-columns:1fr 1fr}
+ .formFoot{flex-wrap:wrap}
+ .checks label{padding:7px 9px}
+ .member{gap:5px}
+ .member .avatar{display:none}
+ .library .libHead h1,.runTitle h1{font-size:26px}
+ .libraryTabs button{font-size:13px}
+}

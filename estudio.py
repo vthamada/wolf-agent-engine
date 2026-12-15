@@ -1,0 +1,210 @@
+"""Estúdio local. Simulação por padrão e rota separada de assinatura individual."""
+
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Lock
+import time
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from wolf_local.fila import Fila
+from wolf_local.ia import Homologacao
+from wolf_local.mesa_ui import ErroMesa, Mesa
+
+ARQUIVOS = {"/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
+            "/laboratorio.js": ("laboratorio.js", "text/javascript"), "/laboratorio.css": ("laboratorio.css", "text/css"),
+            "/grupos.js": ("grupos.js", "text/javascript"), "/grupos.css": ("grupos.css", "text/css"),
+            "/conversas.js": ("conversas.js", "text/javascript"), "/conversas.css": ("conversas.css", "text/css"),
+            "/livre.js": ("livre.js", "text/javascript"), "/livre.css": ("livre.css", "text/css"),
+            "/app.js": ("app.js", "text/javascript"), "/serra.svg": ("serra.svg", "image/svg+xml"),
+            "/wolf.png": ("wolf.png", "image/png"),
+            "/wolf-minimalista-horizontal.png": ("wolf-minimalista-horizontal.png", "image/png")}
+
+
+def recurso(nome):
+    if hasattr(__loader__, "archive"):
+        return __loader__.get_data("estudio/" + nome)
+    return (ROOT / "estudio" / nome).read_bytes()
+
+
+def preparar(pasta):
+    """A demonstração só preenche uma pasta nova. Reabrir não executa uma etapa."""
+    pasta = Path(pasta)
+    novo = not pasta.exists()
+    if novo:
+        pasta.mkdir(exist_ok=False)
+    fila = Fila(pasta, "local", "piloto", existente=not novo)
+    if novo:
+        perfis = {a: dict(provedor="local", modelo=m, alternativa=None, timeout=15)
+                  for a, m in (("integridade", "cobertura"), ("variacao", "robusto"))}
+        fila.configurar_time("piloto", perfis, 2)
+        h = Homologacao(fila)
+        h.salvar("piloto", 1, 0, 0, dict(integridade=dict(provedor="claude-code", teto=3),
+                                        variacao=dict(provedor="antigravity", teto=3)), topo=0)
+        fila.nova("revisao-de-cadastro", fonte="nenhuma")
+        fila.nova("falha-persistente", fonte="permanente", prioridade=3)
+        h.cooperar("piloto", 1, 1, "integridade")
+    return Mesa(fila)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(8)
+
+    def enviar(self, codigo, valor=None, mime="application/json"):
+        raw = valor if isinstance(valor, bytes) else json.dumps(valor, allow_nan=False).encode()
+        self.send_response(codigo)
+        self.send_header("Content-Type", mime if mime == "image/png" else mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; "
+                         "img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):
+        if self.headers.get("Host") != self.server.host or self.path not in ARQUIVOS:
+            return self.enviar(404)
+        nome, tipo = ARQUIVOS[self.path]
+        self.enviar(200, recurso(nome), tipo)
+
+    def _recusar(self, codigo):
+        # No Windows, fechar com dados de entrada pendentes pode abortar a
+        # conexão antes de o navegador ler o erro. Não interpretar o corpo.
+        self.enviar(codigo)
+        tamanho = self.headers.get("Content-Length", "")
+        if (self.headers.get("Transfer-Encoding") is None and tamanho.isascii()
+                and tamanho.isdecimal() and len(tamanho) <= 5 and 0 < int(tamanho) <= 24576):
+            self.connection.settimeout(0.25)
+            try:
+                self.rfile.read(int(tamanho))
+            except OSError:
+                pass
+
+    def do_POST(self):
+        app = self.server
+        livre = self.path == "/assinatura"
+        if (self.path not in ("/mesa", "/assinatura", "/laboratorio") or self.headers.get("Host") != app.host
+                or self.headers.get("Origin") != app.origem
+                or not secrets.compare_digest(self.headers.get("X-Wolf", "").encode(), app.chave.encode())
+                or self.headers.get("Content-Type") != "application/json"
+                or self.headers.get("Transfer-Encoding") is not None):
+            return self._recusar(403)
+        tamanho = self.headers.get("Content-Length", "")
+        if (not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 5
+                or not 1 <= int(tamanho) <= (24576 if livre else 4096)):
+            return self._recusar(400)
+        try:
+            from wolf_local.assinaturas import _unicos
+            dados = json.loads(self.rfile.read(int(tamanho)), object_pairs_hook=_unicos)
+        except (ValueError, RecursionError):
+            return self.enviar(400)
+        if livre and dados in ({"acao": "parar"}, {"acao": "andamento"}, {"acao": "sair"}):
+            app.ultimo = time.monotonic()
+            return self.enviar(200, app.mesa.livre.sinal(dados["acao"] == "parar", dados["acao"] == "sair"))
+        if self.path == "/laboratorio":
+            from wolf_local.laboratorio import executar
+            with app.trava:
+                if app.fim:
+                    return self.enviar(410)
+                app.ultimo = time.monotonic()
+                try:
+                    resposta = executar(app.mesa, dados)
+                except ErroMesa as erro:
+                    return self.enviar(409, {"erro": str(erro)})
+                except Exception:
+                    return self.enviar(500, {"erro": "Laboratório indisponível. Confira a pasta e atualize."})
+            return self.enviar(200, resposta)
+        if dados == {"acao": "encerrar"}:
+            app.mesa.livre.sinal(sair=True)
+        with app.trava:
+            if app.fim:
+                return self.enviar(410)
+            app.ultimo = time.monotonic()
+            if dados == {"acao": "encerrar"}:
+                app.fim = True
+                return self.enviar(200, {})
+            if dados == {"acao": "presenca"}:
+                return self.enviar(200, {})
+            try:
+                resposta = app.mesa.livre.executar(dados, janela=True) if livre else app.mesa.executar(dados)
+            except ErroMesa as erro:
+                return self.enviar(409, {"erro": str(erro)})
+            except Exception:
+                return self.enviar(500, {"erro": "Não foi possível atualizar o projeto. Confira o estado antes de continuar."})
+        self.enviar(200, resposta)
+
+
+class Estudio(ThreadingHTTPServer):
+    daemon_threads = False
+    allow_reuse_address = False
+
+    def __init__(self, mesa):
+        super().__init__(("127.0.0.1", 0), Handler)
+        self.host = "127.0.0.1:" + str(self.server_port)
+        self.origem = "http://" + self.host
+        self.chave = secrets.token_urlsafe(32)
+        self.mesa = mesa
+        self.trava = Lock()
+        self.fim = False
+        self.timeout = 1
+        self.ultimo = time.monotonic()
+
+    def handle_error(self, *args):
+        pass
+
+    def atender(self):
+        while not self.fim and time.monotonic() - self.ultimo < 180:
+            self.handle_request()
+
+
+def navegador():
+    for base in ("ProgramFiles(x86)", "ProgramFiles"):
+        pasta = Path(os.environ.get(base, ""))
+        if not pasta.is_absolute():
+            continue
+        for nome in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"):
+            if (pasta / nome).is_file():
+                return str(pasta / nome)
+    raise OSError("Navegador indisponível.")
+
+
+def iniciar(pasta):
+    exe = navegador()
+    with Estudio(preparar(pasta)) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
+        proc = subprocess.Popen([exe, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check",
+                                 "--disable-extensions", "--disable-background-networking", "--disable-sync",
+                                 "--disable-background-mode", "--window-size=1440,940",
+                                 "--app=" + servidor.origem + "/#" + servidor.chave],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        servidor.atender()
+        try:
+            proc.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def main():
+    try:
+        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio")
+    except Exception:
+        print("Não foi possível abrir o Estúdio. Confira a pasta local, o Python e o Edge ou Chrome.")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
