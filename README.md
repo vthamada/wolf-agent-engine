@@ -1,5 +1,7 @@
 # WOLF Agent Engine
 
+**[Estúdio 14 · Candidata à homologação](docs/decisoes/039-homologacao.md)** · [Uso e atualização do Estúdio 13](docs/guia-estudio.md#atualizar-do-estúdio-13). Inclui skills com aprovação, recuperação de conhecimento, leitura MCP por perfil e operação opcional fora da interface. A instalação mantém os dados da versão anterior separados. O [roadmap](docs/roadmap.md) diferencia o que está na interface, nos controladores e em validação empresarial.
+
 **[Roadmap de implementação · versões 13 a 24](docs/roadmap.md)** — próximas entregas, dependências e critérios de aceite. O [WOLF Evolution](docs/roadmap.md#wolf-evolution) inclui sete mecanismos de evolução e seis níveis de autonomia supervisionada.
 
 **Piloto 13 · [Experimentar o WOLF Evolution](docs/guia-estudio.md#experimentar-o-wolf-evolution).** No menu lateral, compare uma regra de priorização com uma candidata, aprove ou reverta a mudança e confira o efeito sobre variantes fictícias. Explore a missão MCP, a fila com correções e o conhecimento protegido. A [decisão 038](docs/decisoes/038-evolution.md) distingue os testes locais das entregas empresariais pendentes. O laboratório começa no nível zero e não consome assinaturas.
@@ -215,9 +217,9 @@ Vale a pena usar o Hermes Agent como executor, combinar o Hermes com um controle
 
 A primeira entrega deve demonstrar que dois projetos podem usar o mesmo identificador de tarefa sem compartilhar resultados ou permissões. A necessidade de múltiplos agentes será avaliada com base no trabalho que uma segunda função conseguir melhorar.
 
-## Limites desta fase
+## Limites da prova local
 
-Usar somente dados sintéticos e conectores simulados. Manter credenciais, históricos, regras de clientes, exemplos reais e arquivos de execução fora deste repositório. Não há necessidade de configurar contas, instalar o OpenBot ou alterar serviços existentes para revisar a proposta.
+A prova local usa somente dados sintéticos e conectores simulados. A [homologação empresarial](docs/decisoes/039-homologacao.md) segue o escopo autorizado para cada organização. Mantenha credenciais, históricos, regras de clientes, exemplos reais e arquivos de execução fora deste repositório. Não há necessidade de configurar contas, instalar o OpenBot ou alterar serviços existentes para revisar a proposta.
 
 ## Executar a prova local
 

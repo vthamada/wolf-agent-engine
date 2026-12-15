@@ -2,6 +2,8 @@
 
 **Estado — proposta** · 11/12/2026 · [Issue #1](https://github.com/vthamada/wolf-agent-engine/issues/1) · [Estudo e critérios originais](../estudo-001.md)
 
+**Estúdio 14 · 14/12/2026.** A [homologação](039-homologacao.md) mantém A como referência. O perfil de coleta é selecionável e o conector verifica a permissão no envio. Em três repetições por modo, a equipe e o executor simples acertaram 10 de 10 itens com 11 consultas. As medianas foram 1.092 ms na equipe com decisões simuladas e 884 ms na referência simples. Nenhum cenário original foi flexibilizado. Não se repetiram Docker ou Hermes.
+
 **Piloto 13 · 14/12/2026.** A [missão MCP do Estúdio](../pesquisa/missao-mcp-13.md) usa o executor A, com autorização verificada antes do envio. Na comparação local, tanto o executor simples quanto a equipe determinística acertaram os dez itens em 11 consultas. O [WOLF Evolution](038-evolution.md) atua sobre outra competência sintética e não altera o orçamento de tentativas, as permissões nem os seis critérios da Issue #1. Mantemos a escolha de A. Não houve nova rodada de contêineres ou Hermes.
 
 **Piloto 12 · 14/12/2026.** Com [um auxiliar por chamada](037-auxiliar-de-turno.md), o Estúdio recuperou a revisão concluída após a queda do processo principal. A retomada enviou somente a correção e a consolidação. Se o próprio auxiliar cair após o despacho e antes da confirmação, continua valendo o bloqueio de reenvio. A prova separada de conversas preserva a escolha de A e os seis critérios da Issue #1. Não repetimos os testes de contêineres ou Hermes.

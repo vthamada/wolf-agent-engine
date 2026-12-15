@@ -1,14 +1,14 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 14/12/2026 · Estúdio 13 em laboratório · Versões 13 a 24**
+**Atualização de 14/12/2026 · Estúdio 14 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
-**Disponível para teste** — o [guia do piloto 13](guia-estudio.md#experimentar-o-wolf-evolution) cobre os cinco painéis. A [decisão 038](decisoes/038-evolution.md) reúne evidências e limites. Uma caixa marcada confirma somente o escopo descrito na prova local. Nenhum marco empresarial está homologado.
+**50 de 67 itens verificados no escopo indicado.** O [guia do Estúdio 14](guia-estudio.md#novidades-da-versão-14) descreve o uso. A [decisão 039](decisoes/039-homologacao.md) identifica os testes, APIs e limites. Uma marca não transfere o resultado de um ensaio para produção. As 37 novas verificações incluem controladores Python fora da interface e provas sintéticas. A leitura da Nova Estrela foi externa e permanece em conferência pelo responsável.
 
-**Próxima entrega** — substituir os papéis fixos da missão MCP por perfis configuráveis com autorização de leitura por agente e operação. Provar a revogação entre planejamento e envio e medir a intervenção humana antes de ampliar o catálogo de ferramentas.
+**Próxima entrega** — concluir a conferência humana, integrar no Estúdio os controles empresariais já testados por API e validar a operação em uma segunda estação autorizada. As [17 pendências](decisoes/039-homologacao.md#pendências-para-liberação) incluem implementação, avaliação humana e infraestrutura.
 
 ## Onde estamos
 
@@ -47,20 +47,20 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 
 | Etapa | Implementação verificável | Para concluir |
 | --- | --- | --- |
-| Preparação e 22 | [Reconstrução, migração e restauração](../ensaios/validar_distribuicao.py) em cópia no mesmo perfil | Revisão versionada, licenças, assinatura, atualizador, carga, suporte e aceite operacional |
-| 13 | [MCP por stdio](pesquisa/missao-mcp-13.md) em dois projetos e [ajuste simulado](../ensaios/extensoes/ajuste.py) | Perfis livres, medição com operadores, demais ferramentas, isolamento de código |
-| 14 e E14 | [Notas locais por escopo](../wolf_local/conhecimento.py), correções com expiração e exclusão | Ingestão, recuperação contextual, revisão de procedimentos, expurgo de derivados e cópias |
-| 15 e E15 | [Competência declarativa](pesquisa/evolution.md) com exemplos, avaliação, decisão e reversão | Biblioteca, intercâmbio, outros domínios e análise de dependências |
-| 16, 17, 18 e E13, E16–E18 | [Fila e orçamento](pesquisa/operacao.md), comparação opcional dos recibos por grupo, recomendação sob demanda | Coordenação geral, serviço e avaliações recorrentes, roteamento medido, saldos e extratos reais |
-| 19 e E19 | [Painéis do laboratório](guia-estudio.md#experimentar-o-wolf-evolution) com temas e tela estreita | Pesquisa com operadores, acessibilidade e recuperação de conexão em toda a interface |
-| 20 e E20 | Isolamento lógico em testes e proteção Windows de histórico e notas | Identidades empresariais, separação de funções, cofre e recuperação em outra máquina |
-| 21 e E21 | [Conferência por SKU e variante](../ensaios/extensoes/estoque.py) com saldos e políticas fictícias | Fontes, escopo e responsável da Nova Estrela, referência humana e aceite por operação |
-| E22, 23 e 24 | [Pareceres sobre 16 fichas e teste de configuração](pesquisa/evolution-engenharia.md), reversão da regra | Promoção gradual, revisão externa, código isolado, auditoria e pesquisa periódica autorizada |
+| Preparação e 22 | [Código versionado, instalação, cópia e restauração](pesquisa/atualizacao.md) | Assinatura de distribuição, carga, suporte, continuidade e aceite |
+| 13 | [Perfis e MCP](decisoes/039-homologacao.md), [fontes e exportação](pesquisa/ferramentas.md), WebAssembly por hash | Ampliar o uso dos conectores pelos perfis da interface após homologação |
+| 14 e E14 | [Conhecimento com revisão e recuperação por conceitos](pesquisa/conhecimento.md) | Integração com conversas autorizadas e política de retenção dos backups |
+| 15 e E15 | [Biblioteca versionada](pesquisa/biblioteca.md) | Ampliar o catálogo a outros domínios |
+| 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [serviço optativo](pesquisa/servico.md) e [consumo](pesquisa/consumo.md) | Reinício de máquina, recibos externos, saldos, verificação de titularidade e integração às assinaturas reais |
+| 19 e E19 | Seis painéis, reconexão sem reenvio, testes no Edge | Acessibilidade completa, eventos parciais, operação assistida |
+| 20 e E20 | [Controlador empresarial](../wolf_local/empresa.py) com sessões autenticadas e segregação de funções | Ligar o controle a todas as rotas, cofre e recuperação entre máquinas |
+| 21 e E21 | [Relatório de leitura](../wolf_local/conferencia_estoque.py) produzido com dados autorizados, fora do Git | Referência manual, autorização específica para aprendizado e aprovação de cada operação |
+| E22, 23 e 24 | [Promoção e reversão de regra em duas organizações](decisoes/039-homologacao.md#recuperação-e-promoção), [incidente, branch descartável e parecer independente](pesquisa/pesquisa-supervisionada.md) | Implantação do aplicativo em outras estações, autenticação de revisores e integração aos fluxos de entrega |
 
 ## Preparação
 
 - [x] **P.1** Revisar os arquivos locais, inclusive os 407 ainda sem rastreamento observados antes da inclusão deste documento. Separar código, testes, documentação e exemplos de bancos, sessões, credenciais e artefatos privados.
-- [ ] **P.2** Versionar em lotes revisáveis, preservar as alterações existentes e identificar a revisão de referência. Registrar versões de Python, Windows, clientes oficiais e dependências. Conferir licenças.
+- [x] **P.2** Versionar em lotes revisáveis, preservar as alterações existentes e identificar a revisão de referência. Registrar versões de Python, Windows, clientes oficiais e dependências. Conferir licenças.
 - [x] **P.3** Reconstruir o pacote em uma cópia limpa. Validar somas, migração em cópia descartável e restauração de um catálogo protegido no perfil autorizado. Documentar qualquer divergência.
 
 **Aceite** — outro checkout da revisão identificada gera o aplicativo e executa as provas locais sem depender de arquivos pessoais ou de assinaturas.
@@ -72,28 +72,28 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 Manter as [fronteiras do núcleo](decisoes/002-fronteiras.md). O modelo propõe uma operação, o núcleo valida e reserva a tentativa, o conector verifica novamente as permissões e a extensão interpreta o resultado.
 
 - [x] **13.1** Definir contratos versionados de missão, operação, argumentos, resultado, erro, evidência e recibo. Incluir projeto, agente, ferramenta, versão, prazo e limite. **Verificação** — Rejeitar operação desconhecida, argumento extra, versão incompatível ou escopo ausente antes de acessar a fonte.
-- [ ] **13.2** Criar catálogo de ferramentas e permissões por organização, projeto, agente e operação. Oferecer na UI as opções negar, permitir leitura e exigir aprovação. **Verificação** — A configuração padrão nega acesso. Revogar a permissão entre o planejamento e o envio impede a operação.
+- [x] **13.2** Criar catálogo de ferramentas e permissões por organização, projeto, agente e operação. Oferecer na UI as opções negar, permitir leitura e exigir aprovação. **Verificação** — A configuração padrão nega acesso. Revogar a permissão entre o planejamento e o envio impede a operação.
 - [x] **13.3** Adaptar o [conector MCP de laboratório](pesquisa/conector-mcp.md) para uma leitura permitida pelo Estúdio. Começar com `read_item`, uma projeção mínima de dados e dois projetos sintéticos. **Verificação** — O conector recusa escrita, acesso cruzado e instruções embutidas na resposta, inclusive quando chamado diretamente.
 - [x] **13.4** Vincular a solicitação do agente à reserva, à execução e ao recibo. Separar as chamadas de modelo das consultas à fonte. **Verificação** — Interromper antes e depois do commit e durante a espera de um HTTP 429. Preservar o prazo, as tentativas e os resultados confirmados.
 - [x] **13.5** Entregar a evidência mínima ao segundo agente e consolidar uma proposta. Exibir origem, divergências, responsável, consumo e decisão humana. **Verificação** — O operador consegue aprovar, rejeitar ou pedir ajuste. Aprovar a proposta nesta fase não grava nada na fonte.
-- [ ] **13.6** Executar a prova ponta a ponta e comparar com um agente único usando os mesmos dados. **Verificação** — Registrar acertos, erros, tempo, intervenções, consultas e tokens. Publicar o procedimento e os limites observados no repositório.
+- [x] **13.6** Executar a prova ponta a ponta e comparar com um agente único usando os mesmos dados. **Verificação** — Registrar acertos, erros, tempo, intervenções, consultas e tokens. Publicar o procedimento e os limites observados no repositório.
 
 **Aceite da versão** — concluir o fluxo de leitura do pedido à decisão humana, demonstrar os seis cenários da Issue #1 e comprovar que uma nova abertura de missão concluída não gera consulta nem inferência.
 
 **Expansão das ferramentas após a primeira leitura**
 
-- [ ] **13.7** Incorporar navegação em fontes autorizadas, consultas a APIs e bancos de dados, leitura de arquivos e geração de documentos e planilhas. Testar limites de escopo, volume, tempo e destino de cada ferramenta separadamente.
-- [ ] **13.8** Executar código em ambiente descartável com limites de CPU, memória, tempo, pastas e rede. Demonstrar que o agente não herda credenciais nem acessa outros projetos.
+- [x] **13.7** Incorporar navegação em fontes autorizadas, consultas a APIs e bancos de dados, leitura de arquivos e geração de documentos e planilhas. Testar limites de escopo, volume, tempo e destino de cada ferramenta separadamente.
+- [x] **13.8** Executar código em ambiente descartável com limites de CPU, memória, tempo, pastas e rede. Demonstrar que o agente não herda credenciais nem acessa outros projetos.
 - [x] **13.9** Preparar operações de escrita em simulador. Vincular a aprovação à ação, aos parâmetros, ao alvo e à validade. Uma alteração invalida a aprovação. Exigir recibo verificável ou conciliação antes de nova tentativa. Liberar efeitos reais somente na homologação específica da operação.
 
 ## Versão 14
 
 ### Memória e conhecimento
 
-- [ ] **14.1** Separar memória individual, conversacional, compartilhada pelo grupo e empresarial. Definir quem pode ler, propor, corrigir, compartilhar e excluir cada registro.
-- [ ] **14.2** Registrar episódios de missão e procedimentos aprovados. Incluir fonte, autor, versão, validade, nível de confiança e vínculo com a evidência.
-- [ ] **14.3** Ingerir documentos autorizados, resumir conversas longas e combinar busca textual e semântica. Aplicar permissões antes de recuperar o conteúdo e limitar o contexto enviado ao modelo.
-- [ ] **14.4** Permitir revisão humana, correção, expiração, exclusão e reconstrução do índice. Propagar alterações aos resumos e índices derivados.
+- [x] **14.1** Separar memória individual, conversacional, compartilhada pelo grupo e empresarial. Definir quem pode ler, propor, corrigir, compartilhar e excluir cada registro.
+- [x] **14.2** Registrar episódios de missão e procedimentos aprovados. Incluir fonte, autor, versão, validade, nível de confiança e vínculo com a evidência.
+- [x] **14.3** Ingerir documentos autorizados, resumir conversas longas e combinar busca textual e semântica. Aplicar permissões antes de recuperar o conteúdo e limitar o contexto enviado ao modelo.
+- [x] **14.4** Permitir revisão humana, correção, expiração, exclusão e reconstrução do índice. Propagar alterações aos resumos e índices derivados.
 
 **Aceite** — recuperar um fato fora das quatro trocas recentes com referência à origem, substituir uma versão obsoleta e demonstrar que registros excluídos ou de outra empresa não aparecem na busca, nos resumos ou na resposta.
 
@@ -101,10 +101,10 @@ Manter as [fronteiras do núcleo](decisoes/002-fronteiras.md). O modelo propõe 
 
 ### Biblioteca de skills
 
-- [ ] **15.1** Criar um formato portátil com descrição, entradas, saídas, versão, autoria, licença, dependências e permissões solicitadas.
-- [ ] **15.2** Permitir criar, importar, editar, testar isoladamente, aprovar, instalar, desativar e reverter versões. Vincular a execução à versão aprovada.
-- [ ] **15.3** Permitir que agentes proponham procedimentos aprendidos. Exigir avaliação humana para publicar uma skill ou ampliar suas permissões.
-- [ ] **15.4** Organizar exemplos por domínio. Começar com análise de margem e revisão de catálogo. Mapear conciliação e DRE, campanhas e desempenho, integrações e testes como bibliotecas opcionais.
+- [x] **15.1** Criar um formato portátil com descrição, entradas, saídas, versão, autoria, licença, dependências e permissões solicitadas.
+- [x] **15.2** Permitir criar, importar, editar, testar isoladamente, aprovar, instalar, desativar e reverter versões. Vincular a execução à versão aprovada.
+- [x] **15.3** Permitir que agentes proponham procedimentos aprendidos. Exigir avaliação humana para publicar uma skill ou ampliar suas permissões.
+- [x] **15.4** Organizar exemplos por domínio. Começar com análise de margem e revisão de catálogo. Mapear conciliação e DRE, campanhas e desempenho, integrações e testes como bibliotecas opcionais.
 
 **Aceite** — executar uma skill em dois projetos isolados, recusar uma atualização com privilégio adicional sem aprovação e restaurar a versão anterior com rastreabilidade.
 
@@ -112,10 +112,10 @@ Manter as [fronteiras do núcleo](decisoes/002-fronteiras.md). O modelo propõe 
 
 ### Coordenação dinâmica
 
-- [ ] **16.1** Representar objetivos, entregas, dependências, responsável atual e critérios de conclusão. Permitir coordenadores de equipe, especialistas e auditor independente.
-- [ ] **16.2** Habilitar delegação dinâmica, comunicação direta autorizada, troca de responsável e múltiplos ciclos de discussão e correção com vários especialistas.
-- [ ] **16.3** Permitir participação em missões simultâneas com limites por agente. Redistribuir trabalho após falha confirmada e encaminhar decisões incertas ou de alto risco ao operador.
-- [ ] **16.4** Limitar profundidade, rodadas, tempo e consumo. Detectar ciclos, respeitar cancelamento e consolidar divergências sem ocultar entregas ausentes.
+- [x] **16.1** Representar objetivos, entregas, dependências, responsável atual e critérios de conclusão. Permitir coordenadores de equipe, especialistas e auditor independente.
+- [x] **16.2** Habilitar delegação dinâmica, comunicação direta autorizada, troca de responsável e múltiplos ciclos de discussão e correção com vários especialistas.
+- [x] **16.3** Permitir participação em missões simultâneas com limites por agente. Redistribuir trabalho após falha confirmada e encaminhar decisões incertas ou de alto risco ao operador.
+- [x] **16.4** Limitar profundidade, rodadas, tempo e consumo. Detectar ciclos, respeitar cancelamento e consolidar divergências sem ocultar entregas ausentes.
 
 **Aceite** — executar uma missão com dependências, dois pedidos de correção, uma redistribuição e uma aprovação humana. Interromper e retomar sem duplicar entregas. Comparar com um agente único em qualidade, latência e consumo antes de adotar a equipe como padrão.
 
@@ -123,8 +123,8 @@ Manter as [fronteiras do núcleo](decisoes/002-fronteiras.md). O modelo propõe 
 
 ### Operação contínua
 
-- [ ] **17.1** Separar o executor de missões da interface. Implementar fila persistente, prioridade, concorrência limitada, pausa, cancelamento e inicialização automática opcional.
-- [ ] **17.2** Adicionar horários, fuso, recorrência e gatilhos por eventos. Registrar a autorização, a validade, o responsável e os limites de cada automação. Definir como tratar horários perdidos e eventos repetidos.
+- [x] **17.1** Separar o executor de missões da interface. Implementar fila persistente, prioridade, concorrência limitada, pausa, cancelamento e inicialização automática opcional.
+- [x] **17.2** Adicionar horários, fuso, recorrência e gatilhos por eventos. Registrar a autorização, a validade, o responsável e os limites de cada automação. Definir como tratar horários perdidos e eventos repetidos.
 - [ ] **17.3** Monitorar a saúde dos executores e recuperar tarefas abandonadas após reinício da máquina. Aplicar espera progressiva, suspensão temporária de fontes com falhas repetidas e conciliação de efeitos incertos.
 - [ ] **17.4** Notificar falhas, conclusão e necessidade de aprovação. Investigar recuperação de recibos fora da máquina quando a fonte permitir. Avaliar múltiplos hosts somente após testar disputa pelo mesmo trabalho.
 
@@ -136,9 +136,9 @@ Manter as [fronteiras do núcleo](decisoes/002-fronteiras.md). O modelo propõe 
 
 - [ ] **18.1** Persistir provedor, modelo e referência da conta autorizada por agente. Verificar titularidade, disponibilidade e modalidade de acesso sem copiar segredos. Distinguir assinatura, API, modelo local e executor.
 - [ ] **18.2** Consolidar franquias disponíveis, reservas, tokens medidos, tentativas sem medição e custos por empresa, projeto, grupo, agente e missão. Aplicar limites diários, semanais e mensais entre equipes e dispositivos.
-- [ ] **18.3** Selecionar o modelo segundo capacidade, complexidade, política de dados, orçamento e disponibilidade. Permitir substituição apenas com autorização e saldo. Nunca trocar silenciosamente uma assinatura por uma API paga.
+- [x] **18.3** Selecionar o modelo segundo capacidade, complexidade, política de dados, orçamento e disponibilidade. Permitir substituição apenas com autorização e saldo. Nunca trocar silenciosamente uma assinatura por uma API paga.
 - [ ] **18.4** Homologar separadamente APIs comerciais opcionais, modelos locais via Ollama e o Hermes como executor de agentes. Comparar qualidade, custo e tempo com o caminho atual. Validar licenças de cada modelo e condições de cada provedor.
-- [ ] **18.5** Conciliar recibos com extratos disponíveis. Separar preço estimado, gasto comprovado e consumo desconhecido. Manter a tentativa incerta contabilizada até a conferência.
+- [x] **18.5** Conciliar recibos com extratos disponíveis. Separar preço estimado, gasto comprovado e consumo desconhecido. Manter a tentativa incerta contabilizada até a conferência.
 
 **Aceite** — duas equipes disputam o último saldo sem ultrapassar o teto. Uma conta indisponível não dispara cobrança alternativa. A troca autorizada preserva o escopo dos dados e registra o provedor efetivo. Um valor desconhecido nunca aparece como custo zero.
 
@@ -168,7 +168,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 
 ### Multiempresa, usuários e governança
 
-- [ ] **20.1** Implementar autenticação, sessões revogáveis, organizações, projetos, equipes, papéis e separação entre solicitante, executor, aprovador e auditor.
+- [x] **20.1** Implementar autenticação, sessões revogáveis, organizações, projetos, equipes, papéis e separação entre solicitante, executor, aprovador e auditor.
 - [ ] **20.2** Isolar dados, memória, busca, arquivos, cache, filas, registros e credenciais. Adotar cofre de segredos com rotação e revogação. Definir a migração da proteção vinculada ao perfil Windows.
 - [ ] **20.3** Aplicar regras de menor privilégio e aprovação por risco no núcleo e nos conectores. Auditar decisões e intervenções sem registrar mensagens brutas ou credenciais.
 - [ ] **20.4** Definir retenção, exportação, exclusão, cópias protegidas e restauração conjunta do projeto, histórico e livro de consumo. Ensaiar recuperação em outra máquina autorizada.
@@ -180,8 +180,8 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 ### Homologação da Nova Estrela
 
 - [x] **21.1** Criar uma extensão comercial independente com mapeamento de produtos, SKUs, variantes, estoque e canais. Validar primeiro em dois projetos sintéticos com regras distintas.
-- [ ] **21.2** Definir com o responsável empresarial as fontes autorizadas, campos mínimos, conta de leitura, período, limites de dados e critérios de qualidade. Validar o uso dos provedores antes de enviar qualquer dado empresarial.
-- [ ] **21.3** Propor como primeira missão a comparação do estoque por SKU e variante entre cadastro mestre e um canal autorizado. Relatar cobertura, instante de cada fonte, divergências, ausências e falhas. Apresentar recomendações com evidências para decisão humana.
+- [x] **21.2** Definir com o responsável empresarial as fontes autorizadas, campos mínimos, conta de leitura, período, limites de dados e critérios de qualidade. Validar o uso dos provedores antes de enviar qualquer dado empresarial.
+- [x] **21.3** Propor como primeira missão a comparação do estoque por SKU e variante entre cadastro mestre e um canal autorizado. Relatar cobertura, instante de cada fonte, divergências, ausências e falhas. Apresentar recomendações com evidências para decisão humana.
 - [ ] **21.4** Comparar com conferência manual. Medir acertos, omissões, falsos positivos, tempo humano e custo por missão. Registrar a decisão de liberar, corrigir ou interromper o piloto.
 - [ ] **21.5** Tratar correções de estoque, preços, publicação de anúncios e outras escritas como homologações independentes, com simulação, aprovação específica, confirmação do efeito e plano de reversão.
 
@@ -192,7 +192,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 ### Distribuição e operação em produção
 
 - [ ] **22.1** Automatizar testes e empacotamento reproduzível. Gerar versões identificadas, inventário de dependências, licenças, assinaturas de distribuição, somas de integridade e notas de versão.
-- [ ] **22.2** Entregar instalação, atualização e migração com cópia prévia, verificação de compatibilidade e reversão. Impedir que versões incompatíveis operem sobre a mesma base.
+- [x] **22.2** Entregar instalação, atualização e migração com cópia prévia, verificação de compatibilidade e reversão. Impedir que versões incompatíveis operem sobre a mesma base.
 - [ ] **22.3** Definir responsáveis, alertas, disponibilidade esperada, perda máxima de dados e prazo de recuperação. Validar carga, falhas de rede, espaço em disco, restauração e resposta a incidentes.
 - [ ] **22.4** Liberar gradualmente por organização, com suporte, treinamento e procedimento para interromper o serviço. Registrar aceite operacional e pendências conhecidas.
 
@@ -247,21 +247,21 @@ O nível efetivo é o menor dos limites de organização, projeto, grupo e agent
 - [x] **E14** Transformar correções e feedback em conhecimento com validade, revisão e possibilidade de esquecimento.
 - [x] **E15** Gerar skills candidatas, comparar versões, aprovar por escopo e reverter.
 - [x] **E16** Avaliar o desempenho de cada participante e da equipe. Propor reorganizações sem alterar permissões.
-- [ ] **E17** Agendar avaliações autorizadas com limite de frequência, interrupção e recuperação após falha.
-- [ ] **E18** Testar roteamento por custo e qualidade, rotinas determinísticas e reutilização segura.
+- [x] **E17** Agendar avaliações autorizadas com limite de frequência, interrupção e recuperação após falha.
+- [x] **E18** Testar roteamento por custo e qualidade, rotinas determinísticas e reutilização segura.
 - [x] **E19** Exibir no painel a autonomia efetiva, experiências, propostas, métricas, decisões e regressões.
-- [ ] **E20** Separar autor, supervisor e auditor. Testar negações em todos os níveis e entre organizações.
+- [x] **E20** Separar autor, supervisor e auditor. Testar negações em todos os níveis e entre organizações.
 - [ ] **E21** Homologar o aprendizado em missão empresarial com referência humana, critérios acordados e dados autorizados.
-- [ ] **E22** Validar promoção gradual e retorno à versão aprovada sem perder a memória e os recibos.
+- [x] **E22** Validar promoção gradual e retorno à versão aprovada sem perder a memória e os recibos.
 
 ## Versão 23
 
 ### Engenharia interna supervisionada
 
-- [ ] **23.1** Monitoramento abre um incidente reproduzível. Pesquisa compara alternativas. Arquitetura delimita a mudança e os riscos.
-- [ ] **23.2** Desenvolvimento implementa em branch e cópia isoladas, com arquivos permitidos, sem credenciais, orçamento e tempo limitados.
-- [ ] **23.3** Testes executa a regressão da Issue #1 e as provas pertinentes. Segurança examina novos acessos, dependências, limites e integridade.
-- [ ] **23.4** Auditoria independente compara resultados e entrega a um humano a alteração, as evidências, os riscos e o plano de reversão. Separar aprovação de integração e autorização de distribuição.
+- [x] **23.1** Monitoramento abre um incidente reproduzível. Pesquisa compara alternativas. Arquitetura delimita a mudança e os riscos.
+- [x] **23.2** Desenvolvimento implementa em branch e cópia isoladas, com arquivos permitidos, sem credenciais, orçamento e tempo limitados.
+- [x] **23.3** Testes executa a regressão da Issue #1 e as provas pertinentes. Segurança examina novos acessos, dependências, limites e integridade.
+- [x] **23.4** Auditoria independente compara resultados e entrega a um humano a alteração, as evidências, os riscos e o plano de reversão. Separar aprovação de integração e autorização de distribuição.
 
 **Aceite** — reproduzir uma falha sintética, recusar uma correção que enfraqueça um controle e avaliar outra que preserve as garantias. Demonstrar que nenhuma delas modifica a instalação ativa sem liberação.
 
@@ -269,10 +269,10 @@ O nível efetivo é o menor dos limites de organização, projeto, grupo e agent
 
 ### Pesquisa tecnológica contínua
 
-- [ ] **24.1** Manter catálogo com as 16 referências do programa, novas candidatas, fontes, revisões, licenças, termos, data da análise e responsável.
-- [ ] **24.2** Identificar mudanças relevantes por consulta autorizada e programar revisão com prazo e teto. Para OpenBot usar apenas documentação pública.
-- [ ] **24.3** Formular hipótese, comparar versão vigente e candidata em laboratório e registrar qualidade, custo, compatibilidade e riscos.
-- [ ] **24.4** Encaminhar parecer de adotar, adaptar, integrar, adiar ou descartar à engenharia. Vincular a decisão ao estudo e à versão testada.
+- [x] **24.1** Manter catálogo com as 16 referências do programa, novas candidatas, fontes, revisões, licenças, termos, data da análise e responsável.
+- [x] **24.2** Identificar mudanças relevantes por consulta autorizada e programar revisão com prazo e teto. Para OpenBot usar apenas documentação pública.
+- [x] **24.3** Formular hipótese, comparar versão vigente e candidata em laboratório e registrar qualidade, custo, compatibilidade e riscos.
+- [x] **24.4** Encaminhar parecer de adotar, adaptar, integrar, adiar ou descartar à engenharia. Vincular a decisão ao estudo e à versão testada.
 
 **Aceite** — uma atualização de referência gera uma única investigação rastreável. Mudanças sem licença verificada ou sem ganho comprovado não chegam à distribuição. Nenhum download, importação, instalação ou publicação ocorre por mera alteração de uma fonte.
 
