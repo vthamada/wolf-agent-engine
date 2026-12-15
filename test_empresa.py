@@ -1,9 +1,12 @@
 """Sessões autenticadas, atribuições e conferência por amostra local."""
+from hashlib import sha256
+import json
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest import TestCase
 
+from ensaios.conferir_avaliacao import conferir
 from test_equipes import plano
 from wolf_local.empresa import Empresa
 from wolf_local.conferencia_estoque import avaliar, relatorio
@@ -76,6 +79,27 @@ class EmpresaTeste(TestCase):
 
 
 class ConferenciaTeste(TestCase):
+    def test_recalcular_revisao_privada(self):
+        t = "2026-12-14T00:00:00Z"
+        r = dict(sku="a", variante="38", ml=0, olist=0, quando_ml=t, quando_olist=t, motivo="comparavel")
+        f = Path(self.enterContext(TemporaryDirectory())) / "prova.html"
+        meta = relatorio([r, dict(r, sku="b", olist=None, motivo="falha")], f)
+        html = f.read_bytes()
+        digest = sha256(html).hexdigest()
+        m = dict(acertos=1, pendentes=0, omissoes=0, falsos_positivos=0, inconclusivos=1)
+        a = dict(referencia=meta["referencia"], decisao="corrigir", segundos=12, data=t, metricas=m,
+                 observacoes="texto fictício", avaliacoes=["igual", "divergente"])
+        resumo = conferir(html, json.dumps(a), digest)
+        self.assertEqual(resumo["sem_previsao_com_referencia"], {"divergente": 1})
+        self.assertNotIn("observacoes", resumo)
+        for d in [dict(referencia="outra"), dict(segundos=True), dict(avaliacoes=["igual"]),
+                  dict(metricas=dict(m, acertos=2)), dict(avaliacoes=["divergente","incerto"],
+                  metricas=dict(m, acertos=0, omissoes=1), decisao="aceitar")]:
+            with self.assertRaises(ValueError):
+                conferir(html, json.dumps(dict(a, **d)), digest)
+        with self.assertRaises(ValueError):
+            conferir(html+b"X", json.dumps(a), digest)
+
     def test_comparar(self):
         t = "2026-12-14T00:00:00Z"
         r = dict(sku="a", variante="38", ml=0, olist=0, quando_ml=t, quando_olist=t, motivo="comparavel")
