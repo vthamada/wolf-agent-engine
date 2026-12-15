@@ -1,0 +1,24 @@
+# Agent Skills · Procedimentos portáveis e versões aprovadas
+
+**P1 · Trilhas 004, 006 e 008 · Adaptar o formato.** Como compartilhar um procedimento entre runtimes sem compartilhar memória de clientes nem ampliar as permissões da tarefa?
+
+**Recorte documental.** [Agent Skills, revisão `83021e2be457a9b6679148719c1f6074f0ad975e`](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md). Leitura do formato e dos guias de implantação e avaliação. Nenhum pacote carregado ou executado. O próprio [`skills-ref`](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref/README.md#L1-L6) limita a biblioteca a demonstrações.
+
+## O que vale reaproveitar
+
+O [formato](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L6-L32) organiza cada competência em uma pasta com `SKILL.md`, nome e descrição obrigatórios, instruções e recursos opcionais. A [carga progressiva](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L216-L228) apresenta o catálogo primeiro, abre as instruções sob demanda e carrega arquivos auxiliares quando necessários. Assim é possível medir separadamente o custo de manter muitas descrições e o de cada ativação.
+
+O [guia de integração](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/client-implementation/adding-skills-support.mdx#L89-L99) alerta para conteúdo vindo do projeto em uso. O [campo `allowed-tools`](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L163-L168) é experimental. A aprovação de uma ferramenta pelo autor do pacote não basta para autorizá-la. O campo [`metadata`](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L147-L160) aceita valores arbitrários e o [campo de licença](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/specification.mdx#L110-L119) é opcional. Versão, procedência, integridade e permissão de uso precisam de verificação externa.
+
+## Ciclo proposto no WOLF
+
+1. **Entrada.** Registrar origem, revisão imutável, licença por arquivo e hash do pacote inteiro. Inspecionar caminhos, referências relativas e dependências sem rodar scripts. Recusar recursos externos, caminhos fora da raiz, nomes ambíguos e procedência incompleta. Nenhuma descoberta automática no diretório pessoal do operador.
+2. **Validação.** Comparar as operações declaradas à política do projeto antes de apresentar até a descrição ao agente. Fixar o catálogo aprovado por projeto e versão. Instruções que solicitam escopo adicional ficam pendentes de análise. O conector segue responsável pela decisão final em cada chamada.
+3. **Uso.** Gravar na missão apenas identificador, hash, versão da política e resultado de validação. Manter dados, memórias, conversas e decisões comerciais fora do pacote compartilhado. Separar o procedimento reutilizável de qualquer memória persistente do projeto. Um resumo de contexto não pode promover uma instrução a regra permanente.
+4. **Promoção e reversão.** Exigir revisão humana de diferenças e ensaio isolado antes da promoção. Se o hash mudar durante a tarefa, bloquear a substituição. Retomar com a revisão fixada enquanto for permitida. Em caso de revogação, interromper e revisar o trabalho pendente. Reverter o catálogo para a versão aprovada anterior sem apagar decisões históricas.
+
+## Evidência que falta
+
+O [guia de avaliação](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/docs/skill-creation/evaluating-skills.mdx#L48-L54) propõe uma comparação com e sem a competência. Após a Issue #1, testar o mesmo procedimento de classificação sintética em contextos vazios com e sem pacote. Incluir duas versões homônimas em projetos distintos, referência cruzada, arquivo alterado após aprovação e proposta de escrita embutida. Medir ativação indevida, erros de classificação, tokens, latência e custo de revisão. Reabrir a adoção se o procedimento reaparecer em duas missões e reduzir erros ou trabalho manual sem vazamento nem nova permissão. Nenhum ganho medido nesta etapa.
+
+**Licenças.** O [README](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md#L57-L59) distingue código [Apache-2.0](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE) e documentação CC BY 4.0. Examinar separadamente as condições de cada skill, script, biblioteca, modelo e ativo antes de usar ou redistribuir. Permanecem fora do [estudo 001](../estudo-001.md) a instalação de bibliotecas e a execução de skills.

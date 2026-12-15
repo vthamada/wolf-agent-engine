@@ -20,6 +20,8 @@ secrets/
 
 # Dados, sessões, rastros e resultados de execução
 /data/
+/dados/
+projeto-*.homologacao.v1
 /private/
 /runtime/
 /state/
@@ -32,6 +34,13 @@ secrets/
 *.db
 *.db-wal
 *.db-shm
+projeto-*/
+wolf-copia-*/
+*.wolf
+*.pyzw
+WOLF-Provedores.pyz
+WOLF-*.zip
+.wolf-*.tmp
 
 # Dependências e saídas de desenvolvimento
 .venv/
@@ -47,3 +56,5 @@ coverage/
 .coverage
 .DS_Store
 Thumbs.db
+/dados-estudio/
+/WOLF-Estudio.pyz

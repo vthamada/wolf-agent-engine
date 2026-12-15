@@ -1,0 +1,156 @@
+# WOLF Estúdio · Piloto 13 · Laboratório
+
+## Abrir no Windows
+
+Extraia o ZIP em uma pasta nova onde você possa gravar. Abra **Abrir WOLF.cmd**. O Estúdio precisa de Python 3.12 disponível como `python` e de Edge ou Chrome instalado em Arquivos de Programas. Mantenha o terminal do lançador aberto enquanto usa a janela. Se estiver no repositório, execute `python -I -B -S estudio.py` na raiz.
+
+O Estúdio inicia em simulação local, com dez itens fictícios. Em **Conversas**, só os envios autorizados em **Assinatura** ou **Retomar tarefa** acionam IA externa. Não envie informações de clientes, dados privados ou credenciais. As missões e as rodadas da página Grupos continuam simuladas.
+
+## Experimentar o WOLF Evolution
+
+Abra **WOLF Evolution** na barra lateral. Os cinco painéis usam apenas exemplos locais. Não acionam as assinaturas nem modificam contas ou estoques. Mantenha o laboratório em uma pasta local sem sincronização. Use dados fictícios.
+
+1. Em **Evolução**, escolha **3 · Experimentação** para organização, projeto, grupo e agente. Clique em **Salvar limites**. O menor limite prevalece. O padrão é 0.
+2. Clique em **Analisar exemplos** e **Testar proposta**. Na primeira execução, sem correções, compare os 6 e 10 acertos nos mesmos 10 casos de validação. Clique em **Aprovar**. A regra passa de 18 para 10 unidades.
+3. Em **Conferência**, observe a variante 38 de A01 no projeto Alpha. A diferença de 14 unidades agora é prioritária. **Priorizar** e **Regular** registram avaliações para outro ciclo. **Autorizar simulação** vale cinco minutos. **Simular ajuste** grava apenas o saldo da cópia e o recibo. Beta reserva duas unidades por variante e usa regra própria.
+4. Em **Evolução**, use **Simular regressão**. O teste muda o critério e reverte a regra. Para reiniciar o aprendizado com avaliações diferentes, volte à versão inicial. **Excluir correções** descarta o conjunto e suas versões derivadas. O conjunto expira 30 dias após a primeira correção e é removido no próximo acesso. **Desativar evolução** conserva a regra vigente.
+5. **Missão MCP** começa bloqueada. Em Alpha selecione **Exigir aprovação**, aplique, autorize e execute. Após o HTTP 429, aguarde três segundos, atualize e execute de novo. Confira os dez itens antes de decidir. Mesmo uma aprovação não altera a fonte.
+6. Na **Fila da equipe**, crie e avance uma missão em grupo e outra de agente único até aprová-las. Escolha o mesmo grupo e use **Comparar recibos**. A observação exige nível 1, a recomendação exige 2. A falha de um membro é intencional.
+7. Em **Conhecimento**, crie uma nota fictícia com fonte e validade. Busque “saldo” para encontrar “estoque”. Corrija ou exclua a nota. O texto é protegido pelo perfil Windows e fica fora das conversas de IA.
+
+O nível 4 permite autorizar antecipadamente apenas o ajuste de 18 para 10, se aprovado nos testes. No piloto, o nível 5 acrescenta diagnóstico local. Nenhum nível libera mudanças de código, novas ferramentas ou implantação. As avaliações são iniciadas pelo operador.
+
+## Atualizar do piloto 12
+
+Encerre o Estúdio e aguarde o término dos auxiliares. Guarde uma cópia completa de `dados-estudio` com o aplicativo anterior. Extraia o pacote novo em outra pasta e copie para lá o diretório de dados antes da primeira abertura. Use o mesmo perfil Windows. Confira o histórico, os recibos e a fila antes de autorizar qualquer retomada. Não execute duas versões sobre a mesma pasta. Para voltar, encerre o 13 e reabra o 12 com sua cópia original. A cópia antiga não inclui eventos posteriores. Confira tentativas pendentes antes de qualquer reenvio.
+
+## Retomar uma conversa ou tarefa
+
+Abra o WOLF com a mesma conta do Windows e a mesma pasta `dados-estudio`. Em **Conversas**, escolha o grupo ou o agente e selecione **Histórico local**, no topo do canal. Consultar as entregas e ler uma conclusão já salva dispensa conexão aos provedores.
+
+- **Em andamento.** Um processo auxiliar ainda está atendendo o pedido. Ele pode salvar a resposta mesmo depois de o Estúdio fechar. Aguarde, atualize a janela e abra o histórico de novo. A conferência manual desse turno fica indisponível enquanto o auxiliar trabalha.
+- **Concluída.** Expanda o pedido para ler o resultado. Para continuar o assunto com uma nova pergunta, ative a assinatura. Um novo envio consome a franquia normalmente, mesmo que você repita o texto.
+- **Pausada.** Escolha **Retomar**, confira participantes, modelos e número máximo de turnos restantes. Autorize apenas se quiser executar o que falta. As etapas já confirmadas são recuperadas do catálogo. Uma reserva comprovadamente sem despacho é reaproveitada. Os limites originais continuam valendo.
+- **Incerta.** O cliente pode ter recebido a tarefa antes da interrupção. O WOLF não repete a chamada. Confira o consumo no cliente e em **Uso e custos**.
+- **Bloqueada.** Falta um resultado verificável ou a decisão de encaminhamento não é válida. Consulte o que ficou salvo. A conferência de uma tentativa sem resposta mantém o débito e não inventa a entrega.
+
+No Conselho, se a revisão já pediu uma correção e o WOLF fechou antes de enviá-la, restam apenas a correção e a resposta final. Não cole o pedido novamente. **Retomar** reutiliza a rodada existente. Se os integrantes, a ordem ou os perfis mudaram, a retomada exige a configuração original.
+
+Fechar a janela sinaliza que os próximos envios devem parar. O botão **Parar** também solicita o cancelamento da chamada atual. Uma chamada já iniciada pode consumir franquia. Mantenha a conta do Windows conectada e a pasta inteira disponível até o término. Desligar o computador, encerrar o auxiliar ou mover o banco durante a chamada pode deixar o resultado incerto. Evite abrir uma versão anterior do WOLF na mesma pasta enquanto houver tentativas pendentes.
+
+## Coordenar tarefas em paralelo
+
+1. Abra **Conversas → Criar equipe multiprovedores** no catálogo novo ou escolha um grupo existente. Use de três a oito agentes com **Enviar** e **Receber** habilitados. Essas permissões permitem distribuir a tarefa e devolver o parecer. Confira as condições das assinaturas abaixo.
+2. Em **Assinatura → Verificar acesso**, defina os modelos. Selecione **Desativado** nos perfis que não devem receber o pedido. A sequência tradicional continua como padrão.
+3. Marque **Coordenação paralela** e selecione o coordenador. No Conselho, escolha **Nina** para começar pelo Antigravity. Em **Automático**, começa o primeiro perfil ativo. Se quiser trocar de coordenador, confira os limites novamente.
+4. Clique em **Preencher para uma rodada**. Revise os tetos acumulados e confirme o uso das assinaturas. O botão apenas preenche valores. Para começar, ative a conversa livre e envie o pedido.
+5. Experimente com dados sintéticos. Uma loja tinha 12 livros, recebeu 7 e vendeu 3. Peça à Lia o saldo provisório e ao Caio o movimento líquido, em paralelo. Peça à coordenadora que na revisão solicite à Lia uma correção por dois livros devolvidos ao fornecedor. Solicite a consolidação do saldo antes e depois da devolução.
+
+O coordenador distribui uma tarefa por especialista. Cada um recebe o pedido original e sua tarefa. O coordenador recebe todos os pareceres, pode aprová-los ou solicitar uma correção a um dos autores e produz a resposta final. Apenas o autor escolhido recebe a solicitação e o próprio parecer para corrigir. A tela identifica cada etapa, os autores e o consumo.
+
+**Limites da rodada.** Com três perfis são cinco tentativas sem correção ou seis com correção. O teto total precisa cobrir seis novas tentativas. Reserve três no teto individual de quem coordena e duas no de cada especialista, pois qualquer um deles pode ser chamado de novo. O teto total é compartilhado. Cada perfil adicional aumenta o teto total necessário em um. As tentativas anteriores continuam contando.
+
+**Interrupções.** O WOLF reserva o lote antes das chamadas. Se faltar uma entrega, a rodada para antes da consolidação. Comece pelo **Histórico local** do grupo. Se houver uma reserva sem envio, use **Retomar**. Encerrar essa reserva em **Uso e custos** impede retomar a tarefa e mantém o débito.
+
+## Reunir três provedores no grupo Conselho
+
+Use uma estação individual com os clientes oficiais disponíveis no PATH. Faça login em cada aplicativo antes de abrir o WOLF. O titular deve conferir as franquias, manter cobranças extras desativadas e usar apenas seus próprios planos. Para este piloto, use uma instalação pessoal sem extensões ou políticas gerenciadas. Não use autenticação por API, créditos de terceiros ou um projeto Google Cloud com cobrança.
+
+1. Em uma pasta nova, abra **Conversas → Criar equipe multiprovedores**. Confirme a criação do **Conselho**. Se já tiver um catálogo, crie ou edite os três perfis em **Agentes → Personalizados** e coloque-os em um grupo na ordem da tabela abaixo.
+2. Na conversa do grupo, selecione **Assinatura → Verificar acesso**. O diagnóstico consulta os clientes da equipe sem enviar a mensagem. Revise a lista de agentes disponíveis. Se faltar um, verifique o login e a versão do cliente e confira as cotas antes de tentar novamente.
+3. Para o modo sequencial, selecione os modelos da tabela, se disponíveis. Em catálogo novo, use teto de um turno por agente, três no total e três por envio. Em catálogo existente, acrescente esses valores ao consumo acumulado. Escolha **Desativado** para excluir um agente.
+4. Confirme o uso das assinaturas e clique em **Ativar conversa livre**. Em **Automático**, começa o primeiro agente habilitado com saldo, na ordem do grupo. Para começar com o Antigravity, selecione **Nina** ou escreva `@Nina` no início do pedido.
+5. Envie um problema fictício e peça uma proposta, análise independente e revisão final. O agente escolhe se deve encaminhar e para quem. Confira o remetente e o modelo em cada resposta. Em **Uso e custos**, confira os turnos e as medições por provedor. Sair da página encerra a autorização de envio e mantém o histórico local.
+
+| Agente | Cliente e modelo da prova | Permissões para colaborar | Papel |
+| --- | --- | --- | --- |
+| Lia | Claude Code · `sonnet` | Receber e enviar | Propõe uma solução e pede a análise de Caio |
+| Caio | Codex · `gpt-6-luna` | Receber e enviar | Analisa a proposta e pode pedir a revisão de Nina |
+| Nina | Antigravity · `gemini-4-hydrogen-low` | Receber e enviar | Propõe e encaminha a Lia ou Caio quando começa. Revisa quando recebe uma proposta |
+
+## Coordenar com o Antigravity
+
+- **Conversa individual.** Em **Conversas**, abra Nina e ative a assinatura nesse canal. Cada pedido tem uma única resposta, sem encaminhamento.
+- **Grupo.** Com a conversa livre ativa no Conselho, experimente `@Nina Uma loja tinha 12 livros, recebeu 7 e vendeu 3. Calcule o saldo e peça à equipe uma análise independente e uma revisão final.` A escolha do próximo agente é feita a cada etapa. No modo sequencial, cada participante responde uma vez, no máximo. O grupo só começa após seu envio.
+- **Início automático.** Para priorizar Nina sem mencioná-la, use **Grupos → Editar grupo → Mover acima** até colocá-la em primeiro lugar. Salve e escolha **Automático** em Conversas. A ordem também afeta a simulação com lote, que exige a permissão **Ler lote** no primeiro agente. Use a menção para manter a ordem original do Conselho.
+- **Catálogo do piloto 08.** Os cadastros existentes são preservados. Em **Agentes → Personalizados**, habilite **Enviar** para Nina e **Receber** nos destinatários, inclusive Lia. Nas instruções de Nina, substitua a exigência de revisão final por uma orientação como “Quando começar, proponha uma solução e encaminhe à Lia ou ao Caio. Quando receber uma proposta, confira o resultado.” Mantenha **Receber** em Nina se ela também puder revisar.
+
+Os três clientes podem conversar individualmente. O Claude oferece os nomes de modelo do cliente. A disponibilidade efetiva depende do plano. O WOLF verifica o login individual, mas o cliente não confirma se o consumo adicional está desligado. Confira esse ajuste no Claude antes de autorizar.
+
+O cliente do Antigravity precisa reconhecer a conta Google pessoal com o perfil temporário, listar zero extensões e apresentar mais de 10% de saldo em ambas as janelas Gemini. A opção de usar créditos extras fica desligada na sessão. O WOLF não altera as configurações da instalação principal.
+
+## Conversar pela assinatura do ChatGPT
+
+Use o Codex oficial instalado no Windows, disponível como `codex.exe` em uma pasta confiável do PATH. Faça login pelo próprio Codex com a conta individual do ChatGPT. Confira a franquia e mantenha as cobranças extras desativadas. O WOLF não pede credenciais e não oferece uma conta compartilhada.
+
+1. Abra **Conversas → Criar dupla para ChatGPT** em uma pasta nova. A dupla de Planejamento tem Lia na coordenação e Caio na revisão. Se o catálogo já tiver perfis, abra um agente Codex ou um grupo com esses agentes. Para criar sua equipe, escolha **Codex** no cadastro, permita **Enviar** para quem delega e **Receber** para quem revisa.
+2. Clique em **Assinatura → Verificar acesso**. A consulta confere a modalidade de acesso e a franquia e lista os modelos disponíveis. Até aqui não há envio de mensagens. Se a consulta falhar, confira a instalação e o login no Codex. O Estúdio bloqueia o uso quando não consegue verificar o plano individual, detecta créditos adicionais ou alguma janela informada já atingiu 90%.
+3. Escolha um modelo para cada participante ou **Desativado** para excluí-lo. O teto de cada agente conta todas as suas tentativas reais em Conversas. O teto total abrange todos os canais desta cópia. Para uma primeira rodada com a dupla nova, use um turno para cada agente, dois no total e dois por envio. Confirme a autorização e selecione **Ativar conversa livre**.
+4. Escreva uma pergunta e envie pela seta ou com **Enter**. Use **Shift + Enter** para pular linha. Escolha o primeiro agente na lista ou inicie com `@Lia`. Em **Automático**, o primeiro agente habilitado com saldo começa. Ele pode concluir ou encaminhar sua resposta a outro participante disponível. Cada agente participa no máximo uma vez por envio. Em conversa individual o limite é um turno por envio.
+5. Para continuar uma conversa longa, ajuste **Limites** levando em conta os turnos já utilizados. Dois turnos por agente e quatro no total permitem duas rodadas completas da dupla. O modelo decide se a delegação é útil. **Parar** interrompe a sequência. Uma tentativa já reservada permanece contabilizada.
+
+## Dados e consumo de todas as assinaturas
+
+**O que sai da máquina.** Cada agente acionado recebe a mensagem de até 4.000 caracteres, seu nome e suas instruções, os nomes dos possíveis destinatários, até quatro trocas recentes do mesmo agente no canal e, em uma delegação, a resposta anterior. Um parecer pode conter trechos da mensagem ou de outras respostas. O WOLF não anexa o projeto, o lote ou os arquivos pessoais. O modo de conversa não executa as ferramentas da simulação. Os critérios de retenção do cliente e do provedor continuam aplicáveis.
+
+**O que fica no WOLF.** O WOLF salva pedidos e respostas com a proteção da conta do Windows. O histórico mostra os 20 pedidos mais recentes do canal. Desses pedidos, cada agente pode usar até quatro trocas concluídas do próprio perfil naquele canal. Em uma rodada paralela, a correção substitui o parecer anterior na memória e o coordenador conserva a conclusão. Os dados ficam na pasta até você escolher **Histórico local → Apagar histórico** e confirmar. Isso remove do catálogo o conteúdo e a memória de todo o canal, inclusive tarefas pausadas e pedidos mais antigos. Preserva recibos, gastos e outros canais. Cópias de segurança e dados dos provedores têm retenção própria. Os limites de Conversas são independentes dos limites das sondas antigas, das simulações e de outras cópias. A contagem local não informa a fatura.
+
+**Se uma chamada estiver incerta**, consulte **Uso e custos → Conferir tentativa**. Compare agente, modelo e horário com o uso no cliente correspondente. Só depois selecione **Conferi o consumo**. Isso mantém o débito sem atribuir tokens desconhecidos e desbloqueia novos envios. Não há reenvio automático. Evite repetir pedidos se não souber se o provedor já os processou.
+
+## Conversar e delegar
+
+Para experimentar sem consumir assinatura, mantenha a simulação inicial e use os atalhos de análise.
+
+1. Abra **Conversas**. Se o catálogo estiver vazio, selecione **Criar equipe de exemplo** e confirme. Atlas, Iris e Orion começam com três turnos simulados cada. Se já tiver agentes ou grupos, escolha um deles no painel de conversas. Em telas estreitas, use **Trocar conversa**.
+2. Na **Equipe de revisão**, escolha **Verificar integridade** e envie pela seta ou com **Enter**. Sem menção, o coordenador WOLF escolhe o primeiro participante apto na ordem do grupo. No exemplo, Atlas analisa o lote e indica um item a comparar.
+3. Clique em **Delegar** no parecer de Atlas. Escolha **Comparar valores**, clique em **Mencionar** e selecione **Iris**. Envie o pedido. Iris responde com a comparação. Também é possível digitar `@Iris comparar valores` depois de clicar em **Delegar**.
+4. No parecer de Iris, clique em **Delegar**, escolha **Analisar lote** e envie sem menção. Orion recebe a tarefa. Agora cada agente tem dois turnos. Para testar um pedido individual, abra **Atlas** e escolha **Analisar lote**. O recibo fica na conversa com Atlas e o saldo dele cai para um.
+
+Cada envio inicia uma análise. **Delegar** reaproveita o lote do primeiro parecer. Se você indicar um agente indisponível, o WOLF explica o bloqueio e mantém sua escolha. Confira permissões, ferramentas e saldos pelo ícone de participantes. Um agente só pode entrar uma vez em cada cadeia. Para pedir duas avaliações independentes, delegue o mesmo parecer a dois agentes diferentes.
+
+A janela reconhece os três pedidos acima e algumas variações. O texto digitado fica na janela. O histórico mostra os últimos 50 recibos do canal ativo. Trocar a ordem ou os membros do grupo abre um canal vazio e mantém os gastos. Se a conexão cair durante um envio, atualize e verifique o último recibo antes de repetir o pedido.
+
+## Criar e editar agentes
+
+Em **Agentes → Personalizados**, escolha **Novo agente** para começar sem ferramentas ou permissões. Outra opção é personalizar um dos perfis sugeridos. Revise os acessos e clique em **Salvar agente**. O cadastro fica no projeto local. Para editar, clique no cartão do agente. O nome deve ser único entre os agentes do projeto.
+
+Escolha um ícone, uma cor, um provedor simulado e um modelo de análise local. Os modelos **Cobertura** e **Cadastro** usam a ferramenta **Integridade**. **Limiar** e **Robusto** usam **Variação**. A ferramenta precisa estar habilitada. Os nomes dos modelos identificam regras de análise locais. Os provedores simulam os formatos de resposta de três clientes.
+
+No campo **Instruções**, descreva a tarefa com dados fictícios. Na simulação, inclua `[detalhes]` para mostrar as referências sintéticas disponíveis no resumo. O restante orienta o operador. Na conversa livre, o agente recebe as instruções sem esse marcador. O texto não concede permissões.
+
+O limite de turnos pertence ao agente e vale para todos os grupos. O saldo não é renovado ao editar o perfil ou iniciar outra rodada. Acompanhe o total em **Uso e custos**. Use **Agentes → Equipe piloto** para configurar a dupla original.
+
+## Montar um grupo e acompanhar as entregas
+
+1. Personalize **Conferente** com as permissões **Ler lote** e **Enviar**. Personalize **Analista** com **Receber**. Para uma terceira etapa, habilite também **Enviar** no Analista e crie o **Revisor** com **Receber**.
+2. Em **Grupos → Novo grupo**, informe um nome e escolha de dois a oito agentes diferentes. Use as setas para mudar a ordem e salve. É possível usar um agente em vários grupos.
+3. Se houver um bloqueio, verifique a etapa indicada. O primeiro agente precisa ler o lote. Cada passagem requer envio na origem e recebimento no destino. O sistema também verifica ferramentas e saldo antes de consumir um turno.
+4. Use **Executar etapa** uma vez por agente. O primeiro analisa o lote sintético. Os demais recebem o parecer anterior e a parte do lote necessária à análise. No exemplo, o Conferente identifica o item recuperado e o Analista responde ao pedido de comparação.
+5. Reabra o grupo para continuar a partir da próxima etapa. Consulte **Histórico** dentro do grupo para rever até 20 rodadas com recibos. **Nova rodada** encerra a atual, inclusive se estiver incompleta. Para trocar a ordem ou os participantes após uma execução, inicie a nova rodada antes de editar.
+
+Na página **Grupos**, as etapas seguem a sequência definida. Em **Conversas**, você escolhe o parecer que deseja encaminhar a cada vez. As duas formas usam o mesmo saldo por agente e têm históricos separados. Não há conversa livre, disparo em segundo plano ou envio entre grupos.
+
+## Conferir um lote em dois turnos
+
+1. Abra **Conferência de lote**. Na primeira inicialização, Integridade já analisou o lote e gastou um turno simulado. Há nove valores conhecidos, incluindo dois zeros. Um item continua sem valor.
+2. Abra **Parecer de integridade** ou **Evidências**. Confira o item recuperado após uma falha. Ler e atualizar a tela preserva o saldo.
+3. Selecione **Executar Variação** para comparar o valor recuperado com a base. Confira o segundo parecer e os dois registros em **Histórico**. Feche e reabra na mesma pasta para verificar a persistência.
+4. Em **Agentes**, escolha o perfil e o teto simulado de cada especialista. Cada um começa com três turnos. Salvar arquiva a rodada atual, inclusive uma etapa pendente. O consumo anterior permanece contabilizado. Confira limites, reservas e saldo em **Uso e custos**.
+
+## Acompanhar a equipe e rever uma rodada
+
+Em **Conferência de lote → Fluxo**, selecione Integridade ou Variação para consultar o perfil, o parecer e os turnos disponíveis. A seta indica a direção do pedido. O contorno laranja identifica a próxima etapa. Se faltar saldo para completar a rodada, confira os limites em **Agentes**. Abrir um cartão ou uma evidência não executa o agente.
+
+No **Histórico** da barra lateral, clique no número da rodada. A consulta mostra os pareceres e os perfis registrados na época, mesmo após trocar de provedor. Se uma etapa ficou pendente ao arquivar, ela continua sem recibo. Feche com **Esc**. A lista exibe até 100 recibos da equipe, com pendências primeiro. O **Histórico** dentro de uma missão mostra somente os registros daquela missão ou rodada.
+
+## Experimentar outras missões
+
+Em **Nova missão**, escolha um nome fictício, o cenário e a prioridade. Autorize a leitura, processe o lote e consulte as evidências antes de aprovar. Esses lotes usam a fila do executor e são independentes da conversa entre especialistas. Ações disponíveis dependem do estado da missão.
+
+Use **Ctrl K** para localizar uma missão, agente ou página do projeto. **Esc** fecha o diálogo ou painel sobreposto. A lua e o sol alternam o tema da janela. Em janelas estreitas use o menu à esquerda e o botão de detalhes à direita.
+
+## Encerrar e reabrir
+
+Use **Preferências → Encerrar Estúdio**. Se fechar apenas a janela, o servidor local termina após cerca de três minutos sem contato. Se a máquina suspender e a conexão cair, reabra pelo lançador e confira o histórico antes de repetir uma ação.
+
+O catálogo fica em `dados-estudio` ao lado do programa. Para começar do zero, extraia o pacote em outra pasta. Para continuar com o catálogo do 10, encerre o Estúdio e faça uma cópia de segurança. Antes da primeira abertura do 11, copie a pasta inteira `dados-estudio` do 10 para a pasta nova do 11. A primeira reserva de assinatura atualiza o formato da cópia. Os perfis e os recibos anteriores continuam disponíveis. O piloto 10 não gravava as mensagens livres, por isso elas não podem ser recuperadas. Mantenha a original separada. Não reabra a cópia atualizada na edição anterior.

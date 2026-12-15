@@ -1,0 +1,25 @@
+# Claude Agent SDK para Python
+
+P1 · Trilhas 005, 006 e 008 · Revisão [fbab8c5abe4a](https://github.com/anthropics/claude-agent-sdk-python/commit/fbab8c5abe4a66b2059db7210ac15158f542d6b6) · Consulta em 11/12/2026.
+
+**Pergunta.** Uma missão precisa do ciclo completo de ferramentas e sessões do Claude Code ou só de uma resposta validada?
+
+**Decisão proposta — adiar a integração.** Para a leitura do [estudo 001](../estudo-001.md), a sequência já é conhecida. O SDK seria candidato a um adaptador de execução para trabalho exploratório com várias interações. Para uma classificação isolada, comparar primeiro a [API direta e o SDK de agentes](https://code.claude.com/docs/en/agent-sdk/overview) pelo custo por resultado aceito.
+
+## Execução e fronteiras
+
+- **Documentação.** O pacote inclui uma CLI com versão própria. O cliente bidirecional admite ferramentas MCP dentro do processo Python. Nesse arranjo, uma ferramenta compartilha o processo da aplicação. Restringir o que o processo pode acessar antes de registrar ferramentas. Ver [distribuição](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/README.md#L5-L16), [cliente e MCP](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/README.md#L97-L110) e [versionamento](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/README.md#L371-L377).
+- **Código.** O transporte abre um subprocesso, solicita eventos JSON, traduz limites de turnos e orçamento e envia o identificador de retomada. Combina variáveis herdadas com as opções fornecidas. Passar um mapa de ambiente vazio ao SDK deixa variáveis herdadas disponíveis. Criar o processo pai com ambiente mínimo, diretório de configuração exclusivo, sem sessões pessoais e sem credenciais de outros projetos. Fixar a dupla SDK/CLI. Ver [argumentos](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/src/claude_agent_sdk/_internal/transport/subprocess_cli.py#L732-L836) e [ambiente](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/src/claude_agent_sdk/_internal/transport/subprocess_cli.py#L1018-L1098).
+- **Documentação.** [Regras e modos de permissão](https://code.claude.com/docs/en/agent-sdk/permissions) podem resolver a chamada antes de `can_use_tool`. Restringir as ferramentas na origem, inclusive as nativas, e autorizar novamente no conector por projeto, operação e item. A sessão serve como contexto. Somente o registro durável do WOLF determina os itens pendentes.
+
+## Conclusão, erros e custo
+
+O [tipo de resultado](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/src/claude_agent_sdk/types.py#L1959-L1987) admite `is_error` verdadeiro mesmo com `subtype` igual a `success`. Também distingue cancelamento e limite de turnos. O [tratamento de erros](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/README.md#L259-L284) descreve um resultado terminal seguido de exceção. Consolidar ambos pela tentativa, uma única vez. Exigir fim válido e saída conforme o esquema antes de confirmar. Se o subprocesso morrer, conciliar chamadas já registradas antes de retomar.
+
+A [API da Anthropic](https://platform.claude.com/docs/en/api/rate-limits) pode responder 429 tanto por frequência quanto por teto de gasto. No segundo caso pode faltar `retry-after`. Se houver evidência de orçamento esgotado, suspender para revisão. Sem causa identificável, limitar a repetição e manter o prazo conservador. O campo de status por si só não oferece o cabeçalho. Registrar separadamente tentativas do modelo e leituras do conector. [Estimar consumo](https://code.claude.com/docs/en/agent-sdk/cost-tracking) uma vez por `message_id` ou pelo total terminal. Evitar somar os dois e reconciliar estimativas com a cobrança autorizada.
+
+## Licença, lacunas e revisão
+
+O [código Python](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/LICENSE) usa MIT. Preservar avisos ao redistribuir. A [ressalva do projeto](https://github.com/anthropics/claude-agent-sdk-python/blob/fbab8c5abe4a66b2059db7210ac15158f542d6b6/README.md#L375-L377), os [termos comerciais](https://www.anthropic.com/legal/commercial-terms) e as [condições de autenticação](https://code.claude.com/docs/en/legal-and-compliance) exigem avaliar separadamente binário e serviço. Considerar somente API empresarial própria ou provedor de nuvem compatível autorizado. Excluir sessões, credenciais e cotas de assinantes pessoais.
+
+**Teste pendente.** Simular evento de sucesso com erro, exceção repetida, 429 sem prazo, cancelamento após leitura e reinício em outro projeto. Exigir um desfecho por tentativa, zero releitura confirmada e nenhum acesso cruzado. Rever a escolha se uma missão aberta reduzir intervenções com qualidade equivalente e orçamento controlado. Sem instalação, chamada, medição de memória, latência ou custo real.
