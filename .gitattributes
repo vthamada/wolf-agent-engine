@@ -1,0 +1,6 @@
+# Preservar bytes dos pacotes e das fichas com hashes, inclusive com autocrlf ativo.
+* -text whitespace=trailing-space,cr-at-eol
+docs/estudo-001.md text eol=crlf
+docs/referencias.md text eol=crlf
+docs/programa-de-estudos.md text eol=crlf
+fixtures/estudo-001.json text eol=crlf
