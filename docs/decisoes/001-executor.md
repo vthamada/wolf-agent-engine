@@ -2,6 +2,8 @@
 
 **Estado — proposta** · 11/12/2026 · [Issue #1](https://github.com/vthamada/wolf-agent-engine/issues/1) · [Estudo e critérios originais](../estudo-001.md)
 
+**Estúdio 16 · 14/12/2026.** Repetimos [os seis cenários em Docker e os cortes no HTTP 429](../pesquisa/hermes16.md) com A e BR, o Kanban do Hermes 1.0.2 com reserva antecipada. Ambos respeitaram o teto de três tentativas e a espera mínima. Nenhum item confirmado foi relido. A mediana de execução interna no caso transitório foi de 1.221,76 ms em A e 32.752,53 ms em BR. Manter A como padrão. O Hermes com ferramenta de soma é uma alternativa para estudar delegação dirigida. A instalação 0.7.0 no Windows tem finalidade separada.
+
 **Estúdio 14 · 14/12/2026.** A [homologação](039-homologacao.md) mantém A como referência. O perfil de coleta é selecionável e o conector verifica a permissão no envio. Em três repetições por modo, a equipe e o executor simples acertaram 10 de 10 itens com 11 consultas. As medianas foram 1.092 ms na equipe com decisões simuladas e 884 ms na referência simples. Nenhum cenário original foi flexibilizado. Não se repetiram Docker ou Hermes.
 
 **Piloto 13 · 14/12/2026.** A [missão MCP do Estúdio](../pesquisa/missao-mcp-13.md) usa o executor A, com autorização verificada antes do envio. Na comparação local, tanto o executor simples quanto a equipe determinística acertaram os dez itens em 11 consultas. O [WOLF Evolution](038-evolution.md) atua sobre outra competência sintética e não altera o orçamento de tentativas, as permissões nem os seis critérios da Issue #1. Mantemos a escolha de A. Não houve nova rodada de contêineres ou Hermes.
