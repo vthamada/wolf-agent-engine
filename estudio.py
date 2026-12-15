@@ -208,6 +208,13 @@ def _iniciar(pasta):
 
 
 def main():
+    if sys.argv[1:2] == ["contas"]:
+        from wolf_local.contas import main as contas
+        sys.argv.pop(1)
+        sys.exit(contas())
+    if sys.argv[1:2] == ["custodia"]:
+        from wolf_local.custodia import main as custodia
+        sys.exit(custodia(sys.argv[2:]))
     if sys.argv[1:2] == ["--atualizacao"]:
         from wolf_local.atualizacao import main as atualizar
         sys.exit(atualizar(sys.argv[2:]))
@@ -220,7 +227,7 @@ def main():
         sys.argv.pop(1)
         sys.exit(servico())
     try:
-        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio-14")
+        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio-15")
     except Exception:
         print("Não foi possível abrir o Estúdio. Confira a pasta local, o Python e o Edge ou Chrome.")
         sys.exit(1)

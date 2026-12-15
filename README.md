@@ -1,6 +1,6 @@
 # WOLF Agent Engine
 
-**[Estúdio 14 · Candidata à homologação](docs/decisoes/039-homologacao.md)** · [Uso e atualização do Estúdio 13](docs/guia-estudio.md#atualizar-do-estúdio-13). Inclui skills com aprovação, recuperação de conhecimento, leitura MCP por perfil e operação opcional fora da interface. A instalação mantém os dados da versão anterior separados. O [roadmap](docs/roadmap.md) diferencia o que está na interface, nos controladores e em validação empresarial.
+**[Estúdio 15 · Candidata à homologação](docs/decisoes/040-estudio-15.md)** · [Uso e atualização das edições 13 e 14](docs/guia-estudio.md#novidades-da-versão-15). Inclui alertas locais, vínculos por agente, cópia protegida, controle de aprovações e assinatura interna do inventário. A interface local é individual. Os controles de projetos protegidos ficam no terminal. Consulte o [roadmap](docs/roadmap.md) para saber quais validações empresariais continuam abertas.
 
 **[Roadmap de implementação · versões 13 a 24](docs/roadmap.md)** — próximas entregas, dependências e critérios de aceite. O [WOLF Evolution](docs/roadmap.md#wolf-evolution) inclui sete mecanismos de evolução e seis níveis de autonomia supervisionada.
 

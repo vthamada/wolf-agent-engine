@@ -1,14 +1,14 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 14/12/2026 · Estúdio 14 em homologação · Versões 13 a 24**
+**Atualização de 14/12/2026 · Estúdio 15 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
-**51 de 67 itens verificados no escopo indicado.** O [guia do Estúdio 14](guia-estudio.md#novidades-da-versão-14) descreve o uso. A [decisão 039](decisoes/039-homologacao.md) identifica os testes, APIs e limites. Uma marca não transfere o resultado de um ensaio para produção. As 38 novas verificações incluem controladores Python fora da interface e provas sintéticas. A leitura da Nova Estrela foi externa e permanece em conferência pelo responsável.
+**56 de 67 itens verificados nos escopos indicados.** A [decisão 040](decisoes/040-estudio-15.md) descreve o Estúdio 15 e a [decisão 039](decisoes/039-homologacao.md) registra a base. Há entregas acessíveis apenas no terminal ou como controlador Python. As verificações não equivalem ao aceite de produção.
 
-**Próxima entrega** — concluir a conferência humana, integrar no Estúdio os controles empresariais já testados por API e validar a operação em uma segunda estação autorizada. As [16 pendências](decisoes/039-homologacao.md#pendências-para-liberação) incluem implementação, avaliação humana e infraestrutura.
+**11 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2, 18.4 e 20.3 incluem integração de contas, custos e controles entre ambientes. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
 
 ## Onde estamos
 
@@ -47,14 +47,14 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 
 | Etapa | Implementação verificável | Para concluir |
 | --- | --- | --- |
-| Preparação e 22 | [Código versionado, instalação, cópia e restauração](pesquisa/atualizacao.md) | Assinatura de distribuição, carga, suporte, continuidade e aceite |
+| Preparação e 22 | [Migração, assinatura interna e interrupção do piloto](decisoes/040-estudio-15.md) | Identidade institucional, equipamentos, suporte e aceite |
 | 13 | [Perfis e MCP](decisoes/039-homologacao.md), [fontes e exportação](pesquisa/ferramentas.md), WebAssembly por hash | Ampliar o uso dos conectores pelos perfis da interface após homologação |
 | 14 e E14 | [Conhecimento com revisão e recuperação por conceitos](pesquisa/conhecimento.md) | Integração com conversas autorizadas e política de retenção dos backups |
 | 15 e E15 | [Biblioteca versionada](pesquisa/biblioteca.md) | Ampliar o catálogo a outros domínios |
-| 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [serviço optativo](pesquisa/servico.md) e [consumo](pesquisa/consumo.md) | Reinício de máquina, recibos externos, saldos, verificação de titularidade e integração às assinaturas reais |
-| 19 e E19 | Seis painéis, [recibos por etapa](decisoes/039-homologacao.md#eventos-no-histórico), reconexão sem reenvio, testes no Edge | Acessibilidade completa e operação assistida |
-| 20 e E20 | [Controlador empresarial](../wolf_local/empresa.py) com sessões autenticadas e segregação de funções | Ligar o controle a todas as rotas, cofre e recuperação entre máquinas |
-| 21 e E21 | [Relatório de leitura](../wolf_local/conferencia_estoque.py) produzido com dados autorizados, fora do Git | Referência manual, autorização específica para aprendizado e aprovação de cada operação |
+| 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [recuperação de recibos](pesquisa/continuidade15.md) e [vínculos por agente](pesquisa/contas15.md) | Reinício físico, contas e franquias reais, Hermes e APIs opcionais |
+| 19 e E19 | [Navegação, teclado e contraste](pesquisa/acessibilidade15.md) e [eventos](decisoes/039-homologacao.md#eventos-no-histórico) | Observação humana, leitores de tela e operação assistida |
+| 20 e E20 | [Projetos protegidos](../wolf_local/empresa.py) e [cofre, cópia e restauração](pesquisa/custodia15.md) | Aplicar a todos os pontos de entrada e validar em outra estação |
+| 21 e E21 | [Olist como referência, ensaio de triagem e simulações de escrita](decisoes/040-estudio-15.md) | Aceite e casos com divergência confirmada. Escritas reais continuam desativadas |
 | E22, 23 e 24 | [Promoção e reversão de regra em duas organizações](decisoes/039-homologacao.md#recuperação-e-promoção), [incidente, branch descartável e parecer independente](pesquisa/pesquisa-supervisionada.md) | Implantação do aplicativo em outras estações, autenticação de revisores e integração aos fluxos de entrega |
 
 ## Preparação
@@ -126,7 +126,7 @@ Manter as [fronteiras do núcleo](decisoes/002-fronteiras.md). O modelo propõe 
 - [x] **17.1** Separar o executor de missões da interface. Implementar fila persistente, prioridade, concorrência limitada, pausa, cancelamento e inicialização automática opcional.
 - [x] **17.2** Adicionar horários, fuso, recorrência e gatilhos por eventos. Registrar a autorização, a validade, o responsável e os limites de cada automação. Definir como tratar horários perdidos e eventos repetidos.
 - [ ] **17.3** Monitorar a saúde dos executores e recuperar tarefas abandonadas após reinício da máquina. Aplicar espera progressiva, suspensão temporária de fontes com falhas repetidas e conciliação de efeitos incertos.
-- [ ] **17.4** Notificar falhas, conclusão e necessidade de aprovação. Investigar recuperação de recibos fora da máquina quando a fonte permitir. Avaliar múltiplos hosts somente após testar disputa pelo mesmo trabalho.
+- [x] **17.4** Notificar falhas, conclusão e necessidade de aprovação. Investigar recuperação de recibos fora da máquina quando a fonte permitir. Avaliar múltiplos hosts somente após testar disputa pelo mesmo trabalho.
 
 **Aceite** — em ambiente descartável, fechar a interface, reiniciar a máquina de teste e reenviar o mesmo evento. Confirmar uma entrega por ocorrência, nenhum reenvio de efeito incerto, respeito à revogação e registro dos alertas. Uma automação não pode usar uma assinatura em segundo plano sem modalidade e autorização compatíveis.
 
@@ -158,7 +158,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 | Monitoramento, consumo e custos | Linha do tempo, chamadas de ferramentas, duração, falhas, limites e consumo atualizado por provedor. Distinguir dados medidos de estimativas. |
 | Configurações | Organização, usuários, sessões, privacidade, acessibilidade, temas e preferências de notificação. |
 
-- [ ] **19.1** Unificar navegação, estados e componentes. Garantir teclado, contraste, telas estreitas e recuperação após perda de conexão.
+- [x] **19.1** Unificar navegação, estados e componentes. Garantir teclado, contraste, telas estreitas e recuperação após perda de conexão.
 - [x] **19.2** Exibir eventos verificáveis sem revelar segredos, conteúdo privado ou raciocínio interno dos modelos. Distinguir texto parcial de resposta confirmada.
 - [ ] **19.3** Testar os percursos com operadores e registrar dificuldades, erros e tempo até a decisão.
 
@@ -169,7 +169,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 ### Multiempresa, usuários e governança
 
 - [x] **20.1** Implementar autenticação, sessões revogáveis, organizações, projetos, equipes, papéis e separação entre solicitante, executor, aprovador e auditor.
-- [ ] **20.2** Isolar dados, memória, busca, arquivos, cache, filas, registros e credenciais. Adotar cofre de segredos com rotação e revogação. Definir a migração da proteção vinculada ao perfil Windows.
+- [x] **20.2** Isolar dados, memória, busca, arquivos, cache, filas, registros e credenciais. Adotar cofre de segredos com rotação e revogação. Definir a migração da proteção vinculada ao perfil Windows.
 - [ ] **20.3** Aplicar regras de menor privilégio e aprovação por risco no núcleo e nos conectores. Auditar decisões e intervenções sem registrar mensagens brutas ou credenciais.
 - [ ] **20.4** Definir retenção, exportação, exclusão, cópias protegidas e restauração conjunta do projeto, histórico e livro de consumo. Ensaiar recuperação em outra máquina autorizada.
 
@@ -183,7 +183,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 - [x] **21.2** Definir com o responsável empresarial as fontes autorizadas, campos mínimos, conta de leitura, período, limites de dados e critérios de qualidade. Validar o uso dos provedores antes de enviar qualquer dado empresarial.
 - [x] **21.3** Propor como primeira missão a comparação do estoque por SKU e variante entre cadastro mestre e um canal autorizado. Relatar cobertura, instante de cada fonte, divergências, ausências e falhas. Apresentar recomendações com evidências para decisão humana.
 - [ ] **21.4** Comparar com conferência manual. Medir acertos, omissões, falsos positivos, tempo humano e custo por missão. Registrar a decisão de liberar, corrigir ou interromper o piloto.
-- [ ] **21.5** Tratar correções de estoque, preços, publicação de anúncios e outras escritas como homologações independentes, com simulação, aprovação específica, confirmação do efeito e plano de reversão.
+- [x] **21.5** Tratar correções de estoque, preços, publicação de anúncios e outras escritas como homologações independentes, com simulação, aprovação específica, confirmação do efeito e plano de reversão.
 
 **Aceite** — o responsável aceita formalmente o relatório de leitura frente aos critérios acordados. A prova não altera nenhum canal. Reexecutar o mesmo cenário em outra organização não exige modificar o núcleo.
 
@@ -191,7 +191,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 
 ### Distribuição e operação em produção
 
-- [ ] **22.1** Automatizar testes e empacotamento reproduzível. Gerar versões identificadas, inventário de dependências, licenças, assinaturas de distribuição, somas de integridade e notas de versão.
+- [x] **22.1** Automatizar testes e empacotamento reproduzível. Gerar versões identificadas, inventário de dependências, licenças, assinaturas de distribuição, somas de integridade e notas de versão.
 - [x] **22.2** Entregar instalação, atualização e migração com cópia prévia, verificação de compatibilidade e reversão. Impedir que versões incompatíveis operem sobre a mesma base.
 - [ ] **22.3** Definir responsáveis, alertas, disponibilidade esperada, perda máxima de dados e prazo de recuperação. Validar carga, falhas de rede, espaço em disco, restauração e resposta a incidentes.
 - [ ] **22.4** Liberar gradualmente por organização, com suporte, treinamento e procedimento para interromper o serviço. Registrar aceite operacional e pendências conhecidas.

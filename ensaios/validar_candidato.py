@@ -1,4 +1,4 @@
-"""Monta o Estúdio 14 e prova a migração e restauração com o ZIP 13 fixado na decisão 038."""
+"""Monta o Estúdio 15 e testa a ida e volta com os ZIPs originais 13 ou 14."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -16,8 +16,9 @@ _ORIGEM = "528442a9e69894b70c644c171d9553fcdf311ff8121c233889271fcb632f837f"
 
 
 def validar(antigo):
-    if sha256(antigo.read_bytes()).hexdigest() != _ORIGEM:
-        raise ValueError("Use a distribuição 13 da decisão 038.")
+    edicao = {_ORIGEM:13,"58e22b115e24937dbc4a6309cdf74c6b934bd92f460f8594079372369d1520d4":14}.get(sha256(antigo.read_bytes()).hexdigest())
+    if not edicao:
+        raise ValueError("Use a distribuição 13 ou 14 original.")
     with TemporaryDirectory() as d:
         raiz = Path(d)
         origem = raiz / "original"
@@ -27,7 +28,12 @@ def validar(antigo):
 
         def prova(pasta, acao, nova=False):
             app = pasta / "WOLF-Estudio.pyz"
-            dados = pasta / ("dados-estudio-14" if nova else "dados-estudio")
+            dados = pasta / ("dados-estudio-15" if nova else "dados-estudio-14" if edicao==14 else "dados-estudio")
+            if edicao==14 and acao=="criar":
+                inicializar = ("import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); "
+                               "from wolf_local.atualizacao import sessao\nwith sessao(Path(sys.argv[2])): pass")
+                subprocess.run([sys.executable, "-I", "-B", "-S", "-c", inicializar, app, dados],
+                               cwd=raiz, check=True, timeout=60)
             subprocess.run([sys.executable, "-I", "-B", "-S", "-c", _PROVA, app, dados, acao],
                            cwd=raiz, check=True, timeout=60)
 
@@ -43,7 +49,7 @@ def validar(antigo):
         restaurar(backup, recibo, retorno)
         prova(retorno, "restaurar")
         prova(origem, "restaurar")
-        print("OK 13 -> 14 -> 13, uma tentativa, nota, conversa e fila", digest)
+        print(f"OK {edicao} -> 15 -> {edicao}, uma tentativa, nota, conversa e fila", digest)
 
 
 if __name__ == "__main__":
