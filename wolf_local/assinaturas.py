@@ -120,11 +120,15 @@ def exigir_franquia():
         raise ValueError(_ERRO) from None
 
 
-def modelos_chatgpt() -> list[str]:
+def modelos_chatgpt(*, identificar=False):
     """Confere a franquia e lista os modelos de texto visíveis no provedor oficial."""
     try:
         with _canal() as enviar:
-            _franquia(enviar)
+            if identificar:
+                conta = enviar(2, "account/read", {"refreshToken": False})["account"]
+                _validar(conta, enviar(3, "account/rateLimits/read", {}))
+            else:
+                _franquia(enviar)
             vistos, modelos = set(), []
             parametros = dict(modelProvider="openai", includeHidden=False, limit=100)
             for numero in range(4, 14):
@@ -141,7 +145,7 @@ def modelos_chatgpt() -> list[str]:
                 cursor = pagina.get("nextCursor")
                 if cursor is None:
                     _exigir(modelos)
-                    return modelos
+                    return (conta.get("email"), modelos) if identificar else modelos
                 _exigir(type(cursor) is str and 0 < len(cursor) <= 4096 and cursor not in vistos)
                 vistos.add(cursor)
                 parametros["cursor"] = cursor

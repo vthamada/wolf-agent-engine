@@ -43,6 +43,7 @@ def _conta(cmd, pasta, env):
             or conta.get("error") is not None):
         raise ValueError(_ACESSO)
 
+    return conta.get("email")
 
 def modelos() -> list[str]:
     """Aliases do CLI. A modalidade de login não atesta cotas ou créditos extras."""

@@ -79,6 +79,7 @@ def _uso(db, agora, periodo, filtro, excluir=""):
     sql = "".join(" AND " + k + "=?" for k in filtros)
     r = db.execute("""SELECT count(*) turnos,
         count(*) FILTER(WHERE estado='reservada') reservas,
+        count(*) FILTER(WHERE estado='enviada') enviadas,
         count(*) FILTER(WHERE estado='incerta') incertas,
         sum(tokens) tokens_medidos, count(*) FILTER(WHERE tokens IS NULL AND estado<>'reservada') sem_medicao,
         coalesce(sum(coalesce(tokens,teto)),0) tokens_comprometidos,
@@ -137,7 +138,10 @@ class Consumo:
             db.execute("BEGIN IMMEDIATE")
             if marca.exists():
                 nomes = {r[0] for r in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
-                _exigir(nomes == {"controle", "limites", "politicas", "recibos"})
+                esquema = db.execute("PRAGMA user_version").fetchone()[0]
+                _exigir(esquema in (0, 2))
+                _exigir(nomes == {"controle", "limites", "politicas", "recibos"} |
+                        ({"vinculos"} if esquema == 2 else set()))
             db.execute("CREATE TABLE IF NOT EXISTS controle(org TEXT PRIMARY KEY, agora INTEGER) STRICT")
             db.execute("""CREATE TABLE IF NOT EXISTS limites(filtro TEXT, periodo TEXT, turnos INTEGER,
                        tokens INTEGER, micros INTEGER, PRIMARY KEY(filtro,periodo)) STRICT""")
@@ -170,6 +174,33 @@ class Consumo:
         with self._db() as (db, _):
             db.execute("INSERT OR REPLACE INTO limites VALUES(?,?,?,?,?)", valores)
 
+    def consolidar(self, **filtro):
+        """Uma transação para consultar os três períodos e todos os tetos aplicáveis."""
+        filtro = _filtro(filtro)
+        with self._db() as (db, agora):
+            periodos = {}
+            for periodo in ("dia", "semana", "mes"):
+                uso = _uso(db, agora, periodo, filtro)
+                orcado = uso.pop("micros_orcados")
+                uso["micros_comprometidos"] = None if uso["sem_preco"] else orcado
+                tetos = {}
+                for limite in db.execute("SELECT * FROM limites WHERE periodo=?", (periodo,)):
+                    alvo = json.loads(limite["filtro"])
+                    if not alvo.items() <= filtro.items():
+                        continue
+                    total = _uso(db, agora, periodo, alvo)
+                    for campo, medida in (("turnos","turnos"), ("tokens","tokens_comprometidos"),
+                                          ("micros","micros_orcados")):
+                        if limite[campo] is not None:
+                            livre = max(0, limite[campo] - total[medida])
+                            tetos[campo] = min(livre, tetos.get(campo, livre))
+                periodos[periodo] = dict(uso, inicio_utc=_inicio(agora, periodo), saldos=tetos)
+            efetivos = {}
+            for campo in ("turnos", "tokens", "micros"):
+                efetivos[campo] = min((p["saldos"][campo] for p in periodos.values()
+                                       if campo in p["saldos"]), default=None)
+            return dict(instante=agora, periodos=periodos, disponiveis=efetivos, franquia_externa=None)
+
     def resumo(self, periodo, **filtro):
         with self._db() as (db, agora):
             uso = _uso(db, agora, periodo, filtro)
@@ -192,6 +223,8 @@ class Consumo:
         _numero(ttl, 0, 86400)
         with self._db() as (db, agora):
             _numero(validade, agora + 1, 10**11)
+            if db.execute("PRAGMA user_version").fetchone()[0] == 2:
+                _exigir(not db.execute("SELECT 1 FROM vinculos WHERE escopo=?", (chave,)).fetchone())
             db.execute("""INSERT INTO politicas VALUES(?,1,?,?,?) ON CONFLICT(escopo) DO UPDATE SET
                        revisao=revisao+1,rotas=excluded.rotas,validade=excluded.validade,ttl=excluded.ttl""",
                        (chave, rotas, validade, ttl))
@@ -208,7 +241,14 @@ class Consumo:
         p = db.execute("SELECT * FROM politicas WHERE escopo=? AND validade>?",
                        (self._escopo(escopo), agora)).fetchone()
         _exigir(p)
+        if db.execute("PRAGMA user_version").fetchone()[0] == 2:
+            vinculo = db.execute("SELECT * FROM vinculos WHERE escopo=?", (p["escopo"],)).fetchone()
+            if vinculo:
+                self._verificar_vinculo(vinculo, p)
         return p
+
+    def _verificar_vinculo(self, vinculo, politica):
+        raise ValueError("Use o controlador autenticado para uma conta vinculada.")
 
     def _id(self, escopo, missao, chave):
         return _hash(self._escopo(escopo), _nome(missao), _nome(chave))
