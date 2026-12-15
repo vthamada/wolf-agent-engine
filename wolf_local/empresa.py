@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import acesso, biblioteca, evolution
+from . import acesso, biblioteca, evolution, governanca
 from .equipes import Equipes
 from .fila import Fila
 
@@ -40,6 +40,8 @@ class Empresa:
         self.fila = Fila(raiz, organizacao, projeto, existente=not criar)
 
     def executar(self, area, pedido):
+        if area == "piloto":
+            return governanca.executar(self.fila, pedido)
         _exigir(type(area) is str and area in _REGRAS and type(pedido) is dict)
         acao = pedido.get("acao")
         permitidas = _REGRAS[area]
@@ -95,7 +97,7 @@ def main():
     sub.add_parser("suspender").add_argument("nome")
     sub.add_parser("auditoria")
     aplicar = sub.add_parser("executar")
-    aplicar.add_argument("area", choices=list(_REGRAS))
+    aplicar.add_argument("area", choices=[*_REGRAS, "piloto"])
     aplicar.add_argument("pedido", type=Path)
     a = parser.parse_args()
     if not sys.stdin.isatty():
@@ -115,7 +117,11 @@ def main():
             print(json.dumps(f.auditoria(), ensure_ascii=False, indent=2))
         else:
             _exigir(a.pedido.is_file() and not a.pedido.is_symlink() and a.pedido.stat().st_size <= 65536)
-            r = empresa.executar(a.area, json.loads(a.pedido.read_bytes()))
+            from .assinaturas import _unicos
+            r = empresa.executar(a.area, json.loads(a.pedido.read_bytes(), object_pairs_hook=_unicos))
+            if a.area == "piloto":
+                print(json.dumps(r, ensure_ascii=False))
+                return
             print(json.dumps({k: r[k] for k in ("estado", "versao", "repetido", "nivel", "ativa", "acoes",
                                                   "resultado", "turnos", "ausentes") if k in r}, ensure_ascii=False))
     except (ValueError, PermissionError, KeyError, TypeError, OSError):

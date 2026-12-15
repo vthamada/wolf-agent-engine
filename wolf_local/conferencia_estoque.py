@@ -8,7 +8,7 @@ from pathlib import Path
 
 _CAMPOS = {"sku", "variante", "ml", "quando_ml", "olist", "quando_olist", "motivo"}
 _MOTIVOS = {"sem_identificacao": "Sem variante identificável", "ambiguo": "Vínculo ambíguo",
-            "nao_localizado": "SKU ausente na origem", "indisponivel": "Saldo indisponível",
+            "nao_localizado": "Não localizado por SKU", "indisponivel": "Saldo indisponível",
             "falha": "Consulta falhou", "comparavel": "Comparável", "duplicado": "SKU repetido",
             "igual": "Igual", "divergente": "Divergente"}
 
@@ -95,14 +95,16 @@ tr[data-e=divergente]{background:#ffe4cf}tr[data-e=igual]{background:#edf8f2}
 button,select,input{border:1px solid #a7b2ae;background:white;padding:9px;border-radius:8px;font:inherit}
 button{background:#154f48;color:white;cursor:pointer}label{margin-right:12px}output{font-weight:600}
 </style><body><b>WOLF / Nova Estrela · Homologação de leitura</b><h1>Conferência de estoque</h1>
-<p>Amostra de anúncios ativos. Comparação por SKU individual exato com variante identificada no canal.
-A diferença é o saldo do Mercado Livre menos o disponível na Olist. Horários de leitura em Brasília.
+<p>A Olist é a referência para o saldo disponível. A comparação exige SKU individual exato e variante identificada no Mercado Livre.
+A diferença é o saldo do Mercado Livre menos o disponível na Olist. Horários de consulta em Brasília.
 As fontes foram consultadas em momentos distintos. Um traço indica informação ausente.</p><section>@cards</section>
-<p>Confira primeiro as divergências, reservas e horários. Valide o vínculo dos inconclusivos antes de qualquer ajuste.
+<p>Confira primeiro as divergências, reservas e horários. Quando faltar a variante, confira a grade no canal.
+Se o SKU não for localizado, valide o vínculo com o cadastro da Olist. Não presuma saldo zero.
 Nenhuma decisão nesta página altera os canais. A conferência é local. Salve a decisão antes de fechar.</p>
 <section><button id="iniciar">Iniciar conferência</button><label>Mostrar
 <select id="filtro"><option value="">Todos</option><option value="divergente">Divergentes</option>
 <option value="igual">Iguais</option><option value="outros">Inconclusivos</option>
+<option value="sem_identificacao">Sem variante</option><option value="nao_localizado">Não localizados</option>
 <option value="pendente">Pendentes</option></select></label><output id="contagem"></output></section>
 <div><table><thead><tr>@colunas</tr></thead><tbody>@linhas</tbody></table></div>
 <section><label>Decisão <select id="decisao"><option value="pendente">Pendente</option>
