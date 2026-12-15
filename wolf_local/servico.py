@@ -15,6 +15,27 @@ from . import evolution, operacao
 from .operacao import Operacao, _SERVICO, _codigo, _exigir, _numero
 
 _PRAZO = 20
+_AVISOS = {"incerta": "conciliar", "aprovacao": "aprovar", "concluida": "conclusao",
+           "bloqueada": "falha", "espera": "falha", "pausada": "pausa",
+           "cancelada": "cancelamento", "rejeitada": "rejeicao"}
+
+
+def _referencia(db, seq):
+    # O evento inclui a origem aleatória da autorização. Um número de sequência
+    # sozinho pode apontar para outra missão em outra instalação.
+    r = db.execute("""SELECT m.evento,r.etapa,r.agente,r.modelo FROM recibos r
+                    JOIN missoes m ON m.id=r.missao JOIN automacoes a ON a.chave=m.agenda
+                    WHERE r.seq=? AND r.provedor='local' AND r.modalidade='local'""", (seq,)).fetchone()
+    _exigir(r is not None)
+    return sha256(json.dumps([seq, *r], separators=(",", ":")).encode()).hexdigest()
+
+
+def _vigente(db, agora, m, r, versao):
+    return (m["estado"] == "incerta" and m["versao"] == versao and m["validade"] > agora
+            and r["estado"] == "incerta" and r["missao"] == m["id"]
+            and any(a["chave"] == m["agenda"] for a in _ativo(db, agora, False))
+            and not db.execute("SELECT 1 FROM eventos WHERE missao=? AND estado='cancelando'",
+                               (m["id"],)).fetchone())
 
 
 def _ativo(db, agora, automatica):
@@ -48,9 +69,11 @@ def _monitorar(raiz, ocorrencia):
 class Servico:
     """O controlador recebe o diretório do catálogo, nunca uma pasta enviada por um modelo."""
 
-    def __init__(self, pasta, *, relogio=time.time):
+    def __init__(self, pasta, *, relogio=time.time, fonte_local=None):
         self.pasta = Path(pasta).absolute()
         self.relogio = relogio
+        # Adaptador de laboratório definido pelo controlador, nunca por um pedido.
+        self.fonte_local = fonte_local
 
     def _fila(self):
         return Operacao(self.pasta, relogio=self.relogio)
@@ -145,9 +168,50 @@ class Servico:
                 JOIN automacoes a ON a.chave=m.agenda WHERE e.seq>? AND (e.estado IN
                 ('incerta','aprovacao','concluida','bloqueada','espera','pausada','cancelada','rejeitada')
                 OR e.motivo LIKE 'Falha%' OR e.motivo LIKE 'Sem provedor%'
-                OR e.motivo LIKE 'Limite de turnos%') ORDER BY e.seq LIMIT 100""", (depois,))]
+                OR e.motivo LIKE 'Limite de turnos%' OR e.motivo LIKE 'Recibo recuperado%'
+                OR e.motivo LIKE 'Especialista ocupado%') ORDER BY e.seq LIMIT 100""", (depois,))]
             return dict(saude=saude, ultimo=t["ultimo"], agendas=len(_ativo(db, agora, False)), alertas=alertas,
                         avaliacoes=db.execute("SELECT count(*) FROM avaliacoes").fetchone()[0])
+
+    def avisos(self, *, depois=0, ciclos=1):
+        """Notifica por saída local. O consumidor salva o cursor após tratar o evento."""
+        _exigir(_numero(ciclos, 1, 86400) and _numero(depois, 0))
+        anterior = None
+        for n in range(ciclos):
+            if n:
+                time.sleep(1)
+            painel = self.painel(depois=depois)
+            if painel["saude"] != anterior:
+                anterior = painel["saude"]
+                yield dict(tipo="saude", estado=anterior, ultimo=painel["ultimo"])
+            for r in painel["alertas"]:
+                depois = r["seq"]
+                tipo = _AVISOS.get(r["estado"], "recuperacao" if r["motivo"] == "Recibo recuperado." else "falha")
+                yield dict(tipo=tipo, seq=depois, missao=r["missao"], instante=r["instante"])
+
+    def recuperar(self, missao, versao):
+        """Consulta um recibo em fonte local independente, sem repetir a operação."""
+        _exigir(self.fonte_local is not None and _numero(missao) and _numero(versao) and self._configurado())
+        op = self._fila()
+        with op._abrir() as (db, agora):
+            m = db.execute("SELECT * FROM missoes WHERE id=?", (missao,)).fetchone()
+            r = db.execute("SELECT * FROM recibos WHERE missao=? AND estado='incerta'", (missao,)).fetchone()
+            _exigir(m and r and _vigente(db, agora, m, r, versao))
+            ref = _referencia(db, r["seq"])
+        # Nenhuma transação aberta durante a consulta. Se a fonte não confirmar,
+        # o pedido permanece incerto e continua contando no limite.
+        resposta = self.fonte_local.consultar(ref)
+        if resposta is None:
+            return False
+        _exigir(type(resposta) is dict and resposta.keys() == {"referencia", "valor"}
+                and resposta["referencia"] == ref and _numero(resposta["valor"], 0, 10**6))
+
+        def validar(db, agora, atual, recibo):
+            return (atual["id"] == missao and _vigente(db, agora, atual, recibo, versao)
+                    and _referencia(db, recibo["seq"]) == ref)
+
+        op._confirmar(r["seq"], resposta["valor"], validar_recibo=validar)
+        return True
 
     def parar(self):
         _exigir(self._configurado())
@@ -170,6 +234,8 @@ class Servico:
             for m in opcoes:
                 seq, motivo = op._reservar(db, agora, m)
                 if seq is not None:
+                    if self.fonte_local is not None:
+                        referencia = _referencia(db, seq)
                     break
                 if m["alerta"] != motivo:
                     op._alterar(db, agora, m["id"], "pronta", motivo)
@@ -183,7 +249,19 @@ class Servico:
 
         chamada = op._iniciar(seq, validar=vigente)
         if chamada:
-            op._confirmar(seq, operacao._simular(*chamada))
+            if self.fonte_local is None:
+                valor = operacao._simular(*chamada)
+            else:
+                try:
+                    valor = self.fonte_local.executar(referencia, *chamada)
+                    _exigir(valor is None or _numero(valor, 0, 10**6))
+                except (OSError, ValueError):
+                    # Uma interrupção de transporte não é uma falha confirmada.
+                    with op._abrir() as (db, agora):
+                        db.execute("UPDATE recibos SET prazo=? WHERE seq=? AND estado='enviada'", (agora, seq))
+                        op._recuperar(db, agora)
+                    return "incerta"
+            op._confirmar(seq, valor)
         return "trabalhando"
 
     def executar(self, *, ciclos=None, automaticas=False):
@@ -255,6 +333,9 @@ def main():
     sub.add_parser("revogar").add_argument("nome")
     sub.add_parser("parar")
     sub.add_parser("painel").add_argument("--depois", type=int, default=0)
+    avisos = sub.add_parser("avisos", help="Emitir mudanças de saúde e alertas locais em JSON por linha")
+    avisos.add_argument("--depois", type=int, default=0)
+    avisos.add_argument("--ciclos", type=int, default=1)
     sub.add_parser("perfis-locais").add_argument("--confirmar", required=True, action="store_true")
     rodar = sub.add_parser("executar")
     rodar.add_argument("--ciclos", type=int)
@@ -268,6 +349,10 @@ def main():
     acao = args.pop("acao")
     svc = Servico(args.pop("pasta"))
     try:
+        if acao == "avisos":
+            for aviso in svc.avisos(**args):
+                print(json.dumps(aviso, ensure_ascii=True), flush=True)
+            return
         if acao == "perfis-locais":
             fila = svc._fila()
             with fila._abrir() as (db, _):

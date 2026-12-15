@@ -366,20 +366,26 @@ class Operacao:
             db.execute("UPDATE recibos SET estado='enviada',prazo=? WHERE seq=?", (agora+_PRAZO, seq))
             return etapa, agente, {k: plano[k]["valor"] for k in plano[etapa]["deps"]}
 
-    def _confirmar(self, seq, valor):
+    def _confirmar(self, seq, valor, *, validar_recibo=None):
         with self._abrir() as (db, agora):
-            r = db.execute("SELECT * FROM recibos WHERE seq=? AND estado='enviada'", (seq,)).fetchone()
+            recuperada = validar_recibo is not None
+            r = db.execute("SELECT * FROM recibos WHERE seq=? AND estado=?",
+                           (seq, "incerta" if recuperada else "enviada")).fetchone()
             if r is None:
+                _exigir(not recuperada, "Tentativa já tratada. Atualize a missão.")
                 return self._estado(db, agora)
             m = db.execute("SELECT * FROM missoes WHERE id=?", (r["missao"],)).fetchone()
+            if recuperada:
+                _exigir(valor is not None and validar_recibo(db, agora, m, r))
             plano = json.loads(m["plano"])
             etapa, agente, provedor = r["etapa"], r["agente"], r["provedor"]
             passo = plano[etapa]
             # Contadores determinísticos de teste, sem preço ou tokens reais.
+            entrada = None if recuperada else 10 + len(passo["deps"])
+            saida = None if recuperada else (0 if valor is None else 2)
             db.execute("""UPDATE recibos SET estado=?,entrada=?,saida=?,valor=? WHERE seq=?""",
-                       ("confirmada" if valor is not None else "falha", 10 + len(passo["deps"]),
-                        0 if valor is None else 2, valor, seq))
-            estado, alerta, proxima = "pronta", "", 0
+                       ("confirmada" if valor is not None else "falha", entrada, saida, valor, seq))
+            estado, alerta, proxima = "pronta", "Recibo recuperado." if recuperada else "", 0
             if valor is None:
                 passo["falhas"] += 1
                 db.execute("""UPDATE rotas SET falhas=falhas+1,
@@ -470,6 +476,7 @@ class Operacao:
         uso = dict(db.execute("""SELECT teto,
                    (SELECT count(*) FROM recibos WHERE estado IN ('reservada','enviada','incerta')) reservado,
                    (SELECT count(*) FROM recibos WHERE estado IN ('confirmada','falha','conciliada')) consumido,
-                   (SELECT count(*) FROM recibos WHERE estado IN ('incerta','conciliada')) sem_medicao
+                   (SELECT count(*) FROM recibos WHERE estado IN ('incerta','conciliada')
+                       OR (estado='confirmada' AND entrada IS NULL)) sem_medicao
                    FROM controle""").fetchone())
         return dict(missoes=missoes, uso=uso, agora=agora)
