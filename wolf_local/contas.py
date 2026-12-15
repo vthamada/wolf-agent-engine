@@ -154,7 +154,7 @@ _TABELA = """CREATE TABLE vinculos(
     solicitante TEXT NOT NULL, revisor TEXT, evidencia TEXT, estado TEXT NOT NULL) STRICT"""
 
 _PERMISSOES = {"propor": "operar", "atestar": "decidir", "revogar": "decidir", "estado": "ler",
-               "limitar": "configurar", "consumo": "auditar"}
+               "limitar": "configurar", "consumo": "auditar", "conciliar": "auditar"}
 
 
 class _Livro(Consumo):
@@ -169,12 +169,16 @@ class _Livro(Consumo):
         _exigir(db.execute("SELECT 1 FROM vinculos WHERE escopo=?", (self._escopo(escopo),)).fetchone())
         return super()._politica(db, agora, escopo)
 
-    def _verificar_vinculo(self, v, p):
+    def _titular(self, v, p):
         _exigir(v["estado"] == "ativa" and v["versao"] == p["revisao"] and
                 self.usuario == v["titular"] and callable(self.verificar))
         _exigir(self.ativo(v["titular"], "operador") == v["solicitante"] and
                 self.ativo(v["revisor"], "supervisor") == json.loads(v["evidencia"])["revisor"])
         rota, = json.loads(p["rotas"])
+        return rota
+
+    def _verificar_vinculo(self, v, p):
+        rota = self._titular(v, p)
         # A sonda é do controlador, nunca um campo aceito no JSON do agente.
         _validar_prova(rota, v["identidade"], self.verificar(dict(rota)))
 
@@ -198,6 +202,11 @@ def _validar_prova(rota, identidade, prova):
             and _digest(prova["identidade"]) == identidade)
 
 
+def _identidade(escopo, rota, email):
+    _exigir(type(email) is str and re.fullmatch(r"[^@\s]{1,128}@[^@\s]{1,128}", email))
+    return _hash("titular-v1", *escopo, rota["provedor"], rota["conta"], email)
+
+
 def _assinatura(escopo, rota):
     """Descarta a identidade logo após derivar o vínculo. Não aciona inferência."""
     from . import assinaturas, claude
@@ -212,9 +221,8 @@ def _assinatura(escopo, rota):
     else:
         # Login e cotas do Antigravity não comprovam o plano nem o titular.
         raise ValueError("Cliente sem prova de modalidade.")
-    _exigir(type(email) is str and re.fullmatch(r"[^@\s]{1,128}@[^@\s]{1,128}", email))
     _exigir(rota["modelo"] in modelos)
-    identidade = _hash("titular-v1", *escopo, provedor, rota["conta"], email)
+    identidade = _identidade(escopo, rota, email)
     return dict(provedor=provedor, modelo=rota["modelo"], conta=rota["conta"], identidade=identidade,
                 modalidade="assinatura", disponivel=True, modalidade_validada=True)
 
@@ -261,6 +269,18 @@ class Contas:
                 p = db.execute("SELECT * FROM politicas WHERE escopo=?", (chave,)).fetchone()
                 v = db.execute("SELECT * FROM vinculos WHERE escopo=?", (chave,)).fetchone()
                 campos = {"acao", "grupo", "agente"}
+                if op == "conciliar":
+                    _exigir(self.fila._sessao.papel == "auditor" and v and p)
+                    _exigir(pedido.keys() == campos | {"missao", "chave", "versao", "conta", "provedor",
+                                                       "referencia", "micros", "tokens", "confirmar"})
+                    _exigir(pedido["confirmar"] is True)
+                    recibo = livro._id(escopo, pedido["missao"], pedido["chave"])
+                    r = db.execute("SELECT politica FROM recibos WHERE id=?", (recibo,)).fetchone()
+                    # A política pode ter vencido após o envio. Conciliar nunca a reativa.
+                    _exigir(r and r[0] == _numero(pedido["versao"], 1))
+                    livro._conciliar(db, recibo, pedido["conta"], pedido["provedor"],
+                                     _digest(pedido["referencia"]), pedido["micros"], pedido["tokens"])
+                    return livro._publico(db.execute("SELECT * FROM recibos WHERE id=?", (recibo,)).fetchone())
                 if op == "estado":
                     _exigir(pedido.keys() == campos and v and p)
                     estado = v["estado"]

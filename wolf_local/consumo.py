@@ -231,7 +231,12 @@ class Consumo:
 
     def revogar(self, escopo):
         with self._db() as (db, _):
+            self._sem_vinculo(db, escopo)
             db.execute("UPDATE politicas SET revisao=revisao+1, validade=0 WHERE escopo=?", (self._escopo(escopo),))
+
+    def _sem_vinculo(self, db, escopo):
+        if db.execute("PRAGMA user_version").fetchone()[0] == 2:
+            _exigir(not db.execute("SELECT 1 FROM vinculos WHERE escopo=?", (self._escopo(escopo),)).fetchone())
 
     def _escopo(self, escopo):
         _exigir(type(escopo) is tuple and len(escopo) == 3)
@@ -253,10 +258,9 @@ class Consumo:
     def _id(self, escopo, missao, chave):
         return _hash(self._escopo(escopo), _nome(missao), _nome(chave))
 
-    def reservar(self, escopo, missao, chave, *, dispositivo, fonte, digest, dados, complexidade,
-                 qualidade, teto, reutilizar=False, modalidade=None):
-        """Digest cobre operação, parâmetros e versão. Uma chave nunca cria dois despachos."""
-        identidade = self._id(escopo, missao, chave)
+    @staticmethod
+    def _pista(*, dispositivo, fonte, digest, dados, complexidade, qualidade, teto,
+               reutilizar=False, modalidade=None):
         _nome(dispositivo)
         _nome(fonte)
         _exigir(type(digest) is str and re.fullmatch("[0-9a-f]{64}", digest))
@@ -264,7 +268,15 @@ class Consumo:
         _numero(teto)
         _numero(complexidade, 1, 5)
         _numero(qualidade, 0, 100)
-        pista = _hash(fonte, digest, dados, complexidade, qualidade, teto, reutilizar, modalidade)
+        return _hash(fonte, digest, dados, complexidade, qualidade, teto, reutilizar, modalidade)
+
+    def reservar(self, escopo, missao, chave, *, dispositivo, fonte, digest, dados, complexidade,
+                 qualidade, teto, reutilizar=False, modalidade=None):
+        """Digest cobre operação, parâmetros e versão. Uma chave nunca cria dois despachos."""
+        identidade = self._id(escopo, missao, chave)
+        pista = self._pista(dispositivo=dispositivo, fonte=fonte, digest=digest, dados=dados,
+                            complexidade=complexidade, qualidade=qualidade, teto=teto,
+                            reutilizar=reutilizar, modalidade=modalidade)
         with self._db() as (db, agora):
             politica = self._politica(db, agora, escopo)
             anterior = db.execute("SELECT * FROM recibos WHERE id=?", (identidade,)).fetchone()
@@ -340,6 +352,7 @@ class Consumo:
             _numero(valor, -10**12)
         _exigir(estado == "confirmada" or (tokens is None and valor is None))
         with self._db() as (db, agora):
+            self._sem_vinculo(db, escopo)
             identidade = self._id(escopo, missao, chave)
             r = db.execute("SELECT * FROM recibos WHERE id=?", (identidade,)).fetchone()
             esperado = "reservada" if estado == "cancelada" else "enviada"
@@ -363,22 +376,26 @@ class Consumo:
 
     def conciliar(self, escopo, missao, chave, *, conta, provedor, referencia, micros, tokens=None):
         """O controlador confere o extrato externo antes de fornecer a referência à transação."""
+        with self._db() as (db, _):
+            self._sem_vinculo(db, escopo)
+            self._conciliar(db, self._id(escopo, missao, chave), conta, provedor, referencia, micros, tokens)
+
+    @staticmethod
+    def _conciliar(db, identidade, conta, provedor, referencia, micros, tokens):
         _numero(micros)
         if tokens is not None:
             _numero(tokens)
         extrato = _hash(_nome(conta), _nome(provedor), _nome(referencia))
-        with self._db() as (db, _):
-            identidade = self._id(escopo, missao, chave)
-            r = db.execute("SELECT * FROM recibos WHERE id=?", (identidade,)).fetchone()
-            _exigir(r and r["conta"] == conta and r["provedor"] == provedor)
-            _exigir(tokens is None or r["tokens"] in (None, tokens))
-            if r["estado"] == "conciliada":
-                _exigir(r["extrato"] == extrato and r["pago"] == micros and tokens in (None, r["tokens"]))
-                return
-            _exigir(r["estado"] in ("confirmada", "incerta"))
-            _exigir(not db.execute("SELECT 1 FROM recibos WHERE extrato=?", (extrato,)).fetchone())
-            db.execute("""UPDATE recibos SET estado='conciliada', pago=?, tokens=coalesce(tokens,?), extrato=?
-                          WHERE id=?""", (micros, tokens, extrato, identidade))
+        r = db.execute("SELECT * FROM recibos WHERE id=?", (identidade,)).fetchone()
+        _exigir(r and r["conta"] == conta and r["provedor"] == provedor)
+        _exigir(tokens is None or r["tokens"] in (None, tokens))
+        if r["estado"] == "conciliada":
+            _exigir(r["extrato"] == extrato and r["pago"] == micros and tokens in (None, r["tokens"]))
+            return
+        _exigir(r["estado"] in ("confirmada", "incerta"))
+        _exigir(not db.execute("SELECT 1 FROM recibos WHERE extrato=?", (extrato,)).fetchone())
+        db.execute("""UPDATE recibos SET estado='conciliada', pago=?, tokens=coalesce(tokens,?), extrato=?
+                      WHERE id=?""", (micros, tokens, extrato, identidade))
 
     def somar(self, escopo, missao, chave, *, dispositivo, fonte, valores):
         """Alternativa determinística local para totais inteiros de uma fonte já autorizada."""

@@ -83,14 +83,16 @@ def _resultado(raw, modelo):
     return texto.strip(), proximo, sum(insumos), saida
 
 
-def responder(prompt: str, modelo: str, cancelar: Event) -> tuple[str, int, int, int]:
+def responder(prompt: str, modelo: str, cancelar: Event, *, conferir=None) -> tuple[str, int, int, int]:
     """Executar uma tentativa já reservada pelo controlador, sem repetir envios."""
     try:
         if modelo not in _ALIASES or type(prompt) is not str or not prompt.strip() or cancelar.is_set():
             raise ValueError(_FALHA)
         with TemporaryDirectory(prefix="wolf-claude-") as local:
             base, env = _cliente(), _ambiente()
-            _conta(base, local, env)
+            email = _conta(base, local, env)
+            if conferir is not None:
+                conferir(email)
             if cancelar.is_set():
                 raise ValueError(_FALHA)
             # StructuredOutput é o formatador interno do cliente. Nenhuma ferramenta do usuário.

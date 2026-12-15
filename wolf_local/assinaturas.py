@@ -290,7 +290,7 @@ def _unicos(pares):
     return dados
 
 
-def responder_chatgpt(prompt: str, modelo: str, cancelar: Event) -> tuple[str, int, int, int]:
+def responder_chatgpt(prompt: str, modelo: str, cancelar: Event, *, conferir=None) -> tuple[str, int, int, int]:
     """Um turno após validação do catálogo e reserva no chamador. Sem repetição pelo WOLF."""
     try:
         _exigir(type(modelo) is str and _MODELO.fullmatch(modelo))
@@ -300,6 +300,10 @@ def responder_chatgpt(prompt: str, modelo: str, cancelar: Event) -> tuple[str, i
             esquema = Path(local) / "resposta.json"
             esquema.write_text(json.dumps(_ESQUEMA), encoding="ascii")
             cmd = [*_comando(), "--model", modelo, "--output-schema", str(esquema), "-"]
+            if conferir is not None:
+                email, modelos = modelos_chatgpt(identificar=True)
+                _exigir(modelo in modelos)
+                conferir(email)
             linhas = _executar(cmd, local, pergunta, cancelar)
         entrada, saida, resposta = _resultado(linhas)
         dados = json.loads(resposta, object_pairs_hook=_unicos)
