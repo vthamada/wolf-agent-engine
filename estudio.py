@@ -106,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._recusar(403)
         tamanho = self.headers.get("Content-Length", "")
         if (not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 5
-                or not 1 <= int(tamanho) <= (24576 if livre else 4096)):
+                or not 1 <= int(tamanho) <= (65536 if self.path == "/laboratorio" else 24576 if livre else 4096)):
             return self._recusar(400)
         try:
             from wolf_local.assinaturas import _unicos
@@ -184,8 +184,17 @@ def navegador():
 
 
 def iniciar(pasta):
+    from wolf_local.atualizacao import sessao
+    with sessao(pasta):
+        return _iniciar(pasta)
+
+
+def _iniciar(pasta):
     exe = navegador()
-    with Estudio(preparar(pasta)) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
+    from wolf_local.servico import iniciar_automatico
+    mesa = preparar(pasta)
+    iniciar_automatico(mesa.livre.catalogo.arquivo.parent)
+    with Estudio(mesa) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
         proc = subprocess.Popen([exe, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check",
                                  "--disable-extensions", "--disable-background-networking", "--disable-sync",
                                  "--disable-background-mode", "--window-size=1440,940",
@@ -199,8 +208,19 @@ def iniciar(pasta):
 
 
 def main():
+    if sys.argv[1:2] == ["--atualizacao"]:
+        from wolf_local.atualizacao import main as atualizar
+        sys.exit(atualizar(sys.argv[2:]))
+    if sys.argv[1:2] == ["empresa"]:
+        from wolf_local.empresa import main as empresa
+        sys.argv.pop(1)
+        sys.exit(empresa())
+    if sys.argv[1:2] == ["servico"]:
+        from wolf_local.servico import main as servico
+        sys.argv.pop(1)
+        sys.exit(servico())
     try:
-        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio")
+        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio-14")
     except Exception:
         print("Não foi possível abrir o Estúdio. Confira a pasta local, o Python e o Edge ou Chrome.")
         sys.exit(1)

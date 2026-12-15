@@ -58,19 +58,24 @@ def executar(mesa, requisicao):
                 return evolution.executar(pasta, d, supervisor=True)
         if area == "mcp":
             from . import missao_mcp
-            return missao_mcp.executar(pasta, d)
+            return missao_mcp.executar(pasta, d, perfis=lambda: mesa.executar({"acao": "catalogo"})["agentes"])
+        if area == "biblioteca":
+            from . import biblioteca
+            return biblioteca.executar(pasta, d, supervisor=True, ator="operador")
         if area == "estoque":
             from ensaios.extensoes.estoque import demonstrar
             return demonstrar(pasta, d)
         if area == "memoria":
             from .conhecimento import executar as consultar, Identidade
-            return consultar(pasta, d, identidade=Identidade("local", "piloto", "conselho", "analista", True))
+            return consultar(pasta, d, identidade=Identidade("local", "piloto", "conselho", "analista", True, "estudio"))
         if area == "fila":
             from .operacao import Operacao
             from . import evolution
             if d.get("acao") == "comparar":
                 return _comparar(pasta, d)
             resultado = Operacao(pasta).executar(d)
+            from .servico import Servico
+            resultado["servico"] = Servico(pasta).painel()
             resultado["observacao"] = evolution.executar(pasta, {"acao": "estado"})["nivel"] >= 1
             return resultado
     except (ValueError, TypeError, KeyError, OverflowError):

@@ -1,4 +1,4 @@
-# WOLF Estúdio · Piloto 13 · Laboratório
+# WOLF Estúdio 14 · Candidata à homologação
 
 ## Abrir no Windows
 
@@ -20,13 +20,25 @@ Abra **WOLF Evolution** na barra lateral. Os cinco painéis usam apenas exemplos
 
 O nível 4 permite autorizar antecipadamente apenas o ajuste de 18 para 10, se aprovado nos testes. No piloto, o nível 5 acrescenta diagnóstico local. Nenhum nível libera mudanças de código, novas ferramentas ou implantação. As avaliações são iniciadas pelo operador.
 
-## Atualizar do piloto 12
+## Novidades da versão 14
 
-Encerre o Estúdio e aguarde o término dos auxiliares. Guarde uma cópia completa de `dados-estudio` com o aplicativo anterior. Extraia o pacote novo em outra pasta e copie para lá o diretório de dados antes da primeira abertura. Use o mesmo perfil Windows. Confira o histórico, os recibos e a fila antes de autorizar qualquer retomada. Não execute duas versões sobre a mesma pasta. Para voltar, encerre o 13 e reabra o 12 com sua cópia original. A cópia antiga não inclui eventos posteriores. Confira tentativas pendentes antes de qualquer reenvio.
+Em **Missão MCP**, selecione um perfil com leitura habilitada e atribua a permissão no projeto. A coleta permanece determinística. Em **Skills**, proponha uma regra de margem ou catálogo, teste, aprove e instale. Experimente com a amostra antes de alterar o limite e testar outra versão. Em **Conhecimento**, cadastre documentos, episódios ou procedimentos com fonte e evidência. Procedimentos ficam pendentes até revisão. O painel de fila mostra o estado do trabalhador quando há agenda configurada.
+
+O Estúdio local não substitui os papéis do controlador empresarial. Para administrar um projeto protegido em outra raiz use `python -I -B -S WOLF-Estudio.pyz empresa --help`. Para consultar a operação contínua, use `python -I -B -S WOLF-Estudio.pyz servico --pasta .\dados-estudio-14 painel`. Nenhuma agenda é autorizada pela instalação.
+
+## Atualizar do Estúdio 13
+
+Encerre o Estúdio, espere os auxiliares, confira as tentativas e guarde a instalação anterior inteira. Use uma pasta local nova por versão e o mesmo perfil Windows. A edição 14 recusa abrir ao lado de `dados-estudio` do piloto anterior. Para migrar, abra um PowerShell na pasta extraída da versão 14 e use caminhos novos para a candidata e o backup. A soma esperada deve vir do registro da entrega.
+
+```powershell
+python -I -B -S WOLF-Estudio.pyz --atualizacao atualizar ..\WOLF-Estudio-14.zip ..\candidata --sha256 $somaEsperada --origem ..\WOLF-Estudio-13 --backup ..\copia
+```
+
+Guarde a soma da cópia indicada no terminal. Abra a candidata e confira o histórico e a fila. Para restaurar, feche a candidata e execute `python -I -B -S WOLF-Estudio.pyz --atualizacao restaurar ..\copia ..\retorno --sha256 $somaDaCopia`. A restauração não inclui alterações posteriores ao backup. Confira possíveis efeitos antes de autorizar novos envios.
 
 ## Retomar uma conversa ou tarefa
 
-Abra o WOLF com a mesma conta do Windows e a mesma pasta `dados-estudio`. Em **Conversas**, escolha o grupo ou o agente e selecione **Histórico local**, no topo do canal. Consultar as entregas e ler uma conclusão já salva dispensa conexão aos provedores.
+Abra o WOLF com a mesma conta do Windows e a mesma pasta `dados-estudio-14`. Em **Conversas**, escolha o grupo ou o agente e selecione **Histórico local**, no topo do canal. Consultar as entregas e ler uma conclusão já salva dispensa conexão aos provedores.
 
 - **Em andamento.** Um processo auxiliar ainda está atendendo o pedido. Ele pode salvar a resposta mesmo depois de o Estúdio fechar. Aguarde, atualize a janela e abra o histórico de novo. A conferência manual desse turno fica indisponível enquanto o auxiliar trabalha.
 - **Concluída.** Expanda o pedido para ler o resultado. Para continuar o assunto com uma nova pergunta, ative a assinatura. Um novo envio consome a franquia normalmente, mesmo que você repita o texto.
@@ -153,4 +165,4 @@ Use **Ctrl K** para localizar uma missão, agente ou página do projeto. **Esc**
 
 Use **Preferências → Encerrar Estúdio**. Se fechar apenas a janela, o servidor local termina após cerca de três minutos sem contato. Se a máquina suspender e a conexão cair, reabra pelo lançador e confira o histórico antes de repetir uma ação.
 
-O catálogo fica em `dados-estudio` ao lado do programa. Para começar do zero, extraia o pacote em outra pasta. Para continuar com o catálogo do 10, encerre o Estúdio e faça uma cópia de segurança. Antes da primeira abertura do 11, copie a pasta inteira `dados-estudio` do 10 para a pasta nova do 11. A primeira reserva de assinatura atualiza o formato da cópia. Os perfis e os recibos anteriores continuam disponíveis. O piloto 10 não gravava as mensagens livres, por isso elas não podem ser recuperadas. Mantenha a original separada. Não reabra a cópia atualizada na edição anterior.
+O catálogo fica em `dados-estudio-14` ao lado do programa. Para começar do zero, extraia o pacote em outra pasta nova. Mantenha as cópias e o arquivo de formato separados por versão.

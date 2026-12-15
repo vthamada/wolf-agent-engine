@@ -69,10 +69,27 @@ if(Object.hasOwn(pages,screenName)){page=screenName;code=''}
 let dark=sessionStorage.getItem('theme')==='dark';
 function toast(msg){clearTimeout(toastTimer);$('notice').textContent=msg;$('notice').hidden=false;toastTimer=setTimeout(()=>$('notice').hidden=true,4400)}
 async function post(body,path='/mesa',keepalive=false){
-  const r=await fetch(path,{keepalive,method:'POST',headers:{'Content-Type':'application/json','X-Wolf':auth},body:JSON.stringify(body)});
-  if(r.status===403||r.status===410)throw Error('Sessão encerrada. Reabra o Estúdio.');
-  const obj=await r.json();if(!r.ok)throw Error(obj?.erro||'Confira os dados e tente novamente.');return obj;
+  let r,obj;
+  try{
+   r=await fetch(path,{keepalive,method:'POST',headers:{'Content-Type':'application/json','X-Wolf':auth},body:JSON.stringify(body)});
+   if(r.status===403||r.status===410)throw Error('Sessão encerrada. Reabra o Estúdio.');
+   obj=await r.json();
+  }catch(e){
+   if(body.acao!=='encerrar'){
+    $('estadoConexao').textContent=(r?.status===403||r?.status===410)?e.message:'Conexão interrompida. O resultado pode estar pendente. Confira o histórico antes de repetir qualquer ação.';
+    $('conexao').hidden=false;
+   }
+   throw e;
+  }
+  if(!r.ok)throw Error(obj?.erro||'Confira os dados e tente novamente.');return obj;
 }
+$('reconectar').onclick=async()=>{
+ const b=$('reconectar');b.disabled=true;
+ try{
+  await post({acao:'presenca'});
+  $('conexao').hidden=true;toast('Conexão restabelecida. Nenhuma ação foi reenviada. Confira o histórico.');
+ }catch{}finally{b.disabled=false}
+};
 async function update(payload={acao:'estado'},next=null,msg=''){
  if(busy)return;
  busy=true;document.body.classList.add('busy');clearTimeout(waiting);

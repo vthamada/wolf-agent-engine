@@ -204,6 +204,17 @@ async function evolution(){
  await act('tab-memoria');await act('nova');await js("$('labFonte').value='Amostra';$('labTexto').value='Estoque de teste'");
  await act('salvar-0');await js("$('labBusca').value='saldo'");await act('buscar');await has('busca por conceito','Estoque de teste');
  await act('excluir-1');await act('remover-1');await has('nota removida','0 registros');
+ await act('nova');await js("$('labClasse').value='procedimento';$('labFonte').value='Exemplo';$('labEvidencia').value='v1';$('labTexto').value='Checar saldo por variante.'");
+ await act('salvar-0');await has('procedimento pendente','pendente');await act('aprovar-2');
+ await act('reconstruir');await has('indice reconstruido','aprovado');
+ await act('tab-biblioteca');await act('propor-margem');await act('testar-margem');await act('aprovar-margem');await act('instalar-margem');
+ await act('executar-margem');await has('execucao da versao ativa','v1');await capture('biblioteca');
+ await act('desativar-margem');await has('desativacao','desativada');
+ await js("window.originalFetch=window.fetch;window.fetch=async()=>{throw TypeError('offline')}");
+ await act('tab-evolution');await check('falha sinalizada',"!$('conexao').hidden");
+ await js("window.fetch=originalFetch;$('reconectar').focus();$('reconectar').click()");
+ await wait("$('conexao').hidden");await check('reconexao preserva tela pendente',"$('labBody').textContent.includes('Tentar novamente')");
+ await act('atualizar');await has('leitura apos reconexao','18 unidades ou mais');
  await click('theme');await size(390,844);await act('tab-evolution');await capture('evolution-compacto');
  await act('tab-estoque');await capture('estoque-compacto');
 }
