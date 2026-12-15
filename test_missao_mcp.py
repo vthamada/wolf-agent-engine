@@ -26,6 +26,28 @@ class MissaoMCP(unittest.TestCase):
             dados.setdefault("versao", self.acao(projeto=projeto)["versao"])
         return m.executar(self.raiz, dict(acao=nome, projeto=projeto, **dados))
 
+    def test_perfis_e_revogacao_no_envio(self):
+        agentes = [dict(id="a"*32, nome="Lia", permissoes=["ler"]),
+                   dict(id="b"*32, nome="Caio", permissoes=[])]
+        def agir(acao, **dados):
+            return m.executar(self.raiz, dict(acao=acao, projeto="beta", **dados), perfis=lambda: agentes)
+        def atribuir(id):
+            return agir("atribuir", versao=0, agente=id, modo="leitura", ferramenta="read_item")
+        with self.assertRaises(ValueError):
+            atribuir(agentes[1]["id"])
+        with self.assertRaises(ValueError):
+            atribuir("desconhecido")
+        self.assertEqual(agir("estado")["catalogo"][1]["modo"], "negar")
+        self.assertEqual(atribuir(agentes[0]["id"])["responsavel"], "Lia")
+        def revogar(*args):
+            agentes[0]["permissoes"] = []
+        original = m.run_job
+        with patch.object(m, "run_job", side_effect=lambda *a, **k: original(*a, **k, checkpoint=revogar)), \
+             patch.object(m.Conector, "call", side_effect=AssertionError), self.assertRaises(ValueError):
+            agir("executar", versao=1)
+        self.assertEqual(agir("estado")["consultas"], 0)
+        self.assertEqual(agir("estado")["estado"], "negada")
+
     def test_politica_negada_e_contrato_fechado(self):
         with patch.object(subprocess, "Popen", side_effect=AssertionError):
             self.assertEqual(self.acao()["estado"], "negada")
@@ -214,6 +236,9 @@ def comparar():
                     agir("executar", versao=1)
                     relogio.return_value = 103
                     r = agir("executar", versao=2)
+                    r = agir("decidir", versao=r["versao"], decisao="aprovar")
+                    assert r["estado"] == "concluida" and r["decisao"] == "aprovar"
+                    assert agir("estado")["recibos"] == r["recibos"]
                     valores = {e["item"]: e["valor"] for e in r["evidencias"]}
                     faltam = r["divergencias"]
                     chamadas = r["consultas"]
@@ -225,10 +250,11 @@ def comparar():
                     valores = {e["item"]: e["value"] for e in r["results"]}
                     faltam = [e["item"] for e in r["results"] if e["quality"] != "known"]
                     chamadas = sum(r["attempts"].values())
+                    assert r["results"] and chamadas == 11
                 tempos.append(round((time.perf_counter()-inicio)*1000))
                 assert valores == itens and chamadas == 11 and faltam == referencia["expected"]["project_a"]["missing"]
         print("equipe" if equipe else "simples", "ms", tempos, "mediana", median(tempos), "itens", len(itens),
-              "consultas", chamadas)
+              "consultas", chamadas, "erros", 0, "tokens", 0, "intervencoes_simuladas", 2 if equipe else 0)
 
 
 if __name__ == "__main__":
