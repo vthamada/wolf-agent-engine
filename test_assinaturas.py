@@ -58,6 +58,16 @@ class AssinaturasTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validar()
 
+    def test_percentuais_por_janela_do_titular(self):
+        with patch.object(assinaturas, "_canal") as canal:
+            enviar = canal.return_value.__enter__.return_value
+            for atual, saldos in [(None, [85]), (dict(usedPercent=35), [85,65])]:
+                enviar.side_effect = [
+                    {"account": dict(self.conta, email="teste@example.invalid")},
+                    {"rateLimits": dict(self.cota, primary=dict(usedPercent=15), secondary=atual)},
+                    dict(data=[dict(model="teste")])]
+                self.assertEqual(assinaturas.modelos_chatgpt(medir=True), ("teste@example.invalid", ["teste"], saldos))
+
     def test_controle_de_ambiente(self):
         with patch.dict("os.environ", {"OPENAI_API_KEY": "isca", "CODEX_HOME": "isca", "HTTP_PROXY": "isca"}):
             self.assertNotIn("isca", assinaturas._ambiente().values())

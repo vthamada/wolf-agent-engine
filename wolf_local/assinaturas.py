@@ -120,13 +120,18 @@ def exigir_franquia():
         raise ValueError(_ERRO) from None
 
 
-def modelos_chatgpt(*, identificar=False):
+def modelos_chatgpt(*, identificar=False, medir=False):
     """Confere a franquia e lista os modelos de texto visíveis no provedor oficial."""
     try:
         with _canal() as enviar:
-            if identificar:
+            if identificar or medir:
                 conta = enviar(2, "account/read", {"refreshToken": False})["account"]
-                _validar(conta, enviar(3, "account/rateLimits/read", {}))
+                limites = enviar(3, "account/rateLimits/read", {})
+                _validar(conta, limites)
+                if medir:
+                    janela = (limites.get("rateLimitsByLimitId") or {}).get("codex") or limites["rateLimits"]
+                    saldos = [100 - janela[k]["usedPercent"] for k in ("primary", "secondary")
+                              if janela.get(k) is not None]
             else:
                 _franquia(enviar)
             vistos, modelos = set(), []
@@ -145,6 +150,8 @@ def modelos_chatgpt(*, identificar=False):
                 cursor = pagina.get("nextCursor")
                 if cursor is None:
                     _exigir(modelos)
+                    if medir:
+                        return conta.get("email"), modelos, saldos
                     return (conta.get("email"), modelos) if identificar else modelos
                 _exigir(type(cursor) is str and 0 < len(cursor) <= 4096 and cursor not in vistos)
                 vistos.add(cursor)
