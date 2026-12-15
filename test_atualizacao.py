@@ -1,4 +1,5 @@
 """Instalação offline em diretório descartável, sem contas ou clientes reais."""
+import errno
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -57,6 +58,26 @@ class AtualizacaoTest(TestCase):
         (self.copia / "LEIA-ME.txt").write_bytes(b"alterado")
         with self.assertRaises(ValueError):
             a.restaurar(self.copia, recibo, self.p / "outra")
+
+    def test_sem_espaco_apos_backup(self):
+        self.criar()
+        antes = a._inventario(self.origem / a._DADOS)
+        escrever = a._escrever
+
+        def falhar(caminho, dados):
+            if caminho == self.destino / "WOLF-Estudio.pyz":
+                raise OSError(errno.ENOSPC, "disco cheio")
+            escrever(caminho, dados)
+
+        with patch.object(a, "_escrever", falhar), self.assertRaises(OSError) as erro:
+            self.atualizar()
+        self.assertEqual(erro.exception.errno, errno.ENOSPC)
+        self.assertEqual((self.destino / a._MARCA).read_bytes(), b"incompleta")
+        with self.assertRaises(ValueError), a.sessao(self.destino / a._DADOS):
+            self.fail("Destino incompleto aceito.")
+        self.assertEqual(antes, a._inventario(self.origem / a._DADOS))
+        self.assertEqual(antes, a._inventario(self.copia / a._DADOS))
+        self.conferir(self.origem / a._DADOS)
 
     def test_separacao_13(self):
         self.criar()

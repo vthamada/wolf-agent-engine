@@ -47,6 +47,37 @@ class ConsumoTest(TestCase):
             self.reservar()
         self.assertEqual(self.c.resumo("mes")["turnos"], 0)
 
+    def test_carga_e_desconexao_apos_envio(self):
+        self.c.limitar("dia", 20)
+        self.c.autorizar(_P, _PLANO, validade=self.fim)
+
+        def disputar(n):
+            chave = "item-" + str(n)
+            c = self.cliente()
+            try:
+                self.reservar(chave, cliente=c, dispositivo="pc-" + str(n % 8))
+            except ValueError:
+                return None
+            c.despachar(_P, "missao", chave)
+            return chave
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            aceitas = list(filter(None, pool.map(disputar, range(100))))
+        self.assertEqual(len(aceitas), 20)
+        for chave in aceitas[1:]:
+            self.c.finalizar(_P, "missao", chave, "confirmada", tokens=1)
+        # Perda de retorno após o envio. Reiniciar não concede um segundo despacho.
+        perdida = aceitas[0]
+        self.c.finalizar(_P, "missao", perdida, "incerta")
+        outra = self.cliente()
+        self.assertEqual(outra.consultar(_P, "missao", perdida)["estado"], "incerta")
+        with self.assertRaises(ValueError):
+            outra.despachar(_P, "missao", perdida)
+        self.assertEqual(outra.resumo("dia")["turnos_disponiveis"], 0)
+        outra.conciliar(_P, "missao", perdida, **_EXTRATO)
+        self.assertEqual(outra.consultar(_P, "missao", perdida)["estado"], "conciliada")
+        self.assertEqual(outra.resumo("dia")["turnos"], 20)
+
     def test_disputa_por_ultimo_turno(self):
         self.c.limitar("dia", 1)
         for s in (_P, _B):
