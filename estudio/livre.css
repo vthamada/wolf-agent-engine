@@ -6,6 +6,12 @@ dialog:has(#liveHistoryList){width:min(740px,95vw);max-height:91dvh;overflow:aut
 #liveHistoryList [data-act=liveErase]{color:var(--accent);margin-right:auto}
 .liveRecord{border-top:1px solid var(--line)}
 .liveRecord summary{cursor:pointer;padding:15px 0}
+.liveEvents{margin:8px 0 16px;padding:0 14px;border-radius:12px;background:var(--side);font-size:14px}
+.liveEvents ol{margin:0;padding:0 0 12px 22px}
+.liveEvents li{padding:5px;line-height:1.5}
+.receiptLabel{display:block;color:var(--ink);font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+#freeDraft:focus-visible,#draft:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#liveStatus{min-width:0;overflow-wrap:anywhere}
 .liveRecord summary>span,.liveRecordHint,#liveResumeProgress{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .liveRecord summary>span{display:inline-flex;max-width:93%;vertical-align:middle}
 .liveRecord summary>b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;margin-top:8px}

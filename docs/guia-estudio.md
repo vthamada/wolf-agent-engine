@@ -8,7 +8,7 @@ O Estúdio inicia em simulação local, com dez itens fictícios. Em **Conversas
 
 ## Experimentar o WOLF Evolution
 
-Abra **WOLF Evolution** na barra lateral. Os cinco painéis usam apenas exemplos locais. Não acionam as assinaturas nem modificam contas ou estoques. Mantenha o laboratório em uma pasta local sem sincronização. Use dados fictícios.
+Abra **WOLF Evolution** na barra lateral. Os seis painéis usam apenas exemplos locais. Não acionam as assinaturas nem modificam contas ou estoques. Mantenha o laboratório em uma pasta local sem sincronização. Use dados fictícios.
 
 1. Em **Evolução**, escolha **3 · Experimentação** para organização, projeto, grupo e agente. Clique em **Salvar limites**. O menor limite prevalece. O padrão é 0.
 2. Clique em **Analisar exemplos** e **Testar proposta**. Na primeira execução, sem correções, compare os 6 e 10 acertos nos mesmos 10 casos de validação. Clique em **Aprovar**. A regra passa de 18 para 10 unidades.
@@ -39,6 +39,8 @@ Guarde a soma da cópia indicada no terminal. Abra a candidata e confira o hist�
 ## Retomar uma conversa ou tarefa
 
 Abra o WOLF com a mesma conta do Windows e a mesma pasta `dados-estudio-14`. Em **Conversas**, escolha o grupo ou o agente e selecione **Histórico local**, no topo do canal. Consultar as entregas e ler uma conclusão já salva dispensa conexão aos provedores.
+
+Em **Eventos da rodada**, confira os recibos locais na ordem das etapas. Uma entrega parcial confirmada está salva, mas a equipe ainda depende de outras etapas ou foi interrompida antes da conclusão. A última resposta de uma rodada concluída recebe o rótulo **Resposta final confirmada**. A lista de eventos omite nomes personalizados, mensagens e instruções. A conversa e o histórico completo são privados. O recibo identifica o registro local e não comprova o lançamento na fatura do provedor.
 
 - **Em andamento.** Um processo auxiliar ainda está atendendo o pedido. Ele pode salvar a resposta mesmo depois de o Estúdio fechar. Aguarde, atualize a janela e abra o histórico de novo. A conferência manual desse turno fica indisponível enquanto o auxiliar trabalha.
 - **Concluída.** Expanda o pedido para ler o resultado. Para continuar o assunto com uma nova pergunta, ative a assinatura. Um novo envio consome a franquia normalmente, mesmo que você repita o texto.

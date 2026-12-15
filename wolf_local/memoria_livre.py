@@ -123,7 +123,7 @@ class Registro:
             texto, proximo = _ler(blob, _material(db, seq))
             self.confirmados[etapa, k] = (texto, proximo, entrada, saida)
             p = self.pedido["perfis"][k]
-            item = dict(agente=k, nome=perfis[k]["nome"], texto=texto, provedor=p["provedor"],
+            item = dict(recibo=seq, agente=k, nome=perfis[k]["nome"], texto=texto, provedor=p["provedor"],
                         modelo=p["modelo"], entrada=entrada, saida=saida)
             self.respostas.append(item)
             if self.paralela:

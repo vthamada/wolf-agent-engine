@@ -6,9 +6,9 @@ O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta d
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
-**50 de 67 itens verificados no escopo indicado.** O [guia do Estúdio 14](guia-estudio.md#novidades-da-versão-14) descreve o uso. A [decisão 039](decisoes/039-homologacao.md) identifica os testes, APIs e limites. Uma marca não transfere o resultado de um ensaio para produção. As 37 novas verificações incluem controladores Python fora da interface e provas sintéticas. A leitura da Nova Estrela foi externa e permanece em conferência pelo responsável.
+**51 de 67 itens verificados no escopo indicado.** O [guia do Estúdio 14](guia-estudio.md#novidades-da-versão-14) descreve o uso. A [decisão 039](decisoes/039-homologacao.md) identifica os testes, APIs e limites. Uma marca não transfere o resultado de um ensaio para produção. As 38 novas verificações incluem controladores Python fora da interface e provas sintéticas. A leitura da Nova Estrela foi externa e permanece em conferência pelo responsável.
 
-**Próxima entrega** — concluir a conferência humana, integrar no Estúdio os controles empresariais já testados por API e validar a operação em uma segunda estação autorizada. As [17 pendências](decisoes/039-homologacao.md#pendências-para-liberação) incluem implementação, avaliação humana e infraestrutura.
+**Próxima entrega** — concluir a conferência humana, integrar no Estúdio os controles empresariais já testados por API e validar a operação em uma segunda estação autorizada. As [16 pendências](decisoes/039-homologacao.md#pendências-para-liberação) incluem implementação, avaliação humana e infraestrutura.
 
 ## Onde estamos
 
@@ -52,7 +52,7 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 | 14 e E14 | [Conhecimento com revisão e recuperação por conceitos](pesquisa/conhecimento.md) | Integração com conversas autorizadas e política de retenção dos backups |
 | 15 e E15 | [Biblioteca versionada](pesquisa/biblioteca.md) | Ampliar o catálogo a outros domínios |
 | 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [serviço optativo](pesquisa/servico.md) e [consumo](pesquisa/consumo.md) | Reinício de máquina, recibos externos, saldos, verificação de titularidade e integração às assinaturas reais |
-| 19 e E19 | Seis painéis, reconexão sem reenvio, testes no Edge | Acessibilidade completa, eventos parciais, operação assistida |
+| 19 e E19 | Seis painéis, [recibos por etapa](decisoes/039-homologacao.md#eventos-no-histórico), reconexão sem reenvio, testes no Edge | Acessibilidade completa e operação assistida |
 | 20 e E20 | [Controlador empresarial](../wolf_local/empresa.py) com sessões autenticadas e segregação de funções | Ligar o controle a todas as rotas, cofre e recuperação entre máquinas |
 | 21 e E21 | [Relatório de leitura](../wolf_local/conferencia_estoque.py) produzido com dados autorizados, fora do Git | Referência manual, autorização específica para aprendizado e aprovação de cada operação |
 | E22, 23 e 24 | [Promoção e reversão de regra em duas organizações](decisoes/039-homologacao.md#recuperação-e-promoção), [incidente, branch descartável e parecer independente](pesquisa/pesquisa-supervisionada.md) | Implantação do aplicativo em outras estações, autenticação de revisores e integração aos fluxos de entrega |
@@ -159,7 +159,7 @@ Entregar cada controle básico junto de sua função e consolidar os percursos n
 | Configurações | Organização, usuários, sessões, privacidade, acessibilidade, temas e preferências de notificação. |
 
 - [ ] **19.1** Unificar navegação, estados e componentes. Garantir teclado, contraste, telas estreitas e recuperação após perda de conexão.
-- [ ] **19.2** Exibir eventos verificáveis sem revelar segredos, conteúdo privado ou raciocínio interno dos modelos. Distinguir texto parcial de resposta confirmada.
+- [x] **19.2** Exibir eventos verificáveis sem revelar segredos, conteúdo privado ou raciocínio interno dos modelos. Distinguir texto parcial de resposta confirmada.
 - [ ] **19.3** Testar os percursos com operadores e registrar dificuldades, erros e tempo até a decisão.
 
 **Aceite** — um operador consegue identificar quem está trabalhando, conferir a fonte de uma proposta, distinguir uma chamada ativa de uma incerta, decidir e retomar sem consultar o terminal.

@@ -4,7 +4,7 @@
 
 ## O que está disponível
 
-A revisão de código `f08289a` preserva o executor A como referência. O [AGENTS.md](../../AGENTS.md) separa desenvolvimento, testes com clientes substituídos, homologação autorizada e produção. O Estúdio 14 é uma candidata de uso supervisionado em Windows. As máquinas de estado empresariais e os conectores avançados também têm APIs Python. O painel local continua com um único operador. Ele não autentica pessoas de várias empresas.
+A revisão inicial `f08289a` preserva o executor A como referência. O [AGENTS.md](../../AGENTS.md) separa desenvolvimento, testes com clientes substituídos, homologação autorizada e produção. O Estúdio 14 é uma candidata de uso supervisionado em Windows. As máquinas de estado empresariais e os conectores avançados também têm APIs Python. O painel local continua com um único operador. Ele não autentica pessoas de várias empresas.
 
 | Entrega | Como usar e o que foi demonstrado |
 | --- | --- |
@@ -51,7 +51,7 @@ O vínculo exige SKU individual exato, único na amostra, com tamanho identifica
 
 Ambiente Windows 10.0.26300, Python 3.12.10, Node 25.9.0, Git 2.47.0.windows.1 e Edge. Python usa biblioteca padrão e DPAPI. Não foram adicionadas dependências Python ou embutidos runtimes externos. Os executáveis locais são pré-requisitos sujeitos às licenças próprias. Python usa licença PSF e avisos agregados, Node usa MIT e avisos de terceiros, Git usa GPLv2 e o Edge segue os termos da Microsoft. Não houve incorporação de OpenBot, Hermes ou de pesos de modelos. As versões dos clientes registradas na [prova anterior](../pesquisa/retomada-assinaturas.md) foram Codex 0.177.4, Claude Code 2.1.332 e Antigravity 1.5.30. Não houve revalidação das versões instaladas, condições comerciais ou cobrança nesta prova.
 
-A suíte integrada passou em 207 testes. A engenharia em Git foi acrescentada e os seis testes de pesquisa repetidos. O aplicativo final passou em 30 verificações do Evolution e 40 de grupos mistos no Edge, inclusive reconexão sem reenvio. Nas dez interrupções simuladas não houve repetição de chamadas. O auxiliar registrou quatro chamadas antes da retomada e seis após a consolidação, conservadas na releitura. Docker e Hermes não foram repetidos. O daemon Docker estava indisponível.
+A suíte integrada passou em 211 testes na base `1946714`, antes da exibição dos recibos. O Edge passou em 30 verificações do Evolution, inclusive reconexão sem reenvio, na revisão inicial. A versão com recibos passou em 42 verificações de grupos mistos. Nas dez interrupções simuladas não houve repetição de chamadas. O auxiliar registrou quatro chamadas antes da retomada e seis após a consolidação, conservadas na releitura. Docker e Hermes não foram repetidos. O daemon Docker estava indisponível.
 
 ```powershell
 python -I -B -S test_missao_mcp.py comparar
@@ -65,8 +65,8 @@ python -I -B -S ensaios/liberar_estudio.py ..\candidata-14
 
 O [gerador](../../ensaios/liberar_estudio.py) requer checkout limpo. Extrai a revisão Git, roda os testes em cópia temporária e compara o ZIP gerado com o do checkout. O inventário relaciona hashes e a revisão. A assinatura do distribuidor está pendente.
 
-- SHA-256 do aplicativo · `863f77de68159cb88eece901c6891dcccd3a4a7e293a4de98fd47ef38db18470`
-- SHA-256 do ZIP · `102b886fba95fb0df086c11f815f21776a6668f9a6b3346875da8f3a6fe03761`
+- SHA-256 do aplicativo · `233a81cebb8ecf39aee6e2db5d55d536d0872f3b6cad7dea119617f23d7363a3`
+- SHA-256 do ZIP · `58e22b115e24937dbc4a6309cdf74c6b934bd92f460f8594079372369d1520d4`
 
 ## Homologação complementar
 
@@ -102,13 +102,17 @@ python -E -s -B -S -m unittest test_promocao test_empresa.ConferenciaTeste test_
 
 Os dois últimos comandos são para o distribuidor e o verificador, respectivamente. Requerem o objeto RSA autorizado do cofre para assinar e a chave pública SPKI em Base64 para conferir. Obtenha a revisão Git completa e a chave pública por canal independente. Use o verificador de origem confiável e uma pasta sem escritores concorrentes. Não distribua chaves privadas.
 
+### Eventos no histórico
+
+O [histórico](../../wolf_local/memoria_livre.py) associa cada resposta confirmada ao número do recibo persistido. A [interface](../../estudio/livre.js) indica o andamento e exibe somente o texto salvo. Uma entrega intermediária é parcial em relação à rodada. O WOLF não transmite fragmentos de texto ainda não confirmados. O resumo de eventos omite mensagens, nomes, modelos e instruções. A conversa em si continua privada. O [teste com três clientes substituídos](../../ensaios/estudio.cjs) verificou cinco entregas parciais e uma final, além de uma pausa após quatro recibos sem conclusão indevida. As somas acima correspondem à edição com recibos.
+
 ## Pendências para liberação
 
 | Itens | Pendência e condição para fechar |
 | --- | --- |
 | 17.3 e 17.4 | Reiniciar uma máquina de homologação, confirmar saúde, testar entrega de alertas e verificar recuperação de recibos por fonte. Queda de processo já foi testada. |
 | 18.1, 18.2 e 18.4 | Vincular contas reais por agente com verificação de titularidade e limites entre dispositivos. Homologar separadamente APIs opcionais, Ollama e Hermes com licença e modalidade verificadas. |
-| 19.1–19.3 | Completar navegação, acessibilidade e distinção de eventos parciais em todos os percursos. Registrar tempo, erros e dificuldades de operadores reais. |
+| 19.1 e 19.3 | Completar navegação e acessibilidade em todos os percursos. Registrar tempo, erros e dificuldades de operadores reais. |
 | 20.2–20.4 | Integrar cofre e rotação de credenciais, impor as permissões em todas as entradas, validar retenção e restauração coordenada em outro computador sem reativar acessos. |
 | 21.4, 21.5 e E21 | Receber a referência manual, medir erros e custo e registrar a decisão humana. Aprendizado empresarial e qualquer escrita exigem escopos específicos. |
 | 22.1, 22.3 e 22.4 | Assinar a distribuição por identidade confiável, validar rede e carga em ambiente representativo, definir responsáveis e metas, testar promoção do aplicativo entre estações e registrar aceite e suporte. |

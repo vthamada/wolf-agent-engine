@@ -114,6 +114,7 @@ async function mixedConversation(){
  await type('Calcule 12 + 7 − 3 livros. Na revisão, solicite o ajuste de dois livros devolvidos.');
  await click('liveSend');await wait("!busy");
  await check('etapas da equipe',"[...document.querySelectorAll('.liveStage')].map(el=>el.dataset.stage).join(',')==='plano,parecer,parecer,revisao,correcao,final'");
+ await check('parciais e final com recibo',"Array.from(document.querySelectorAll('.liveStage'),e=>e.parentNode.nextElementSibling.textContent.split(' · ')[0]).join(',')===Array(5).fill('Entrega parcial confirmada').concat('Resposta final confirmada').join(',')");
  await check('autores da rodada',"[...document.querySelectorAll('#messages .liveText:last-child h3')].map(el=>el.textContent).join(',')==='Nina,Lia,Caio,Nina,Lia,Nina'");
  await check('consolidacao e recibos', "$('messages').textContent.includes('restam 14 livros')&&studioGroups.catalog().uso.tentativas===10&&!studioGroups.catalog().uso.pendente");
  await check('sem nova rodada', "$('freeSend').disabled");
@@ -126,6 +127,8 @@ async function mixedConversation(){
  await click('liveOff');await click('liveClose');await wait("!busy&&!!$('draft')");
  await click('liveHistory');await wait("!!$('liveHistoryList')");
  await check('historico local sem assinatura ativa',"!liveChat.active()&&document.querySelectorAll('.liveRecord').length===3&&!!document.querySelector('.liveRecord[data-state=pausada]')&&studioGroups.catalog().uso.tentativas===14");
+ await js("document.querySelector('.liveRecord[data-state=pausada] .liveEvents').open=true");
+ await check('eventos sem conteudo privado',"(()=>{let e=document.querySelector('.liveRecord[data-state=pausada] .liveEvents');return e.querySelectorAll('li').length===4&&!/Nina|Caio|Lia|livros|Pausar|undefined|Resposta final confirmada/.test(e.textContent)&&Array.from(e.querySelectorAll('b')).every(b=>/Recibo local [0-9]+$/.test(b.textContent))})()");
  await capture('historico-local');await size(390,844);await capture('historico-compacto');await size(1440,900);
  await click(await js("document.querySelector('[data-act^=\"liveResume:\"]').dataset.act"));
  await click('liveContinue');await check('retomada exige consentimento',"!!$('feedback').textContent&&studioGroups.catalog().uso.tentativas===14");

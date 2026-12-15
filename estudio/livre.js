@@ -171,10 +171,24 @@ const liveChat=(()=>{
   const name=r.origemNome||responses.find(x=>x.agente===source)?.nome||find(source)?.nome;
   return source?'Delegado por '+esc(name||'participante anterior')+' · ':'';
  }
+ function receiptLabel(item,r,i){
+  const final=item.estado==='concluida'&&i===item.respostas.length-1;
+  return (final?'Resposta final confirmada':'Entrega parcial confirmada')+' · Recibo local '+r.recibo;
+ }
+ function events(item){
+  const rows=item.respostas.map((r,i)=>{
+   const tokens=r.entrada==null||r.saida==null?'Sem medição':r.entrada+' de entrada · '+r.saida+' de saída';
+   return '<li><b>'+esc(receiptLabel(item,r,i))+'</b><br>'+esc(stages[r.etapa]||'Turno '+(i+1))+
+    ' · '+esc(names[r.provedor])+' · '+esc(tokens)+'</li>';
+  }).join('');
+  return '<details class="liveEvents"><summary>Eventos da rodada '+esc(String(item.rodada))+
+   '</summary><ol>'+rows+'</ol>'+(rows?'':'Nenhuma entrega confirmada.')+'</details>';
+ }
  function exchange(item){
   return `<section class="exchange liveText"><div class="question">${esc(item.pergunta)}</div>
    ${item.respostas.map((r,i)=>`<div class="answer">${find(r.agente)?studioGroups.icon(find(r.agente)):avatar('team')}<div>
     <div class="author"><h3>${esc(r.nome||find(r.agente)?.nome||'Participante anterior')}</h3>${stages[r.etapa]?`<small class="liveStage" data-stage="${esc(r.etapa)}">${esc(stages[r.etapa])}</small>`:''}<small>${esc(names[r.provedor])} · ${esc(r.modelo)}</small></div>
+    <small class="receiptLabel">${esc(receiptLabel(item,r,i))}</small>
     <p>${esc(r.texto)}</p><div class="trace">${ic('done',15)}${attribution(item.respostas,i)}${r.entrada==null?'Tokens não informados':r.entrada+' tokens de entrada · '+r.saida+' de saída'}</div>
    </div></div>`).join('')}</section>`;
  }
@@ -194,7 +208,7 @@ const liveChat=(()=>{
    <summary><span>${badge(state)}<small>${item.paralela?'Coordenação paralela':group()?'Grupo':'Individual'} · ${item.respostas.length} ${item.respostas.length===1?'resposta':'respostas'}</small></span>
     <b>${esc(item.pergunta)}</b></summary>
    ${hint?`<div class="liveRecordHint"><span>${esc(hint)}</span>${state==='pausada'?btn('liveResume:'+item.rodada,'Retomar','enter','primary'):''}</div>`:''}
-   ${exchange(item)}</details>`;
+   ${events(item)}${exchange(item)}</details>`;
  }
  function showHistory(message=''){
   selectedRound=null;
@@ -316,7 +330,7 @@ const liveChat=(()=>{
     if(running&&atual&&!stop.disabled){
      const agents=(atual.agentes||[atual.agente]).map(id=>find(id)?.nome||'Participante');
      const phase=stages[atual.etapa]||'Turno '+atual.passo;
-     status.textContent=phase+' · '+agents.join(', ');
+     status.textContent='Em andamento · '+phase+' · '+agents.join(', ');
     }
    }catch{}
   },1500);
