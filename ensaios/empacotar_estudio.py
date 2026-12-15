@@ -20,6 +20,8 @@ ESTUDIO = ("estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/ap
            "wolf_local/modulo.py", "wolf_local/pesquisa.py", "ensaios/evolution_pesquisa.py",
            "wolf_local/engenharia.py", "wolf_local/contas.py", "wolf_local/custodia.py",
            "wolf_local/governanca.py",
+           "wolf_local/recuperacao.py", "wolf_local/homologacao.py", "wolf_local/despacho.py",
+           "ensaios/conferir_avaliacao.py", "ensaios/triagem_olist.py",
            "estudio/laboratorio.js", "estudio/laboratorio.css", "ensaios/extensoes/ajuste.py",
            "ensaios/mcp_001/conector.py", "ensaios/mcp_001/servidor.py",
            "estudio/grupos.js", "estudio/grupos.css", "wolf_local/grupos_ui.py",

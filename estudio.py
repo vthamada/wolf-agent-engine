@@ -208,6 +208,15 @@ def _iniciar(pasta):
 
 
 def main():
+    if sys.argv[1:2] == ["despacho"]:
+        from wolf_local.despacho import main as despacho
+        sys.exit(despacho(sys.argv[2:]))
+    if sys.argv[1:2] == ["recuperacao"]:
+        from wolf_local.recuperacao import main as recuperacao
+        sys.exit(recuperacao(sys.argv[2:]))
+    if sys.argv[1:2] == ["homologacao"]:
+        from wolf_local.homologacao import main as homologacao
+        sys.exit(homologacao(sys.argv[2:]))
     if sys.argv[1:2] == ["contas"]:
         from wolf_local.contas import main as contas
         sys.argv.pop(1)
@@ -227,7 +236,7 @@ def main():
         sys.argv.pop(1)
         sys.exit(servico())
     try:
-        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio-15")
+        iniciar(Path(sys.argv[0]).resolve().parent / "dados-estudio-16")
     except Exception:
         print("Não foi possível abrir o Estúdio. Confira a pasta local, o Python e o Edge ou Chrome.")
         sys.exit(1)

@@ -1,14 +1,16 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 14/12/2026 · Estúdio 15 em homologação · Versões 13 a 24**
+**Atualização de 14/12/2026 · Estúdio 16 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
-**56 de 67 itens verificados nos escopos indicados.** A [decisão 040](decisoes/040-estudio-15.md) descreve o Estúdio 15 e a [decisão 039](decisoes/039-homologacao.md) registra a base. Há entregas acessíveis apenas no terminal ou como controlador Python. As verificações não equivalem ao aceite de produção.
+**56 de 67 itens verificados nos escopos indicados.** A [decisão 041](decisoes/041-estudio-16.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. Os controles empresariais ficam no terminal. A homologação de produção continua aberta.
 
 **11 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2, 18.4 e 20.3 incluem integração de contas, custos e controles entre ambientes. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
+
+Na edição 16, o [despacho protegido](pesquisa/despacho16.md) liga a reserva ao cliente e ao recibo, a [recuperação](pesquisa/recuperacao16.md) separa a prova de reinício da transferência entre estações e o [diário de homologação](pesquisa/homologacao16.md) registra o percurso e as decisões por etapa. A [nova rodada do Hermes](pesquisa/hermes16.md) resolveu o bloqueio de ambiente e repetiu a Issue #1.
 
 ## Onde estamos
 
@@ -51,7 +53,7 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 | 13 | [Perfis e MCP](decisoes/039-homologacao.md), [fontes e exportação](pesquisa/ferramentas.md), WebAssembly por hash | Ampliar o uso dos conectores pelos perfis da interface após homologação |
 | 14 e E14 | [Conhecimento com revisão e recuperação por conceitos](pesquisa/conhecimento.md) | Integração com conversas autorizadas e política de retenção dos backups |
 | 15 e E15 | [Biblioteca versionada](pesquisa/biblioteca.md) | Ampliar o catálogo a outros domínios |
-| 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [recuperação de recibos](pesquisa/continuidade15.md) e [vínculos por agente](pesquisa/contas15.md) | Reinício físico, contas e franquias reais, Hermes e APIs opcionais |
+| 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [recuperação de recibos](pesquisa/continuidade15.md), [vínculos por agente](pesquisa/contas15.md) e [Hermes em Docker](pesquisa/hermes16.md) | Reinício físico, contas e franquias entre estações e APIs opcionais |
 | 19 e E19 | [Navegação, teclado e contraste](pesquisa/acessibilidade15.md) e [eventos](decisoes/039-homologacao.md#eventos-no-histórico) | Observação humana, leitores de tela e operação assistida |
 | 20 e E20 | [Projetos protegidos](../wolf_local/empresa.py) e [cofre, cópia e restauração](pesquisa/custodia15.md) | Aplicar a todos os pontos de entrada e validar em outra estação |
 | 21 e E21 | [Olist como referência, ensaio de triagem e simulações de escrita](decisoes/040-estudio-15.md) | Aceite e casos com divergência confirmada. Escritas reais continuam desativadas |

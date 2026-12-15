@@ -1,6 +1,6 @@
 # WOLF Agent Engine
 
-**[Estúdio 15 · Candidata à homologação](docs/decisoes/040-estudio-15.md)** · [Uso e atualização das edições 13 e 14](docs/guia-estudio.md#novidades-da-versão-15). Inclui alertas locais, vínculos por agente, cópia protegida, controle de aprovações e assinatura interna do inventário. A interface local é individual. Os controles de projetos protegidos ficam no terminal. Consulte o [roadmap](docs/roadmap.md) para saber quais validações empresariais continuam abertas.
+**[Estúdio 16 · Candidata à homologação](docs/decisoes/041-estudio-16.md)** · [Uso e atualização das edições 13 a 15](docs/guia-estudio.md#novidades-da-versão-16). O terminal permite despachar e conciliar turnos, ensaiar recuperação e registrar decisões por organização. A interface local continua individual. Veja o [roadmap](docs/roadmap.md) e a [nova comparação com o Hermes em Docker](docs/pesquisa/hermes16.md).
 
 **[Roadmap de implementação · versões 13 a 24](docs/roadmap.md)** — próximas entregas, dependências e critérios de aceite. O [WOLF Evolution](docs/roadmap.md#wolf-evolution) inclui sete mecanismos de evolução e seis níveis de autonomia supervisionada.
 

@@ -8,8 +8,9 @@ import sqlite3
 import sys
 from zipfile import ZipFile
 
-VERSAO = 15
-_DADOS = "dados-estudio-15"
+VERSAO = 16
+_DADOS = f"dados-estudio-{VERSAO}"
+_V15 = "7758f71c3f93a6fd5417df2f13a5facbaec57a6ff45c629dc7b63e4ff825bffd"
 _V14 = "233a81cebb8ecf39aee6e2db5d55d536d0872f3b6cad7dea119617f23d7363a3"
 _MARCA = "WOLF-FORMATO"
 _APP = "WOLF-Estudio.pyz"
@@ -48,20 +49,27 @@ def _marca(p, versao=VERSAO):
     return f"{versao} {_hash(_ler(app)) if app.exists() else 'fontes'}".encode()
 
 
+def _versao(soma):
+    return {_ANTIGO: 13, _V14: 14, _V15: 15}.get(soma, VERSAO)
+
+
+def _dados(versao):
+    return "dados-estudio" if versao == 13 else f"dados-estudio-{versao}"
+
+
 @contextmanager
-def sessao(pasta, *, anterior=False):
+def sessao(pasta, *, versao=VERSAO):
     """Mantém exclusividade entre janelas que respeitam o formato atual."""
     dados = _local(pasta)
     raiz = dados.parent
-    versao = 14 if anterior else VERSAO
-    _exigir(dados.name == f"dados-estudio-{versao}" and not (raiz / "dados-estudio").exists())
-    _exigir(not (raiz / (_DADOS if anterior else "dados-estudio-14")).exists())
+    _exigir(14 <= versao <= VERSAO and dados.name == _dados(versao))
+    _exigir(not any((raiz / _dados(v)).exists() for v in range(13, VERSAO + 1) if v != versao))
     trava = _local(raiz / "WOLF-sessao.sqlite")
     with closing(sqlite3.connect(trava, timeout=0)) as db:
         db.execute("BEGIN EXCLUSIVE")
         registro = _local(raiz / _MARCA)
         if not registro.exists():
-            _exigir(not anterior and not dados.exists())
+            _exigir(versao == VERSAO and not dados.exists())
             _escrever(registro, _marca(raiz))
         _exigir(_ler(registro, 128) == _marca(raiz, versao))
         yield
@@ -165,16 +173,14 @@ def atualizar(pacote, digest, origem, destino, backup):
     _exigir(not destino.exists() and not backup.exists())
     itens = _pacote(pacote, digest)
     soma = _hash(_ler(origem / _APP))
-    antigo, anterior = soma == _ANTIGO, soma == _V14
-    dados = origem / ("dados-estudio" if antigo else "dados-estudio-14" if anterior else _DADOS)
-    if not antigo:
-        _exigir(_ler(origem / _MARCA, 128) == _marca(origem, 14 if anterior else VERSAO))
-    with nullcontext() if antigo else sessao(dados, anterior=anterior):
+    versao = _versao(soma)
+    dados = origem / _dados(versao)
+    with nullcontext() if versao == 13 else sessao(dados, versao=versao):
         inventario = _inventario(dados)
         backup.mkdir()
         for nome in (*_ARQUIVOS, "SHA256SUMS.txt"):
             _escrever(backup / nome, _ler(origem / nome))
-        if not antigo:
+        if versao != 13:
             _escrever(backup / _MARCA, _ler(origem / _MARCA, 128))
         _copiar(dados, backup / dados.name, inventario)
         copia = _inventario(backup)
@@ -190,10 +196,10 @@ def restaurar(backup, digest, destino):
     inventario = _inventario(backup)
     _exigir(_total(inventario) == digest.lower())
     soma = _hash(_ler(backup / _APP))
-    antigo, anterior = soma == _ANTIGO, soma == _V14
-    if not antigo:
-        _exigir(_ler(backup / _MARCA, 128) == _marca(backup, 14 if anterior else VERSAO))
-    nome = "dados-estudio" if antigo else "dados-estudio-14" if anterior else _DADOS
+    versao = _versao(soma)
+    if versao != 13:
+        _exigir(_ler(backup / _MARCA, 128) == _marca(backup, versao))
+    nome = _dados(versao)
     _exigir((backup / nome).is_dir())
     _copiar(backup, destino, inventario)
 

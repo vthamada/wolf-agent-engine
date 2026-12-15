@@ -34,7 +34,7 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
         raise ValueError("O ensaio exige o programa empacotado.")
     with patch("estudio.iniciar") as abrir:
         runpy.run_path(str(app), run_name="__main__")
-        abrir.assert_called_once_with(pasta / "dados-estudio-15")
+        abrir.assert_called_once_with(pasta / "dados-estudio-16")
     print("SHA256 do aplicativo", sha256(app.read_bytes()).hexdigest(), flush=True)
     saida.mkdir(exist_ok=False)
     def paralelo(prompt):

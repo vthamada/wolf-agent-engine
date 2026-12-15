@@ -1,0 +1,163 @@
+"""Piloto descartável, sem dados de empresa nem aceite operacional."""
+from contextlib import redirect_stdout
+from hashlib import sha256
+from io import StringIO
+import json
+from pathlib import Path
+from secrets import token_urlsafe
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from wolf_local.fila import Fila
+from wolf_local.conferencia_estoque import relatorio
+from wolf_local.homologacao import executar, main
+
+
+class HomologacaoTeste(TestCase):
+    def setUp(self):
+        self.raiz = Path(self.enterContext(TemporaryDirectory()))
+        self.t = 1740000000
+        self.usuarios = {}
+        self.senhas = {}
+        gestor = Fila(self.raiz, "empresa", "alpha", relogio=lambda:self.t)
+        self.usuarios["gestor"] = gestor
+        self.senhas["gestor"] = token_urlsafe(18)
+        gestor.proteger("gestor", self.senhas["gestor"])
+        for nome in ("operador", "auditor", "supervisor"):
+            senha = token_urlsafe(18)
+            self.senhas[nome] = senha
+            gestor.operador("criar", nome, nome, senha)
+            f = Fila(self.raiz, "empresa", "alpha", existente=True, relogio=lambda:self.t)
+            f.entrar(nome,senha)
+            self.usuarios[nome] = f
+        self.v = 0
+        t = "2026-12-14T12:00:00Z"
+        linhas = [dict(sku="produto-restrito-"+str(i),variante="38",olist=0,ml=i%2,
+                       motivo="comparavel",quando_olist=t,quando_ml=t) for i in range(12)]
+        arquivo = self.raiz/"leitura.html"
+        meta = relatorio(linhas, arquivo)
+        self.html = arquivo.read_bytes()
+        m = dict(acertos=12,omissoes=0,falsos_positivos=0,inconclusivos=0,pendentes=0)
+        self.revisao = dict(referencia=meta["referencia"],decisao="aceitar",metricas=m,segundos=71,
+                            data=t, observacoes="nota-privada",avaliacoes=["igual","divergente"]*6)
+        self.avaliar = dict(modo="treino",operador="operador",auditor="auditor",supervisor="supervisor",
+                            relatorio=sha256(self.html).hexdigest(),revisao="a"*40,percentual=10,
+                            metas=dict(disponibilidade_bp=9950,rto_s=60,rpo_s=0,cobertura_bp=10000,tempo_s=90),
+                            avaliar_regra=True)
+        provas = ("treinamento","carga","rede","disco","restauracao","parada","suporte")
+        self.auditar = dict(janela_s=1000, indisponivel_s=5, recuperacao_s=56, perda_s=0)
+        self.provas = {k:k.encode() for k in provas}
+
+    def acao(self, nome, acao, arquivos=None, **d):
+        if acao == "auditar" and arquivos is None:
+            arquivos = self.provas
+        r=executar(self.usuarios[nome],dict(acao=acao,versao=self.v,**d),arquivos=arquivos)
+        self.v=r["versao"]
+        self.assertFalse(r["aceite_registrado"] or r["implantado"])
+        return r
+
+    def percorrer(self, erros=0, dificuldades=None):
+        self.acao("gestor","preparar",**self.avaliar)
+        self.acao("operador","iniciar")
+        self.t += 40
+        r=self.acao("operador","concluir",erros=erros,dificuldades=dificuldades or [])
+        self.assertEqual(r["percurso"]["segundos"],40)
+
+    def conferir(self,custo=0):
+        return self.acao("auditor","conferir",(self.html,json.dumps(self.revisao).encode()),
+                         custo_micros_usd=custo)
+
+    def test_ondas_e_confidencialidade(self):
+        with self.assertRaises(ValueError):
+            self.acao("gestor","preparar",**dict(self.avaliar,percentual=100))
+        self.percorrer()
+        r=self.conferir()
+        self.assertEqual(r["conferencia"]["ensaio"]["teste"],4)
+        self.assertFalse(r["conferencia"]["ensaio"]["ativada"])
+        self.assertEqual(r["conferencia"]["custo_micros_usd"],0)
+        self.acao("auditor","auditar",**self.auditar)
+        with self.assertRaises(PermissionError):
+            self.acao("gestor","decidir",decisao="aceitar",confirmar=True)
+        r=self.acao("supervisor","decidir",decisao="aceitar",confirmar=True)
+        self.assertEqual(r["estado"],"piloto")
+        self.avaliar["percentual"]=100
+        self.percorrer()
+        self.revisao["observacoes"]="outra nota"
+        with self.assertRaises(ValueError):
+            self.conferir()
+        self.revisao["data"]="2026-12-14T14:00:00Z"
+        self.conferir()
+        self.acao("auditor","auditar",**self.auditar)
+        r=self.acao("supervisor","decidir",decisao="aceitar",confirmar=True)
+        self.assertEqual(r["estado"],"concluida")
+        h=executar(self.usuarios["auditor"],dict(acao="estado",evento=6))
+        self.assertEqual((h["estado"],h["evento"]["papel"]),("piloto","supervisor"))
+        for f in self.raiz.rglob("*.sqlite"):
+            for palavra in (b"nota-privada", b"produto-restrito-"):
+                self.assertNotIn(palavra,f.read_bytes())
+
+    def test_correcao_e_pendencias(self):
+        self.percorrer(1,["tentativa"])
+        with self.assertRaises(ValueError):
+            self.acao("auditor","conferir",(self.html+b"x",json.dumps(self.revisao).encode()),custo_micros_usd=0)
+        self.avaliar["avaliar_regra"]=False
+        self.conferir(None)
+        with self.assertRaises(ValueError):
+            self.acao("auditor","auditar",dict(self.provas, rede=b""),**self.auditar)
+        r=self.acao("auditor","auditar",**dict(self.auditar,perda_s=1,indisponivel_s=6))
+        self.assertEqual(set(r["pendencias"]),{"disponibilidade","perda","percurso","custo"})
+        with self.assertRaises(ValueError):
+            self.acao("supervisor","decidir",decisao="aceitar",confirmar=True)
+        self.acao("supervisor","decidir",decisao="corrigir",confirmar=True)
+        self.percorrer()
+        self.revisao["data"]="2026-12-14T14:00:00Z"
+        self.revisao["decisao"]="interromper"
+        self.revisao["avaliacoes"][0]="divergente"
+        self.revisao["metricas"].update(acertos=11, falsos_positivos=0, omissoes=1)
+        r=self.conferir()
+        self.assertNotIn("ensaio",r["conferencia"])
+        self.assertIn("referencia",self.acao("auditor","auditar",**self.auditar)["pendencias"])
+        self.acao("supervisor","decidir",decisao="interromper",confirmar=True)
+
+    def test_incidente_revogacao_versao(self):
+        self.percorrer()
+        self.conferir()
+        self.acao("auditor","auditar",**self.auditar)
+        self.usuarios["gestor"].operador("suspender","operador")
+        with self.assertRaises(PermissionError):
+            self.acao("supervisor","decidir",decisao="aceitar",confirmar=True)
+        self.acao("auditor","incidente",motivo="rede")
+        self.t+=61
+        r=self.acao("auditor","resolver",{"recuperacao":b"recuperada"},perda_s=0)
+        self.assertFalse(r["dentro_das_metas"])
+        self.assertEqual(r["estado"],"suspensa")
+        with self.assertRaises(ValueError):
+            executar(self.usuarios["supervisor"],dict(acao="decidir",versao=5,decisao="aceitar",confirmar=True))
+        outro=Fila(self.raiz,"outra","alpha",relogio=lambda:self.t)
+        outro.proteger("gestor",token_urlsafe(18))
+        self.assertEqual(executar(outro,dict(acao="estado"))["estado"],"inicial")
+        sem=Fila(self.raiz,"empresa","alpha",existente=True,relogio=lambda:self.t)
+        with self.assertRaises(PermissionError):
+            executar(sem,dict(acao="estado"))
+
+    def test_cli(self):
+        self.percorrer()
+        a,b = self.raiz/"pedido.json", self.raiz/"avaliacao.json"
+        a.write_text(json.dumps(dict(acao="conferir",versao=self.v,custo_micros_usd=0)))
+        b.write_text(json.dumps(self.revisao))
+        with (patch("sys.stdin.isatty",return_value=True),patch("getpass.getpass",return_value=self.senhas["auditor"]),
+              redirect_stdout(StringIO()) as saida):
+            main([str(self.raiz),"empresa","alpha","auditor",str(a),"--relatorio",str(self.raiz/"leitura.html"),
+                  "--avaliacao",str(b)])
+        self.assertEqual(json.loads(saida.getvalue())["estado"],"conferida")
+        self.assertNotIn("nota-privada",saida.getvalue())
+        a.write_text(json.dumps(dict(acao="auditar",versao=self.v+1,**self.auditar)))
+        for k, prova in self.provas.items():
+            (self.raiz/(k+".txt")).write_bytes(prova)
+        with (patch("sys.stdin.isatty",return_value=True),patch("getpass.getpass",return_value=self.senhas["auditor"]),
+              redirect_stdout(StringIO()) as saida):
+            main([str(self.raiz),"empresa","alpha","auditor",str(a),"--provas",str(self.raiz)])
+        r=json.loads(saida.getvalue())
+        self.assertEqual(r["provas"]["rede"],sha256(self.provas["rede"]).hexdigest())
+        self.assertEqual(r["pendencias"],[])
