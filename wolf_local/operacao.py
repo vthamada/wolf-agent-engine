@@ -1,4 +1,4 @@
-"""Fila local de equipes. Sem rede ou serviço residente, apenas clientes sintéticos."""
+"""Fila persistente compartilhada pelo Estúdio e pelo trabalhador de operações locais."""
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -6,6 +6,7 @@ from pathlib import Path
 import json
 import re
 import sqlite3
+import stat
 import time
 
 _AGENTES = ("Nina", "Lia", "Caio", "Iris", "Atlas")
@@ -46,6 +47,17 @@ _SQL = (
 )
 
 
+_SERVICO = (
+    """CREATE TABLE automacoes(chave TEXT PRIMARY KEY REFERENCES agenda(chave),
+       tipo TEXT, responsavel TEXT, autorizado INTEGER, fuso TEXT, prioridade INTEGER,
+       automatica INTEGER, revogada INTEGER, origem TEXT) STRICT""",
+    """CREATE TABLE trabalhador(id INTEGER PRIMARY KEY CHECK(id=1), dono TEXT,
+       ultimo INTEGER, parado INTEGER) STRICT""",
+    """CREATE TABLE avaliacoes(ocorrencia TEXT PRIMARY KEY, chave TEXT REFERENCES automacoes(chave),
+       instante INTEGER, resultado TEXT) STRICT""",
+)
+
+
 def _exigir(ok, aviso="Confira a operação e os limites do piloto."):
     if not ok:
         raise ValueError(aviso)
@@ -53,6 +65,16 @@ def _exigir(ok, aviso="Confira a operação e os limites do piloto."):
 
 def _numero(n, baixo=1, alto=10**9):
     return type(n) is int and baixo <= n <= alto
+
+
+def _arquivo_local(p):
+    # O journal pode desaparecer entre duas consultas durante um commit concorrente.
+    try:
+        info = p.lstat()
+    except FileNotFoundError:
+        return
+    _exigir(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and
+            not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
 def _codigo(texto):
@@ -152,7 +174,7 @@ class Operacao:
     def _abrir(self):
         for sufixo in ("", "-wal", "-shm", "-journal", ".v1"):
             p = self.arquivo.with_name(self.arquivo.name + sufixo)
-            _exigir(not p.is_symlink() and (not p.exists() or p.is_file() and p.stat().st_nlink == 1))
+            _arquivo_local(p)
         marca = self.arquivo.with_name(self.arquivo.name + ".v1")
         _exigir(not marca.exists() or self.arquivo.is_file(), "Restaure o livro de operações do projeto.")
         with closing(sqlite3.connect(self.arquivo, timeout=8)) as db, db:
@@ -170,7 +192,7 @@ class Operacao:
                 db.executemany("INSERT INTO rotas VALUES(?,1,0,0)", [(k,) for k in _ROTAS])
                 db.executemany("INSERT INTO perfis VALUES(?,?,NULL,1)",
                                [(a, "plano" if a in ("Nina", "Atlas") else "local") for a in _AGENTES])
-            _exigir(not esquema or esquema == sorted(_SQL))
+            _exigir(not esquema or esquema in (sorted(_SQL), sorted(_SQL + _SERVICO)))
             controle, = db.execute("SELECT * FROM controle").fetchall()
             _exigir(tuple(controle)[:2] == self.escopo)
             agora = max(controle["instante"], int(self.relogio()))
@@ -215,6 +237,8 @@ class Operacao:
         with self._abrir() as (db, agora):
             a = db.execute("SELECT * FROM agenda WHERE chave=?", (_codigo(nome),)).fetchone()
             _exigir(a and a["ativa"] and a["inicio"] <= agora < a["fim"])
+            if db.execute("SELECT 1 FROM sqlite_schema WHERE name='automacoes'").fetchone():
+                _exigir(not db.execute("SELECT 1 FROM automacoes WHERE chave=?", (a["chave"],)).fetchone())
             # Horários perdidos convergem na ocorrência mais recente.
             slot = (agora - a["inicio"]) // a["intervalo"]
             chave = sha256(f'{a["chave"]}/{slot}'.encode()).hexdigest()
@@ -322,13 +346,17 @@ class Operacao:
         self._alterar(db, agora, m["id"], "executando")
         return seq, ""
 
-    def _iniciar(self, seq):
+    def _iniciar(self, seq, *, validar=None):
         with self._abrir() as (db, agora):
             r = db.execute("SELECT * FROM recibos WHERE seq=? AND estado='reservada'", (seq,)).fetchone()
             if not r:
                 return None
             m = db.execute("SELECT * FROM missoes WHERE id=?", (r["missao"],)).fetchone()
             etapa, agente = r["etapa"], r["agente"]
+            if validar is not None and not validar(db, agora, m):
+                db.execute("UPDATE recibos SET estado='liberada' WHERE seq=?", (seq,))
+                self._alterar(db, agora, m["id"], "pronta", "Trabalhador interrompido antes do envio.")
+                return None
             if (not self._saldo(db, agora, m, agente, seq)
                     or self._rota(db, agora, agente, etapa, m["agenda"]) != r["provedor"]):
                 db.execute("UPDATE recibos SET estado='liberada' WHERE seq=?", (seq,))
