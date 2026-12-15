@@ -151,14 +151,15 @@ const wolfLab=(()=>{
   state=null;
   $('conteudo').innerHTML=`<div class="scroll"><div class="inner page lab"><h1>WOLF Evolution</h1>
    <p>Laboratório local · dados sintéticos · sem consumo de assinaturas</p>
-   <div class="labNav">${Object.entries(areas).map(([k,t])=>button('tab-'+k,t,area===k?'selected':'')).join('')}</div>
+   <div class="labNav" role="navigation" aria-label="Áreas do Evolution">${Object.entries(areas).map(([k,t])=>button('tab-'+k,t,area===k?'selected':'')).join('')}</div>
    <small role="status" id="labStatus"></small><div id="labBody"></div></div></div>`;
+  document.querySelector('.labNav .selected')?.setAttribute('aria-current','page');
   load();
  }
  function action(key){
   if(page!=='evolution'||!key)return;
   const [k,id]=key.split('-');
-  if(k==='tab'&&Object.hasOwn(areas,id)){if(id==='estoque'&&area==='evolution')loja='alpha';area=id;abrir();return}
+  if(k==='tab'&&Object.hasOwn(areas,id)){if(id==='estoque'&&area==='evolution')loja='alpha';area=id;abrir();document.querySelector('.labNav .selected')?.focus();return}
   if($('labBody').hasAttribute('aria-busy'))return;
   if(k==='atualizar'){load();return}
   if(!state)return;

@@ -77,18 +77,27 @@ async function post(body,path='/mesa',keepalive=false){
   }catch(e){
    if(body.acao!=='encerrar'){
     $('estadoConexao').textContent=(r?.status===403||r?.status===410)?e.message:'Conexão interrompida. O resultado pode estar pendente. Confira o histórico antes de repetir qualquer ação.';
-    $('conexao').hidden=false;
+    const banner=$('conexao');
+    if($('modal').open)$('modal').prepend(banner);
+    banner.hidden=false;
    }
    throw e;
   }
   if(!r.ok)throw Error(obj?.erro||'Confira os dados e tente novamente.');return obj;
 }
+$('modal').addEventListener('close',()=>{
+ const banner=$('conexao');
+ if(banner&&!$('modal').open&&$('modal').contains(banner))document.body.append(banner);
+},true);
 $('reconectar').onclick=async()=>{
  const b=$('reconectar');b.disabled=true;
  try{
   await post({acao:'presenca'});
-  $('conexao').hidden=true;toast('Conexão restabelecida. Nenhuma ação foi reenviada. Confira o histórico.');
- }catch{}finally{b.disabled=false}
+  $('conexao').hidden=true;
+  const msg='Conexão restabelecida. Nenhuma ação foi reenviada. Confira o histórico.';
+  if($('modal').open){$('feedback').textContent=msg;$('modal').querySelector('[data-act="close"]')?.focus()}
+  else {toast(msg);($('labBody')?.querySelector('[data-act="lab:atualizar"]')||$('conteudo')).focus()}
+ }catch{b.disabled=false;b.focus()}finally{b.disabled=false}
 };
 async function update(payload={acao:'estado'},next=null,msg=''){
  if(busy)return;
@@ -115,6 +124,7 @@ function openMission(c){
 }
 function go(name){$('modal').close();page=name;code='';tab='activity';render()}
 function nav(){
+ const keepTheme=$('head').contains(document.activeElement)&&document.activeElement.dataset.act==='theme';
  const recent=[{codigo:'',estado:data.dialogo.estado},...data.missoes];
  $('side').innerHTML=`<div class="brand"><button class="home" data-act="go:missions" aria-label="WOLF · Abrir missões">${logo}</button>${tool('sidebar','Recolher navegação','panel')}</div>
  ${btn('new','Nova missão','plus','new')}
@@ -127,6 +137,17 @@ function nav(){
  <button class="tool home" data-act="go:missions" aria-label="WOLF · Abrir missões"><img class="logo" src="/wolf.png" alt=""></button>
  ${ic('folder',17)}<button data-act="go:missions">Projeto piloto</button>${ic('next',14)}<b>${page==='focus'?esc(titulo(code)):pages[page]}</b></div>
  <div class="tools"><span class="local"><i></i>${page==='talk'&&liveChat.active()?'Assinaturas':'Simulação local'}</span>${tool('refresh','Atualizar','refresh')}${tool('theme',dark?'Tema claro':'Tema escuro',dark?'sun':'moon')}${page==='focus'?tool('context','Mostrar ou ocultar detalhes','right'):''}</div>`;
+ $('side').querySelector('nav .active,.recent .current')?.setAttribute('aria-current','page');
+ navState();
+ if(keepTheme)$('head').querySelector('[data-act="theme"]')?.focus({preventScroll:true});
+}
+function navState(){
+ for(const [key,id] of [['sidebar','side'],['context','context']]){
+  const toggle=$('head').querySelector('[data-act="'+key+'"]');
+  if(!toggle)continue;
+  toggle.setAttribute('aria-controls',id);
+  toggle.setAttribute('aria-expanded',String($(id).getClientRects().length>0&&!$(id).inert));
+ }
 }
 const provider=a=>names[data.painel.perfis[a].provedor];
 const row=(a,t,body,time='',label='')=>`<article>${avatar(a)}<div class="message"><div class="author"><h3>${t}</h3>${label?'<small>'+esc(label)+'</small>':''}<time>${time}</time></div>${body}</div></article>`;
@@ -345,6 +366,7 @@ function content(){
  return `<div class="scroll"><div class="inner page"><h1>${pages[page]}</h1><p>${desc}</p>${html}</div></div>`;
 }
 function render(){
+ const from=document.activeElement;
  if(page!=='talk')liveChat.reset();
  clearTimeout(waiting);
  sessionStorage.setItem('page',page);
@@ -356,11 +378,18 @@ function render(){
  if(page==='talk')studioChat.bind();
  if(page==='evolution')wolfLab.abrir();
  document.title=(page==='focus'?titulo(code):pages[page])+' · WOLF';
+ $('conteudo').setAttribute('aria-label',document.title);
+ $('conteudo').querySelector('.tabs .selected')?.setAttribute('aria-current','page');
+ if(from!==document.body&&!from.isConnected&&document.activeElement===document.body&&!$('modal').open)
+  $('conteudo').focus({preventScroll:true});
 }
 function dialog(title,body){
  const m=$('modal');if(m.open)m.close();
+ const banner=$('conexao');
+ if(m.contains(banner))document.body.append(banner);
  m.innerHTML=`<header><h2 id="caption">${title}</h2>${tool('close','Fechar','x')}</header>${body}<p role="alert" id="feedback"></p>`;
- m.showModal();m.querySelector('input')?.focus();
+ if(!banner.hidden)m.prepend(banner);
+ m.showModal();m.querySelector('input:not([disabled]):not([type="hidden"])')?.focus();
 }
 function confirmDialog(title,text,act,yes){
  dialog(title,`<p>${esc(text)}</p><div class="buttons">${btn('close','Voltar','','secondary')}${btn(act,yes,'','primary')}</div>`);
@@ -403,6 +432,7 @@ function hidePanels(){
  $('side').inert=mobile();$('context').inert=small();
  $('head').inert=$('conteudo').inert=document.querySelector('.skip').inert=false;
  if(returnFocus)$('head').querySelector('[data-act="'+(side?'sidebar':'context')+'"]')?.focus();
+ navState();
 }
 function togglePanel(side){
  const overlay=side?mobile():small(),drawer=side?'side':'detail';
@@ -418,6 +448,7 @@ function togglePanel(side){
  }else if(document.body.classList.toggle('hide-'+drawer)){
   $('head').querySelector('[data-act="'+(side?'sidebar':'context')+'"]')?.focus();
  }
+ navState();
 }
 function action(k,v,keyboard){
  if(k==='lab')return wolfLab.action(v);

@@ -9,7 +9,7 @@ async function js(expression){
  if(r.exceptionDetails)throw Error('UI JS failed '+r.exceptionDetails.text);return r.result.value;
 }
 async function wait(expr){for(let i=0;i<200;i++){if(await js(expr))return;await sleep(120)}throw Error('Timeout '+expr)}
-async function check(label,expr){if(!await js(expr))throw Error(label);console.log('OK',label)}
+async function check(label,expr){if(!await js(expr)){console.log('FALHA',label);throw Error(label)}console.log('OK',label)}
 async function click(key){
  const selector='[data-act="'+key+'"]';
  await wait('!busy&&!!document.querySelector('+JSON.stringify(selector)+')');
@@ -17,7 +17,59 @@ async function click(key){
  await wait('!document.body.classList.contains("busy")');
 }
 async function size(w,h){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await sleep(300)}
+async function accessibility(){
+ const key=async(key,code,num,modifiers=0)=>{
+  for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:num,modifiers,...(key==='Enter'&&type==='keyDown'?{text:'\r'}:{})});
+  await sleep(50);
+ };
+ const contrast=()=> {
+  const style=getComputedStyle(document.documentElement);
+  const lum=hex=>{
+   const v=hex.length===4?hex.slice(1).split('').map(c=>c+c):hex.slice(1).match(/../g);
+   return v.map(c=>Number.parseInt(c,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+    .reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
+  };
+  const value=n=>lum(n==='white'?'#ffffff':style.getPropertyValue('--'+n).trim());
+  return [['ink','bg'],['body','side'],['faint','soft'],['muted','hover'],['accent','warm'],
+          ['green','success'],['teal','tealbg'],['violet','violetbg'],['white','button']].every(([a,b])=>{
+   const x=value(a),y=value(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5;
+  });
+ };
+ for(const w of [320,390]){
+  await size(w,844);
+  await check('contraste '+w,'('+contrast.toString()+')()');
+  await js("document.querySelector('.bread [data-act=sidebar]').focus()");
+  await key('Enter','Enter',13);
+  await check('teclado menu '+w,"$('side').contains(document.activeElement)");
+  await check('estado menu '+w,"$('head').querySelector('[data-act=sidebar]').getAttribute('aria-expanded')==='true'&&!!$('side').querySelector('[aria-current=page]')");
+  await key('Escape','Escape',27);
+  await check('foco menu '+w,"document.activeElement.dataset.act==='sidebar'&&getComputedStyle(document.activeElement).outlineStyle!=='none'");
+  await key('k','KeyK',75,2);await wait("!!$('query')&&document.activeElement===$('query')");
+  if(w===320){
+   await js(`(async()=>{
+    const original=window.fetch;
+    window.fetch=async()=>{throw TypeError('offline')};
+    try{await post({acao:'presenca'})}catch{}finally{window.fetch=original}
+    $('reconectar').focus();
+   })()`);
+   await check('aviso acessivel no dialogo',"$('modal').contains($('conexao'))&&document.activeElement.id==='reconectar'");
+   await key('Enter','Enter',13);
+   await wait("$('conexao').hidden");
+   await check('reconexao com teclado',"$('feedback').textContent.includes('Nenhuma ação foi reenviada')&&document.activeElement.dataset.act==='close'");
+  }
+  await key('Escape','Escape',27);await wait("!$('modal').open");
+  await js("document.querySelector('[data-act=theme]').focus()");
+  await key('Enter','Enter',13);
+  await check('tema e foco '+w,"document.activeElement.dataset.act==='theme'&&document.documentElement.classList.contains('dark')==="+(w===320));
+ }
+ await size(1440,900);
+}
 async function capture(name){
+ if(await js('innerWidth===390')){
+  await size(320,844);
+  await check('layout 320 '+name,"document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.scroll,.hero,.bottom,dialog[open]')].every(el=>el.scrollWidth<=el.clientWidth+1)");
+  await size(390,844);
+ }
  await js("Promise.all(Array.from(document.images,img=>img.decode())).then(()=>true)");
  if(name==='estudio'||name==='noturno'){
   await check('marca '+name, "document.querySelector('.brand img').naturalWidth===4367&&document.querySelector('.avatar.wolf img').naturalWidth===1000&&[...document.images].every(i=>getComputedStyle(i).filter==='"+(name==='noturno'?'invert(1)':'none')+"')");
@@ -232,6 +284,7 @@ async function main(){
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
  await send('Page.navigate',{url});await wait("!!document.querySelector('.hero')");await sleep(500);
+ await accessibility();
  if(process.argv.includes('--evolution')){
   await evolution();
   if(err.length)throw Error('runtime errors');
