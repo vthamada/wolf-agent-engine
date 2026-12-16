@@ -1,5 +1,5 @@
 """Controlador durável de missões. O chamador autentica o ator e entrega os recibos externos."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -293,7 +293,43 @@ class Equipes:
         self.relogio = relogio
         self.limite = _limite(concorrencia, 8)
 
-    def executar(self, pedido, *, ator, papel):
+    @staticmethod
+    def _abrir(escopo, mid, rev, dados):
+        contexto = _bytes(("equipes-v1", escopo, mid, rev))
+        m = json.loads(protecao_local.abrir(dados, contexto))
+        _exigir(m["versao"] == rev)
+        m.setdefault("consultas", {})
+        return m
+
+    def _salvar(self, db, mid, m):
+        contexto = _bytes(("equipes-v1", self.escopo, mid, m["versao"]))
+        db.execute("INSERT OR REPLACE INTO missoes VALUES(?,?,?)",
+                   (mid, m["versao"], protecao_local.selar(_bytes(m), contexto)))
+
+    def conversas(self, vinculos, pedido):
+        from .entregas import Vinculos
+        _exigir(type(vinculos) is Vinculos and vinculos.sessao.papel == "operador")
+        vinculos.validar(self.raiz, self.escopo)
+        alvo = None
+        if pedido["acao"] == "reiniciar":
+            alvo = _id(pedido["missao"])
+            _exigir(type(pedido["geracao"]) is int)
+        conversas = []
+        with self._banco() as (db, _):
+            for mid, rev, blob in db.execute("SELECT id,rev,dados FROM missoes ORDER BY id"):
+                m = self._abrir(self.escopo, mid, rev, blob)
+                canal = vinculos.projetar(mid, m, pedido["geracao"] if alvo == mid else None)
+                if canal:
+                    conversas.append(canal)
+                    if alvo == mid:
+                        alterada = m
+            if alvo:
+                _exigir(any(c["missao"] == alvo for c in conversas))
+                self._salvar(db, alvo, alterada)
+            vinculos.validar(self.raiz, self.escopo)
+        return dict(conversas=conversas)
+
+    def executar(self, pedido, *, ator, papel, vinculos=None):
         _id(ator)
         _exigir(papel in ("participante", "coordenador", "especialista", "operador", "auditor"))
         _exigir(type(pedido) is dict and type(pedido.get("acao")) is str)
@@ -304,6 +340,20 @@ class Equipes:
         mid = _id(pedido["missao"])
         if not consulta:
             _id(pedido["evento"])
+        if vinculos is not None:
+            from .entregas import Vinculos
+            _exigir(type(vinculos) is Vinculos)
+            vinculos.validar(self.raiz, self.escopo)
+            sessao = vinculos.sessao
+            _exigir((acao == "criar" and sessao.papel == "gestor") or
+                    (acao != "criar" and ator == sessao.nome and
+                     (sessao.papel, papel) in (("operador", "participante"), ("supervisor", "operador"),
+                                               ("auditor", "auditor"))))
+        with self._banco() as (db, agora):
+            return self._aplicar(db, agora, mid, pedido, ator, papel, vinculos)
+
+    @contextmanager
+    def _banco(self):
         _exigir(self.raiz.is_dir() and not self.raiz.is_symlink() and not self.raiz.is_junction())
         for fim in ("", "-journal", "-wal", "-shm"):
             alvo = self.arquivo.with_name(self.arquivo.name + fim)
@@ -325,55 +375,58 @@ class Equipes:
                 _exigir(escopo == _bytes(self.escopo) and self.limite == limite)
                 agora = max(agora, instante)
                 db.execute("UPDATE projeto SET instante=?", (agora,))
-            row = db.execute("SELECT rev,dados FROM missoes WHERE id=?", (mid,)).fetchone()
-            if row:
-                rev, dados = row
-                contexto = _bytes(("equipes-v1", self.escopo, mid, rev))
-                m = json.loads(protecao_local.abrir(dados, contexto))
-                m.setdefault("consultas", {})
-                atribuido = m["papeis"].get(ator)
-                if papel == "participante":
-                    _exigir(atribuido in ("coordenador", "especialista"))
-                    papel = atribuido
-                _exigir(atribuido == papel)
+            yield db, agora
+
+    def _aplicar(self, db, agora, mid, pedido, ator, papel, vinculos):
+        acao = pedido["acao"]
+        consulta = acao == "estado"
+        row = db.execute("SELECT rev,dados FROM missoes WHERE id=?", (mid,)).fetchone()
+        if row:
+            m = self._abrir(self.escopo, mid, *row)
+            _exigir("retornos" not in m or vinculos is not None)
+            atribuido = m["papeis"].get(ator)
+            if papel == "participante":
+                _exigir(atribuido in ("coordenador", "especialista"))
+                papel = atribuido
+            _exigir(atribuido == papel)
+        else:
+            _exigir(acao == "criar" and papel == "operador")
+            m = _nova(pedido, ator, agora)
+        alterada = False
+        if agora >= m["expira"] and m["estado"] not in _FINAIS:
+            m["estado"] = "expirada"
+            alterada = True
+        if _interromper_consultas(m, agora):
+            alterada = True
+        for etapa in m["etapas"].values():
+            if etapa["estado"] == "executando" and (agora >= etapa["tentativas"][-1]["inicio"]+300
+                                                   or m["estado"] in _FINAIS):
+                etapa["estado"] = etapa["tentativas"][-1]["desfecho"] = "incerta"
+                alterada = True
+        repetido = False
+        if not consulta:
+            evento = pedido["evento"]
+            digest = sha256(_bytes((ator, papel, pedido))).hexdigest()
+            recibo = next((h for h in m["historico"] if h["evento"] == evento), None)
+            repetido = recibo is not None
+            if repetido:
+                _exigir(recibo["resumo"] == digest)
             else:
-                _exigir(acao == "criar" and papel == "operador")
-                m = _nova(pedido, ator, agora)
-            alterada = False
-            if agora >= m["expira"] and m["estado"] not in _FINAIS:
-                m["estado"] = "expirada"
+                _exigir(len(m["historico"]) < 1024 or acao in (
+                    "responder", "conciliar", "cancelar", "responder_consulta", "conciliar_consulta"))
+                if "versao" in pedido:
+                    _exigir(type(pedido["versao"]) is int and pedido["versao"] == m["versao"] and not alterada)
+                if row:
+                    _exigir(acao != "criar")
+                    _mudar(db, mid, pedido, m, ator, papel, agora, self.limite)
+                if vinculos is not None:
+                    vinculos.registrar(mid, m, pedido, ator, agora)
+                m["historico"].append(dict(evento=evento, acao=acao, autor=ator, instante=agora,
+                                           etapa=pedido.get("etapa"), resumo=digest))
+                if "consulta" in pedido:
+                    m["historico"][-1]["consulta"] = pedido["consulta"]
                 alterada = True
-            if _interromper_consultas(m, agora):
-                alterada = True
-            for etapa in m["etapas"].values():
-                if etapa["estado"] == "executando" and (agora >= etapa["tentativas"][-1]["inicio"]+300
-                                                       or m["estado"] in _FINAIS):
-                    etapa["estado"] = etapa["tentativas"][-1]["desfecho"] = "incerta"
-                    alterada = True
-            repetido = False
-            if not consulta:
-                evento = pedido["evento"]
-                digest = sha256(_bytes((ator, papel, pedido))).hexdigest()
-                recibo = next((h for h in m["historico"] if h["evento"] == evento), None)
-                repetido = recibo is not None
-                if repetido:
-                    _exigir(recibo["resumo"] == digest)
-                else:
-                    _exigir(len(m["historico"]) < 1024 or acao in (
-                        "responder", "conciliar", "cancelar", "responder_consulta", "conciliar_consulta"))
-                    if "versao" in pedido:
-                        _exigir(type(pedido["versao"]) is int and pedido["versao"] == m["versao"] and not alterada)
-                    if row:
-                        _exigir(acao != "criar")
-                        _mudar(db, mid, pedido, m, ator, papel, agora, self.limite)
-                    m["historico"].append(dict(evento=evento, acao=acao, autor=ator, instante=agora,
-                                               etapa=pedido.get("etapa"), resumo=digest))
-                    if "consulta" in pedido:
-                        m["historico"][-1]["consulta"] = pedido["consulta"]
-                    alterada = True
-            if alterada:
-                m["versao"] += 1
-                contexto = _bytes(("equipes-v1", self.escopo, mid, m["versao"]))
-                db.execute("INSERT OR REPLACE INTO missoes VALUES(?,?,?)",
-                           (mid, m["versao"], protecao_local.selar(_bytes(m), contexto)))
-            return dict(_projecao(m, ator), repetido=repetido)
+        if alterada:
+            m["versao"] += 1
+            self._salvar(db, mid, m)
+        return dict(_projecao(m, ator), repetido=repetido)

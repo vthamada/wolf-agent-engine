@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import acesso, biblioteca, evolution, governanca
+from . import acesso, biblioteca, entregas, evolution, governanca
 from .equipes import Equipes
 from .fila import Fila
 
@@ -41,6 +41,8 @@ class Empresa:
         self.fila = Fila(raiz, organizacao, projeto, existente=not criar)
 
     def executar(self, area, pedido):
+        if area == "conversas":
+            return entregas.executar(self.fila, pedido)
         if area == "piloto":
             return governanca.executar(self.fila, pedido)
         _exigir(type(area) is str and area in _REGRAS and type(pedido) is dict)
@@ -57,6 +59,7 @@ class Empresa:
             escopo = self.fila.escopo
             if area == "equipe":
                 equipe = Equipes(pasta, *escopo)
+                vinculos = entregas.Vinculos(self.fila, db)
                 if acao == "criar":
                     aprovador = pedido.get("aprovador")
                     ativos = dict(db.execute("SELECT nome,papel FROM operadores WHERE ativo=1"))
@@ -65,12 +68,12 @@ class Empresa:
                             and type(pedido.get("especialistas")) is list
                             and all(ativos.get(x) == "operador" for x in pedido["especialistas"]))
                     dados = {k: v for k, v in pedido.items() if k != "aprovador"}
-                    r = equipe.executar(dados, ator=aprovador, papel="operador")
+                    r = equipe.executar(dados, ator=aprovador, papel="operador", vinculos=vinculos)
                     # A criação é auditada no índice como gesto do solicitante.
                     return {k: r[k] for k in ("estado", "versao", "repetido")}
                 _exigir(papel != "gestor")
                 funcao = {"supervisor": "operador", "auditor": "auditor", "operador": "participante"}[papel]
-                return equipe.executar(pedido, ator=nome, papel=funcao)
+                return equipe.executar(pedido, ator=nome, papel=funcao, vinculos=vinculos)
             if area == "evolution":
                 # No projeto protegido, publicar sempre requer uma decisão independente.
                 _exigir(not pedido.get("automatico"))
