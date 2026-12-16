@@ -41,12 +41,28 @@ def _campos(d, nomes):
 _CAMPOS = {
     "criar": "objetivo coordenador auditor especialistas etapas canais prazo teto rodadas",
     "mensagem": "destino texto", "atribuir": "etapa destino versao", "liberar": "etapa versao",
+    "consultar": "destino texto", "iniciar_consulta": "consulta versao",
+    "responder_consulta": "consulta tentativa desfecho texto",
+    "conciliar_consulta": "consulta tentativa desfecho texto",
     "iniciar": "etapa versao", "responder": "etapa tentativa desfecho texto divergencia",
     "conciliar": "etapa tentativa desfecho texto divergencia",
     "corrigir": "etapa texto versao", "consolidar": "texto versao", "auditar": "favoravel texto versao",
     "decidir": "aprovar texto versao", "cancelar": "",
 }
 _FINAIS = ("aprovada", "rejeitada", "cancelada", "expirada")
+_ABERTAS = ("pendente", "executando", "incerta")
+
+
+def _validar_dependencias(dependencias):
+    # Ordenação topológica também aceita dependências declaradas depois dos consumidores.
+    niveis = {}
+    while len(niveis) < len(dependencias):
+        faltam = len(dependencias) - len(niveis)
+        for k, deps in dependencias.items():
+            if k not in niveis and all(dep in niveis for dep in deps):
+                niveis[k] = 1 + max((niveis[dep] for dep in deps), default=0)
+                _exigir(niveis[k] <= 8)
+        _exigir(len(dependencias) - len(niveis) < faltam)
 
 
 def _nova(d, operador, agora):
@@ -71,19 +87,11 @@ def _nova(d, operador, agora):
                 and item["responsavel"] in pessoas)
         etapas[nome] = dict(item, criterio=_texto(item["criterio"]), estado="pendente", liberada=False,
                             tentativas=[], correcoes=[])
-    # Ordenação topológica também aceita dependências declaradas depois dos consumidores.
-    niveis = {}
-    while len(niveis) < len(etapas):
-        faltam = len(etapas) - len(niveis)
-        for k, etapa in etapas.items():
-            if k not in niveis and all(dep in niveis for dep in etapa["deps"]):
-                niveis[k] = 1 + max((niveis[dep] for dep in etapa["deps"]), default=0)
-                _exigir(niveis[k] <= 8)
-        _exigir(len(etapas) - len(niveis) < faltam)
+    _validar_dependencias({k: v["deps"] for k, v in etapas.items()})
     return dict(objetivo=_texto(d["objetivo"]), papeis=papeis, etapas=etapas, canais=canais,
                 expira=agora+_limite(d["prazo"], 86400*7), teto=_limite(d["teto"], 128),
                 rodadas=_limite(d["rodadas"], 6), turnos=0, estado="ativa", mensagens=[],
-                versao=0, consolidacao=None, auditoria=None, decisao=None, historico=[])
+                versao=0, consolidacao=None, auditoria=None, decisao=None, historico=[], consultas={})
 
 
 def _projecao(m, ator):
@@ -91,6 +99,14 @@ def _projecao(m, ator):
     etapas = m["etapas"]
     saida = {k: m[k] for k in ("objetivo", "estado", "expira", "teto", "turnos", "versao")}
     saida["mensagens"] = [x for x in m["mensagens"] if ator in (x["autor"], x["destino"])]
+    saida["consultas"] = {}
+    for chave, item in m["consultas"].items():
+        if ator in (item["autor"], item["destino"]):
+            saida["consultas"][chave] = item
+        elif papel != "especialista":
+            saida["consultas"][chave] = {k: v for k, v in item.items()
+                                         if k not in ("pergunta", "resposta", "motivo_incerteza")}
+    saida["consultas_pendentes"] = [k for k, v in saida["consultas"].items() if v["estado"] in _ABERTAS]
     if papel == "especialista":
         minhas = {k: v for k, v in etapas.items() if v["responsavel"] == ator}
         saida["etapas"] = minhas
@@ -123,6 +139,74 @@ def _corrigir(m, etapa, texto):
     m.update(estado="ativa", consolidacao=None, auditoria=None)
 
 
+def _reservar(db, mid, chave, ator, m, limite):
+    _exigir(m["turnos"] < m["teto"])
+    _exigir(db.execute("SELECT count(*) FROM ocupacoes WHERE agente=?", (ator,)).fetchone()[0] < limite)
+    db.execute("INSERT INTO ocupacoes VALUES(?,?,?)", (mid, chave, ator))
+    m["turnos"] += 1
+    return m["turnos"]
+
+
+def _desocupar(db, mid, chave, ator):
+    n = db.execute("DELETE FROM ocupacoes WHERE missao=? AND etapa=? AND agente=?",
+                   (mid, chave, ator)).rowcount
+    _exigir(n == 1)
+
+
+def _consultar(m, d, ator, agora):
+    destino = _id(d["destino"])
+    consultas = m["consultas"]
+    _exigir(m["papeis"].get(destino) == "especialista" and [ator, destino] in m["canais"]
+            and [destino, ator] in m["canais"] and len(consultas) + len(m["mensagens"]) < 64
+            and m["turnos"] < m["teto"])
+    consultas[d["evento"]] = dict(autor=ator, destino=destino, pergunta=_texto(d["texto"]),
+                                  instante=agora, estado="pendente")
+    # As consultas ainda abertas são arestas de espera, inclusive durante a conciliação.
+    esperas = {k: set() for k in m["papeis"]}
+    for item in consultas.values():
+        if item["estado"] in _ABERTAS:
+            esperas[item["autor"]].add(item["destino"])
+    _validar_dependencias(esperas)
+
+
+def _atender_consulta(db, mid, d, m, ator, papel, agora, limite):
+    chave = _id(d["consulta"])
+    item = m["consultas"].get(chave)
+    _exigir(item)
+    vaga = "consulta:" + chave  # Dois pontos são proibidos nos identificadores de etapa.
+    if d["acao"] == "iniciar_consulta":
+        _exigir(m["estado"] == "ativa" and ator == item["destino"] and item["estado"] == "pendente")
+        tentativa = _reservar(db, mid, vaga, ator, m, limite)
+        item.update(estado="executando", tentativa=tentativa, inicio=agora)
+        return
+    resultado = d["desfecho"]
+    _exigir(_limite(d["tentativa"], 128) == item.get("tentativa"))
+    if d["acao"] == "conciliar_consulta":
+        _exigir(papel == "operador" and item["estado"] == "incerta" and resultado in ("entregue", "falha"))
+        item["conciliada_por"] = ator
+    else:
+        _exigir(ator == item["destino"] and item["estado"] == "executando"
+                and resultado in ("entregue", "falha", "incerta"))
+    item["estado"] = resultado
+    if resultado == "incerta":
+        item["motivo_incerteza"] = _texto(d["texto"])
+    else:
+        item.update(fim=agora, resposta=_texto(d["texto"]))
+        _desocupar(db, mid, vaga, item["destino"])
+
+
+def _interromper_consultas(m, agora):
+    alterada = False
+    for item in m["consultas"].values():
+        if item["estado"] == "pendente" and m["estado"] in _FINAIS:
+            item.update(estado="cancelada", fim=agora)
+            alterada = True
+        elif item["estado"] == "executando" and (agora >= item["inicio"] + 300 or m["estado"] in _FINAIS):
+            item["estado"] = "incerta"
+            alterada = True
+    return alterada
+
+
 def _responder(db, mid, d, m, etapa, ator, papel, agora):
     conciliar = d["acao"] == "conciliar"
     if conciliar:
@@ -140,13 +224,14 @@ def _responder(db, mid, d, m, etapa, ator, papel, agora):
     tentativa.update(desfecho=resultado, texto=_texto(d["texto"]), divergencia=d["divergencia"], fim=agora)
     etapa.update(estado=resultado, liberada=False)
     if resultado != "incerta":
-        n = db.execute("DELETE FROM ocupacoes WHERE missao=? AND etapa=? AND agente=?",
-                       (mid, d["etapa"], etapa["responsavel"])).rowcount
-        _exigir(n == 1)
+        _desocupar(db, mid, d["etapa"], etapa["responsavel"])
 
 
 def _mudar(db, mid, d, m, ator, papel, agora, limite):
     acao = d["acao"]
+    if acao in ("iniciar_consulta", "responder_consulta", "conciliar_consulta"):
+        _atender_consulta(db, mid, d, m, ator, papel, agora, limite)
+        return
     etapa = m["etapas"].get(_id(d["etapa"])) if "etapa" in d else None
     _exigir("etapa" not in d or etapa)
     if acao in ("responder", "conciliar"):
@@ -156,11 +241,12 @@ def _mudar(db, mid, d, m, ator, papel, agora, limite):
     if acao == "cancelar":
         _exigir(papel == "operador")
         m["estado"] = "cancelada"
+        _interromper_consultas(m, agora)
         for v in m["etapas"].values():
             if v["estado"] == "executando":
                 v["estado"] = v["tentativas"][-1]["desfecho"] = "incerta"
     elif acao == "mensagem":
-        _exigir([ator, d["destino"]] in m["canais"] and len(m["mensagens"]) < 64)
+        _exigir([ator, d["destino"]] in m["canais"] and len(m["mensagens"]) + len(m["consultas"]) < 64)
         m["mensagens"].append(dict(autor=ator, destino=d["destino"], texto=_texto(d["texto"]), instante=agora))
     elif acao == "corrigir":
         _exigir(papel == "coordenador" and m["estado"] in ("ativa", "revisao"))
@@ -173,8 +259,11 @@ def _mudar(db, mid, d, m, ator, papel, agora, limite):
         m.update(estado="aprovada" if d["aprovar"] else "rejeitada", decisao=_texto(d["texto"]))
     else:
         _exigir(m["estado"] == "ativa")
-        if acao == "consolidar":
-            _exigir(papel == "coordenador" and all(v["estado"] == "entregue" for v in m["etapas"].values()))
+        if acao == "consultar":
+            _consultar(m, d, ator, agora)
+        elif acao == "consolidar":
+            _exigir(papel == "coordenador" and all(v["estado"] == "entregue" for v in m["etapas"].values())
+                    and not any(v["estado"] in _ABERTAS for v in m["consultas"].values()))
             m.update(consolidacao=_texto(d["texto"]), estado="auditoria")
         elif acao == "atribuir":
             _exigir(papel == "coordenador" and etapa["estado"] in ("pendente", "falha")
@@ -186,11 +275,9 @@ def _mudar(db, mid, d, m, ator, papel, agora, limite):
         elif acao == "iniciar":
             _exigir(ator == etapa["responsavel"] and etapa["estado"] == "pendente"
                     and all(m["etapas"][dep]["estado"] == "entregue" for dep in etapa["deps"])
-                    and (not etapa["risco"] or etapa["liberada"]) and m["turnos"] < m["teto"])
-            _exigir(db.execute("SELECT count(*) FROM ocupacoes WHERE agente=?", (ator,)).fetchone()[0] < limite)
-            db.execute("INSERT INTO ocupacoes VALUES(?,?,?)", (mid, d["etapa"], ator))
-            m["turnos"] += 1
-            etapa["tentativas"].append(dict(id=m["turnos"], autor=ator, inicio=agora, desfecho="executando"))
+                    and (not etapa["risco"] or etapa["liberada"]))
+            tentativa = _reservar(db, mid, d["etapa"], ator, m, limite)
+            etapa["tentativas"].append(dict(id=tentativa, autor=ator, inicio=agora, desfecho="executando"))
             etapa["estado"] = "executando"
         else:
             raise ValueError("Ação indisponível.")
@@ -243,6 +330,7 @@ class Equipes:
                 rev, dados = row
                 contexto = _bytes(("equipes-v1", self.escopo, mid, rev))
                 m = json.loads(protecao_local.abrir(dados, contexto))
+                m.setdefault("consultas", {})
                 atribuido = m["papeis"].get(ator)
                 if papel == "participante":
                     _exigir(atribuido in ("coordenador", "especialista"))
@@ -254,6 +342,8 @@ class Equipes:
             alterada = False
             if agora >= m["expira"] and m["estado"] not in _FINAIS:
                 m["estado"] = "expirada"
+                alterada = True
+            if _interromper_consultas(m, agora):
                 alterada = True
             for etapa in m["etapas"].values():
                 if etapa["estado"] == "executando" and (agora >= etapa["tentativas"][-1]["inicio"]+300
@@ -269,7 +359,8 @@ class Equipes:
                 if repetido:
                     _exigir(recibo["resumo"] == digest)
                 else:
-                    _exigir(len(m["historico"]) < 1024 or acao in ("responder", "conciliar", "cancelar"))
+                    _exigir(len(m["historico"]) < 1024 or acao in (
+                        "responder", "conciliar", "cancelar", "responder_consulta", "conciliar_consulta"))
                     if "versao" in pedido:
                         _exigir(type(pedido["versao"]) is int and pedido["versao"] == m["versao"] and not alterada)
                     if row:
@@ -277,6 +368,8 @@ class Equipes:
                         _mudar(db, mid, pedido, m, ator, papel, agora, self.limite)
                     m["historico"].append(dict(evento=evento, acao=acao, autor=ator, instante=agora,
                                                etapa=pedido.get("etapa"), resumo=digest))
+                    if "consulta" in pedido:
+                        m["historico"][-1]["consulta"] = pedido["consulta"]
                     alterada = True
             if alterada:
                 m["versao"] += 1

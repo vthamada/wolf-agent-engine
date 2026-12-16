@@ -23,8 +23,9 @@ _REGRAS = {
     },
     "equipe": {
         "gestor": ("criar",),
-        "supervisor": ("decidir", "cancelar", "liberar", "conciliar"),
-        "operador": ("mensagem", "atribuir", "iniciar", "responder", "corrigir", "consolidar"),
+        "supervisor": ("decidir", "cancelar", "liberar", "conciliar", "conciliar_consulta"),
+        "operador": ("mensagem", "atribuir", "iniciar", "responder", "corrigir", "consolidar",
+                     "consultar", "iniciar_consulta", "responder_consulta"),
         "auditor": ("auditar",),
     },
 }
