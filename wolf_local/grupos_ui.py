@@ -11,6 +11,7 @@ from uuid import uuid4
 from ensaios.extensoes.analistas import MODELOS
 from . import acesso, dupla_ia
 from .fila import Fila
+from .config_modelos import HTTP
 
 
 class ErroCatalogo(ValueError):
@@ -37,7 +38,7 @@ _CAMPOS = {
 _OPCOES = {
     "icone": ("shield", "chart", "star", "book", "bolt", "box"),
     "cor": ("violet", "teal", "blue", "orange", "rose", "gray"),
-    "provedor": ("claude-code", "codex", "antigravity"),
+    "provedor": ("claude-code", "codex", "antigravity", *HTTP),
     "modelo": (*MODELOS["integridade"], *MODELOS["variacao"]),
 }
 _SQL = (
@@ -75,6 +76,13 @@ _SQL_LIVRE = (
 _SQL_PROVEDORES = (
     """CREATE TABLE provedores_livres(seq INTEGER PRIMARY KEY REFERENCES turnos_livres(seq),
        provedor TEXT NOT NULL CHECK(provedor IN ('codex','claude-code','antigravity'))) STRICT""",
+)
+
+
+_SQL_MULTIPLOS = (
+    """CREATE TABLE provedores_livres(seq INTEGER PRIMARY KEY REFERENCES turnos_livres(seq),
+       provedor TEXT NOT NULL CHECK(provedor IN ('codex','claude-code','antigravity',
+       'ollama','lmstudio','llamacpp','openai-api','anthropic-api','gemini-api','compatible-api'))) STRICT""",
 )
 
 
@@ -190,12 +198,15 @@ def _validar(d):
     if type(p) is not dict or (p.get("id") != "" and not _id(p.get("id"))):
         raise ErroCatalogo(_INVALIDO)
     if d["acao"] == "agente":
-        if (p.keys() != {"id", "nome", "instrucoes", "ferramentas", "permissoes", "teto", *_OPCOES}
+        if (p.keys() - {"modelo_real"} != {"id", "nome", "instrucoes", "ferramentas", "permissoes", "teto", *_OPCOES}
                 or any(p[k] not in opcoes for k, opcoes in _OPCOES.items())
                 or not _lista(p["ferramentas"], MODELOS)
                 or not _lista(p["permissoes"], ("ler", "enviar", "receber"))
                 or type(p["teto"]) is not int or not 0 <= p["teto"] <= 1000):
             raise ErroCatalogo(_INVALIDO)
+        if "modelo_real" in p and p["modelo_real"] != "":
+            if _texto(p["modelo_real"], 100) != p["modelo_real"]:
+                raise ErroCatalogo(_INVALIDO)
         _texto(p["instrucoes"], 500, linhas=True)
     elif (p.keys() != {"id", "nome", "membros"} or type(p["membros"]) is not list
           or not 2 <= len(p["membros"]) <= 8 or not all(map(_id, p["membros"]))):
@@ -305,7 +316,7 @@ def _historico(db, grupo):
 
 
 def _tem_canais(db):
-    return db.execute("PRAGMA user_version").fetchone()[0] in (2, 3, 4, 5, 6)
+    return db.execute("PRAGMA user_version").fetchone()[0] in (2, 3, 4, 5, 6, 7)
 
 
 def _estado(db):
@@ -427,7 +438,7 @@ class Catalogo:
         self.arquivo = fila.pasta.parent / (fila.pasta.name + ".grupos.sqlite")
 
     @contextmanager
-    def _abrir(self, gravar, enviar=False, livre=False):
+    def _abrir(self, gravar, enviar=False, livre=False, multiplos=False):
         caminho = self.arquivo
         for sufixo in ("", "-wal", "-journal", "-shm", ".v1"):
             p = caminho.with_name(caminho.name + sufixo)
@@ -453,8 +464,8 @@ class Catalogo:
                 formato = db.execute("PRAGMA user_version").fetchone()[0]
                 turnos = _SQL_LIVRE[:1] + _SQL_PARALELO if formato >= 5 else _SQL_LIVRE
                 esperado = (_SQL + (_SQL_CANAIS if formato else ()) + (turnos if formato >= 3 else ())
-                            + (_SQL_PROVEDORES if formato >= 4 else ()) + (_SQL_MEMORIA if formato >= 6 else ()))
-                if (formato not in (0, 2, 3, 4, 5, 6) or esquema != sorted(esperado)
+                            + (_SQL_MULTIPLOS if formato == 7 else _SQL_PROVEDORES if formato >= 4 else ()) + (_SQL_MEMORIA if formato >= 6 else ()))
+                if (formato not in (0, 2, 3, 4, 5, 6, 7) or esquema != sorted(esperado)
                         or db.execute("SELECT org,projeto FROM origem").fetchall() != [_ESCOPO]):
                     raise ErroCatalogo(_BANCO)
                 # A extensão do catálogo 05 só é confirmada junto ao primeiro recibo do canal.
@@ -481,6 +492,12 @@ class Catalogo:
                         db.execute(sql)
                     db.execute("INSERT INTO identidade_local VALUES(?)", (uuid4().hex,))
                     db.execute("PRAGMA user_version=6")
+                if livre and multiplos and formato < 7:
+                    db.execute("ALTER TABLE provedores_livres RENAME TO provedores_v6")
+                    db.execute(_SQL_MULTIPLOS[0])
+                    db.execute("INSERT INTO provedores_livres SELECT * FROM provedores_v6")
+                    db.execute("DROP TABLE provedores_v6")
+                    db.execute("PRAGMA user_version=7")
                 if gravar and not marca.exists():
                     marca.touch(exist_ok=False)
                 yield db

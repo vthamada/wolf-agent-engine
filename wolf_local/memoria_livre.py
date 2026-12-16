@@ -87,7 +87,9 @@ class Registro:
     def novo(cls, d, membros, equipe, inicio, capacidade):
         pedido = {k: v for k, v in d.items() if k not in ("versao", "autorizo", "perfis")}
         pedido["perfis"] = {k: dict(modelo=d["perfis"][k]["modelo"], teto=d["perfis"][k]["teto"],
-                                    provedor=a["provedor"]) for k, a in equipe.items()}
+                                    provedor=a["provedor"],
+                                    **{c: d["perfis"][k][c] for c in ("revisao", "pago") if c in d["perfis"][k]})
+                            for k, a in equipe.items()}
         return cls(dict(pedido=pedido, membros=membros, inicio=inicio, capacidade=capacidade,
                         perfis={k: dict(nome=a["nome"], marca=_perfil(a), permissoes=a["permissoes"])
                                 for k, a in equipe.items()}))
@@ -175,6 +177,15 @@ class Registro:
                     for k in self.ativos), _MUDOU)
         return {k: agentes[k] for k in self.ativos}
 
+    def precisa_consultar(self, chave):
+        if not self.paralela:
+            return ("sequencia", chave) not in self.confirmados
+        if chave == self.inicio or ("parecer", chave) not in self.confirmados:
+            return True
+        revisao = self.confirmados.get(("revisao", self.inicio))
+        return bool(revisao and self.posicoes.get(revisao[1]) == chave
+                    and ("correcao", chave) not in self.confirmados)
+
     def reautorizar(self, catalogo):
         self.equipe(catalogo)
         uso = catalogo["uso"]
@@ -197,7 +208,12 @@ def ler(catalogo, d, c):
             return registros, lembrancas
         linhas = db.execute("""SELECT rodada,pedido,lembrar FROM conversas_livres WHERE canal=? AND alvo=?
                               ORDER BY rodada DESC LIMIT 20""", (canal, alvo)).fetchall()
-        for rodada, blob, lembrar in reversed(linhas):
+        linhas = list(reversed(linhas))
+        perfis = d.get("perfis", {})
+        if d["acao"] == "retomar_livre" and linhas and linhas[-1][0] == d["rodada"]:
+            rodada, blob, _ = linhas[-1]
+            perfis = _ler(blob, _contexto(db, "pedido", canal, alvo, rodada))["pedido"]["perfis"]
+        for rodada, blob, lembrar in linhas:
             base = _ler(blob, _contexto(db, "pedido", canal, alvo, rodada))
             registro = Registro(base, rodada).carregar(db)
             if registro.estado in ("incerta", "pausada") and c["uso"]["pendente"]:
@@ -212,7 +228,8 @@ def ler(catalogo, d, c):
                 continue
             # Uma troca por autor e rodada. A correção substitui o primeiro parecer.
             for k, r in {r["agente"]: r for r in registro.respostas}.items():
-                if agentes.get(k) == base["perfis"][k]["marca"]:
+                mesma_conexao = registro.pedido["perfis"][k].get("revisao") == perfis.get(k, {}).get("revisao")
+                if agentes.get(k) == base["perfis"][k]["marca"] and mesma_conexao:
                     lembrancas.setdefault(k, deque(maxlen=4)).append(
                         dict(pedido=registro.pedido["texto"], resposta=r["texto"][:4000]))
     return registros, lembrancas

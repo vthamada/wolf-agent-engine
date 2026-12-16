@@ -212,7 +212,7 @@ def _memoria(db, tipo, escopo, restaurando):
     elif tipo == "grupo":
         from . import memoria_livre as m
         _exigir(db.execute("SELECT org,projeto FROM origem").fetchall() == [escopo])
-        _exigir(db.execute("PRAGMA user_version").fetchone()[0] == 6)
+        _exigir(db.execute("PRAGMA user_version").fetchone()[0] in (6, 7))
         _exigir(not db.execute("SELECT 1 FROM turnos_livres WHERE estado='pendente'").fetchone())
         for rodada, canal, alvo, pedido in db.execute("SELECT rodada,canal,alvo,pedido FROM conversas_livres").fetchall():
             dados = converter(pedido, m._contexto(db, "pedido", canal, alvo, rodada))

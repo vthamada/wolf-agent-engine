@@ -5,6 +5,7 @@ from time import monotonic
 
 from . import assinaturas, grupos_ui, memoria_livre, turno
 from .mesa_ui import ErroMesa
+from .config_modelos import APIS, HTTP, LOCAIS, administrar, configuracao
 
 _CAMPOS = {"acao", "versao", "canal", "id", "destino", "texto", "maximo", "teto", "perfis", "autorizo"}
 _INVALIDO = "Confira o canal, o texto, os modelos e os limites autorizados."
@@ -12,8 +13,10 @@ _PENDENTE = "Há uma tentativa sem confirmação. Confira o uso antes de prosseg
 _FRANQUIA = "Não foi possível confirmar o modelo e a franquia. Confira o login ChatGPT no Codex e os limites."
 _MUDOU = "O catálogo mudou. Atualize a janela e confira os participantes."
 _CANCELADO = "Pedido interrompido. Nenhum outro agente será chamado."
-_CLIENTES = ("codex", "claude-code", "antigravity")
+_CLIENTES = ("codex", "claude-code", "antigravity", *HTTP)
 _ACESSO = {
+    **dict.fromkeys(LOCAIS, "Inicie o servidor local e confira a porta e o modelo instalado."),
+    **dict.fromkeys(APIS, "Confira a conexão, o modelo e a autorização de cobrança da API."),
     "codex": _FRANQUIA,
     "claude-code": "Confira o login individual no Claude Code e a disponibilidade do modelo.",
     "antigravity": "Confira a conta pessoal, as cotas Gemini e o isolamento das extensões no Antigravity.",
@@ -46,14 +49,27 @@ def _validar(d):
     if d["canal"] == "direto":
         _exigir(d["destino"] == d["id"] and d["maximo"] == 1)
     for chave, p in d["perfis"].items():
-        _exigir(grupos_ui._id(chave) and type(p) is dict
+        _exigir(type(p) is dict)
+        provedor = p.get("provedor")
+        campos_perfil = {"modelo", "teto", "provedor", "confirmado"}
+        if provedor in HTTP:
+            campos_perfil.add("revisao")
+            _exigir(type(p.get("revisao")) is str and 1 <= len(p["revisao"]) <= 32)
+        if provedor in APIS:
+            campos_perfil.add("pago")
+            _exigir(p.get("pago") is True, "Autorize a cobrança da API antes do envio.")
+        _exigir(grupos_ui._id(chave)
                 and ((not paralelo and p.keys() == {"modelo", "teto"}) or
-                     (p.keys() == {"modelo", "teto", "provedor", "confirmado"}
+                     (p.keys() == campos_perfil
                       and p["provedor"] in _CLIENTES and p["confirmado"] is True))
                 and _limite(p["teto"]) and type(p["modelo"]) is str and 1 <= len(p["modelo"]) <= 100)
 
 
 def _cliente(provedor):
+    if provedor in HTTP:
+        from functools import partial
+        from . import modelos_http
+        return partial(modelos_http.modelos, provedor), partial(modelos_http.responder, provedor)
     if provedor == "claude-code":
         from . import claude
         return claude.modelos, claude.responder
@@ -142,6 +158,12 @@ class ConversaLivre:
             self.parar.clear()
             self.sair.clear()
             self.presenca = monotonic() if janela else None
+            if d.get("acao") in ("conexoes", "configurar_conexao", "remover_conexao"):
+                self.catalogo.executar({"acao": "catalogo"})
+                try:
+                    return dict(conexoes=administrar(d))
+                except Exception:
+                    raise ErroMesa("Confira o endereço, a chave, os modelos e os limites da conexão.") from None
             if d == {"acao": "modelos_livres"}:
                 self.catalogo.executar({"acao": "catalogo"})
                 return dict(modelos=_modelos())
@@ -154,6 +176,8 @@ class ConversaLivre:
                         modelos[provedor] = _modelos(provedor)
                     except ErroMesa as erro:
                         avisos[provedor] = str(erro)
+                if any(p in HTTP for p in d["provedores"]):
+                    return dict(modelos=modelos, avisos=avisos, conexoes=administrar({"acao": "conexoes"}))
                 return dict(modelos=modelos, avisos=avisos)
             with self.h._turno():
                 if d == {"acao": "limpar_livre"}:
@@ -186,7 +210,8 @@ class ConversaLivre:
             _exigir(d.keys() == canal | {"versao", "confirmo"} and d["confirmo"] is True
                     and _limite(d["versao"], 2**63-1))
         elif acao == "retomar_livre":
-            _exigir(d.keys() == canal | {"versao", "rodada", "autorizo"} and d["autorizo"] is True
+            campos = canal | {"versao", "rodada", "autorizo"}
+            _exigir(d.keys() in (campos, campos | {"pago"}) and d["autorizo"] is True
                     and _limite(d["versao"], 2**63-1) and _limite(d["rodada"], 2**63-1))
         else:
             _validar(d)
@@ -205,6 +230,8 @@ class ConversaLivre:
             if r.estado == "concluida":
                 return dict(respostas=r.respostas, rodada=r.rodada, versao=c["versao"], aviso="")
             _exigir(c["versao"] == d["versao"] and r is registros[-1], _MUDOU)
+            if any(p["provedor"] in APIS for p in r.pedido["perfis"].values()):
+                _exigir(d.get("pago") is True, "Confirme a cobrança de API para retomar.")
             d = r.reautorizar(c)
             _validar(d)
             self.registro = r
@@ -216,6 +243,18 @@ class ConversaLivre:
                 from .coordenacao import _validar_equipe
                 capacidade = _validar_equipe(d, c)
             self.registro = memoria_livre.Registro.novo(d, membros, equipe, inicio, capacidade)
+        for chave, perfil in d["perfis"].items():
+            provedor = perfil.get("provedor")
+            if provedor in HTTP:
+                if acao == "retomar_livre" and not r.precisa_consultar(chave):
+                    continue
+                try:
+                    cfg = configuracao(provedor, revisao=perfil["revisao"])
+                except Exception:
+                    raise ErroMesa("Conexão alterada ou indisponível. Confira o destino antes de enviar.") from None
+                ja_reservado = acao == "retomar_livre" and any(k == chave for _, k in r.reservados)
+                _exigir(provedor not in APIS or ja_reservado or cfg["usados"] < cfg["limite"],
+                        "O limite de chamadas desta API foi atingido.")
         equipe = self.registro.equipe(c)
         if d["acao"] == "coordenar":
             from .coordenacao import coordenar
@@ -227,7 +266,9 @@ class ConversaLivre:
         return resultado
 
     def _reservar_lote(self, d, agentes, versao, etapa=None, rodada=None):
-        with self.catalogo.fila._conexao("operar") as indice, self.catalogo._abrir(True, livre=True) as db:
+        http = any(d["perfis"][a].get("provedor") in HTTP for a in agentes)
+        with self.catalogo.fila._conexao("operar") as indice, self.catalogo._abrir(
+                True, livre=True, multiplos=http) as db:
             _exigir(db.execute("SELECT versao FROM origem").fetchone()[0] == versao, _MUDOU)
             uso = grupos_ui._uso(db)
             _exigir(not uso["pendente"], _PENDENTE)

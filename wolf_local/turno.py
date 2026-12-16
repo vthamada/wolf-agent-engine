@@ -2,6 +2,7 @@
 from base64 import b64decode, b64encode
 from contextlib import contextmanager
 import json
+from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
@@ -90,6 +91,7 @@ def executar(controle, seq, prompt, versao, lote):
 
 def processar(controle, seq, pacote):
     from .livre import _cliente, _exigir, _MUDOU
+    from .config_modelos import APIS, HTTP, configuracao
 
     def iniciar():
         with controle.escrita, controle.catalogo.fila._conexao("operar"), controle.catalogo._abrir(True) as db:
@@ -104,13 +106,25 @@ def processar(controle, seq, pacote):
             provedor, modelo = db.execute("""SELECT provedor,modelo FROM turnos_livres
                                              JOIN provedores_livres USING(seq) WHERE seq=?""", (seq,)).fetchone()
             controle._checar()
+            extras = {}
+            if provedor in HTTP:
+                # A autorização original está no pedido cifrado, inclusive após uma retomada.
+                rodada, canal, alvo, blob, agente = db.execute("""
+                    SELECT c.rodada,c.canal,c.alvo,c.pedido,m.agente FROM conversas_livres c
+                    JOIN passos_memoria m USING(rodada) WHERE m.seq=?""", (seq,)).fetchone()
+                contexto = memoria_livre._contexto(db, "pedido", canal, alvo, rodada)
+                perfil = memoria_livre._ler(blob, contexto)["pedido"]["perfis"][agente]
+                _exigir(perfil["provedor"] == provedor and perfil["modelo"] == modelo
+                        and (provedor not in APIS or perfil.get("pago") is True), _MUDOU)
+                extras["conexao"] = configuracao(provedor, revisao=perfil["revisao"], reservar=True,
+                                                recibo=sha256(material).hexdigest())
             memoria_livre.iniciar(db, seq)
-            return material, provedor, modelo, prompt
+            return material, provedor, modelo, prompt, extras
 
     with posse(controle.catalogo, seq):
-        material, provedor, modelo, prompt = _local(iniciar)
+        material, provedor, modelo, prompt, extras = _local(iniciar)
         _, responder = _cliente(provedor)
-        texto, proximo, entrada, saida = responder(prompt, modelo, controle.parar)
+        texto, proximo, entrada, saida = responder(prompt, modelo, controle.parar, **extras)
         _local(lambda: controle._fechar(seq, entrada, saida, confirmado=True, texto=texto,
                                        proximo=proximo, material=material))
 

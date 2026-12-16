@@ -30,6 +30,7 @@ ESTUDIO = ("estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/ap
            "estudio/grupos.js", "estudio/grupos.css", "wolf_local/grupos_ui.py",
            "estudio/conversas.js", "estudio/conversas.css", "wolf_local/conversas_ui.py",
            "estudio/livre.js", "estudio/livre.css", "wolf_local/livre.py", "wolf_local/assinaturas.py",
+           "wolf_local/config_modelos.py", "wolf_local/modelos_http.py",
            "wolf_local/claude.py", "wolf_local/antigravity.py", "wolf_local/coordenacao.py",
            "wolf_local/memoria_livre.py", "wolf_local/protecao_local.py", "wolf_local/turno.py",
            "estudio/wolf-minimalista-horizontal.png", "estudio/wolf.png",
