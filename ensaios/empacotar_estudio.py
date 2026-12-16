@@ -14,7 +14,7 @@ ESTUDIO = ("estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/ap
            "wolf_local/missao_mcp.py", "ensaios/mcp_001/__init__.py",
            "wolf_local/conhecimento.py", "wolf_local/laboratorio.py", "wolf_local/evolution.py",
            "wolf_local/operacao.py", "ensaios/extensoes/estoque.py",
-           "wolf_local/servico.py", "wolf_servico.py", "wolf_local/biblioteca.py",
+           "wolf_local/servico.py", "wolf_local/continuidade_desktop.py", "wolf_servico.py", "wolf_local/biblioteca.py",
            "wolf_local/empresa.py", "wolf_local/entregas.py", "wolf_local/equipes.py", "wolf_local/conferencia_estoque.py",
            "wolf_local/consumo.py", "wolf_local/ferramentas.py", "wolf_local/atualizacao.py",
            "wolf_local/modulo.py", "wolf_local/pesquisa.py", "ensaios/evolution_pesquisa.py",

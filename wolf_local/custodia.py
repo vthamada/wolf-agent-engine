@@ -1,4 +1,4 @@
-"""Custódia empresarial. Operar em raiz local protegida, dedicada a um projeto."""
+"""Custódia empresarial. Operar em raiz local protegida, dedicada a um projeto ou organização."""
 import argparse
 from base64 import b64decode, b64encode
 from contextlib import ExitStack, closing, contextmanager
@@ -158,7 +158,7 @@ def _local(raiz, escopo, nome):
     return copia._local(pasta / nome)
 
 
-def _listar(fila):
+def _listar(fila, *, organizacao=False):
     pasta, escopo = fila.pasta, fila.escopo
     partes = _partes(escopo)
     nomes = set()
@@ -169,12 +169,19 @@ def _listar(fila):
     for p in pasta.rglob("*"):
         copia._local(p)
         nome = p.relative_to(pasta).as_posix()
+        if organizacao and nome == "governanca.sqlite":
+            _exigir(p.is_file())
+            nomes.add(nome)
+            continue
         if p.is_dir() or p in travas or nome in _IGNORAR or nome == "indice.sqlite-journal":
             continue
         if len(Path(nome).parts) == 3 and p.name in ("fila.runner.sqlite", "missao.sqlite.runner.sqlite"):
             continue
         _exigir(_classe(escopo, nome) not in ("livro", "grupo"))
         nomes.add(nome)
+    if organizacao:
+        _exigir("indice.sqlite" in nomes)
+        return nomes
     for tipo in ("livro", "grupo"):
         p = _local(pasta.parent, escopo, partes[tipo])
         marca = copia._local(p.with_suffix(".sqlite.v1"))
@@ -221,8 +228,13 @@ def _memoria(db, tipo, escopo, restaurando):
             db.execute("UPDATE passos_memoria SET resultado=? WHERE seq=?", (converter(blob, m._material(db, seq)), seq))
 
 
-def _preparar(nome, dados, escopo, novo=None):
-    tipo = _classe(escopo, nome)
+def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
+    if nome == _diario(escopo):
+        tipo = "diario"
+    elif nome == "governanca.sqlite":
+        tipo = "governanca"
+    else:
+        tipo = _classe(escopo, nome)
     with closing(sqlite3.connect(":memory:")) as db:
         db.deserialize(dados)
         db.execute("PRAGMA trusted_schema=OFF")
@@ -242,14 +254,23 @@ def _preparar(nome, dados, escopo, novo=None):
                 acesso.conferir(db)
         elif tipo == "livro":
             _exigir(db.execute("SELECT org FROM controle").fetchall() == [(consumo._hash(escopo[0]),)])
-            _exigir(not db.execute("SELECT 1 FROM recibos WHERE projeto<>? OR estado IN ('enviada','reservada')",
-                                   (escopo[1],)).fetchone())
+            permitidos = projetos if projetos is not None else {escopo[1]}
+            _exigir(all(p in permitidos for p, in db.execute("SELECT DISTINCT projeto FROM recibos")))
+            _exigir(not db.execute("SELECT 1 FROM recibos WHERE estado IN ('enviada','reservada')").fetchone())
             db.execute("UPDATE recibos SET resultado=NULL,validade=0")
             db.execute("DELETE FROM politicas")
             if db.execute("PRAGMA user_version").fetchone()[0] == 2:
                 db.execute("DELETE FROM vinculos")
             for filtro, in db.execute("SELECT filtro FROM limites"):
-                _exigir(json.loads(filtro).get("projeto", escopo[1]) == escopo[1])
+                _exigir(json.loads(filtro).get("projeto", escopo[1]) in permitidos)
+        elif tipo == "governanca":
+            _exigir(db.execute("SELECT escopo FROM piloto").fetchall() ==
+                    [(sha256(json.dumps(escopo).encode()).hexdigest(),)])
+            if novo:
+                db.execute("UPDATE piloto SET estado='suspenso',versao=versao+1")
+                db.execute("UPDATE propostas SET estado='cancelada',origem=NULL WHERE estado IN ('proposta','aprovada')")
+        elif tipo == "diario":
+            _exigir(not db.execute("SELECT 1 FROM eventos WHERE escopo IS NOT ?", (_chave(escopo),)).fetchone())
         elif tipo == "biblioteca":
             _exigir(db.execute("SELECT escopo FROM controle").fetchall() == [(biblioteca._hash(*escopo),)])
         elif tipo == "evolucao":
@@ -357,6 +378,277 @@ def restaurar(origem, destino, organizacao, projeto, senha, *, digest, gestor, n
     return dict(bases=len(arquivos), contas_ativas=1, referencias=0, autorizacoes_de_consumo=0)
 
 
+_ORG = "wolf-organizacao-1"
+_ADMIN = "administracao"
+_MARCA = "WOLF-organizacao"
+
+
+def _diario(escopo):
+    return "homologacao-" + _chave(escopo) + ".sqlite"
+
+
+def _inventario(filas):
+    """Organização exclusiva. A lista declarada deve cobrir a raiz por inteiro."""
+    admin = filas[_ADMIN]
+    raiz, org = copia._local(admin.pasta.parent), admin.escopo[0]
+    marca = copia._local(raiz / _MARCA)
+    _exigir(marca.is_file() and marca.stat().st_size == 64 and marca.read_bytes() == _chave(org).encode())
+    livro = _partes(admin.escopo)["livro"]
+    permitidos = {_MARCA, livro, livro + ".v1"}
+    _exigir(copia._local(raiz / livro).is_file() and copia._local(raiz / (livro + ".v1")).is_file())
+    nomes = {}
+    for projeto, f in filas.items():
+        _exigir(f.escopo == (org, projeto) and f.pasta == raiz / ("projeto-" + _chave(f.escopo)))
+        permitidos.add(f.pasta.name)
+        # O exercício de continuidade tem estado transitório preso à estação.
+        rec = copia._local(raiz / ("rec-" + _chave(f.escopo)[:32]))
+        if rec.is_dir():
+            permitidos.add(rec.name)
+        nomes[projeto] = _listar(f, organizacao=True)
+        diario = _diario(f.escopo)
+        if copia._local(raiz / diario).is_file():
+            permitidos.add(diario)
+            nomes[projeto].add(diario)
+    _exigir({p.name for p in raiz.iterdir()} == permitidos)
+    _exigir(sum(map(len, nomes.values())) < 256)
+    return nomes
+
+
+def _caminho(raiz, escopo, nome):
+    if nome == _diario(escopo):
+        return copia._local(raiz / nome)
+    if nome == "governanca.sqlite":
+        return copia._local(raiz / ("projeto-" + _chave(escopo)) / nome)
+    _exigir(_classe(escopo, nome) not in ("livro", "grupo"))
+    return _local(raiz, escopo, nome)
+
+
+def _conferir_diario(indice, diario, escopo):
+    marco = indice.execute("SELECT alvo FROM auditoria WHERE acao='exigir_aceite' ORDER BY seq DESC LIMIT 1").fetchone()
+    if diario is None:
+        _exigir(marco is None and not indice.execute(
+            "SELECT 1 FROM auditoria WHERE acao='implantacao_selecao'").fetchone())
+        return
+    tabelas = {t for t, in diario.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+    _exigir(tabelas in ({"eventos"}, {"eventos", "liberacoes"}))
+    chave = _chave(escopo)
+    v, ultimo, estado = 0, 0, None
+    for numero, projeto, instante, bruto in diario.execute(
+            "SELECT versao,escopo,instante,estado FROM eventos ORDER BY versao"):
+        _exigir(projeto == chave and numero == v + 1 and ultimo <= instante <= _agora(indice))
+        v, ultimo, estado = numero, instante, json.loads(bruto)
+        _exigir(estado["modo"] in ("treino", "empresarial"))
+    esperado = (_chave([v, estado]),) if estado and estado["modo"] == "empresarial" else None
+    _exigir(marco == esperado)
+    selecoes = {a for a, in indice.execute(
+        "SELECT alvo FROM auditoria WHERE acao='implantacao_selecao' AND resultado='concluida'")}
+    if "liberacoes" in tabelas:
+        for versao, etapa, equipe, titulares, quando, bruto, instante in diario.execute("""
+                SELECT l.versao,l.etapa,l.equipe,l.titulares,l.instante,e.estado,e.instante
+                FROM liberacoes l LEFT JOIN eventos e USING(versao)"""):
+            _exigir(bruto and instante <= quando <= _agora(indice))
+            anterior = json.loads(bruto)
+            _exigir(anterior["modo"] == "empresarial" and anterior["estado"] in ("piloto", "concluida")
+                    and anterior["decisao"] == "aceitar" and anterior["publico"] == equipe
+                    and etapa == _chave([chave, versao, anterior]))
+            recibo = _chave((etapa, equipe, titulares, quando))
+            # Antes da vinculação de seleções, havia liberações sem esse marco.
+            if anterior.get("instalacao"):
+                _exigir(recibo in selecoes)
+                selecoes.remove(recibo)
+            ids = json.loads(titulares)
+            _exigir(type(ids) is list and ids and len(ids) == len(set(ids)))
+    _exigir(not selecoes)
+    return estado
+
+
+def _banco_org(stack, caminho, total):
+    _exigir(caminho.is_file())
+    total[0] += caminho.stat().st_size
+    _exigir(total[0] <= cifra.MAX_CLARO * 3 // 4)
+    db = stack.enter_context(closing(sqlite3.connect(caminho.as_uri()+"?mode=rw", uri=True, timeout=0)))
+    db.execute("PRAGMA trusted_schema=OFF")
+    _exigir(db.execute("PRAGMA journal_mode").fetchone() == ("delete",))
+    db.execute("BEGIN IMMEDIATE")
+    return db
+
+
+def _particoes(filas):
+    _exigir(type(filas) in (tuple, list) and 1 <= len(filas) <= 64 and all(isinstance(f, Fila) for f in filas))
+    por_nome = {f.escopo[1]: f for f in filas}
+    _exigir(len(por_nome) == len(filas) and _ADMIN in por_nome)
+    return {_ADMIN: por_nome[_ADMIN], **dict(sorted(por_nome.items()))}
+
+
+def exportar_organizacao(filas, destino, senha, *, dias=7):
+    """Cada projeto deve fornecer uma sessão de gestor própria, inclusive a administração."""
+    filas = _particoes(filas)
+    admin = filas[_ADMIN]
+    raiz, org = admin.pasta.parent, admin.escopo[0]
+    destino = copia._local(destino)
+    _exigir(destino.suffix == ".wolforg" and not destino.exists() and destino.parent.is_dir()
+            and not destino.is_relative_to(raiz) and type(dias) is int and 1 <= dias <= 90)
+    with ExitStack() as stack:
+        bancos = {}
+        for projeto, f in filas.items():
+            _exigir(f.pasta.parent == raiz and f.escopo[0] == org)
+            indice = stack.enter_context(f._conexao("copiar", "custodia_exportar_org"))
+            _protegido(indice)
+            indice.execute("BEGIN IMMEDIATE")
+            bancos[projeto] = {"indice.sqlite": indice}
+        nomes = _inventario(filas)
+        total = [sum(f.indice.stat().st_size for f in filas.values())]
+        livro = _banco_org(stack, _local(raiz, admin.escopo, _partes(admin.escopo)["livro"]), total)
+        for projeto, f in filas.items():
+            grupo = bancos[projeto]
+            for nome in sorted(nomes[projeto] - grupo.keys()):
+                grupo[nome] = _banco_org(stack, _caminho(raiz, f.escopo, nome), total)
+            indice = grupo["indice.sqlite"]
+            copia._catalogo(indice, f.escopo, {n for n in grupo if copia._BANCO.fullmatch(n)})
+            _conferir_diario(indice, grupo.get(_diario(f.escopo)), f.escopo)
+        dados = _preparar(_partes(admin.escopo)["livro"], livro.serialize(), admin.escopo, projetos=set(filas))
+        arquivos = {}
+        for projeto, grupo in bancos.items():
+            escopo = filas[projeto].escopo
+            arquivos[projeto] = {n: b64encode(_preparar(n, b.serialize(), escopo)).decode()
+                                 for n, b in grupo.items()}
+        criado = int(time.time())
+        meta = dict(formato=_ORG, organizacao=org, criado=criado, validade=criado+dias*86400)
+        pacote = cifra.cifrar(_bytes(dict(meta, projetos=arquivos, livro=b64encode(dados).decode())), senha)
+        _exigir(_inventario(filas) == nomes)
+        for projeto, f in filas.items():
+            indice = bancos[projeto]["indice.sqlite"]
+            agora = int(f.relogio())
+            _exigir(agora >= _agora(indice))
+            acesso.exigir(indice, f._sessao, agora, "copiar")
+        with TemporaryDirectory(dir=destino.parent) as tmp:
+            pronto = Path(tmp) / "copia"
+            _gravar_novo(pronto, pacote)
+            pronto.rename(destino)
+        return dict(sha256=sha256(pacote).hexdigest(), validade=meta["validade"],
+                    bases=1+sum(map(len, nomes.values())), projetos=len(filas))
+
+
+def _gravar_novo(alvo, dados):
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    with alvo.open("xb") as f:
+        f.write(dados)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def _abrir_org(origem, org, senha, digest, projetos):
+    _exigir(origem.suffix == ".wolforg" and origem.is_file() and origem.stat().st_size <= cifra.MAX_CIFRADO)
+    pacote = origem.read_bytes()
+    _exigir(type(digest) is str and compare_digest(sha256(pacote).hexdigest(), digest))
+    o = json.loads(cifra.decifrar(pacote, senha))
+    _exigir(o["formato"] == _ORG and o["organizacao"] == _id(org))
+    _exigir(type(o["projetos"]) is dict and o["projetos"].keys() == projetos
+            and _ADMIN in projetos and 1 <= len(projetos) <= 64)
+    return o
+
+
+def excluir_organizacao(filas, arquivo, senha, *, digest, confirmar=False):
+    _exigir(confirmar is True)
+    filas = _particoes(filas)
+    admin = filas[_ADMIN]
+    arquivo = copia._local(arquivo)
+    _exigir(not arquivo.is_relative_to(admin.pasta.parent))
+    with ExitStack() as stack:
+        for f in filas.values():
+            _exigir(f.pasta.parent == admin.pasta.parent and f.escopo[0] == admin.escopo[0])
+            _protegido(stack.enter_context(f._conexao("copiar", "custodia_excluir_org")))
+        antes = arquivo.stat()
+        _abrir_org(arquivo, admin.escopo[0], senha, digest, set(filas))
+        depois = copia._local(arquivo).stat()
+        _exigir(os.path.samestat(antes, depois) and antes.st_mtime_ns == depois.st_mtime_ns)
+        arquivo.unlink()
+    return dict(excluida=True)
+
+
+def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestores):
+    """Gestores é o mapa projeto -> (novo nome, nova senha) entregue fora do pacote."""
+    origem, destino = copia._local(origem), copia._local(destino)
+    _exigir(not destino.exists() and destino.parent.is_dir() and type(gestores) is dict)
+    obj = _abrir_org(origem, organizacao, senha, digest, set(gestores))
+    _exigir(obj["criado"] <= int(time.time()) < obj["validade"] <= obj["criado"] + 90*86400)
+    projetos = obj["projetos"]
+    bases = 1 + sum(map(len, projetos.values()))
+    _exigir(bases <= 256)
+    admin = (organizacao, _ADMIN)
+    with TemporaryDirectory(dir=destino.parent) as tmp:
+        raiz = Path(tmp) / "conferida"
+        raiz.mkdir(mode=0o700)
+        _gravar_novo(raiz / _MARCA, _chave(organizacao).encode("ascii"))
+        nome = _partes(admin)["livro"]
+        alvo = _local(raiz, admin, nome)
+        dados = _preparar(nome, b64decode(obj["livro"], validate=True), admin, projetos=set(projetos))
+        _gravar_novo(alvo, dados)
+        alvo.with_suffix(".sqlite.v1").touch(exist_ok=False)
+        with consumo.Consumo(raiz, organizacao)._db():
+            pass
+        for projeto, arquivos in projetos.items():
+            escopo = organizacao, _id(projeto)
+            gestor, segredo = gestores[projeto]
+            _exigir(segredo != senha and type(arquivos) is dict and "indice.sqlite" in arquivos)
+            for nome, b64 in arquivos.items():
+                alvo = _caminho(raiz, escopo, nome)
+                dados = _preparar(nome, b64decode(b64, validate=True), escopo, (gestor, segredo))
+                _gravar_novo(alvo, dados)
+            copia._validar(raiz, escopo, {n for n in arquivos if copia._BANCO.fullmatch(n)})
+            f = Fila(raiz, *escopo, existente=True)
+            f.entrar(gestor, segredo)
+            try:
+                _reabrir(f)
+            finally:
+                f.sair()
+        raiz.rename(destino)
+    return dict(bases=bases, projetos=len(projetos), contas_ativas=len(projetos),
+                referencias=0, autorizacoes_de_consumo=0)
+
+
+def _reabrir(fila):
+    """Preserva a trilha histórica, mas exige nova homologação para o novo cadastro."""
+    with fila._conexao("administrar", "custodia_restaurar_org") as indice, ExitStack() as stack:
+        arquivo = copia._local(fila.pasta.parent / _diario(fila.escopo))
+        diario = _banco_org(stack, arquivo, [0]) if arquivo.exists() else None
+        estado = _conferir_diario(indice, diario, fila.escopo)
+        if estado and estado["estado"] not in ("incidente", "suspensa", "interromper"):
+            from . import implantacao
+            v = diario.execute("SELECT max(versao) FROM eventos").fetchone()[0]+1
+            agora = fila._agora(indice)
+            estado.update(estado="suspensa", alerta="acesso", parada=agora)
+            implantacao.registrar(indice, estado, agora, fila._sessao, v)
+            diario.execute("INSERT INTO eventos VALUES(?,?,?,?,?,?,NULL)",
+                           (v, _chave(fila.escopo), agora, "gestor", "restaurar", json.dumps(estado, sort_keys=True)))
+            _conferir_diario(indice, diario, fila.escopo)
+            diario.commit()
+
+
+def _cli_org(args, confirmar):
+    _exigir(args.projeto == _ADMIN)
+    responsaveis = {_ADMIN: args.gestor}
+    for projeto, nome in args.projetos:
+        _exigir(_id(projeto) not in responsaveis)
+        responsaveis[projeto] = _id(nome)
+    if args.acao == "restaurar-org":
+        senha = getpass.getpass("Senha da cópia: ")
+        gestores = {p: (nome, confirmar(f"Nova senha de gestão de {p}: ")) for p, nome in responsaveis.items()}
+        return restaurar_organizacao(args.arquivo, args.raiz, args.organizacao, senha,
+                                     digest=args.sha256, gestores=gestores)
+    with ExitStack() as stack:
+        filas = []
+        for projeto, gestor in responsaveis.items():
+            f = Fila(copia._local(args.raiz), args.organizacao, projeto, existente=True)
+            f.entrar(gestor, getpass.getpass(f"Senha de gestão de {projeto}: "))
+            stack.callback(f.sair)
+            filas.append(f)
+        if args.acao == "exportar-org":
+            return exportar_organizacao(filas, args.arquivo, confirmar("Senha da cópia: "), dias=args.dias)
+        return excluir_organizacao(filas, args.arquivo, getpass.getpass("Senha da cópia: "),
+                                   digest=args.sha256, confirmar=args.confirmar)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("raiz", type=Path)
@@ -382,6 +674,17 @@ def main(argv=None):
     a.add_argument("arquivo", type=Path)
     a.add_argument("--sha256", required=True)
     a.add_argument("--confirmar", action="store_true", required=True)
+    for acao in ("exportar-org", "restaurar-org", "excluir-org"):
+        a = sub.add_parser(acao)
+        a.add_argument("arquivo", type=Path)
+        a.add_argument("--incluir", dest="projetos", action="append", nargs=2, default=[],
+                       metavar=("PROJETO", "GESTOR"))
+        if acao == "exportar-org":
+            a.add_argument("--dias", type=int, default=7)
+        else:
+            a.add_argument("--sha256", required=True)
+        if acao == "excluir-org":
+            a.add_argument("--confirmar", action="store_true", required=True)
     args = p.parse_args(argv)
     if not sys.stdin.isatty():
         p.error("Use um terminal interativo com entrada oculta.")
@@ -392,7 +695,9 @@ def main(argv=None):
         return segredo
 
     try:
-        if args.acao == "restaurar":
+        if args.acao.endswith("-org"):
+            resultado = _cli_org(args, confirmar)
+        elif args.acao == "restaurar":
             resultado = restaurar(args.arquivo, args.raiz, args.organizacao, args.projeto,
                                   getpass.getpass("Senha da cópia: "), digest=args.sha256,
                                   gestor=args.gestor, nova_senha=confirmar("Senha do novo gestor: "))

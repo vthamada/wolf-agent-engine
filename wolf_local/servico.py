@@ -350,10 +350,19 @@ def main():
     op.add_argument("id", type=int)
     op.add_argument("versao", type=int)
     sub.add_parser("fila")
+    diagnostico = sub.add_parser("continuidade", help="Comparar recibos do Desktop e inicialização do Windows")
+    escolha = diagnostico.add_mutually_exclusive_group(required=True)
+    escolha.add_argument("--marcar", action="store_true", help="Gravar um novo marco protegido de sete dias")
+    escolha.add_argument("--conferir", metavar="MARCO", help="Consultar o marco sem enviar tarefas")
     args = vars(cli.parse_args())
     acao = args.pop("acao")
     svc = Servico(args.pop("pasta"))
     try:
+        if acao == "continuidade":
+            from .continuidade_desktop import diagnosticar
+            resultado = diagnosticar(svc.pasta, args["conferir"])
+            print(json.dumps(dict(ok=True, resultado=resultado)))
+            return
         if acao == "avisos":
             for aviso in svc.avisos(**args):
                 print(json.dumps(aviso, ensure_ascii=True), flush=True)
