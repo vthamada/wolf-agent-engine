@@ -88,7 +88,9 @@ def _estado(db, escopo, agora):
 def executar(fila, pedido):
     _exigir(type(pedido) is dict and type(pedido.get("acao")) is str)
     acao = pedido["acao"]
-    _exigir(acao in _CAMPOS and pedido.keys() == _CAMPOS[acao] | {"acao"})
+    _exigir(acao in _CAMPOS)
+    campos = _CAMPOS[acao] | {"acao"}
+    _exigir(pedido.keys() == campos or acao == "preparar" and pedido.keys() == campos | {"dias"})
     permis = "ler" if acao == "estado" else "copiar"
     escopo = _chave(fila.escopo)
     with fila._conexao(permis, "recuperacao_" + acao) as indice:
@@ -113,7 +115,7 @@ def executar(fila, pedido):
             if acao == "preparar":
                 _exigir(not e["reinicio"] or e["reinicio"]["estado"] != "aguarda_reinicio")
                 e["pasta"] = token_hex(8)
-                e["reinicio"] = rec.preparar(pasta / e["pasta"])
+                e["reinicio"] = rec.preparar(pasta / e["pasta"], dias=pedido.get("dias", 1))
             elif acao == "retomar":
                 _exigir(e["reinicio"] and e["reinicio"]["estado"] == "aguarda_reinicio")
                 _exigir(re.fullmatch("[0-9a-f]{16}", e["pasta"]))
@@ -137,5 +139,13 @@ def executar(fila, pedido):
                 e["versao"] += 1
                 db.execute("INSERT INTO provas VALUES(?,?,?,?,?)",
                            (e["versao"], escopo, agora, json.dumps(e), soma))
+            if e["reinicio"] and e["reinicio"]["estado"] == "aguarda_reinicio":
+                _exigir(re.fullmatch("[0-9a-f]{16}", e["pasta"]))
+                try:
+                    marco = rec.situacao(pasta / e["pasta"])
+                    _exigir(all(marco[k] == e["reinicio"][k] for k in ("verificar_apos", "validade")))
+                    e["reinicio"]["janela"] = marco["estado"]
+                except (ValueError, KeyError, TypeError, OSError):
+                    e["reinicio"]["janela"] = "indisponivel"
             e.pop("pasta", None)
             return dict(e, sintetico=True, **extra)

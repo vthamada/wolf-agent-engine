@@ -366,7 +366,7 @@ class Operacao:
             db.execute("UPDATE recibos SET estado='enviada',prazo=? WHERE seq=?", (agora+_PRAZO, seq))
             return etapa, agente, {k: plano[k]["valor"] for k in plano[etapa]["deps"]}
 
-    def _confirmar(self, seq, valor, *, validar_recibo=None):
+    def _confirmar(self, seq, valor, *, validar_recibo=None, falha_confirmada=False):
         with self._abrir() as (db, agora):
             recuperada = validar_recibo is not None
             r = db.execute("SELECT * FROM recibos WHERE seq=? AND estado=?",
@@ -376,7 +376,7 @@ class Operacao:
                 return self._estado(db, agora)
             m = db.execute("SELECT * FROM missoes WHERE id=?", (r["missao"],)).fetchone()
             if recuperada:
-                _exigir(valor is not None and validar_recibo(db, agora, m, r))
+                _exigir((valor is None) is falha_confirmada and validar_recibo(db, agora, m, r))
             plano = json.loads(m["plano"])
             etapa, agente, provedor = r["etapa"], r["agente"], r["provedor"]
             passo = plano[etapa]
@@ -477,6 +477,6 @@ class Operacao:
                    (SELECT count(*) FROM recibos WHERE estado IN ('reservada','enviada','incerta')) reservado,
                    (SELECT count(*) FROM recibos WHERE estado IN ('confirmada','falha','conciliada')) consumido,
                    (SELECT count(*) FROM recibos WHERE estado IN ('incerta','conciliada')
-                       OR (estado='confirmada' AND entrada IS NULL)) sem_medicao
+                       OR (estado IN ('confirmada','falha') AND entrada IS NULL)) sem_medicao
                    FROM controle""").fetchone())
         return dict(missoes=missoes, uso=uso, agora=agora)

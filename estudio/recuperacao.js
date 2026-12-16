@@ -14,18 +14,26 @@ window.wolfRecuperacao = async function(root, api, sessao) {
 
   function reinicio(r) {
     if (r?.estado === 'aguarda_reinicio') {
+      const orientacao = {
+        aguarda_prazo: 'Aguarde pelo menos 61 segundos após o corte e o reinício autorizado do Windows.',
+        aguarda_reinicio: 'Ainda não foi detectado um reinício do Windows. Reinicie em uma janela autorizada e volte no mesmo perfil.',
+        pode_verificar: 'O tempo de atividade indica um reinício. Já é possível verificar a fila e os recibos.',
+        indisponivel: 'Confira se a instalação e o perfil do Windows são os mesmos do preparo e se o marco está íntegro.'
+      }[r.janela];
       return `<p class="emp-kpi">1 resposta preservada</p>
-        <p>Reinicie o Windows em uma janela autorizada. Volte a este projeto no mesmo perfil e verifique a partir de ${data(r.verificar_apos)}.</p>
-        <p class="emp-muted">Prazo até ${data(r.validade)}.</p>
+        <p>${orientacao || 'Atualize para conferir o prazo e o reinício.'}</p>
+        <p class="emp-muted">Verificação de ${data(r.verificar_apos)} até ${data(r.validade)}. Use Atualizar para rever as condições.</p>
         ${gestor ? botao('retomar', 'Verificar retomada') : ''}`;
     }
     const anterior = r?.reinicio_detectado
       ? `<p class="emp-ok">Reinício detectado · aguarda aprovação</p>
          <p>${esc(r.chamadas)} chamadas distintas · ${esc(r.entregas)} entregas · saldo ${esc(r.resultado)}</p>
+         ${Number.isInteger(r.novas_chamadas) ? `<p>${esc(r.chamadas_anteriores)} recibos existentes · ${esc(r.novas_chamadas)} novas chamadas</p>` : ''}
          ${medicao(r)}${r.releitura ? '<p>Releitura. Preserve o tempo da primeira medição.</p>' : ''}`
       : r ? '<p class="emp-muted">O prazo do exercício anterior terminou.</p>' : '';
     return `${anterior}<p>Interrompa um trabalhador de teste após a primeira resposta. O computador permanece ligado.</p>
-      ${gestor ? botao('preparar', r ? 'Preparar novo exercício' : 'Preparar reinício') : ''}`;
+      ${gestor ? botao('preparar', r ? 'Preparar novo exercício' : 'Preparar reinício',
+        '<label>Prazo para retomar em dias<input name="dias" type="number" min="1" max="7" step="1" value="1" required></label>') : ''}`;
   }
 
   function envio(r) {
@@ -56,7 +64,7 @@ window.wolfRecuperacao = async function(root, api, sessao) {
   function mostrar(aviso = '') {
     painel.innerHTML = `<div class="emp-actions"><h2>Recuperação</h2>
       <button type="button" data-rec-atualizar>${ic('refresh', 16)} Atualizar</button></div>
-      <p class="emp-muted">Exercícios com dados fictícios, sem chamadas externas. ${gestor ? 'A validade é de 24 horas.' : 'Somente gestores podem executar as provas.'}</p>
+      <p class="emp-muted">Exercícios com dados fictícios, sem chamadas externas. ${gestor ? 'O reinício admite de 1 a 7 dias. Arquivos de transferência valem por 24 horas.' : 'Somente gestores podem executar as provas.'}</p>
       <p data-rec-aviso role="status" tabindex="-1" class="emp-ok">${esc(aviso)}</p>
       <section class="emp-card"><h3>${ic('history')} Reinício desta estação</h3>${reinicio(estado.reinicio)}</section>
       <section class="emp-card"><h3>${ic('integridade')} Preparar na origem</h3>${envio(estado.exportacao)}</section>
@@ -99,6 +107,7 @@ window.wolfRecuperacao = async function(root, api, sessao) {
     msg.className = 'emp-muted';
     msg.textContent = 'Verificando o exercício…';
     try {
+      if (acao === 'preparar') pedido.dias = Number(dados.get('dias'));
       if (acao === 'exportar') {
         pedido.senha = dados.get('senha');
         pedido.confirmacao = dados.get('confirmacao');

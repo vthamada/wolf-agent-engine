@@ -38,6 +38,8 @@ class ProvasUI(TestCase):
             with self.assertRaises(PermissionError):
                 executar(f, pedido)
         for pedido in [dict(acao="preparar", versao=True), dict(acao="preparar", versao=0, pasta="../"),
+                       dict(acao="preparar", versao=0, dias=9), dict(acao="retomar", versao=0, dias=7),
+                       dict(acao="exportar", versao=0, senha=self.chave, confirmacao=self.chave, dias=2),
                        dict(acao="estado", usuario="ana"), dict(acao="ignorar"),
                        dict(acao="exportar", versao=0, senha=self.chave, confirmacao="outra"),
                        dict(acao="exportar", versao=0, senha="ç"*130, confirmacao="ç"*130)]:
@@ -50,8 +52,10 @@ class ProvasUI(TestCase):
                             for e in self.gestor.auditoria()))
 
     def test_corte_reabertura_e_versao(self):
-        d = executar(self.gestor, dict(acao="preparar", versao=0))
+        d = executar(self.gestor, dict(acao="preparar", versao=0, dias=3))
         self.assertEqual(d["reinicio"]["chamadas"], 1)
+        self.assertGreater(d["reinicio"]["validade"]-d["reinicio"]["verificar_apos"], 2*86400)
+        self.assertEqual(d["reinicio"]["janela"], "aguarda_prazo")
         self.assertNotIn("pasta", d)
         f = Fila(self.pasta / "origem", "empresa", "alpha", existente=True)
         f.entrar("gestor", self.chave)
@@ -61,6 +65,7 @@ class ProvasUI(TestCase):
                 executar(f, dict(acao=acao, versao=versao))
         with patch.object(rec.time, "time", return_value=d["reinicio"]["verificar_apos"]+20), \
              patch.object(rec, "_uptime", return_value=10):
+            self.assertEqual(executar(f, dict(acao="estado"))["reinicio"]["janela"], "pode_verificar")
             fim = executar(f, dict(acao="retomar", versao=1))
             self.assertEqual(fim["reinicio"]["chamadas"], 9)
             self.assertEqual(fim["reinicio"]["resultado"], 14)

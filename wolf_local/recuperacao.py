@@ -12,13 +12,14 @@ from secrets import token_urlsafe
 import sqlite3
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 
 from . import cifra, conhecimento, copia, custodia, protecao_local
 from .consumo import Consumo, Rota
 from .fila import Fila
 from .operacao import _simular
-from .servico import Servico
+from .servico import Servico, _referencia
 
 
 _ESCOPO = ("treino", "continuidade")
@@ -100,23 +101,30 @@ class _Fonte:
     def consultar(self, referencia):
         with closing(self._abrir()) as db:
             r = db.execute("SELECT valor FROM respostas WHERE chave=?", (referencia,)).fetchone()
-        return dict(referencia=referencia, valor=r[0]) if r else None
+        if not r:
+            return None
+        # Nesta fonte a linha com NULL é a falha conhecida de Caio, validada contra a fila.
+        if r[0] is None:
+            return dict(referencia=referencia, falha=True)
+        return dict(referencia=referencia, valor=r[0])
 
     def recibos(self):
         with closing(self._abrir()) as db:
             return dict(db.execute("SELECT chave,valor FROM respostas"))
 
 
-def preparar(pasta):
+def preparar(pasta, *, dias=1):
+    _exigir(type(dias) is int and 1 <= dias <= 7)
     pasta = copia._local(pasta)
     pasta.mkdir(mode=0o700)
     sal = token_urlsafe(24)
     maquina = _maquina(sal)
     s = Servico(pasta)
     agora = int(time.time())
+    validade = agora + dias*86400
     s.autorizar("prova", "operador", "alpha", "evento",
                 datetime.fromtimestamp(agora, timezone.utc),
-                datetime.fromtimestamp(agora+86400, timezone.utc), 60, 1, confirmar=True)
+                datetime.fromtimestamp(validade, timezone.utc), 60, 1, confirmar=True)
     for nome in ("Nina", "Atlas"):
         s._fila().perfil(nome, "local")
     _exigir(s.evento("prova", "lote"))
@@ -135,20 +143,62 @@ Servico(raiz,fonte_local=_Fonte(raiz,True)).executar(ciclos=1)
     recibos = fonte.recibos()
     _exigir(r.returncode == 74 and len(recibos) == 1)
     corte = int(time.time())
-    meta = dict(sal=sal, maquina=maquina, corte=corte, validade=agora+86400, recibos=recibos)
+    meta = dict(sal=sal, maquina=maquina, corte=corte, validade=validade, recibos=recibos)
     _gravar(pasta / "corte.bin", protecao_local.selar(_json(meta), _CONTEXT))
     return dict(sintetico=True, estado="aguarda_reinicio", chamadas=1, verificar_apos=corte+61,
                 validade=meta["validade"])
 
 
+def _marco(pasta):
+    meta = json.loads(protecao_local.abrir(_ler(pasta / "corte.bin"), _CONTEXT))
+    _exigir(meta["maquina"] == _maquina(meta["sal"]))
+    _exigir(0 < meta["validade"]-meta["corte"] <= 7*86400)
+    return meta
+
+
+def _janela(meta, agora):
+    intervalo = agora-meta["corte"]
+    _exigir(intervalo >= 0)
+    if agora >= meta["validade"]:
+        return "expirada"
+    if intervalo < 61:
+        return "aguarda_prazo"
+    if _uptime()+2 >= intervalo:
+        return "aguarda_reinicio"
+    return "pode_verificar"
+
+
+def situacao(pasta):
+    """Diagnóstico do marco protegido, sem abrir a fila ou a fonte."""
+    meta = _marco(copia._local(pasta))
+    return dict(sintetico=True, estado=_janela(meta, int(time.time())),
+                verificar_apos=meta["corte"]+61, validade=meta["validade"])
+
+
+def _conferir(s, respostas):
+    """Valida o prefixo da prova sem inferir sucesso pela contagem de chamadas."""
+    esperadas = {("plano", "Nina"): 12, ("saldo", "Lia"): 16,
+                 ("movimento", "Caio"): None, ("movimento", "Iris"): 4,
+                 ("revisao-0", "Atlas"): 3, ("ajuste-saldo-1", "Lia"): 14,
+                 ("ajuste-movimento-1", "Iris"): 2, ("revisao-1", "Atlas"): 0,
+                 ("sintese", "Nina"): 14}
+    with s._fila()._abrir() as (db, _):
+        linhas = db.execute("SELECT * FROM recibos WHERE estado!='liberada'").fetchall()
+        _exigir(len(linhas) == len(respostas) and 1 <= len(linhas) <= len(esperadas))
+        for r in linhas:
+            chave = _referencia(db, r["seq"])
+            par = r["etapa"], r["agente"]
+            _exigir(par in esperadas and chave in respostas and respostas[chave] == esperadas.pop(par))
+            if r["estado"] != "incerta":
+                _exigir(r["estado"] == ("falha" if respostas[chave] is None else "confirmada")
+                        and r["valor"] == respostas[chave])
+
+
 def retomar(pasta):
     inicio = time.monotonic_ns()
     pasta = copia._local(pasta)
-    meta = json.loads(protecao_local.abrir(_ler(pasta / "corte.bin"), _CONTEXT))
-    agora = int(time.time())
-    _exigir(meta["maquina"] == _maquina(meta["sal"]))
-    if agora >= meta["validade"] or agora-meta["corte"] < 61 or _uptime()+2 >= agora-meta["corte"]:
-        raise ValueError("Aguarde a janela de retomada e confirme o reinício da estação.")
+    meta = _marco(pasta)
+    _exigir(_janela(meta, int(time.time())) == "pode_verificar")
     fonte = _Fonte(pasta)
     antes = fonte.recibos()
     _exigir(meta["recibos"].items() <= antes.items())
@@ -160,8 +210,10 @@ def retomar(pasta):
         return m
 
     m = ler()
+    _conferir(s, antes)
+    releitura = m["estado"] == "aprovacao"
     if m["estado"] == "incerta":
-        _exigir(len(antes) == 1 and s.recuperar(m["id"], m["versao"]))
+        _exigir(s.recuperar(m["id"], m["versao"]))
         m = ler()
     if m["estado"] == "pronta":
         _exigir(1 <= m["tentativas"] < 9)
@@ -169,12 +221,15 @@ def retomar(pasta):
     m = ler()
     depois = fonte.recibos()
     _exigir(antes.items() <= depois.items())
+    _conferir(s, depois)
     _exigir((m["estado"], m["tentativas"], m["entregas"], m["resultado"], len(depois)) ==
             ("aprovacao", 9, 8, 14, 9))
     _exigir(any(x["estado"] == "aprovacao" for x in s.painel()["alertas"]))
+    _exigir(int(time.time()) < meta["validade"])
     return _relatorio(inicio, meta["corte"], reinicio_detectado=True, chamadas=len(depois),
                       entregas=m["entregas"], resultado=m["resultado"], estado=m["estado"],
-                      releitura=len(antes) == 9)
+                      chamadas_anteriores=len(antes), novas_chamadas=len(depois)-len(antes),
+                      releitura=releitura)
 
 
 def _nota(fila, **dados):
@@ -247,8 +302,21 @@ def restaurar(troca, destino, senha, digest):
     dados = _ler(troca / "prova.bin")
     _exigir(sha256(dados).hexdigest() == digest.lower())
     meta = json.loads(cifra.decifrar(dados, senha))
-    _exigir(meta["marco"] <= int(time.time()) < meta["validade"])
+    _exigir(meta["marco"] <= int(time.time()) < meta["validade"] <= meta["marco"]+86400)
     _validar_destino(meta)
+    _exigir(not destino.exists() and destino.parent.is_dir())
+    # Um erro ao verificar a nota ou o livro não pode publicar uma cópia parcial.
+    with TemporaryDirectory(dir=destino.parent) as tmp:
+        amostra = Path(tmp) / "amostra"
+        _conferir_destino(troca, amostra, senha, meta)
+        _exigir(meta["marco"] <= int(time.time()) < meta["validade"])
+        amostra.rename(destino)
+    return _relatorio(inicio, meta["marco"], instalacao_distinta=True, protecao_distinta=True,
+                      historico=1, tarefas=1, recibos=1, credencial_antiga_recusada=True,
+                      segredo_ausente=True, nova_chamada_negada=True)
+
+
+def _conferir_destino(troca, destino, senha, meta):
     nova = token_urlsafe(24)
     custodia.restaurar(troca / "amostra.wolf15", destino, *_ESCOPO, senha,
                        digest=meta["soma"], gestor="novo", nova_senha=nova)
@@ -260,10 +328,14 @@ def restaurar(troca, destino, senha, digest):
     else:
         raise ValueError("Conta antiga ativa.")
     f.entrar("novo", nova)
-    _exigir(len(f.listar()) == 1 and not custodia.Cofre(f).estado("lia", "fonte")["ativa"])
-    nota, = _nota(f, acao="estado")
-    _exigir(nota["texto"] == meta["sal"])
-    f.sair()
+    try:
+        tarefa, = f.listar()
+        _exigir(tarefa["codigo"] == "amostra" and not custodia.Cofre(f).estado("lia", "fonte")["ativa"])
+        _exigir([u["nome"] for u in f.operadores() if u["ativo"]] == ["novo"])
+        nota, = _nota(f, acao="estado")
+        _exigir(nota["texto"] == meta["sal"])
+    finally:
+        f.sair()
     livro = Consumo(destino, "treino")
     _exigir(livro.consultar(_AGENTE, "missao", "zero") == meta["recibo"])
     try:
@@ -272,24 +344,25 @@ def restaurar(troca, destino, senha, digest):
         pass
     else:
         raise ValueError("Autorização antiga ativa.")
-    return _relatorio(inicio, meta["marco"], instalacao_distinta=True, protecao_distinta=True,
-                      historico=1, tarefas=1, recibos=1, credencial_antiga_recusada=True,
-                      segredo_ausente=True, nova_chamada_negada=True)
 
 
 def main(argv=None):
     cli = ArgumentParser(description=__doc__)
     fases = cli.add_subparsers(dest="fase", required=True)
-    for acao in ("preparar","retomar","exportar","restaurar"):
+    for acao in ("preparar","situacao","retomar","exportar","restaurar"):
         p = fases.add_parser(acao)
         p.add_argument("pasta", type=Path)
+        if acao == "preparar":
+            p.add_argument("--dias", type=int, default=1, choices=range(1, 8))
         if acao == "restaurar":
             p.add_argument("destino", type=Path)
             p.add_argument("--sha256", required=True)
     a = cli.parse_args(argv)
     try:
-        if a.fase in ("preparar","retomar"):
-            r = (preparar if a.fase == "preparar" else retomar)(a.pasta)
+        if a.fase == "preparar":
+            r = preparar(a.pasta, dias=a.dias)
+        elif a.fase in ("situacao", "retomar"):
+            r = (situacao if a.fase == "situacao" else retomar)(a.pasta)
         else:
             _exigir(sys.stdin.isatty())
             senha = getpass("Senha temporária da prova, de 15 a 256 caracteres: ")

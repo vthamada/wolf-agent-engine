@@ -203,14 +203,19 @@ class Servico:
         resposta = self.fonte_local.consultar(ref)
         if resposta is None:
             return False
-        _exigir(type(resposta) is dict and resposta.keys() == {"referencia", "valor"}
-                and resposta["referencia"] == ref and _numero(resposta["valor"], 0, 10**6))
+        # Só um recibo explícito de falha autoriza o caminho de redistribuição.
+        # Ausência de resposta e valor nulo continuam inconclusivos.
+        _exigir(type(resposta) is dict and resposta.get("referencia") == ref)
+        falha = resposta.keys() == {"referencia", "falha"} and resposta["falha"] is True
+        _exigir(falha or (resposta.keys() == {"referencia", "valor"}
+                           and _numero(resposta["valor"], 0, 10**6)))
 
         def validar(db, agora, atual, recibo):
             return (atual["id"] == missao and _vigente(db, agora, atual, recibo, versao)
                     and _referencia(db, recibo["seq"]) == ref)
 
-        op._confirmar(r["seq"], resposta["valor"], validar_recibo=validar)
+        op._confirmar(r["seq"], resposta.get("valor"), validar_recibo=validar,
+                      falha_confirmada=falha)
         return True
 
     def parar(self):
