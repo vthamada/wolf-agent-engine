@@ -14,6 +14,8 @@ from wolf_local.fila import Fila
 
 class Implantacao(TestCase):
     def setUp(self):
+        # A edição concorrente do checkout não representa troca de pacote neste ensaio.
+        self.enterContext(patch.object(implantacao, "instalacao", return_value=implantacao.instalacao()))
         self.enterContext(patch("subprocess.Popen", side_effect=AssertionError))
         self.sonda = self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt",
                                              return_value=("teste@example.invalid", ["modelo-a"])))
@@ -90,6 +92,8 @@ class Implantacao(TestCase):
 
         caminho.write_bytes(anterior)
         with self.assertRaises(PermissionError):
+            self.d.acao("supervisor", "suspender", motivo="rede")
+        with self.assertRaises(PermissionError):
             self.cli.executar(self.envio | dict(chave="c"))
         self.cliente.assert_called_once()
 
@@ -124,20 +128,80 @@ class Implantacao(TestCase):
         self.sonda.assert_not_called()
         implantacao._arquivo(self.op).unlink()
         with self.assertRaises(PermissionError):
+            homologacao.executar(self.u["gestor"], dict(acao="preparar", versao=0, **self.d.avaliar))
+        self.assertFalse(implantacao._arquivo(self.op).exists())
+        with self.assertRaises(PermissionError):
             self.cli.executar(self.envio)
         self.cliente.assert_not_called()
+
+    def _avancar_janela(self):
+        self.d.t += self.d.auditar["janela_s"]
+        for nome, usuario in self.u.items():
+            usuario.entrar(nome, self.d.senhas[nome])
+
+    def _confirmar(self, chave="a"):
+        def responder(*args, conferir):
+            conferir("teste@example.invalid")
+            return "sintetico", 0, 10, 2
+        self.cliente.side_effect = responder
+        self.assertEqual(self.cli.executar(self.envio | dict(chave=chave))["estado"], "confirmada")
+
+    def _ampliacao_recusada(self):
+        with self.assertRaises(PermissionError):
+            self.d.acao("gestor", "preparar", **(self.d.avaliar | dict(percentual=100)))
+        self.assertEqual(homologacao.executar(self.sup, dict(acao="estado"))["versao"], self.d.v)
+
+    def test_ampliacao_sem_liberacao_sem_atividade_ou_sem_janela(self):
+        self.aceitar()
+        self._ampliacao_recusada()
+        estado = implantacao.executar(self.sup, self.pedido)
+        self.assertEqual(estado["observacao_ate"], self.d.t + self.d.auditar["janela_s"])
+        self._avancar_janela()
+        self._ampliacao_recusada()
+        self.cliente.assert_not_called()
+        self.assertEqual(self.cli.executar(self.envio)["estado"], "confirmada")
+        # Uma resposta que não passou pela conferência final não comprova uso.
+        self._ampliacao_recusada()
+
+    def test_suspensao_e_troca_de_instalacao_nao_ampliam(self):
+        self.aceitar()
+        implantacao.executar(self.sup, self.pedido)
+        self._confirmar()
+        self._avancar_janela()
+        with patch.object(implantacao, "instalacao", return_value="f"*64):
+            self._ampliacao_recusada()
+            with self.assertRaises(PermissionError):
+                self.cli.executar(self.envio | dict(chave="b"))
+        self.d.acao("supervisor", "suspender", motivo="rede")
+        with self.assertRaises(ValueError):
+            self.d.acao("gestor", "preparar", **(self.d.avaliar | dict(percentual=99)))
+
+    def test_uso_incerto_bloqueia_ampliacao_mesmo_com_outro_confirmado(self):
+        self.aceitar()
+        implantacao.executar(self.sup, self.pedido)
+        self._confirmar()
+        self.cliente.side_effect = TimeoutError()
+        self.assertEqual(self.cli.executar(self.envio | dict(chave="b"))["estado"], "incerta")
+        self._avancar_janela()
+        self._ampliacao_recusada()
 
     def test_ampliacao_exige_reavaliacao_e_nova_liberacao(self):
         self.aceitar()
         implantacao.executar(self.sup,self.pedido)
+        self._confirmar()
+        self._ampliacao_recusada()
+        self._avancar_janela()
         self.d.avaliar["percentual"] = 100
         self.d.revisao["data"] = "2026-12-15T12:00:00Z"
         self.aceitar()
+        evidencia = homologacao.executar(self.sup, dict(acao="estado"))["observacao_anterior"]
+        self.assertEqual((evidencia["liberados"], evidencia["observados"]), (1, 1))
         with self.assertRaises(PermissionError):
-            self.cli.executar(self.envio)
+            self.cli.executar(self.envio | dict(chave="b"))
         self.pedido["operadores"].append("segundo")
         self.assertEqual(implantacao.executar(self.sup,self.pedido)["alcance"],2)
-        self.assertEqual(self.cli.executar(self.envio)["estado"],"confirmada")
+        self._confirmar("b")
+        self.assertEqual(self.cliente.call_count, 2)
 
     def test_treino_sem_ativacao(self):
         self.d.avaliar.update(modo="treino")

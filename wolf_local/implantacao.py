@@ -1,6 +1,8 @@
 """Liberação local por projeto. O diário decide a etapa e o supervisor escolhe os operadores."""
 from contextlib import closing
+from hashlib import sha256
 import json
+from pathlib import Path
 import sqlite3
 
 from . import acesso, copia, homologacao
@@ -10,6 +12,16 @@ from .fila import _chave, _id
 def _exigir(ok):
     if not ok:
         raise PermissionError("Confira o aceite, a etapa e os operadores autorizados.")
+
+
+def instalacao():
+    """Hash do PYZ em execução ou das fontes do controlador no desenvolvimento."""
+    arquivo = getattr(__loader__, "archive", None)
+    if arquivo:
+        return sha256(Path(arquivo).read_bytes()).hexdigest()
+    pasta = Path(__file__).parent
+    fontes = sorted(pasta.glob("*.py")) + [pasta.parent / nome for nome in ("estudio.py", "wolf_engine.py")]
+    return _chave([(p.name, sha256(p.read_bytes()).hexdigest()) for p in fontes])
 
 
 def _marcado(indice):
@@ -43,6 +55,70 @@ def _arquivo(fila):
 def _publico(indice):
     return {nome: _chave([nome, rev, sal.hex()]) for nome, rev, sal in indice.execute(
         "SELECT nome,revisao,sal FROM operadores WHERE papel='operador' AND ativo=1 ORDER BY nome")}
+
+
+def _selecao(escopo, v, e, instante, agora, publico, registro):
+    etapa, equipe, titulares, quando = registro
+    _exigir(etapa == _chave([escopo, v, e]) and instante <= quando <= agora)
+    _exigir(equipe == _chave(publico) == e.get("publico"))
+    ids = json.loads(titulares)
+    limite = len(publico) * e["percentual"] // 100
+    _exigir(type(ids) is list and 0 < len(ids) == len(set(ids)) <= limite and set(ids) <= set(publico.values()))
+    return ids
+
+
+def observar(fila, indice, versao, recibo):
+    """Vincula a validação final do cliente à versão e à sessão do operador."""
+    if versao is not None:
+        nome = fila._sessao.nome
+        alvo = _chave([versao, _publico(indice)[nome], recibo])
+        fila._registrar(indice, fila._agora(indice), nome, "implantacao_envio", alvo, "concluida")
+
+
+def observar_etapa(fila, indice, db, linha, e, agora):
+    """Só uma etapa liberada, observada e sem pendências pode avançar."""
+    from .consumo import Consumo
+
+    v, escopo, instante, _ = linha
+    _exigir(e.get("instalacao") == instalacao() and e["decisao"] == "aceitar" and not e["pendencias"])
+    homologacao._revalidar(indice, e["equipe"])
+    marco = indice.execute("SELECT seq,alvo FROM auditoria WHERE acao='exigir_aceite' ORDER BY seq DESC LIMIT 1").fetchone()
+    _exigir(marco and marco[1] == _chave([v, e]))
+    _exigir(db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='liberacoes'").fetchone())
+    registro = db.execute("SELECT etapa,equipe,titulares,instante FROM liberacoes WHERE versao=?", (v,)).fetchone()
+    _exigir(registro)
+    publico = _publico(indice)
+    ids = _selecao(escopo, v, e, instante, agora, publico, registro)
+    inicio = registro[3]
+    _exigir(agora >= inicio + e["medicao"]["janela_s"])
+    selecao = indice.execute("""SELECT seq,alvo FROM auditoria WHERE seq>? AND acao='implantacao_selecao'
+                                AND resultado='concluida' ORDER BY seq DESC LIMIT 1""", (marco[0],)).fetchone()
+    _exigir(selecao and selecao[1] == _chave(registro))
+    # Leitura sem criar livro, vencer reservas ou alterar relógios. A trava do
+    # projeto exclui novos despachos durante a transição do diário.
+    livro = Consumo(fila.pasta.parent, fila.escopo[0], relogio=fila.relogio)
+    caminho = copia._local(livro.arquivo)
+    _exigir(caminho.is_file() and caminho.stat().st_nlink == 1)
+    with closing(sqlite3.connect(caminho.as_uri() + "?mode=ro", uri=True)) as uso:
+        uso.execute("PRAGMA trusted_schema=OFF")
+        uso.execute("BEGIN")
+        _exigir(uso.execute("SELECT org FROM controle").fetchall() == [(livro.org,)])
+        _exigir(not uso.execute("""SELECT 1 FROM recibos WHERE projeto=?
+                    AND estado IN ('reservada','enviada','incerta') LIMIT 1""", (fila.escopo[1],)).fetchone())
+        marcadores = {alvo for alvo, in indice.execute("""SELECT alvo FROM auditoria WHERE seq>?
+                AND acao='implantacao_envio' AND resultado='concluida' AND instante BETWEEN ? AND ?""",
+                (selecao[0], inicio, agora))}
+        usados = set()
+        for recibo, in uso.execute("""SELECT id FROM recibos WHERE projeto=? AND instante BETWEEN ? AND ?
+                AND estado='confirmada' AND origem IS NULL AND modalidade='assinatura' AND tokens>0""",
+                (fila.escopo[1], inicio, agora)):
+            for titular in ids:
+                alvo = _chave([v, titular, recibo])
+                if alvo in marcadores:
+                    usados.add(titular)
+    _exigir(usados == set(ids))
+    return dict(versao=v, liberados=len(ids), observados=len(usados), inicio=inicio, fim=agora,
+                selecao=selecao[1], instalacao=e["instalacao"])
 
 
 def _ler(fila, indice, pedido):
@@ -82,7 +158,8 @@ def _ler(fila, indice, pedido):
             return r
         _exigir(e["decisao"] == "aceitar" and not e["pendencias"])
         marco = indice.execute("SELECT alvo FROM auditoria WHERE acao='exigir_aceite' ORDER BY seq DESC LIMIT 1").fetchone()
-        if e.get("publico") != _chave(publico) or not marco or marco[0] != _chave([v,e]):
+        if (e.get("publico") != _chave(publico) or not marco or marco[0] != _chave([v,e])
+                or e.get("instalacao") != instalacao()):
             _exigir(not liberar)
             return dict(r, estado="cadastro_alterado")
         try:
@@ -90,6 +167,7 @@ def _ler(fila, indice, pedido):
         except PermissionError:
             _exigir(not liberar)
             return dict(r, estado="cadastro_alterado")
+        r["instalacao"] = e["instalacao"]
         supervisor = s.papel == "supervisor" and homologacao._ativo(indice, s.nome, s.papel) == e["equipe"]["supervisor"]
         if supervisor:
             r["operadores"] = list(publico)
@@ -105,15 +183,18 @@ def _ler(fila, indice, pedido):
                     and all(_id(n) in publico for n in nomes) and len(set(nomes)) == len(nomes))
             registro = (_chave([escopo,v,e]), _chave(publico), json.dumps(sorted(publico[n] for n in nomes)), agora)
             db.execute("INSERT INTO liberacoes VALUES(?,?,?,?,?)", (v,*registro))
+            fila._registrar(indice, agora, s.nome, "implantacao_selecao", _chave(registro), "concluida")
+            # O índice confirma antes do diário. Uma falha impede expansão e uso.
+            indice.commit()
         if not registro:
             return dict(r, pode_liberar=supervisor and limite > 0)
         r.pop("operadores", None)
-        etapa, equipe, titulares, quando = registro
-        _exigir(etapa == _chave([escopo,v,e]) and instante <= quando <= agora)
-        if equipe != _chave(publico):
-            return dict(r, estado="cadastro_alterado")
-        ids = json.loads(titulares)
-        _exigir(type(ids) is list and 0 < len(ids) == len(set(ids)) <= limite and set(ids) <= set(publico.values()))
+        ids = _selecao(escopo, v, e, instante, agora, publico, registro)
+        quando = registro[3]
+        atual = indice.execute("""SELECT alvo FROM auditoria WHERE acao='implantacao_selecao'
+                                  AND resultado='concluida' ORDER BY seq DESC LIMIT 1""").fetchone()
+        _exigir(atual and atual[0] == _chave(registro))
+        r["observacao_ate"] = quando + e["medicao"]["janela_s"]
         if supervisor or s.papel in ("gestor","auditor"):
             r["incluidos"] = [n for n in publico if publico[n] in ids]
         return dict(r, alcance=len(ids), liberado=True, selecionado=publico.get(s.nome) in ids, liberado_em=quando)
@@ -123,6 +204,8 @@ def exigir(fila, indice):
     r = _ler(fila, indice, {"acao":"estado"})
     if r["estado"] not in ("sem_avaliacao","treinamento"):
         _exigir(r["liberado"] and r["selecionado"])
+        return r["versao"]
+    return None
 
 
 def executar(fila, pedido):

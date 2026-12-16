@@ -22,11 +22,13 @@ window.wolfOperacao=async function(root,api,{papel}){
   const prazo=r.estado==='incidente'?r.parada+r.metas.rto_s-r.agora:null;
   let corpo=`<section class="emp-card" data-operacao="${esc(r.estado)}">
     <div class="emp-actions"><h2>${titulo}</h2><button data-consultar>Atualizar</button></div>
-    ${r.estado==='cadastro_alterado'?'<p>O cadastro ou a versão do diário mudou. Confira a equipe e a integridade do diário antes de uma nova avaliação.</p>':''}
+    ${r.estado==='cadastro_alterado'?'<p>O cadastro, o diário ou a instalação mudou. Confira a equipe, a versão instalada e o diário antes de uma nova avaliação.</p>':''}
     <p class="emp-hint">${aviso}</p>
     ${prazo!==null?`<p role="alert" class="emp-error">Alerta de ${esc(r.alerta)} · ${prazo<0?'Prazo de recuperação excedido em '+(-prazo):'Prazo restante de '+prazo} s na última consulta. Acione o plantão e registre a recuperação em Homologação.</p>`:''}
     ${emUso?`<div class="emp-grid">${kpi('Alcance autorizado',r.percentual+'%')}${kpi('Operadores liberados',r.alcance+' de '+r.total)}${kpi('Máximo nesta etapa',r.limite)}</div>
     <p>Revisão <code>${esc(r.revisao)}</code> · Evento ${r.versao}</p>
+    ${r.instalacao?`<p>Instalação verificada <code>${esc(r.instalacao.slice(0,12))}</code></p>`:''}
+    ${r.observacao_ate?`<p>Observação mínima até ${esc(new Date(r.observacao_ate*1000).toLocaleString('pt-BR'))}. Para ampliar, todos os selecionados precisam ter um envio confirmado nesta etapa.</p>`:''}
     ${r.incluidos?`<p>Operadores incluídos · ${r.incluidos.map(esc).join(', ')}</p>`:''}
     ${ativo&&papel==='operador'?'<p>'+(r.selecionado?'Seu acesso foi incluído nesta etapa.':'Seu acesso ficou fora desta etapa.')+'</p>':''}
     ${r.limite===0?'<p>O percentual autorizado ainda não cobre um operador inteiro. Revise o alcance com o responsável antes de prosseguir.</p>':''}

@@ -97,6 +97,8 @@ class Despacho:
             if anterior and anterior["estado"] != "reservada":
                 return anterior
             protecao_local.selar(b"teste", _contexto(identidade, pista))
+            from . import implantacao
+            etapa = implantacao.exigir(self.fila, indice)
             livro.reservar(*operacao, **campos)
             recibo = livro.despachar(*operacao)
 
@@ -104,8 +106,7 @@ class Despacho:
             # Última barreira do cliente, após a sonda e antes de transmitir o texto.
             # Usa outra sessão de banco para detectar revogação posterior à reserva.
             with self.fila._conexao("operar", "despacho_validar", alvo) as indice:
-                from .implantacao import exigir
-                exigir(self.fila, indice)
+                _exigir(implantacao.exigir(self.fila, indice) == etapa)
                 atual = _Turno(self.fila, indice, consulta["versao"])
                 with atual._db() as (db, agora):
                     chave = atual._escopo(escopo)
@@ -117,6 +118,8 @@ class Despacho:
                     _exigir(all(recibo[k] == rota[k] for k in ("provedor", "conta", "modelo", "modalidade")))
                     _exigir(db.execute("""SELECT 1 FROM recibos WHERE id=? AND pista=? AND politica=?
                                        AND estado='enviada'""", (identidade, pista, atual.versao)).fetchone())
+
+                implantacao.observar(self.fila, indice, etapa, identidade)
 
         # O commit de enviada antecede a única chamada. Uma queda aqui compromete o
         # turno até conciliação, inclusive quando o cliente nunca recebeu o pedido.

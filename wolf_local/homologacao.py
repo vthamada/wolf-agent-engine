@@ -86,6 +86,9 @@ def _preparar(indice, e, d, autor):
     if anterior:
         _exigir(e["modo"] == d["modo"] and e["revisao"] == d["revisao"])
     percentual = _numero(d["percentual"], anterior + 1, 100 if anterior else 99)
+    if not anterior and e.get("modo") == "empresarial":
+        # Uma suspensão não é um atalho para ampliar o percentual.
+        _exigir(percentual <= e["percentual"])
     metas = d["metas"]
     _exigir(type(metas) is dict and metas.keys() == {"disponibilidade_bp","rto_s","rpo_s","cobertura_bp","tempo_s"})
     for k in ("disponibilidade_bp", "cobertura_bp"):
@@ -267,6 +270,10 @@ def executar(fila, pedido, *, arquivos=None):
         for sufixo in ("", "-wal", "-shm", "-journal"):
             alvo = copia._local(arquivo.with_name(arquivo.name+sufixo))
             _exigir(not alvo.exists() or alvo.is_file() and alvo.stat().st_nlink == 1)
+        marco = indice.execute("""SELECT alvo FROM auditoria WHERE acao='exigir_aceite'
+                                  ORDER BY seq DESC LIMIT 1""").fetchone()
+        if marco and not arquivo.exists():
+            raise PermissionError("Restaure o diário antes de continuar.")
         with closing(sqlite3.connect(arquivo)) as db, db:
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA synchronous=FULL")
@@ -276,6 +283,8 @@ def executar(fila, pedido, *, arquivos=None):
             linha = db.execute("SELECT versao,escopo,instante,estado FROM eventos ORDER BY versao DESC LIMIT 1").fetchone()
             _exigir(not linha or (linha[1] == chave and agora >= linha[2]))
             v, e = (linha[0], json.loads(linha[3])) if linha else (0, {"estado":"inicial"})
+            if marco and marco[0] != _chave([v, e]):
+                raise PermissionError("O diário diverge da última avaliação. Confira a cópia.")
             if a == "estado":
                 _exigir(pedido.keys() <= {"acao","evento"})
                 if "evento" in pedido:
@@ -287,7 +296,17 @@ def executar(fila, pedido, *, arquivos=None):
                     e["evento"] = dict(instante=registro[0], papel=registro[1], acao=registro[2])
             else:
                 _exigir(_numero(pedido["versao"]) == v)
+                from . import implantacao
+                anterior = e
                 e = _transicao(indice, e, pedido, s, agora, arquivos, chave)
+                if e["modo"] == "empresarial":
+                    if a == "preparar":
+                        e["instalacao"] = implantacao.instalacao()
+                        if e["percentual_anterior"]:
+                            e["observacao_anterior"] = implantacao.observar_etapa(
+                                fila, indice, db, linha, anterior, agora)
+                    elif a not in ("incidente", "suspender", "resolver"):
+                        _exigir(e.get("instalacao") == implantacao.instalacao())
                 digest = e["conferencia"]["avaliacao"] if a in ("conferir", "prever") else None
                 if digest:
                     _exigir(not db.execute("SELECT 1 FROM eventos WHERE avaliacao=?", (digest,)).fetchone())
@@ -296,7 +315,6 @@ def executar(fila, pedido, *, arquivos=None):
                     resumo.pop("avaliacao")
                     return dict(versao=v, escopo=chave, estado="observada", conferencia=resumo,
                                 implantado=False, aceite_registrado=False)
-                from . import implantacao
                 implantacao.registrar(indice, e, agora, s, v+1)
                 v += 1
                 db.execute("INSERT INTO eventos VALUES(?,?,?,?,?,?,?)",

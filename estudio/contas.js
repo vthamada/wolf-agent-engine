@@ -164,6 +164,8 @@ window.wolfContas = async function(root, api, sessao) {
       `<p>${quantidade(p.turnos,'turno','turnos')} · ${quantidade(p.reservas,'reserva','reservas')} · ${n(p.enviadas)} em curso · ${quantidade(p.incertas,'incerto','incertos')}</p>`+
       `<p>${quantidade(p.tokens_medidos,'token medido','tokens medidos')} · ${quantidade(p.tokens_comprometidos,'comprometido','comprometidos')} · ${n(p.sem_medicao)} sem medição</p>`+
       `<p>${usd(p.micros_comprovados)} comprovados · ${n(p.sem_extrato)} sem extrato</p>`+
+      (p.acima_reserva?`<p class="emp-error" role="alert">${quantidade(p.acima_reserva,'turno acima da reserva','turnos acima da reserva')} · ${n(p.tokens_excedentes)} tokens excedentes. Revise os limites antes do próximo envio.</p>`:'')+
+      (p.acima_estimativa?`<p class="emp-error" role="alert">APIs · ${usd(p.micros_excedentes)} acima das estimativas em ${n(p.acima_estimativa)} cobranças.</p>`:'')+
       dica('Início em '+new Date(p.inicio_utc*1000).toLocaleString('pt-BR',{timeZone:'UTC'})+' UTC')+'</div>';
    }).join(''));
  }

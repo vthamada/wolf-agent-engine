@@ -32,6 +32,21 @@ class ConsumoTest(TestCase):
                       dados="internos", complexidade=3, qualidade=92, teto=20)
         return (cliente or self.c).reservar(escopo, "missao", chave, **{**opcoes, **campos})
 
+    def test_excedente_medido_em_dispositivos_com_livro_comum(self):
+        self.c.limitar("mes", 4, tokens=20, micros=40)
+        self.c.autorizar(_P, _API, validade=self.fim)
+        self.reservar()
+        self.c.despachar(_P, "missao", "um")
+        self.c.finalizar(_P, "missao", "um", "confirmada", tokens=29)
+        self.c.conciliar(_P, "missao", "um", **dict(_EXTRATO, tokens=29, micros=46))
+        outro = self.cliente()
+        for uso in outro.consolidar(grupo="grupo")["periodos"].values():
+            self.assertEqual((uso["acima_reserva"], uso["tokens_excedentes"]), (1, 9))
+            self.assertEqual((uso["acima_estimativa"], uso["micros_excedentes"]), (1, 16))
+        self.assertEqual(outro.resumo("mes", dispositivo="outro")["tokens_excedentes"], 0)
+        with self.assertRaises(ValueError):
+            self.reservar("dois", cliente=outro, dispositivo="outro")
+
     def test_negacao_orcamento_e_modalidade(self):
         with self.assertRaises(ValueError):
             self.reservar()
