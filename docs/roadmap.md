@@ -18,6 +18,8 @@ Na edição 16, o [despacho protegido](pesquisa/despacho16.md) liga a reserva ao
 
 ## Onde estamos
 
+Veja a [avaliação crítica da edição 18](avaliacao-critica-estudio-18.md) para as lacunas entre os componentes, as provas de cópia, liberação e orçamento e a ordem de correção proposta. A contagem de entregas não mede prontidão para produção.
+
 | Capacidade | Evidência disponível | Limite a superar |
 | --- | --- | --- |
 | Agentes e grupos | [Perfis e grupos](decisoes/030-grupos.md), [coordenação paralela](decisoes/035-coordenacao-paralela.md) | O fluxo de coordenação prevê uma correção a um especialista. A operação de missões no Estúdio continua simulada. |
