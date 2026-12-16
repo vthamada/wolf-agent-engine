@@ -43,6 +43,10 @@ A primeira bateria passou em 88 testes. Após ampliar o ensaio com o executor m�
 
 O [ensaio da interface](../../ensaios/estudio.cjs) passou em 62 verificações. Cobriu limites, consentimento, disposição em tela estreita, histórico e retomada só da correção e consolidação. A [regressão da Issue 1](../../test_wolf_engine.py) foi preservada. A [decisão 001](001-executor.md) continua proposta.
 
-## Limites
+## Continuidade
+
+A [decisão 045](045-entrega-protegida.md) documenta a prova posterior com três assinaturas e a entrega automática na área protegida do projeto.
+
+## Limites da prova inicial
 
 A garantia local depende da reutilização do evento ou da rodada original. Uma nova pergunta deliberada recebe outra identidade. A bateria não mediu cobrança real, latência dos provedores, ganho de qualidade, desligamento físico ou restauração em outra estação. Continuam abertas a comparação cronometrada com um único responsável e a entrega automática de avisos entre a missão e uma conversa protegida. A preparação permanece opcional até demonstrar benefício que justifique seu turno adicional.

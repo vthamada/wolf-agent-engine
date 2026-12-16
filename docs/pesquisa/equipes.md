@@ -64,6 +64,10 @@ O teste `test_corte_processo_no_commit` encerra abruptamente um processo filho c
 
 Os testes também cobriram a disputa simultânea pela mesma reserva, a suspensão da conta antes da reserva, a recusa entre projetos e o cancelamento. Dois especialistas simularam pareceres sobre os mesmos dez registros de [alpha](../../fixtures/estudo-001.json), com duas reservas simultaneamente abertas e entregas em ordem inversa. Identificaram dois valores zero e o único ausente. Usaram a cópia incluída na pergunta. O executor mínimo fez 11 leituras, incluindo a nova tentativa depois do HTTP 429. Reabrir o lote após cada parecer não gerou leituras adicionais. Repetir as perguntas com as chaves originais recuperou os dois resultados. Outro teste preservou os dois autores de respostas idênticas e recusou a troca de conteúdo com o mesmo evento. A [decisão 044](../decisoes/044-consultas-assincronas.md) registra os cortes no Estúdio. O ensaio não mediu consumo de assinatura, latência de modelos ou ganho de qualidade sobre um responsável único. A [regressão da Issue 1](../decisoes/001-executor.md) permanece independente.
 
+## Retorno na conversa protegida
+
+Em novas missões abertas pelo controlador autenticado, os pareceres entregues retornam ao solicitante. A consolidação só aparece para o coordenador após a aprovação. O [contrato de entrega e os ensaios](../decisoes/045-entrega-protegida.md) identificam quais mudanças invalidam o destino. A leitura em Empresa exige sessão de operador do mesmo projeto.
+
 ## Reproduzir a missão
 
 O exemplo usa somente participantes fictícios e o perfil local do Windows. A função `plano` mostra o contrato de entrada, inclusive as dependências e os critérios de cada entrega. A função `roteiro` demonstra as chamadas do operador, da coordenação, dos especialistas e da auditoria.

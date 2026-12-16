@@ -23,7 +23,9 @@ O critério foi a recuperação de uma entrega específica após uma interrupç�
 
 O [README sobre consumo](https://github.com/paperclipai/paperclip/blob/e80ea98ba0bb7a4961685902d42ebe611de30303/README.md#L305-L317) ressalva que chamadas em andamento e medições tardias podem atrasar o bloqueio por orçamento. Um recibo de agendamento, uma mensagem publicada e a cobrança pelo provedor são evidências distintas. Manter a reserva antes da chamada e impedir reenvio automático de uma tentativa externa sem resultado verificável.
 
-## Ensaio proposto para o WOLF
+## Ensaio no WOLF
+
+A [decisão 045](../decisoes/045-entrega-protegida.md) registra a implementação local em transação única, as duas provas com assinaturas e os cortes de processo. A matriz a seguir preserva as perguntas originais.
 
 Usar os [dados sintéticos da Issue 1](../../fixtures/estudo-001.json) e preservar os [seis critérios](../estudo-001.md). Cada especialista recebe somente a projeção autorizada dos itens já consultados. Contar separadamente leituras da fonte, chamadas aos especialistas, pareceres persistidos e entregas ao coordenador.
 
@@ -35,7 +37,7 @@ Usar os [dados sintéticos da Issue 1](../../fixtures/estudo-001.json) e preserv
 | Conversa reiniciada ou tarefa reatribuída durante a espera | Não publicar no destino novo. Manter a evidência anterior no escopo autorizado e exigir nova decisão de encaminhamento. |
 | Queda após envio ao cliente, sem recibo verificável | Marcar a tentativa como incerta, manter o consumo pendente e aguardar conciliação. Não transformar a ausência de resposta em falha confirmada. |
 
-A [decisão 044](../decisoes/044-consultas-assincronas.md) registra as provas locais de retomada do WOLF. Dois pareceres com o mesmo texto e autores distintos preservaram dois recibos. A entrega entre sistemas com troca de destinatário permanece uma proposta de comparação. A [suíte do Paperclip](https://github.com/paperclipai/paperclip/blob/e80ea98ba0bb7a4961685902d42ebe611de30303/server/src/services/native-runtime/agent-chat-response-recovery.test.ts#L644-L854) descreve recuperação concorrente e isolamento entre empresas. Os testes externos não foram executados. A leitura estática não comprova as garantias de uma instalação real.
+A [decisão 044](../decisoes/044-consultas-assincronas.md) registra as provas locais de retomada do WOLF. Dois pareceres com o mesmo texto e autores distintos preservaram dois recibos. O WOLF invalidou destinos antigos nos testes locais de reatribuição e reinício da conversa. A entrega a sistemas externos permanece fora dessa prova. A [suíte do Paperclip](https://github.com/paperclipai/paperclip/blob/e80ea98ba0bb7a4961685902d42ebe611de30303/server/src/services/native-runtime/agent-chat-response-recovery.test.ts#L644-L854) descreve recuperação concorrente e isolamento entre empresas. Os testes externos não foram executados. A leitura estática não comprova as garantias de uma instalação real.
 
 ## Uso e licença
 

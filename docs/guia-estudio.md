@@ -8,6 +8,14 @@ O Estúdio inicia em simulação local, com dez itens fictícios. Em **Conversas
 
 ## Empresa no Estúdio 18
 
+### Conversas protegidas
+
+Nesta candidata, entre em **Empresa** com a conta de operador do projeto e abra **Conversas protegidas**. O coordenador recebe a consolidação após a aprovação do supervisor. Quem solicitou uma consulta recebe o parecer confirmado. O painel mostra autor, horário, versão e recibo. Ele atualiza a cada 15 segundos enquanto aberto. Use **Atualizar** para conferir antes disso. A leitura não consome assinaturas.
+
+As conversas nascem em novas missões de equipe da API empresarial autenticada. Não há importação automática de missões anteriores ou de conversas individuais. Se houve troca de responsável, suspensão ou alteração de credencial, confira o resultado na missão de origem antes de decidir sobre novo encaminhamento.
+
+**Reiniciar conversa** exige confirmação. O histórico anterior fica fora da conversa nova, e retornos ligados à geração anterior não aparecem nela. A missão permanece registrada. Não envie outra consulta para tentar recuperar um recibo já confirmado.
+
 ### Antes de iniciar uma avaliação
 
 Use um projeto descartável em **Treinamento** para praticar. As decisões de treino não liberam a empresa e não alteram as permissões de envio. Projetos sem avaliação empresarial seguem os vínculos, limites e confirmações previamente configurados.
