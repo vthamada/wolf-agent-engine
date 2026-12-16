@@ -15,12 +15,25 @@ window.wolfDiario = async function (root, api, sessao) {
   };
   const etapas = {
     preparar: 'Preparar etapa', iniciar: 'Iniciar percurso', concluir: 'Concluir percurso',
-    conferir: 'Importar conferência', auditar: 'Registrar auditoria', decidir: 'Registrar decisão',
+    passo: 'Registrar etapa', prever: 'Revisar métricas', conferir: 'Importar conferência',
+    auditar: 'Registrar auditoria', decidir: 'Registrar decisão',
     incidente: 'Registrar incidente', resolver: 'Registrar recuperação', suspender: 'Suspender avaliação'
   };
   const dificuldades = {
     responsavel: 'Identificar o responsável', fonte: 'Localizar a fonte', tentativa: 'Verificar a tentativa',
     retomada: 'Retomar a missão', decisao: 'Indicar a decisão'
+  };
+  const roteiro = {
+    responsavel: 'Localize a missão e identifique quem está trabalhando nela.',
+    fonte: 'Abra a proposta e confira a origem dos dados e a hora da leitura.',
+    tentativa: 'Confira o estado da chamada e o tempo de espera. Se o resultado for incerto, consulte o recibo antes de repetir.',
+    retomada: 'Confira o que já foi concluído e retome apenas as etapas autorizadas. Verifique se as confirmações foram preservadas.',
+    decisao: 'Indique o encaminhamento da missão. A decisão de aceite cabe ao supervisor após a auditoria.'
+  };
+  const indicacoes = {prosseguir:'Prosseguir', corrigir:'Solicitar correção', interromper:'Interromper'};
+  const motivos = {
+    cobertura:'Cobertura abaixo da meta', classes_treino:'Faltam classes no treino', classes_teste:'Faltam classes no teste',
+    ganho:'Sem ganho de acertos', omissoes:'Aumento de omissões', divergencia_sem_previsao:'Divergência sem previsão'
   };
   const causas = {
     rede: 'Rede', disco: 'Disco', indisponibilidade: 'Indisponibilidade', acesso: 'Acesso',
@@ -34,7 +47,8 @@ window.wolfDiario = async function (root, api, sessao) {
     disponibilidade: 'Disponibilidade abaixo da meta', recuperacao: 'Recuperação acima do prazo',
     perda: 'Perda acima do limite', tempo: 'Percurso acima do prazo', percurso: 'Erros ou dificuldades do operador',
     cobertura: 'Cobertura insuficiente', referencia: 'Revisão manual desfavorável ou incompleta',
-    tempo_manual: 'Tempo manual desconhecido', custo: 'Custo desconhecido'
+    tempo_manual: 'Tempo manual ausente ou inválido', custo: 'Custo desconhecido',
+    indicacao: 'O operador indicou correção ou interrupção'
   };
   const painel = document.createElement('div');
   root.replaceChildren(painel);
@@ -75,17 +89,18 @@ window.wolfDiario = async function (root, api, sessao) {
       nota(ampliar ? 'Amplie o alcance mantendo o modo e a revisão. Use uma nova avaliação manual.' :
         'A primeira etapa deve abranger de 1% a 99% do público. Confira as duas somas com uma fonte independente.') +
       grupo([
-        ampliar ? nota('Mesmo modo e revisão do piloto') :
+        ampliar ? nota('Mesmo modo e revisão do piloto') : e.modo === 'empresarial' ? nota('Modalidade empresarial mantida') :
           selecionar('modo', 'Modalidade', {treino: 'Treinamento', empresarial: 'Empresarial'}),
         numero('percentual', 'Alcance proposto (%)', ampliar ? e.percentual + 1 : 1, ampliar ? 100 : 99),
         ...equipe.map(p => selecionar(p, papeis[p], Object.fromEntries(lista(p).map(n => [n, n])))),
         ampliar ? '' : campo('revisao', 'Revisão Git', 'pattern="[a-f0-9]{40}" maxlength="40" placeholder="40 dígitos hexadecimais"'),
         campo('relatorio', 'SHA-256 do relatório HTML', 'pattern="[a-f0-9]{64}" maxlength="64" placeholder="64 dígitos hexadecimais"')
       ]) +
+      nota('Preparar uma avaliação empresarial bloqueia novos despachos protegidos no projeto até o aceite e a liberação em Operação. O projeto permanece empresarial. O treinamento fica separado e não altera despachos.') +
       '<h3>Metas de serviço</h3>' + grupo(metas) +
       marcar('avaliar_regra', 'Autorizo o ensaio isolado do Evolution com classificações após a conferência.') +
-      nota('O ensaio não ativa regras. O treinamento não registra aceite empresarial.'),
-      'Conferi os responsáveis, o escopo e as metas.');
+      nota('A revisão da candidata exige cobertura suficiente, duas classes no treino e no teste, mais acertos e nenhuma omissão adicional. Divergências sem previsão impedem a recomendação. O ensaio não ativa regras. O treinamento não registra aceite empresarial.'),
+      'Conferi a modalidade, o efeito sobre os despachos, os responsáveis e as metas.');
   }
 
   function proximaEtapa(e) {
@@ -94,14 +109,20 @@ window.wolfDiario = async function (root, api, sessao) {
     if (sessao.papel !== papel) return nota('A próxima etapa cabe ao ' + papeis[papel].toLowerCase() + '.');
     switch (e.estado) {
       case 'preparada':
-        return acao('iniciar', nota('Inicie a medição antes de conferir a missão. O tempo inclui pausas.'));
-      case 'observacao':
-        return acao('concluir', nota('Início em ' + data(e.inicio) + '. Marque as etapas em que houve dificuldade.') +
-          grupo(Object.entries(dificuldades).map(([k,v]) => marcar('dificuldades', v, `value="${k}"`))) +
-          numero('erros', 'Erros observados'));
+        return acao('iniciar', nota('O tempo das cinco etapas inclui pausas. Se sair de Empresa, volte ao mesmo projeto para continuar do último registro.'));
+      case 'observacao': {
+        const i = e.passos?.length || 0;
+        const k = Object.keys(roteiro)[i];
+        return acao('passo', nota('Início em ' + data(e.inicio)) +
+          '<h3>' + (i + 1) + ' de 5 · ' + esc(dificuldades[k]) + '</h3>' + nota(roteiro[k]) +
+          grupo([numero('erros', 'Erros nesta etapa'),
+            k === 'decisao' ? selecionar('decisao', 'Indicação do operador', indicacoes) : '']) +
+          marcar('dificuldade', 'Tive dificuldade nesta etapa.'));
+      }
       case 'observada':
-        return acao('conferir',
-          nota('Selecione o HTML original de até 1 MiB e a avaliação manual de até 16 KiB. O WOLF confere a soma vinculada à etapa.') +
+        return acao('prever',
+          nota('Selecione o HTML original de até 1 MiB e a avaliação manual de até 16 KiB. A prévia confere a soma e recalcula as métricas sem registrar a avaliação nem iniciar o Evolution.') +
+          nota('No relatório, clique em Iniciar conferência antes de revisar. Compare as linhas, indique a decisão e use Salvar avaliação. O auditor precisa do arquivo avaliacao-wolf.json gerado.') +
           grupo([arquivo('relatorio', 'Relatório original', '.html'), arquivo('avaliacao', 'Avaliação manual', '.json'),
             '<label>Custo comprovado da missão (US$)<input name="custo" type="number" min="0" max="1000000" step="0.000001" placeholder="Desconhecido"></label>']) +
           nota('Informe zero apenas com comprovação. Em branco, o custo permanece desconhecido e impede o aceite.'),
@@ -138,24 +159,38 @@ window.wolfDiario = async function (root, api, sessao) {
         (e.dentro_das_metas == null ? '' : nota(`Recuperação em ${e.recuperacao_s} s, perda de ${e.perda_s} s. ` +
           (e.dentro_das_metas ? 'Metas atendidas.' : 'Metas excedidas.'))));
     }
+    if (e.passos?.length) html += cartao('Etapas registradas',
+      '<ol>' + e.passos.map(s => '<li>' + esc(dificuldades[s.etapa]) + ' · ' + segundos(s.segundos) +
+        ' · Erros ' + s.erros + (s.dificuldade ? ' · Com dificuldade' : '') + '</li>').join('') + '</ol>');
     if (p) html += cartao('Percurso observado', grupo([
       indice('Tempo', segundos(p.segundos)), indice('Erros', p.erros),
       indice('Dificuldades', p.dificuldades.length)]) +
-      (p.dificuldades.length ? nota(p.dificuldades.map(k => dificuldades[k]).join(' · ')) : ''));
+      (p.dificuldades.length ? nota(p.dificuldades.map(k => dificuldades[k]).join(' · ')) : '') +
+      (p.indicacao ? nota('Indicação do operador · ' + indicacoes[p.indicacao]) : ''));
     if (c) {
       const t = c.metricas, a = c.ensaio;
       const custo = c.custo_micros_usd == null ? 'Desconhecido' :
         (c.custo_micros_usd / 1e6).toLocaleString('pt-BR', {style:'currency', currency:'USD', maximumFractionDigits:6});
-      html += cartao('Conferência manual', grupo([
+      html += cartao(c.previa ? 'Prévia da conferência' : 'Conferência manual', grupo([
         indice('Acertos', t.acertos), indice('Omissões', t.omissoes), indice('Falsos positivos', t.falsos_positivos),
         indice('Inconclusivos', t.inconclusivos), indice('Pendentes', t.pendentes),
         indice('Tempo manual', segundos(c.segundos)), indice('Custo', custo)]) +
-        nota(`${c.total} itens · Parecer informado pelo responsável · ${c.decisao_informada}`));
+        nota(`${c.total} itens · Parecer informado pelo responsável · ${c.decisao_informada}`) +
+        (c.cobertura_bp == null ? '' : nota('Cobertura conclusiva de ' + porcentagem(c.cobertura_bp) +
+          ' para uma meta de ' + porcentagem(m.cobertura_bp) + '.')) +
+        (c.sem_previsao_com_referencia?.divergente ? nota('Divergências identificadas pelo responsável sem previsão do sistema · ' +
+          c.sem_previsao_com_referencia.divergente) : '') +
+        (t.pendentes || c.decisao_informada === 'pendente' ?
+          nota('A conferência está pendente. Importar assim bloqueia o aceite e o ensaio do Evolution.') : ''));
+      if (c.previa) return html;
       if (a) html += cartao('Evolution · Ensaio isolado',
         nota(`${a.treino} pares de treino e ${a.teste} de teste. ` +
           (a.ambas_classes ? 'As duas classes aparecem no teste.' : 'Faltam classes no teste.')) +
         grupo([indice('Acertos da referência', a.referencia.acertos), indice('Acertos da candidata', a.candidata.acertos),
-          indice('Omissões da referência', a.referencia.omissoes), indice('Omissões da candidata', a.candidata.omissoes)]) +
+          indice('Omissões da referência', a.referencia.omissoes), indice('Omissões da candidata', a.candidata.omissoes),
+          indice('Falsos positivos da referência', a.referencia.falsos_positivos),
+          indice('Falsos positivos da candidata', a.candidata.falsos_positivos)]) +
+        (a.impedimentos?.length ? nota(a.impedimentos.map(k => motivos[k]).join(' · ')) : '') +
         nota((a.recomendar_revisao ? 'Revisão recomendada.' : 'Sem recomendação de mudança.') + ' A regra ativa foi preservada.'));
     }
     html += cartao('Metas e resultados', grupo([
@@ -179,7 +214,9 @@ window.wolfDiario = async function (root, api, sessao) {
     const alerta = tipo => acao(tipo, selecionar('motivo', 'Motivo', causas),
       tipo === 'incidente' ? 'Confirmo o incidente e o bloqueio de decisões.' : 'Confirmo a suspensão.', 'danger');
     return `<details class="emp-card"><summary>Incidentes e suspensão</summary>
-      ${nota('O registro bloqueia decisões no diário. Contate o plantão para interromper a operação.')}
+      ${nota(e.modo === 'empresarial' ?
+        'Incidente ou suspensão bloqueia novos despachos protegidos deste projeto. Avise o plantão. Chamadas em andamento, clientes individuais e demais agendas exigem intervenção separada.' :
+        'O registro apenas interrompe o exercício. Em um incidente real, avise o plantão.')}
       ${alerta('incidente')}${sessao.papel === 'supervisor' ? alerta('suspender') : ''}</details>`;
   }
 
@@ -194,7 +231,7 @@ window.wolfDiario = async function (root, api, sessao) {
           <button type="button" data-diario-atualizar>${h ? 'Voltar ao estado atual' : 'Atualizar'}</button></div>
         ${nota(contexto)}
         ${h ? nota([data(h.instante), papeis[h.papel], etapas[h.acao], 'Somente leitura'].join(' · ')) : ''}
-        ${nota(e.aceite_registrado ? 'Aceite empresarial registrado. Nenhum serviço foi ativado.' :
+        ${nota(e.aceite_registrado ? 'Aceite empresarial registrado. Consulte a liberação dos despachos em Operação.' :
           'Sem aceite empresarial. Este diário não ativa serviços nem envia alertas externos.')}
       </section>
       ${indicadores(e)}
@@ -231,14 +268,17 @@ window.wolfDiario = async function (root, api, sessao) {
       d.avaliar_regra = f.has('avaliar_regra');
       d.metas = {disponibilidade_bp:Math.round(n('disponibilidade')*100), cobertura_bp:Math.round(n('cobertura')*100),
         rto_s:n('rto_s'),rpo_s:n('rpo_s'),tempo_s:n('tempo_s')};
-    } else if (tipo === 'concluir') {
+    } else if (tipo === 'passo') {
+      d.etapa = Object.keys(roteiro)[e.passos?.length || 0];
       d.erros = n('erros');
-      d.dificuldades = f.getAll('dificuldades');
+      d.dificuldade = f.has('dificuldade');
+      if (d.etapa === 'decisao') d.decisao = f.get('decisao');
     } else if (tipo === 'decidir') d.decisao = f.get('decisao');
     else if (tipo === 'incidente' || tipo === 'suspender') d.motivo = f.get('motivo');
-    else if (tipo === 'conferir' || tipo === 'auditar' || tipo === 'resolver') {
+    else if (tipo === 'prever' || tipo === 'conferir' || tipo === 'auditar' || tipo === 'resolver') {
       let nomes;
-      if (tipo === 'conferir') {
+      if (tipo === 'prever' || tipo === 'conferir') {
+        if (tipo === 'conferir') d.previa = form.dataset.previa;
         d.custo_micros_usd = f.get('custo') === '' ? null : Math.round(n('custo')*1e6);
         nomes = ['relatorio','avaliacao'];
       } else if (tipo === 'auditar') {
@@ -259,6 +299,7 @@ window.wolfDiario = async function (root, api, sessao) {
   async function atualizar(form) {
     if (ocupado) return;
     ocupado = true;
+    if (form) form.inert = true;
     painel.setAttribute('aria-busy', 'true');
     const anterior = painel.querySelector('[role="alert"]');
     if (anterior) anterior.remove();
@@ -271,6 +312,30 @@ window.wolfDiario = async function (root, api, sessao) {
       enviado = true;
       const resultado = await api(d);
       if (!painel.isConnected) return;
+      if (d.acao === 'prever') {
+        const area = document.createElement('section');
+        area.innerHTML = indicadores({metas:atual.metas, conferencia:resultado.conferencia}) +
+          marcar('revisado', 'Conferi as métricas e o custo e quero registrar esta avaliação.', 'required') +
+          '<div class="emp-actions">' + botao(etapas.conferir) + '</div>';
+        form.dataset.diario = 'conferir';
+        form.dataset.previa = resultado.conferencia.previa;
+        const anterior = form.querySelector('button[type="submit"]');
+        anterior.hidden = true;
+        form.append(area);
+        const invalidar = ev => {
+          if (area.contains(ev.target)) return;
+          form.removeEventListener('input', invalidar);
+          form.dataset.diario = 'prever';
+          delete form.dataset.previa;
+          area.remove();
+          anterior.hidden = false;
+        };
+        form.addEventListener('input', invalidar);
+        form.inert = false;
+        area.querySelector('h3').tabIndex = -1;
+        area.querySelector('h3').focus();
+        return;
+      }
       atual = resultado;
       mostrar(atual);
       if (form) {
@@ -286,12 +351,13 @@ window.wolfDiario = async function (root, api, sessao) {
       msg.textContent = enviado ? 'Não foi possível confirmar a operação. Atualize o diário e confira a etapa, o acesso e as evidências antes de repetir.' :
         'Confira o tamanho dos arquivos e os valores dos campos.';
       if (!atual) painel.innerHTML = '<button type="button" data-diario-atualizar>Tentar novamente</button>';
-      if (form) form.prepend(msg);
+      if (form) { form.inert = false; form.prepend(msg); }
       else painel.prepend(msg);
       msg.tabIndex = -1;
       msg.focus();
     } finally {
       ocupado = false;
+      if (form) form.inert = false;
       painel.removeAttribute('aria-busy');
       botoes.forEach(b => b.disabled = false);
     }

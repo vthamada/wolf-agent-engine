@@ -5,7 +5,7 @@ from . import homologacao
 
 
 _CONFERENCIA = {"relatorio": 1 << 20, "avaliacao": 16384}
-_CONFIRMACAO = {"preparar", "conferir", "auditar", "incidente", "suspender", "resolver"}
+_CONFIRMACAO = {"preparar", "prever", "conferir", "auditar", "incidente", "suspender", "resolver"}
 
 
 def _exigir(ok):
@@ -21,11 +21,11 @@ def _conteudo(valor, limite):
 
 
 def _arquivos(acao, campos):
-    limites = (_CONFERENCIA if acao == "conferir" else
+    limites = (_CONFERENCIA if acao in ("prever", "conferir") else
                {nome: 1 << 20 for nome in homologacao._PROVAS[acao]})
     _exigir(type(campos) is dict and campos.keys() == limites.keys())
     lidos = {nome: _conteudo(campos[nome], limite) for nome, limite in limites.items()}
-    if acao == "conferir":
+    if acao in ("prever", "conferir"):
         return lidos["relatorio"], lidos["avaliacao"]
     return lidos
 
@@ -38,7 +38,7 @@ def executar(fila, pedido):
     if acao in _CONFIRMACAO:
         _exigir(d.pop("confirmar", None) is True)
     arquivos = None
-    if acao == "conferir" or acao in homologacao._PROVAS:
+    if acao in ("prever", "conferir") or acao in homologacao._PROVAS:
         identidade = fila.identidade()
         if not identidade["protegido"] or identidade["papel"] != "auditor":
             raise PermissionError("Apenas o auditor pode apresentar evidências.")

@@ -17,11 +17,12 @@ from .fila import Fila, _chave, _id
 
 
 _PERMISSOES = {"estado": "ler", "preparar": "configurar", "iniciar": "operar",
+               "passo": "operar", "prever": "auditar",
                "concluir": "operar", "conferir": "auditar", "auditar": "auditar",
                "decidir": "decidir", "incidente": "ler", "resolver": "auditar",
                "suspender": "decidir"}
 _CAUSAS = ("rede", "disco", "indisponibilidade", "acesso", "divergencia", "custo", "outro")
-_PERCURSOS = ("responsavel", "fonte", "tentativa", "decisao", "retomada")
+_PERCURSOS = ("responsavel", "fonte", "tentativa", "retomada", "decisao")
 _PROVAS = {"auditar": ("treinamento", "carga", "rede", "disco", "restauracao", "parada", "suporte"),
            "resolver": ("recuperacao",)}
 
@@ -98,27 +99,70 @@ def _preparar(indice, e, d, autor):
                 relatorio=_soma(d["relatorio"]), avaliar_regra=d["avaliar_regra"])
 
 
-def _conferencia(e, d, arquivos):
-    _campos(d, "custo_micros_usd")
+def _passo(e, d, agora):
+    _exigir(e["estado"] == "observacao")
+    passos = e.setdefault("passos", [])
+    etapa = _PERCURSOS[len(passos)]
+    ultimo = etapa == "decisao"
+    _campos(d, "etapa", "erros", "dificuldade", *(["decisao"] if ultimo else []))
+    _exigir(d["etapa"] == etapa and type(d["dificuldade"]) is bool)
+    segundos = agora - e["inicio"] - sum(p["segundos"] for p in passos)
+    _exigir(segundos >= 0)
+    passos.append(dict(etapa=etapa, segundos=segundos, erros=_numero(d["erros"]),
+                       dificuldade=d["dificuldade"]))
+    if ultimo:
+        _exigir(agora > e["inicio"] and d["decisao"] in ("prosseguir", "corrigir", "interromper"))
+        e.update(estado="observada", percurso=dict(
+            segundos=agora-e["inicio"], erros=sum(p["erros"] for p in passos),
+            dificuldades=[p["etapa"] for p in passos if p["dificuldade"]], indicacao=d["decisao"]))
+
+
+def _conferencia(e, d, arquivos, escopo):
+    previa = d["acao"] == "prever"
+    _campos(d, "custo_micros_usd", *(["previa"] if not previa and "previa" in d else []))
     custo = d["custo_micros_usd"]
     if custo is not None:
         _numero(custo, 0, 10**12)
     html, dados = arquivos
     _exigir(type(html) is bytes and 0 < len(html) <= 2**20)
     _exigir(type(dados) is bytes and 0 < len(dados) <= 16384)
+    vinculo = _chave([escopo, d["versao"], e["relatorio"], sha256(dados).hexdigest(), custo])
+    if "previa" in d:
+        _exigir(_soma(d["previa"]) == vinculo)
     resumo = conferir(html, dados, e["relatorio"])
     resumo.pop("custo_medido")
     manual = json.loads(dados, object_pairs_hook=_unicos)
     instante = datetime.fromisoformat(manual["data"]).timestamp()
     resumo.update(custo_micros_usd=custo, avaliacao=_chave([manual["referencia"], instante]))
-    if e["avaliar_regra"] and not resumo["metricas"]["pendentes"]:
+    m = resumo["metricas"]
+    cobertura = (m["acertos"] + m["omissoes"] + m["falsos_positivos"]) * 10000 // resumo["total"]
+    resumo.update(cobertura_bp=cobertura)
+    if previa:
+        resumo["previa"] = vinculo
+    elif e["avaliar_regra"] and not m["pendentes"] and manual["decisao"] != "pendente":
         pagina = Linhas()
         pagina.feed(html.decode("utf8"))
         pagina.close()
         escolhas = manual["avaliacoes"]
         pares = [(x, y) for x, y in zip(pagina.estados, escolhas, strict=True)
                  if x in ("igual", "divergente") and y in ("igual", "divergente")]
-        resumo["ensaio"] = ensaiar(pares)
+        ensaio = ensaiar(pares)
+        treino = {y for i, (_, y) in enumerate(pares) if i % 3}
+        motivos = []
+        if cobertura < e["metas"]["cobertura_bp"]:
+            motivos.append("cobertura")
+        if treino != {"igual", "divergente"}:
+            motivos.append("classes_treino")
+        if not ensaio["ambas_classes"]:
+            motivos.append("classes_teste")
+        if ensaio["candidata"]["acertos"] <= ensaio["referencia"]["acertos"]:
+            motivos.append("ganho")
+        if ensaio["candidata"]["omissoes"] > ensaio["referencia"]["omissoes"]:
+            motivos.append("omissoes")
+        if resumo["sem_previsao_com_referencia"].get("divergente"):
+            motivos.append("divergencia_sem_previsao")
+        ensaio.update(impedimentos=motivos, recomendar_revisao=ensaio["recomendar_revisao"] and not motivos)
+        resumo["ensaio"] = ensaio
     return resumo
 
 
@@ -135,18 +179,19 @@ def _auditar(e, d, provas):
                  "perda": _numero(d["perda_s"]) <= m["rpo_s"],
                  "tempo": e["percurso"]["segundos"] <= m["tempo_s"],
                  "percurso": not e["percurso"]["erros"] and not e["percurso"]["dificuldades"],
+                 "indicacao": e["percurso"].get("indicacao", "prosseguir") == "prosseguir",
                  "cobertura": cobertura >= m["cobertura_bp"],
                  "referencia": c["decisao_informada"] == "aceitar" and not r["pendentes"]
                                and not r["omissoes"] and not r["falsos_positivos"]
                                and not c["sem_previsao_com_referencia"].get("divergente"),
-                 "tempo_manual": c["segundos"] is not None,
+                 "tempo_manual": c["segundos"] is not None and (e["modo"] == "treino" or c["segundos"] > 0),
                  "custo": c["custo_micros_usd"] is not None}
     e.update(estado="auditada", disponibilidade_bp=disponibilidade, cobertura_bp=cobertura, provas=provas,
              medicao={k:v for k,v in d.items() if k not in ("acao","versao")},
              pendencias=[k for k,v in condicoes.items() if not v])
 
 
-def _transicao(indice, e, d, s, agora, arquivos):
+def _transicao(indice, e, d, s, agora, arquivos, escopo):
     a = d["acao"]
     autor = _ativo(indice, s.nome, s.papel)
     if a in _PROVAS:
@@ -154,6 +199,7 @@ def _transicao(indice, e, d, s, agora, arquivos):
         _exigir(all(type(b) is bytes and 0 < len(b) <= 2**20 and b.strip() for b in arquivos.values()))
         provas = {k: sha256(b).hexdigest() for k, b in arquivos.items()}
     if a == "preparar":
+        _exigir(e.get("modo") != "empresarial" or d.get("modo") == "empresarial")
         return _preparar(indice, e, d, autor)
     _exigir(e["estado"] != "inicial")
     if a in ("incidente", "suspender"):
@@ -170,24 +216,26 @@ def _transicao(indice, e, d, s, agora, arquivos):
         e.update(estado="suspensa", resolucao=provas["recuperacao"], perda_s=perda, recuperacao_s=segundos,
                  dentro_das_metas=segundos <= e["metas"]["rto_s"] and perda <= e["metas"]["rpo_s"])
         return e
-    if e["equipe"].get(s.papel) != autor or (a in ("conferir","auditar") and s.papel != "auditor"):
+    if e["equipe"].get(s.papel) != autor or (a in ("prever","conferir","auditar") and s.papel != "auditor"):
         raise PermissionError("Atribuição incompatível.")
     _revalidar(indice, e["equipe"])
     if a == "iniciar":
         _campos(d)
         _exigir(e["estado"] == "preparada")
         e.update(estado="observacao", inicio=agora)
+    elif a == "passo":
+        _passo(e, d, agora)
     elif a == "concluir":
         _campos(d, "erros", "dificuldades")
-        _exigir(e["estado"] == "observacao" and agora > e["inicio"])
+        _exigir(e["estado"] == "observacao" and agora > e["inicio"] and not e.get("passos"))
         lista = d["dificuldades"]
         _exigir(type(lista) is list and len(lista) <= len(_PERCURSOS)
                 and all(x in _PERCURSOS for x in lista) and len(set(lista)) == len(lista))
         e.update(estado="observada", percurso=dict(segundos=agora-e["inicio"], erros=_numero(d["erros"]),
                                                  dificuldades=lista))
-    elif a == "conferir":
+    elif a in ("conferir", "prever"):
         _exigir(e["estado"] == "observada" and arquivos is not None)
-        e.update(estado="conferida", conferencia=_conferencia(e, d, arquivos))
+        e.update(estado="conferida", conferencia=_conferencia(e, d, arquivos, escopo))
     elif a == "auditar":
         _exigir(e["estado"] == "conferida")
         _auditar(e, d, provas)
@@ -208,7 +256,7 @@ def executar(fila, pedido, *, arquivos=None):
     """Registra um evento em versão exata. A leitura do relatório não ativa IA ou controles externos."""
     _exigir(type(pedido) is dict and type(pedido.get("acao")) is str and pedido["acao"] in _PERMISSOES)
     a = pedido["acao"]
-    _exigir((a == "conferir" or a in _PROVAS) == (arquivos is not None))
+    _exigir((a in ("conferir", "prever") or a in _PROVAS) == (arquivos is not None))
     with fila._conexao(_PERMISSOES[a], "homologacao_"+a) as indice:
         _exigir(acesso.protegido(indice))
         agora = fila._agora(indice)
@@ -239,14 +287,22 @@ def executar(fila, pedido, *, arquivos=None):
                     e["evento"] = dict(instante=registro[0], papel=registro[1], acao=registro[2])
             else:
                 _exigir(_numero(pedido["versao"]) == v)
-                e = _transicao(indice, e, pedido, s, agora, arquivos)
-                digest = e["conferencia"]["avaliacao"] if a == "conferir" else None
+                e = _transicao(indice, e, pedido, s, agora, arquivos, chave)
+                digest = e["conferencia"]["avaliacao"] if a in ("conferir", "prever") else None
                 if digest:
                     _exigir(not db.execute("SELECT 1 FROM eventos WHERE avaliacao=?", (digest,)).fetchone())
+                if a == "prever":
+                    resumo = e["conferencia"]
+                    resumo.pop("avaliacao")
+                    return dict(versao=v, escopo=chave, estado="observada", conferencia=resumo,
+                                implantado=False, aceite_registrado=False)
+                from . import implantacao
+                implantacao.registrar(indice, e, agora, s, v+1)
                 v += 1
                 db.execute("INSERT INTO eventos VALUES(?,?,?,?,?,?,?)",
                            (v, chave, agora, s.papel, a, json.dumps(e,sort_keys=True), digest))
             e.pop("equipe", None)
+            e.pop("publico", None)
             return dict(e, versao=v, escopo=chave, implantado=False,
                         aceite_registrado=e.get("modo")=="empresarial" and e["estado"] in ("piloto","concluida"))
 
@@ -270,7 +326,7 @@ def main(argv=None):
             d = json.loads(_arquivo(a.pedido,8192),object_pairs_hook=_unicos)
             _exigir(type(d) is dict and type(d.get("acao")) is str)
             _exigir(bool(a.relatorio)==bool(a.avaliacao))
-            _exigir(bool(a.relatorio) == (d["acao"] == "conferir"))
+            _exigir(bool(a.relatorio) == (d["acao"] in ("conferir", "prever")))
             _exigir(bool(a.provas) == (d["acao"] in _PROVAS))
             arquivos = None
             if a.relatorio:

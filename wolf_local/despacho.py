@@ -104,6 +104,8 @@ class Despacho:
             # Última barreira do cliente, após a sonda e antes de transmitir o texto.
             # Usa outra sessão de banco para detectar revogação posterior à reserva.
             with self.fila._conexao("operar", "despacho_validar", alvo) as indice:
+                from .implantacao import exigir
+                exigir(self.fila, indice)
                 atual = _Turno(self.fila, indice, consulta["versao"])
                 with atual._db() as (db, agora):
                     chave = atual._escopo(escopo)

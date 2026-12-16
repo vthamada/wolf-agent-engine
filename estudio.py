@@ -21,6 +21,7 @@ from wolf_local.mesa_ui import ErroMesa, Mesa
 
 ARQUIVOS = {"/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
             "/aprovacoes.js": ("aprovacoes.js", "text/javascript"),
+            "/operacao.js": ("operacao.js", "text/javascript"),
             "/empresa.js": ("empresa.js", "text/javascript"), "/empresa.css": ("empresa.css", "text/css"),
             "/contas.js": ("contas.js", "text/javascript"), "/homologacao.js": ("homologacao.js", "text/javascript"),
             "/recuperacao.js": ("recuperacao.js", "text/javascript"),
@@ -107,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         app = self.server
         livre = self.path == "/assinatura"
-        limites = {"/empresa/acesso": 4096, "/empresa/piloto": 4096, "/empresa/contas": 98304,
+        limites = {"/empresa/acesso": 4096, "/empresa/operacao": 65536, "/empresa/piloto": 4096, "/empresa/contas": 98304,
                    "/empresa/diario": 10 << 20, "/empresa/recuperacao": 10 << 20}
         empresa = self.path in limites
         if ((not empresa and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
@@ -272,7 +273,7 @@ def main():
         sys.argv.pop(1)
         sys.exit(servico())
     try:
-        pasta = Path(sys.argv[0]).resolve().parent / "dados-estudio-17"
+        pasta = Path(sys.argv[0]).resolve().parent / "dados-estudio-18"
         if sys.argv[1:2] == ["--projetos"]:
             from wolf_local.copia import _local
             if len(sys.argv) != 3 or not Path(sys.argv[2]).is_absolute():

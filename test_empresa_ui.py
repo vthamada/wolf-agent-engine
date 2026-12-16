@@ -54,7 +54,7 @@ class EmpresaUI(TestCase):
         self.chamar(b'x'*4097, status=400)
         self.chamar(dict(self.dados, acao="instalar", pasta=str(self.pasta)), status=409)
         self.chamar(dict(self.dados, acao="instalar", senha="curta"), status=409)
-        for area in ("contas", "diario", "recuperacao", "piloto"):
+        for area in ("contas", "diario", "recuperacao", "piloto", "operacao"):
             self.chamar({"acao": "estado"}, self.app.chave, area, 401)
         self.assertFalse(self.raiz.exists())
 

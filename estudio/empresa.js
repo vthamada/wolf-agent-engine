@@ -3,7 +3,7 @@ const wolfEmpresa = (() => {
  let token='', perfil=null, painel='inicio', geracao=0, expira, verifica, pendentes=0;
  const secoes={
   inicio:['Visão geral','missions'],contas:['Contas e consumo','cost'],diario:['Homologação','report'],
-  piloto:['Aprovações','done'],recuperacao:['Recuperação','refresh'],equipe:['Equipe','team'],auditoria:['Auditoria','history'],senha:['Senha','integridade']
+  operacao:['Operação','integridade'],piloto:['Aprovações','done'],recuperacao:['Recuperação','refresh'],equipe:['Equipe','team'],auditoria:['Auditoria','history'],senha:['Senha','integridade']
  };
  const papeis={gestor:'Gestor',operador:'Operador',supervisor:'Supervisor',auditor:'Auditor'};
  const letra='[a-z0-9][a-z0-9\\-]{0,31}';
@@ -84,6 +84,7 @@ const wolfEmpresa = (() => {
  function resumo(root){
   const descricoes={
    contas:'Vincule agentes às assinaturas, consulte limites e confira recibos.',
+   operacao:'Confira alertas e escolha quem pode usar as assinaturas em cada etapa.',
    piloto:'Ensaie propostas, aprovações e reversões em uma cópia de estoque, preço e publicação.',
    diario:'Registre metas, tempos e resultados de cada etapa do piloto.',
    recuperacao:'Ensaie um reinício ou uma restauração com dados sintéticos.',
@@ -158,13 +159,13 @@ const wolfEmpresa = (() => {
    if(id!==geracao||chave!==token)throw Error('Tela desatualizada.');
    pendentes++;
    try{
-    const d=await transporte(['contas','diario','recuperacao','piloto'].includes(area)?area:'acesso',pedido,chave);
+    const d=await transporte(['contas','diario','recuperacao','piloto','operacao'].includes(area)?area:'acesso',pedido,chave);
     if(id!==geracao||chave!==token)throw Error('Tela desatualizada.');
     return d;
    }finally{pendentes--}
   };
   try{
-   await ({inicio:resumo,contas:window.wolfContas,diario:window.wolfDiario,piloto:window.wolfAprovacoes,recuperacao:window.wolfRecuperacao,equipe,auditoria,senha:trocar})[area](root,api,perfil);
+   await ({inicio:resumo,operacao:window.wolfOperacao,contas:window.wolfContas,diario:window.wolfDiario,piloto:window.wolfAprovacoes,recuperacao:window.wolfRecuperacao,equipe,auditoria,senha:trocar})[area](root,api,perfil);
   }catch(e){if(id===geracao)root.innerHTML='<p class="emp-error" role="alert">'+esc(e.message)+'</p>'}
  }
  window.addEventListener('pagehide',fechar);

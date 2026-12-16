@@ -160,11 +160,14 @@ _PERMISSOES = {"propor": "operar", "atestar": "decidir", "revogar": "decidir", "
 class _Livro(Consumo):
     def __init__(self, fila, autorizacao, verificar):
         super().__init__(fila.pasta.parent, fila.escopo[0], relogio=fila.relogio)
+        self.fila = fila
         self.autorizacao = autorizacao
         self.verificar = verificar
         self.usuario = fila._sessao.nome
 
     def _politica(self, db, agora, escopo):
+        from .implantacao import exigir
+        exigir(self.fila, self.autorizacao)
         _exigir(db.execute("PRAGMA user_version").fetchone()[0] == 2)
         _exigir(db.execute("SELECT 1 FROM vinculos WHERE escopo=?", (self._escopo(escopo),)).fetchone())
         return super()._politica(db, agora, escopo)

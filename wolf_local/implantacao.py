@@ -1,0 +1,134 @@
+"""Liberação local por projeto. O diário decide a etapa e o supervisor escolhe os operadores."""
+from contextlib import closing
+import json
+import sqlite3
+
+from . import acesso, copia, homologacao
+from .fila import _chave, _id
+
+
+def _exigir(ok):
+    if not ok:
+        raise PermissionError("Confira o aceite, a etapa e os operadores autorizados.")
+
+
+def _marcado(indice):
+    return indice.execute("SELECT 1 FROM auditoria WHERE acao='exigir_aceite' LIMIT 1").fetchone() is not None
+
+
+def registrar(indice, estado, agora, sessao, versao):
+    """Na primeira avaliação, exigir aceite mesmo se o commit do diário falhar."""
+    if estado["modo"] != "empresarial":
+        _exigir(not _marcado(indice))
+        return
+    # O aceite se refere à mesma equipe que será apresentada para liberação.
+    if estado["estado"] in ("piloto", "concluida"):
+        estado["publico"] = _chave(_publico(indice))
+    # Registre primeiro a exigência no índice. Um diário perdido ou anterior
+    # ao marco não pode voltar a liberar ninguém após uma queda ou restauração.
+    indice.execute("""INSERT INTO auditoria(instante,usuario,acao,alvo,resultado)
+                      VALUES(?,?,'exigir_aceite',?,'concluida')""",
+                   (agora, sessao.nome, _chave([versao, estado])))
+    indice.commit()
+
+
+def _arquivo(fila):
+    p = fila.pasta.parent / ("homologacao-" + _chave(fila.escopo) + ".sqlite")
+    for sufixo in ("", "-wal", "-shm", "-journal"):
+        alvo = copia._local(p.with_name(p.name+sufixo))
+        _exigir(not alvo.exists() or alvo.is_file() and alvo.stat().st_nlink == 1)
+    return p
+
+
+def _publico(indice):
+    return {nome: _chave([nome, rev, sal.hex()]) for nome, rev, sal in indice.execute(
+        "SELECT nome,revisao,sal FROM operadores WHERE papel='operador' AND ativo=1 ORDER BY nome")}
+
+
+def _ler(fila, indice, pedido):
+    # O chamador mantém a trava do projeto até persistir a reserva ou o despacho.
+    acao = pedido["acao"]
+    liberar = acao == "liberar"
+    s = fila._sessao
+    simples = dict(estado="sem_avaliacao", liberado=False, alcance=0)
+    p = _arquivo(fila)
+    if not p.exists():
+        _exigir(not liberar and not _marcado(indice))
+        return simples
+    with closing(sqlite3.connect(p.as_uri()+"?mode=rw", uri=True)) as db, db:
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("PRAGMA synchronous=FULL")
+        db.execute("BEGIN IMMEDIATE")
+        linha = db.execute("SELECT versao,escopo,instante,estado FROM eventos ORDER BY versao DESC LIMIT 1").fetchone()
+        if not linha:
+            _exigir(not liberar and not _marcado(indice))
+            return simples
+        v, escopo, instante, bruto = linha
+        agora = fila._agora(indice)
+        _exigir(escopo == _chave(fila.escopo) and agora >= instante)
+        e = json.loads(bruto)
+        if e["modo"] == "treino":
+            _exigir(not liberar and not _marcado(indice))
+            return dict(simples, estado="treinamento")
+        _exigir(e["modo"] == "empresarial")
+        publico = _publico(indice)
+        limite = len(publico) * e["percentual"] // 100
+        r = dict(estado=e["estado"], versao=v, percentual=e["percentual"], total=len(publico),
+                 limite=limite, revisao=e["revisao"], metas=e["metas"], alcance=0, liberado=False,
+                 alerta=e.get("alerta"), parada=e.get("parada"), agora=agora,
+                 pendencias=e.get("pendencias", []), pode_liberar=False, selecionado=False)
+        if e["estado"] not in ("piloto","concluida"):
+            _exigir(not liberar)
+            return r
+        _exigir(e["decisao"] == "aceitar" and not e["pendencias"])
+        marco = indice.execute("SELECT alvo FROM auditoria WHERE acao='exigir_aceite' ORDER BY seq DESC LIMIT 1").fetchone()
+        if e.get("publico") != _chave(publico) or not marco or marco[0] != _chave([v,e]):
+            _exigir(not liberar)
+            return dict(r, estado="cadastro_alterado")
+        try:
+            homologacao._revalidar(indice, e["equipe"])
+        except PermissionError:
+            _exigir(not liberar)
+            return dict(r, estado="cadastro_alterado")
+        supervisor = s.papel == "supervisor" and homologacao._ativo(indice, s.nome, s.papel) == e["equipe"]["supervisor"]
+        if supervisor:
+            r["operadores"] = list(publico)
+        db.execute("""CREATE TABLE IF NOT EXISTS liberacoes(
+            versao INTEGER PRIMARY KEY, etapa TEXT NOT NULL, equipe TEXT NOT NULL,
+            titulares TEXT NOT NULL, instante INTEGER NOT NULL) STRICT""")
+        registro = db.execute("SELECT etapa,equipe,titulares,instante FROM liberacoes WHERE versao=?", (v,)).fetchone()
+        if liberar:
+            nomes = pedido["operadores"]
+            _exigir(supervisor and not registro and type(pedido["versao"]) is int and pedido["versao"] == v
+                    and pedido["confirmar"] is True and pedido["revisao"] == e["revisao"]
+                    and type(nomes) is list and 0 < len(nomes) <= limite
+                    and all(_id(n) in publico for n in nomes) and len(set(nomes)) == len(nomes))
+            registro = (_chave([escopo,v,e]), _chave(publico), json.dumps(sorted(publico[n] for n in nomes)), agora)
+            db.execute("INSERT INTO liberacoes VALUES(?,?,?,?,?)", (v,*registro))
+        if not registro:
+            return dict(r, pode_liberar=supervisor and limite > 0)
+        r.pop("operadores", None)
+        etapa, equipe, titulares, quando = registro
+        _exigir(etapa == _chave([escopo,v,e]) and instante <= quando <= agora)
+        if equipe != _chave(publico):
+            return dict(r, estado="cadastro_alterado")
+        ids = json.loads(titulares)
+        _exigir(type(ids) is list and 0 < len(ids) == len(set(ids)) <= limite and set(ids) <= set(publico.values()))
+        if supervisor or s.papel in ("gestor","auditor"):
+            r["incluidos"] = [n for n in publico if publico[n] in ids]
+        return dict(r, alcance=len(ids), liberado=True, selecionado=publico.get(s.nome) in ids, liberado_em=quando)
+
+
+def exigir(fila, indice):
+    r = _ler(fila, indice, {"acao":"estado"})
+    if r["estado"] not in ("sem_avaliacao","treinamento"):
+        _exigir(r["liberado"] and r["selecionado"])
+
+
+def executar(fila, pedido):
+    _exigir(type(pedido) is dict and pedido.get("acao") in ("estado", "liberar"))
+    liberar = pedido["acao"] == "liberar"
+    _exigir(pedido.keys() == ({"acao","versao","revisao","operadores","confirmar"} if liberar else {"acao"}))
+    with fila._conexao("decidir" if liberar else "ler", "implantacao_"+pedido["acao"]) as indice:
+        _exigir(acesso.protegido(indice))
+        return _ler(fila, indice, pedido)

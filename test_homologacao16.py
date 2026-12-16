@@ -161,3 +161,45 @@ class HomologacaoTeste(TestCase):
         r=json.loads(saida.getvalue())
         self.assertEqual(r["provas"]["rede"],sha256(self.provas["rede"]).hexdigest())
         self.assertEqual(r["pendencias"],[])
+
+    def test_triagem_com_ganho_e_treino_de_classe_unica(self):
+        self.percorrer()
+        # Prova com as duas classes. O treino só vê igualdade.
+        self.revisao.update(decisao="corrigir", avaliacoes=["divergente"]+["igual"]*11)
+        self.revisao["metricas"].update(acertos=5, omissoes=1, falsos_positivos=6)
+        r = self.conferir()
+        ensaio = r["conferencia"]["ensaio"]
+        self.assertTrue(ensaio["ambas_classes"])
+        self.assertGreater(ensaio["candidata"]["acertos"], ensaio["referencia"]["acertos"])
+        self.assertEqual(ensaio["impedimentos"], ["classes_treino"])
+        self.assertFalse(ensaio["recomendar_revisao"] or ensaio["ativada"])
+
+    def test_referencia_incompleta_e_tempo_zero(self):
+        self.avaliar["modo"] = "empresarial"
+        self.percorrer()
+        self.revisao.update(decisao="pendente", segundos=0)
+        self.revisao["avaliacoes"][0] = ""
+        self.revisao["metricas"].update(acertos=11, pendentes=1)
+        with patch("wolf_local.homologacao.ensaiar", side_effect=AssertionError):
+            resumo = self.conferir()["conferencia"]
+        self.assertNotIn("ensaio", resumo)
+        self.assertEqual(resumo["cobertura_bp"], 9166)
+        auditoria = self.acao("auditor", "auditar", **self.auditar)
+        self.assertEqual(set(auditoria["pendencias"]), {"tempo_manual", "referencia", "cobertura"})
+        with self.assertRaises(ValueError):
+            self.acao("supervisor", "decidir", decisao="aceitar", confirmar=True)
+
+    def test_recomendacao_independente_de_aceite_e_promocao(self):
+        self.percorrer()
+        # Ambas as classes no treino e no teste. A regra inversa acerta os quatro pares reservados.
+        self.revisao.update(decisao="corrigir", avaliacoes=["divergente", "igual"]*6)
+        self.revisao["metricas"].update(acertos=0, omissoes=6, falsos_positivos=6)
+        ensaio = self.conferir()["conferencia"]["ensaio"]
+        self.assertEqual(ensaio["impedimentos"], [])
+        self.assertEqual(ensaio["candidata"]["acertos"], 4)
+        self.assertTrue(ensaio["recomendar_revisao"])
+        self.assertFalse(ensaio["ativada"])
+        r = self.acao("auditor", "auditar", **self.auditar)
+        self.assertEqual(r["pendencias"], ["referencia"])
+        with self.assertRaises(ValueError):
+            self.acao("supervisor", "decidir", decisao="aceitar", confirmar=True)
