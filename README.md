@@ -1,5 +1,9 @@
 # WOLF Agent Engine
 
+**[Desktop 051.1 e painel Computador](docs/decisoes/051-computador.md)** · No [Windows](docs/instalacao-desktop.md), abra uma sessão temporária por agente e confirme ações em uma janela de rascunho. A análise de Python usa um contêiner opcional. A [prévia Linux x86_64](docs/linux.md) permite testar conversas e rotinas. Consulte os limites antes de conectar uma conta.
+
+O código próprio do núcleo e do Desktop usa a [licença Apache 2.0](LICENSE). A [marca e os logotipos](MARCA.md) permanecem reservados e acompanham as distribuições oficiais. Veja [atribuição](NOTICE), [terceiros](TERCEIROS.md), [contribuições](CONTRIBUTING.md) e [segurança](SECURITY.md).
+
 **[Rotinas no Desktop 050](docs/decisoes/050-rotinas.md)** · Escolha um agente ou grupo para receber avisos e, se quiser, analisar eventos com modelos locais. Em **Rotinas → Navegar**, confira links públicos e crie um acompanhamento a partir da página. Scripts podem sinalizar uma rotina pelo terminal.
 
 **[Primeiras rotinas no Desktop 049](docs/decisoes/049-rotinas.md)** · Programe lembretes, acompanhe uma página pública ou detecte mudanças na revisão local de um projeto Git. Funciona com a janela fechada e a sessão do Windows ativa. Sugestões por IA local são opcionais. Veja a [instalação](docs/instalacao-desktop.md) e as [próximas prioridades para pessoas, desenvolvedores e equipes](docs/roadmap.md#rotinas-e-agentes-em-operação-contínua).
