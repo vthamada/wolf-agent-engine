@@ -415,6 +415,62 @@ async function empresa(){
  await check('sem credenciais no armazenamento',"![JSON.stringify(localStorage),JSON.stringify(sessionStorage)].join('').includes("+JSON.stringify(senha)+")");
  if(err.length)throw Error('runtime errors');
 }
+async function desktopRoutines(){
+ const press=async a=>{
+  const selector=JSON.stringify('[data-routine="'+a+'"]');
+  await wait("!!document.querySelector("+selector+")");
+  await js("document.querySelector("+selector+").click()");
+ };
+ const fit="['routinesPage','modal'].every(id=>$(id).scrollWidth<=$(id).clientWidth+1)";
+ await wait("!!document.querySelector('[data-act=\\\"go:routines\\\"]')");
+ await click('go:routines');
+ await wait("!!document.querySelector('.rtStart')");
+ await check('três atividades, sem dados no primeiro acesso',"document.querySelectorAll('.rtStart button').length===3&&!document.querySelector('.rtRow')");
+ await size(360,720);
+ await press('pagina');
+ await check('página pública, tela estreita e sem autorização prévia',fit+"&&$('rtForm').elements.alvo.type==='url'&&!$('rtForm').elements.confirmar.checked");
+ await js("$('rtForm').elements.confirmar.click();$('rtForm').elements.nome.dispatchEvent(new Event('input',{bubbles:true}))");
+ await check('edição exige nova autorização',"!$('rtForm').elements.confirmar.checked");
+ await click('close');
+ await press('git');
+ await check('pasta Git sem termo',fit+"&&$('rtForm').elements.alvo.type==='text'&&!$('rtForm').elements.termo");
+ await click('close');
+ await press('lembrete');
+ await js("const form049=$('rtForm'),f049=form049.elements;f049.nome.value='Revisar o roteiro';f049.atraso.value='5';f049.frequencia.value='repetir';f049.frequencia.dispatchEvent(new Event('change'));f049.intervalo.value='4';f049.confirmar.click()");
+ await check('mínimo de cinco minutos',fit+"&&!form049.checkValidity()");
+ await js("f049.usarIA.click()");
+ await check('IA opcional local e consentimento separado',fit+"&&!f049.confirmar.checked&&f049.modelo.required&&f049.objetivo.required&&f049.limite.max==='20'&&f049.provedor.options.length===3");
+ await js("f049.usarIA.click()");
+ await check('sem IA por padrão', "!f049.modelo.required&&!f049.objetivo.required&&f049.limite.max==='100'");
+ await js("f049.intervalo.value='5';f049.confirmar.checked=false");
+ await check('consentimento obrigatório',"!form049.checkValidity()");
+ await js('f049.confirmar.click();form049.requestSubmit()');
+ await wait("!$('modal').open&&!!document.querySelector('.rtRow')");
+ await check('rotina ativa sem duplicação',fit+"&&document.querySelectorAll('.rtRow').length===1&&$('rtData').textContent.includes('Revisar o roteiro')");
+ await press('pausar');
+ await press('retomar');
+ await check('confirmação de retomada',"!!$('rtConfirm')");
+ await js("$('rtConfirm').requestSubmit()");
+ await wait("!$('modal').open&&!!document.querySelector('[data-routine=pausar]')");
+ await press('parar');
+ await wait("!!document.querySelector('[data-routine=retomar]')");
+ await check('parada geral',fit+"&&$('rtData').textContent.includes('Pausada')");
+ await press('revogar');
+ await js("$('rtConfirm').requestSubmit()");
+ await wait("!$('modal').open&&$('rtData').textContent.includes('Revogada')");
+ await size(1280,840);
+ await click('theme');
+ await press('nova');
+ await js("const f050=$('rtForm').elements;f050.nome.value='Teste de aviso';f050.confirmar.click();$('rtForm').requestSubmit()");
+ await wait("!$('modal').open&&!!document.querySelector('.rtNotices')&&$('rtData').textContent.includes('Concluída')");
+ await check('lembrete executado e aviso no painel',fit+"&&$('rtData').textContent.includes('Teste de aviso')&&studioGroups.catalog().uso.tentativas===0");
+ await click('go:talk');
+ await click('go:routines');
+ await wait("!!document.querySelector('.rtNotices')");
+ await check('persistência sem duplicar',fit+"&&document.querySelectorAll('.rtRow').length===2&&$('rtData').textContent.includes('Concluída')");
+ if(err.length)throw Error('runtime errors');
+}
+
 async function desktopLimits(){
  await wait("!!document.querySelector('[data-act=\"go:connections\"]')");
  await click('go:connections');
@@ -461,6 +517,7 @@ async function main(){
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
  await send('Page.navigate',{url});
+ if(process.argv.includes('--desktop-rotinas'))return desktopRoutines();
  if(process.argv.includes('--desktop-limites'))return desktopLimits();
  await wait("!!document.querySelector('.hero')");await sleep(500);
  if(process.argv.includes('--empresa'))return empresa();

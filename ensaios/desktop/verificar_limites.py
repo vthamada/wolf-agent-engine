@@ -13,6 +13,9 @@ from estudio import Estudio, navegador, preparar
 
 
 def main():
+    if sys.argv[1:] not in ([], ["--rotinas"]):
+        raise SystemExit("Use --rotinas para verificar o painel de rotinas.")
+    modo = "--desktop-rotinas" if sys.argv[1:] else "--desktop-limites"
     with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
             patch("wolf_local.modelos_http._trocar", side_effect=AssertionError) as rede, \
             patch("wolf_local.turno._enviar", side_effect=AssertionError) as envio, \
@@ -21,7 +24,7 @@ def main():
         t.start()
         try:
             subprocess.run(["node", str(ROOT / "ensaios/estudio.cjs"), navegador(), str(Path(pasta)/"perfil"),
-                            pasta, "--desktop-limites"], cwd=pasta, timeout=110, check=True,
+                            pasta, modo], cwd=pasta, timeout=110, check=True,
                            input=(servidor.origem + "/#" + servidor.chave).encode())
             rede.assert_not_called()
             envio.assert_not_called()

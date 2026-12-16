@@ -1,0 +1,39 @@
+#routinesPage,#rtForm,#rtConfirm{overflow-wrap:anywhere}
+#routinesPage [hidden],#rtForm [hidden]{display:none}
+.rtLine,.rtActions,.rtNotices li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rtLine .rtActions{gap:6px}
+.rtService{background:var(--soft);padding:10px 16px;border-radius:12px}
+.rtService [role=status]{font-size:13px;font-weight:600}
+.rtService button{background:var(--bg)}
+.rtService button:hover{background:var(--hover)}
+#rtData>.rtRow{grid-template-columns:minmax(0,1fr)}
+html[data-desktop] #side{overflow-y:auto}
+.rtStart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rtStart button{display:grid;align-content:start;justify-items:start;text-align:left;padding:21px;border:1px solid var(--line);border-radius:14px}
+.rtStart svg{color:var(--accent);margin-bottom:8px}
+.rtStart strong{font-size:16px}
+.rtStart span,.rtRow p,.rtNotices p{font-size:13px;color:var(--muted)}
+.rtNotices{margin:0;padding:0;list-style:none;max-height:16rem;overflow:auto}
+.rtNotices li{padding-block:12px;border-bottom:1px solid var(--line);gap:4px 14px}
+.rtNotices time{font-variant-numeric:tabular-nums}
+.rtRow{display:grid;gap:6px;border-top:1px solid var(--line);padding:18px 0}
+.rtRow .rtLine:last-child{font-size:13px;font-weight:500}
+.rtActions button{min-height:38px;font-size:13px;padding:7px 12px}
+.rtRevoke{color:var(--accent)}
+#modal:has(#rtForm){width:min(560px,95vw);max-height:94dvh}
+.rtGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#rtForm label{min-width:0}
+#rtForm input,#rtForm select{min-width:0}
+#rtForm .rtConsent{flex-direction:row;align-items:flex-start;gap:10px;background:var(--soft);padding:14px;border-radius:10px;cursor:pointer}
+#rtForm .rtConsent input{flex:none;width:17px;height:17px;margin:2px 0;accent-color:var(--accent)}
+#rtForm button:disabled,#rtConfirm button:disabled{opacity:.65;cursor:progress}
+@media(max-width:880px){
+ .rtStart{grid-template-columns:1fr}
+ .rtStart button{grid-template-columns:auto 1fr;gap:3px 12px;padding:14px}
+ .rtStart svg{grid-row:span 2;align-self:center;margin:0}
+}
+@media(max-width:500px){
+ .rtGrid{grid-template-columns:1fr;gap:0}
+ #routinesPage .rtLine h1{font-size:26px}
+ #routinesPage .rtLine .primary{padding:8px 12px}
+}

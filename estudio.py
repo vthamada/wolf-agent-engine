@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -19,7 +20,8 @@ from wolf_local.empresa_ui import Central, Encerrada
 from wolf_local.ia import Homologacao
 from wolf_local.mesa_ui import ErroMesa, Mesa
 
-ARQUIVOS = {"/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
+ARQUIVOS = {"/rotinas.js": ("rotinas.js", "text/javascript"), "/rotinas.css": ("rotinas.css", "text/css"),
+            "/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
             "/aprovacoes.js": ("aprovacoes.js", "text/javascript"),
             "/operacao.js": ("operacao.js", "text/javascript"),
             "/empresa.js": ("empresa.js", "text/javascript"), "/empresa.css": ("empresa.css", "text/css"),
@@ -116,7 +118,8 @@ class Handler(BaseHTTPRequestHandler):
         limites = {"/empresa/acesso": 4096, "/empresa/conversas": 4096, "/empresa/operacao": 65536, "/empresa/piloto": 4096, "/empresa/contas": 98304,
                    "/empresa/diario": 10 << 20, "/empresa/recuperacao": 10 << 20}
         empresa = self.path in limites
-        if ((not empresa and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
+        rotinas = app.desktop and self.path == "/rotinas"
+        if ((not empresa and not rotinas and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
                 or self.headers.get("Host") != app.host
                 or any(len(self.headers.get_all(k, [])) > 1 for k in
                        ("Host", "Origin", "X-Wolf", "Content-Length", "Content-Type", "X-Projeto"))
@@ -140,6 +143,18 @@ class Handler(BaseHTTPRequestHandler):
                                parse_constant=_recusar_constante)
         except (ValueError, RecursionError):
             return self.enviar(400)
+        if rotinas:
+            if app.fim:
+                return self.enviar(410)
+            from wolf_local.rotinas import Recusa, Rotinas
+            app.ultimo = time.monotonic()
+            try:
+                resposta = Rotinas().executar(dados)
+            except Recusa as erro:
+                return self.enviar(409, {"erro": str(erro)})
+            except Exception:
+                return self.enviar(409, {"erro": "Confira o painel antes de repetir a operação."})
+            return self.enviar(200, resposta)
         if app.desktop:
             # A edição individual não tem acesso às rotas do laboratório ou da empresa.
             permitidas = ("presenca", "encerrar", "agente", "grupo", "catalogo")
@@ -241,7 +256,13 @@ def _iniciar(pasta, projetos=None, *, desktop=False):
     exe = navegador()
     from wolf_local.servico import iniciar_automatico
     mesa = preparar(pasta, desktop=desktop)
-    if not desktop:
+    if desktop:
+        from wolf_local.rotinas import Rotinas
+        try:
+            Rotinas().iniciar()
+        except (OSError, ValueError, RuntimeError, sqlite3.Error):
+            pass  # o painel permite diagnosticar e reiniciar sem bloquear o Desktop
+    else:
         iniciar_automatico(mesa.livre.catalogo.arquivo.parent)
     if projetos is None:
         projetos = Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Projetos"
@@ -259,6 +280,9 @@ def _iniciar(pasta, projetos=None, *, desktop=False):
 
 
 def main():
+    if sys.argv[1:2] == ["rotinas"]:
+        from wolf_local.rotinas import main as rotinas
+        sys.exit(rotinas(sys.argv[2:]))
     if sys.argv[1:2] == ["despacho"]:
         from wolf_local.despacho import main as despacho
         sys.exit(despacho(sys.argv[2:]))

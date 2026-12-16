@@ -49,7 +49,8 @@ const actions={autorizar:'Autorizar leitura',avancar:'Um passo',processar:'Proce
 icons.evolution='M12 21v-7C4 14 3 9 3 5c6 0 9 3 9 9 0-8 3-11 9-11 0 6-2 10-9 11M6 21h12';
 icons.company='M3 21h18M5 21V4l10-2v19M15 9h4v12M9 7h2M9 11h2M9 15h2';
 icons.connections=icons.bolt;
-const pages=desktop?{talk:'Conversas',team:'Agentes',groups:'Grupos',connections:'Provedores',cost:'Uso e custos'}:{connections:'Provedores',talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
+icons.routines=icons.clock;
+const pages=desktop?{talk:'Conversas',routines:'Rotinas',team:'Agentes',groups:'Grupos',connections:'Provedores',cost:'Uso e custos'}:{connections:'Provedores',talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
 const agents=['integridade','variacao'];
 const fontes={nenhuma:'Leitura simples',transitoria:'Falha transitória',permanente:'Falha persistente'};
 const titulo=c=>!c?'Conferência de lote':({'revisao-de-cadastro':'Revisão de cadastro','falha-persistente':'Falha persistente'}[c]||c.replaceAll('-',' ').replace(/^./,m=>m.toUpperCase()));
@@ -361,6 +362,7 @@ function teamForm(){
 }
 function content(){
  if(page==='evolution'||page==='company')return '';
+ if(desktop&&page==='routines')return wolfRotinas.content();
  if(page==='talk')return studioChat.content();
  if(page==='connections')return connections.content();
  if(desktop&&page==='cost')return `<div class="scroll"><div class="inner page"><h1>Uso e custos</h1><p>O WOLF registra tentativas e tokens disponíveis. Consulte os valores cobrados na conta de cada provedor.</p>${liveChat.costs()}</div></div>`;
@@ -391,6 +393,7 @@ function render(){
  document.documentElement.classList.toggle('dark',dark);
  document.body.classList.toggle('overview',page!=='focus');
  nav();$('conteudo').innerHTML=page==='focus'?focusPage():content();
+ if(desktop)wolfRotinas.mount();
  if(page==='talk')studioChat.bind();
  if(page==='connections')connections.load();
  if(page==='evolution')wolfLab.abrir();
@@ -484,7 +487,7 @@ function action(k,v,keyboard){
  case 'search':search();break;
  case 'settings':settings();break;
  case 'about':if(desktop){dialog('WOLF Desktop','<p>Escolha os provedores, crie agentes e reúna sua equipe em grupos. O histórico de cada conversa fica neste computador. Antes de enviar, confira quais modelos recebem o texto e o contexto, inclusive nos grupos.</p>');break}dialog('WOLF · Estúdio',`<p>As missões são sintéticas. Em Conversas você pode usar assinaturas, modelos locais e APIs.</p><p>O WOLF guarda os recibos de uso. Os pedidos e as respostas são enviados aos provedores selecionados e salvos com a proteção da conta do Windows. Consulte ou apague as conversas em Histórico local.</p><p><kbd>Ctrl K</kbd> Buscar no projeto &nbsp; <kbd>Esc</kbd> Fechar</p>`);break;
- case 'exit':confirmDialog('Encerrar WOLF?','Seu progresso continuará salvo neste dispositivo.','quit','Encerrar');break;
+ case 'exit':confirmDialog('Encerrar WOLF?',desktop?'As rotinas autorizadas continuam com a janela fechada. Para interrompê-las, abra Rotinas e escolha Pausar tudo.':'Seu progresso continuará salvo neste dispositivo.','quit','Encerrar');break;
  case 'quit':post({acao:'encerrar'}).catch(()=>{}).finally(()=>{sessionStorage.clear();window.close();document.body.textContent='WOLF encerrado. Você pode fechar esta janela.'});break;
  case 'new':create();break;
  case 'mission':$('modal').close();openMission(v);break;
