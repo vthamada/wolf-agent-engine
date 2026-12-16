@@ -1,5 +1,7 @@
 # WOLF Agent Engine
 
+**[Desktop 052.1](docs/decisoes/052-computador.md)** · No [Windows](docs/instalacao-desktop.md), abra **Computador** para autorizar uma sequência de leituras após o login manual, controlar o leitor de texto e recuperar uma nota cifrada por agente com Docker. O [estudo do Browser Use e do Playwright](docs/pesquisa/navegadores052.md) explica as escolhas. O [Linux](docs/linux.md) segue em prévia.
+
 **[Desktop 051.1 e painel Computador](docs/decisoes/051-computador.md)** · No [Windows](docs/instalacao-desktop.md), abra uma sessão temporária por agente e confirme ações em uma janela de rascunho. A análise de Python usa um contêiner opcional. A [prévia Linux x86_64](docs/linux.md) permite testar conversas e rotinas. Consulte os limites antes de conectar uma conta.
 
 O código próprio do núcleo e do Desktop usa a [licença Apache 2.0](LICENSE). A [marca e os logotipos](MARCA.md) permanecem reservados e acompanham as distribuições oficiais. Veja [atribuição](NOTICE), [terceiros](TERCEIROS.md), [contribuições](CONTRIBUTING.md) e [segurança](SECURITY.md).

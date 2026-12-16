@@ -1,4 +1,4 @@
-# WOLF Desktop para Linux x86_64 · prévia 052
+# WOLF Desktop para Linux x86_64 · prévia 052.1
 
 Primeiro alvo de teste com CPython 3.12, módulo venv, glibc 2.28 ou posterior e Chromium ou Google Chrome instalado pelo sistema. A sessão gráfica deve pertencer a uma conta comum. Não use sudo, contêiner privilegiado ou opções que desabilitem o sandbox do navegador. O WOLF busca o navegador em /usr/bin. Distribuições com navegador disponível apenas via Snap ou Flatpak ainda precisam de validação.
 
