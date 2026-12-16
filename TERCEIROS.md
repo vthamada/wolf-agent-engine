@@ -8,6 +8,8 @@ A [licença do projeto](LICENSE) cobre os arquivos de código próprios. Consult
 | [cryptography 51.0.1](https://pypi.org/project/cryptography/51.0.1/) | Proteção local no Linux | Apache-2.0 ou BSD-3-Clause |
 | [cffi 2.1.1](https://pypi.org/project/cffi/2.1.1/) | Dependência Linux | MIT-0 |
 | [pycparser 3.12](https://pypi.org/project/pycparser/3.12/) | Dependência Linux | BSD-3-Clause |
+| [Playwright Core 1.66.0](https://www.npmjs.com/package/playwright-core/v/1.66.0) | Roteiro autenticado, pacote npm original no ZIP Windows | Apache-2.0. LICENSE, NOTICE e ThirdPartyNotices.txt estão preservados dentro de programa/playwright-core-1.66.0.tgz. |
+| [Node.js](https://nodejs.org/) | Instalado separadamente. Usado apenas para o roteiro no Desktop Windows, testado com 25.9.0 | Termos e avisos da distribuição instalada. |
 | Chromium, Chrome, Edge, Docker e imagens Python | Ferramentas instaladas separadamente. O WOLF não inclui esses executáveis ou imagens. | Confira a distribuição, o licenciamento e os termos de uso da edição instalada. |
 | Clientes oficiais, servidores de modelos e APIs | Instalações ou contas próprias do operador | Nenhum modelo, cliente, assinatura ou crédito incluído. |
 
