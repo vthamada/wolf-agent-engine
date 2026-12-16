@@ -44,6 +44,12 @@ def _ativo(db, agora, automatica):
         ORDER BY b.prioridade DESC,a.inicio""", (agora, automatica)).fetchall()
 
 
+def _sinal(t, agendas):
+    """Vincula a espera a uma posse e ao conjunto de autorizações observado."""
+    dados = (t["dono"], t["ultimo"], sorted(a["origem"] for a in agendas))
+    return sha256(json.dumps(dados, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
 def _monitorar(raiz, ocorrencia):
     """O marcador pertence à mesma transação do monitoramento, inclusive em uma reversão."""
     if not (raiz / "evolution.sqlite").is_file():
@@ -157,6 +163,17 @@ class Servico:
 
     def painel(self, *, depois=0):
         _exigir(_numero(depois, 0))
+        # O Windows pode mostrar o journal em remoção durante um commit.
+        # Revalidar a consulta inteira, sem liberar arquivo reprovado.
+        for tentativa in range(3):
+            try:
+                return self._painel(depois)
+            except (PermissionError, ValueError):
+                if tentativa == 2:
+                    raise
+                time.sleep(.05)
+
+    def _painel(self, depois):
         if not self._configurado():
             return dict(saude="desativado", ultimo=None, agendas=0, alertas=[], avaliacoes=0)
         with self._fila()._abrir() as (db, agora):
@@ -170,7 +187,15 @@ class Servico:
                 OR e.motivo LIKE 'Falha%' OR e.motivo LIKE 'Sem provedor%'
                 OR e.motivo LIKE 'Limite de turnos%' OR e.motivo LIKE 'Recibo recuperado%'
                 OR e.motivo LIKE 'Especialista ocupado%') ORDER BY e.seq LIMIT 100""", (depois,))]
+            pendencias = dict(reservada=0, enviada=0, incerta=0)
+            for estado, n in db.execute("""SELECT r.estado,count(*) FROM recibos r
+                    JOIN missoes m ON m.id=r.missao JOIN automacoes a ON a.chave=m.agenda
+                    WHERE r.estado IN ('reservada','enviada','incerta') GROUP BY r.estado"""):
+                pendencias[estado] = n
+            idade = agora - t["ultimo"] if t["dono"] else None
             return dict(saude=saude, ultimo=t["ultimo"], agendas=len(_ativo(db, agora, False)), alertas=alertas,
+                        idade_sinal_s=idade, validade_sinal_s=max(0, _PRAZO-idade) if idade is not None else None,
+                        pendencias=pendencias, parada_solicitada=bool(t["parado"]),
                         avaliacoes=db.execute("SELECT count(*) FROM avaliacoes").fetchone()[0])
 
     def avisos(self, *, depois=0, ciclos=1):
@@ -269,12 +294,36 @@ class Servico:
             op._confirmar(seq, valor)
         return "trabalhando"
 
-    def executar(self, *, ciclos=None, automaticas=False):
+    def _aguardar_sinal(self, op, sinal):
+        # Não segurar a transação durante o sono. Outro executor ou um operador
+        # pode renovar o sinal, parar o serviço ou revogar a autorização.
+        limite = time.monotonic() + _PRAZO + 1
+        while time.monotonic() < limite:
+            with op._abrir() as (db, agora):
+                t = db.execute("SELECT * FROM trabalhador").fetchone()
+                agendas = _ativo(db, agora, True)
+                if not agendas or t["parado"] or not t["dono"] or _sinal(t, agendas) != sinal:
+                    return False
+                if t["ultimo"] + _PRAZO <= agora:
+                    return True
+            time.sleep(1)
+        return False
+
+    def executar(self, *, ciclos=None, automaticas=False, aguardar_sinal=None):
         _exigir(ciclos is None or _numero(ciclos, 1, 10000))
         _exigir(type(automaticas) is bool and self._configurado())
         op, dono = self._fila(), secrets.token_hex(16)
+        if aguardar_sinal is not None:
+            _exigir(automaticas and type(aguardar_sinal) is str and len(aguardar_sinal) == 64)
+            if not self._aguardar_sinal(op, aguardar_sinal):
+                return 0
         with op._abrir() as (db, agora):
-            if not _ativo(db, agora, automaticas):
+            agendas = _ativo(db, agora, automaticas)
+            if aguardar_sinal is not None:
+                t = db.execute("SELECT * FROM trabalhador").fetchone()
+                if _sinal(t, agendas) != aguardar_sinal:
+                    return 0
+            if not agendas:
                 return 0
             if not db.execute("""UPDATE trabalhador SET dono=?,ultimo=?,parado=0
                     WHERE (dono IS NULL OR ultimo<=?) AND (parado=0 OR ?=0)""",
@@ -307,12 +356,17 @@ def iniciar_automatico(pasta):
         return None
     with servico._fila()._abrir() as (db, agora):
         t = db.execute("SELECT * FROM trabalhador").fetchone()
-        if t["parado"] or (t["dono"] and t["ultimo"] + _PRAZO > agora) or not _ativo(db, agora, True):
+        agendas = _ativo(db, agora, True)
+        if t["parado"] or not agendas:
             return None
+        espera = []
+        if t["dono"] and t["ultimo"] + _PRAZO > agora:
+            espera = ["--aguardar-sinal", _sinal(t, agendas)]
     raiz = Path(__file__).resolve().parents[1]
     entrada = [str(raiz), "servico"] if raiz.is_file() else [str(raiz / "wolf_servico.py")]
     return subprocess.Popen([sys.executable, "-I", "-B", "-S", *entrada, "--pasta", str(servico.pasta),
-                             "executar", "--automaticas"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             "executar", "--automaticas", *espera], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
@@ -345,6 +399,7 @@ def main():
     rodar = sub.add_parser("executar")
     rodar.add_argument("--ciclos", type=int)
     rodar.add_argument("--automaticas", action="store_true")
+    rodar.add_argument("--aguardar-sinal", help=argparse.SUPPRESS)
     op = sub.add_parser("missao")
     op.add_argument("decisao", choices=["pausar","retomar","cancelar","aprovar","rejeitar","conciliar"])
     op.add_argument("id", type=int)
