@@ -174,11 +174,12 @@ class ConversaLivre:
             if d.keys() == {"acao", "provedores"} and d["acao"] == "consultar_provedores":
                 _exigir(grupos_ui._lista(d["provedores"], _CLIENTES) and d["provedores"])
                 self.catalogo.executar({"acao": "catalogo"})
-                modelos, avisos, contas = {}, {}, {}
+                modelos, avisos, contas, franquias = {}, {}, {}, {}
                 for provedor in d["provedores"]:
                     try:
                         if self.desktop and provedor not in HTTP:
-                            modelos[provedor], contas[provedor] = catalogo_assinatura(provedor)
+                            modelos[provedor], contas[provedor], franquias[provedor] = catalogo_assinatura(
+                                provedor, medir=True)
                         else:
                             modelos[provedor] = _modelos(provedor)
                     except Exception:
@@ -187,7 +188,7 @@ class ConversaLivre:
                 if any(p in HTTP for p in d["provedores"]):
                     resultado["conexoes"] = administrar({"acao": "conexoes"})
                 if contas:
-                    resultado["contas"] = contas
+                    resultado.update(contas=contas, franquias=franquias)
                 return resultado
             with self.h._turno():
                 if d == {"acao": "limpar_livre"}:
@@ -277,9 +278,21 @@ class ConversaLivre:
                     cfg = configuracao(provedor, revisao=perfil["revisao"])
                 except Exception:
                     raise ErroMesa("Conexão alterada ou indisponível. Confira o destino antes de enviar.") from None
+                if self.desktop and provedor in APIS:
+                    agente = next(a for a in c["agentes"] if a["id"] == chave)
+                    _exigir(agente.get("conexao_api") == cfg["revisao"],
+                            "Confira a conexão de API do agente em Ver modelos antes de enviar.")
                 ja_reservado = acao == "retomar_livre" and any(k == chave for _, k in r.reservados)
-                _exigir(provedor not in APIS or ja_reservado or cfg["usados"] < cfg["limite"],
-                        "O limite de chamadas desta API foi atingido.")
+                if provedor in APIS and not ja_reservado:
+                    minimo = 1
+                    if acao == "coordenar":
+                        # Todos os pareceres, mas no máximo uma correção entre os especialistas.
+                        chefe = self.registro.inicio
+                        n = sum(k != chefe and p["provedor"] == provedor for k, p in d["perfis"].items())
+                        turnos_chefe = 4 if d.get("assincrona") else 3
+                        minimo = n + int(n > 0) + (turnos_chefe if d["perfis"][chefe]["provedor"] == provedor else 0)
+                    _exigir(cfg["restantes"] >= minimo,
+                            f"Esta API precisa de pelo menos {minimo} chamada(s) disponíveis.")
         equipe = self.registro.equipe(c)
         if d["acao"] == "coordenar":
             from .coordenacao import coordenar

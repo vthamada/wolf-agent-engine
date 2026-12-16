@@ -13,7 +13,7 @@ const liveChat=(()=>{
  const find=id=>channel.membros.find(a=>a.id===id);
  const participants=()=>channel.membros.filter(a=>models?.[a.provedor]?.length);
  const providers=()=>[...new Set(channel.membros.map(a=>a.provedor))];
- let bindings={}, accounts={};
+ let bindings={}, accounts={}, allowances={}, checkedAt=0;
  const provider=p=>p==='codex'?'Codex · ChatGPT':names[p];
  const usage=()=>catalog().uso;
  const left=a=>Math.max(0,(profiles[a.id]?.teto||0)-(usage().agentes[a.id]||0));
@@ -146,7 +146,7 @@ const liveChat=(()=>{
    const selected=members.filter(a=>$('model-'+a.id).value);
    const details=[...new Set(selected.map(a=>a.provedor))].filter(p=>bindings[p]).map(p=>connections.summary(p,bindings[p]));
    const titulares=[...new Set(selected.map(a=>a.provedor))].filter(p=>accounts[p])
-    .map(p=>`<small class="connectionSummary">${esc(names[p])} · Conta ${esc(accounts[p].slice(0,8))}</small>`);
+    .map(p=>`<small class="connectionSummary">${esc(names[p])} · Conta ${esc(accounts[p].slice(0,8))} · ${esc(connections.quota(p,Date.now()-checkedAt<300000?allowances[p]:null))}</small>`);
    $('liveConfirm').innerHTML=details.join('')+titulares.join('')+consent(selected,'liveConsent');
   }
   confirmModels();
@@ -280,6 +280,7 @@ const liveChat=(()=>{
   if(!channel||channel.versao!==catalog()?.versao)throw Error('Atualize o catálogo antes de continuar.');
   const scope={...channel.canal,versao:channel.versao};
   let message='';
+  if(!erase)allowances={};
   if(erase){
    if(usage().pendente||!$('liveErasePanel'))return;
    await call('apagar_livre',{...scope,confirmo:true});
@@ -383,7 +384,7 @@ const liveChat=(()=>{
  async function send(){
   const req=request();
   if(busy||req.erro||!req.texto)return;
-  busy=true;warning='';
+  busy=true;warning='';allowances={};
   $('freeDraft').disabled=true;$('who').disabled=true;$('freeSend').hidden=true;$('freeStop').hidden=false;
   const finish=watch($('liveStatus'),$('freeStop'),$('liveWarning'));
   try{
@@ -432,9 +433,11 @@ const liveChat=(()=>{
    case 'liveCheck':perform(async()=>{
     const r=await call('consultar_provedores',{provedores:providers()});
     if(!channel.membros.some(a=>r.modelos[a.provedor]?.length))throw Error(Object.values(r.avisos).join(' ')||'Não há agente disponível.');
-    accounts=r.contas||{};
+    accounts=r.contas||{};allowances=r.franquias||{};checkedAt=Date.now();
     for(const a of channel.membros)if(accounts[a.provedor]&&a.conta!==accounts[a.provedor])
      throw Error(a.conta?'A assinatura de '+a.nome+' mudou. Entre na conta original ou edite o agente para confirmar a troca.':'Edite '+a.nome+' e use Ver modelos para vincular a assinatura antes do primeiro envio.');
+    for(const a of channel.membros)if(connections.paid(a.provedor)&&r.modelos[a.provedor]?.length&&a.conexao_api!==r.conexoes?.[a.provedor]?.revisao)
+     throw Error('Edite '+a.nome+' e confirme a conexão de API em Ver modelos.');
     models=r.modelos;notices=r.avisos;bindings=r.conexoes||{};
     if($('modal').open)settings();
    });break;
@@ -492,7 +495,13 @@ const connections=(()=>{
   'compatible-api':'Use a URL base HTTPS e uma chave do serviço compatível com OpenAI.'
  }[p]||'Configure uma chave de API e confira os preços do modelo.');
  const call=(acao,fields={})=>post({acao,...fields},'/assinatura');
- const summary=(p,d)=>`<small class="connectionSummary"><b>${esc(names[p])}</b> · ${esc(d.url)} · Até ${esc(d.max_saida)} tokens de saída${paid(p)?` · ${esc(d.usados)} de ${esc(d.limite)} chamadas`:''}</small>`;
+ const quota=(p,values)=>{
+  if(!values?.length)return 'Franquia não informada pelo cliente';
+  const labels=p==='antigravity'?['5 horas','Semana']:['Janela 1','Janela 2'];
+  return 'Franquia livre na consulta · '+values.map((n,i)=>labels[i]+' '+n+'%').join(' · ');
+ };
+ const periods={dia:'Dia',semana:'Semana',mes:'Mês'};
+ const summary=(p,d)=>`<small class="connectionSummary"><b>${esc(names[p])}</b> · ${esc(d.url)} · Até ${esc(d.max_saida)} tokens de saída${paid(p)?` · ${esc(d.usados)} de ${esc(d.limite)} chamadas · ${esc(d.restantes)} disponíveis${Object.entries(d.periodos||{}).map(([k,v])=>` · ${esc(periods[k])} ${esc(d.uso_periodos[k])}/${esc(v)}`).join('')}`:''}</small>`;
  const options=value=>Object.entries(categories).map(([category,ids])=>`<optgroup label="${category}">${ids.map(p=>`<option value="${p}" ${p===value?'selected':''}>${esc(names[p])}</option>`).join('')}</optgroup>`).join('');
  const content=()=>`<div class="scroll"><div class="inner page library">
   <div class="libHead"><div><h1>Provedores</h1><p>Escolha uma conexão por agente. Você pode combinar as modalidades em um grupo.</p></div>${btn('editAgent','Novo agente','plus','primary')}</div>
@@ -525,15 +534,16 @@ const connections=(()=>{
  async function models(p,onAccount){
   const r=await call('consultar_provedores',{provedores:[p]});
   if(!r.modelos[p]?.length)throw Error(r.avisos[p]||'Não há modelos disponíveis.');
-  onAccount?.(r.contas?.[p]);
+  onAccount?.(r.contas?.[p],r.franquias?.[p],r.conexoes?.[p]);
   return r.modelos[p];
  }
  async function check(p){
   dialog(esc(names[p]),'<p id="modelList" role="status">Consultando modelos…</p>');
   const box=$('modelList');
   try{
-   const list=await models(p);
-   if(box.isConnected)box.innerHTML=`${list.length} modelos no catálogo. O acesso para gerar respostas depende do provedor.<ul>${list.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${btn('agentWith:'+p,'Criar agente','plus','primary')}`;
+   let balance='';
+   const list=await models(p,(ref,values)=>{if(ref)balance='<small class="connectionSummary">'+esc(quota(p,values))+'</small>'});
+   if(box.isConnected)box.innerHTML=`${balance}${list.length} modelos no catálogo. O acesso para gerar respostas depende do provedor.<ul>${list.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${btn('agentWith:'+p,'Criar agente','plus','primary')}`;
   }catch(e){box.textContent=e instanceof TypeError?'Conexão interrompida.':e.message}
  }
  async function save(acao,data){
@@ -556,7 +566,10 @@ const connections=(()=>{
    ${api?`${custom?'<small>Confirme o domínio antes de salvar. A chave e suas mensagens serão enviadas a esse serviço. Trocar a URL exige outra chave.</small>':''}
     <label>Chave de API<input maxlength="2048" type="password" name="chave" autocomplete="new-password" ${d.configurado?'placeholder="Deixe em branco para manter a chave"':'required'}></label>
     <label>Teto de chamadas acumuladas · ${esc(d.usados)} usadas<input type="number" min="1" max="10000" name="limite" required value="${esc(d.limite||1)}"></label>
-    <small>Consulte o preço antes de usar. O provedor define a cobrança.</small>`:'<small>Use 127.0.0.1 com a porta do servidor neste computador. Confira se o modelo é executado localmente.</small>'}
+    <fieldset><legend>Limites de chamadas por período (UTC)</legend>
+     <div class="fields">${Object.entries(periods).map(([k,label])=>`<label>${label}<input type="number" min="0" max="10000" name="${k}" placeholder="Sem limite" value="${esc(d.periodos?.[k]??'')}"></label>`).join('')}</div>
+     <small>Vale o menor saldo. Zero bloqueia novos envios. Tentativas antigas sem data contam em todos os períodos. Confira o preço no provedor.</small>
+    </fieldset>`:'<small>Use 127.0.0.1 com a porta do servidor neste computador. Confira se o modelo é executado localmente.</small>'}
    <label>Máximo de tokens de saída por chamada<input type="number" name="max_saida" min="128" max="8192" required value="${esc(d.max_saida)}"></label>
    <label>IDs de modelos permitidos (opcional)<input name="modelos" value="${esc(d.modelos.join(', '))}" spellcheck="false" placeholder="Separe os IDs com vírgulas"></label>
    <small>Deixe em branco para consultar o catálogo do provedor.</small>
@@ -574,7 +587,10 @@ const connections=(()=>{
    const payload={provedor:p,url:f.url.value.trim(),chave:f.chave?.value.trim()||'',
     modelos:f.modelos.value.split(',').map(m=>m.trim()).filter(Boolean),
     max_saida:f.max_saida.valueAsNumber,limite:api?f.limite.valueAsNumber:0};
-   if(api)f.chave.value='';
+   if(api){
+    payload.periodos=Object.fromEntries(Object.keys(periods).filter(k=>f[k].value!=='').map(k=>[k,f[k].valueAsNumber]));
+    f.chave.value='';
+   }
    save('configurar_conexao',payload);
   };
  }
@@ -592,5 +608,5 @@ const connections=(()=>{
   }
   return true;
  }
- return {paid,subscription,hint,summary,options,content,load,models,action};
+ return {paid,subscription,hint,summary,quota,options,content,load,models,action};
 })();

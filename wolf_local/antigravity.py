@@ -56,15 +56,16 @@ def _json(texto):
 
 def _cota(dados):
     _exigir(dados["status"] == "SUCCESS" and dados.get("error") is None)
-    vistas = set()
+    vistas = {}
     for linha in dados["response"].splitlines():
         campos = linha.strip().split("\t")
         if campos[0] != "Gemini Models":
             continue
         _exigir(len(campos) == 4 and campos[1] in _JANELAS and campos[1] not in vistas)
         _exigir(re.fullmatch(r"\d{1,3}%", campos[2]) and 10 < int(campos[2][:-1]) <= 100)
-        vistas.add(campos[1])
-    _exigir(vistas == _JANELAS)
+        vistas[campos[1]] = int(campos[2][:-1])
+    _exigir(vistas.keys() == _JANELAS)
+    return [vistas["Five Hour Limit Remaining"], vistas["Weekly Limit Remaining"]]
 
 
 def _catalogo(texto):
@@ -162,7 +163,7 @@ def _resultado(linhas, modelo, escolhas):
     return texto.strip(), proximo, entrada, saida
 
 
-def _preparar(local, *, conferir=None):
+def _preparar(local, *, conferir=None, medir=None):
     # O cliente oficial resolve o próprio login. Não copiar perfil, projetos ou credenciais.
     ambiente = assinaturas._ambiente()
     ambiente.update(dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"), local))
@@ -181,7 +182,9 @@ def _preparar(local, *, conferir=None):
         conferir(enderecos.pop())
     plugins = _json(_consultar(cliente, local, ambiente, "plugin", "list", "--json"))
     _exigir(plugins == [])
-    _cota(_json(_consultar(cliente, local, ambiente, "usage", "--json")))
+    saldos = _cota(_json(_consultar(cliente, local, ambiente, "usage", "--json")))
+    if medir is not None:
+        medir.extend(saldos)
     modelos = _catalogo(_consultar(cliente, local, ambiente, "models"))
     return cliente, ambiente, modelos
 

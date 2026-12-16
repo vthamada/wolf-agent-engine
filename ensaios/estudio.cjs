@@ -415,6 +415,40 @@ async function empresa(){
  await check('sem credenciais no armazenamento',"![JSON.stringify(localStorage),JSON.stringify(sessionStorage)].join('').includes("+JSON.stringify(senha)+")");
  if(err.length)throw Error('runtime errors');
 }
+async function desktopLimits(){
+ await wait("!!document.querySelector('[data-act=\"go:connections\"]')");
+ await click('go:connections');
+ await click('editProvider:openai-api');
+ await wait("!!$('connectionForm')");
+ for(const w of [390,1200]){
+  await size(w,850);
+  await check('formulário cabe em '+w, "$('modal').scrollWidth<=$('modal').clientWidth+1");
+ }
+ await js(`(()=>{
+  const f=$('connectionForm').elements;
+  f.chave.value=crypto.randomUUID();
+  f.modelos.value='gpt-4.1';f.limite.value=8;
+  f.dia.value=0;f.semana.value=3;f.mes.value=6;
+  $('connectionForm').requestSubmit()
+ })()`);
+ await wait("!$('modal').open&&!busy");
+ await check('sem saldo e limites preservados', "$('connections').textContent.includes('0 disponíveis · Dia 0/0 · Semana 0/3 · Mês 0/6')");
+ await click('checkProvider:openai-api');
+ await click('agentWith:openai-api');
+ await wait("!!$('agentForm')");
+ await js("$('listModels').click()");
+ await wait("!$('listModels').disabled&&$('accountHint').textContent.includes('Conexão ao salvar')");
+ await js(`(()=>{
+  const f=$('agentForm').elements;
+  f.nome.value='Revisão de custos';f.instrucoes.value='Confira os limites.';
+  f.modelo_real.value='gpt-4.1';
+  $('agentForm').requestSubmit();
+ })()`);
+ await wait("!busy&&!$('modal').open");
+ await check('agente vinculado', "studioGroups.catalog().agentes.length===1&&studioGroups.catalog().agentes[0].conexao_api.length===32");
+ await check('zero tentativas', "studioGroups.catalog().uso.tentativas===0");
+ if(err.length)throw Error('runtime errors');
+}
 async function main(){
  const url=fs.readFileSync(0,'utf8').trim();
  const portfile=path.join(profile,'DevToolsActivePort');
@@ -426,7 +460,9 @@ async function main(){
  ws.onmessage=({data})=>{const e=JSON.parse(data);if(e.id) {jobs.get(e.id)?.(e.result);jobs.delete(e.id)}if(e.method==='Runtime.exceptionThrown')err.push(e.params.exceptionDetails.text)};
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
- await send('Page.navigate',{url});await wait("!!document.querySelector('.hero')");await sleep(500);
+ await send('Page.navigate',{url});
+ if(process.argv.includes('--desktop-limites'))return desktopLimits();
+ await wait("!!document.querySelector('.hero')");await sleep(500);
  if(process.argv.includes('--empresa'))return empresa();
  await accessibility();
  if(process.argv.includes('--evolution')){

@@ -12,6 +12,8 @@ No Desktop, edite cada agente de assinatura, clique em **Ver modelos**, confira 
 
 A troca de conta exige confirmar o novo vínculo. O agente deixa de receber automaticamente as lembranças do vínculo anterior. O histórico continua acessível ao usuário do Windows. Mantenha a conta original até concluir tarefas pausadas. Rodadas antigas sem identificação da conta podem ser lidas, mas ficam impedidas de enviar novas consultas pela assinatura.
 
+No Desktop, **Provedores → Ver modelos** e a confirmação da conversa exibem a franquia livre na consulta quando o cliente a fornece. O Codex informa uma ou duas janelas. O Antigravity informa cinco horas e semana. O Claude Code não forneceu percentuais na verificação de 16/12/2026. A consulta não reserva franquia. Confira outra vez no cliente antes de uma missão longa.
+
 ## Servidores locais
 
 Inicie o servidor no próprio computador, disponível somente em `127.0.0.1`. Carregue um modelo de conversa com saída estruturada. A porta pode ser alterada. O transporte local usa HTTP sem chave. Não habilite acesso pela LAN.
@@ -34,6 +36,12 @@ O WOLF não baixa modelos. No Ollama, selecione o nome completo exibido no catá
 | Compatível | Base HTTPS do fornecedor, incluindo o caminho de versão | Exige autenticação Bearer, `/chat/completions`, `max_tokens` e `response_format` do tipo `json_schema`. |
 
 Use uma chave exclusiva do destino escolhido. Configure o limite cumulativo de tentativas e o máximo de tokens de saída por chamada. Cada etapa do grupo pode consumir uma tentativa. A reserva acontece antes da geração e não há reembolso automático se a resposta se perder. Remover uma conexão não zera o consumo. Controle também o orçamento no provedor, pois preço, entrada, cache e raciocínio variam por modelo. Se a medição vier incompleta, o resultado fica sem medição.
+
+No Desktop, vincule a configuração ao agente em **Ver modelos → Salvar agente**. A referência identifica a versão da conexão local. Ela não prova quem é o titular da chave. Ao editar a conexão, confirme o vínculo de novo. Uma rodada anterior com vínculo diferente não poderá fazer novos envios. O histórico permanece disponível.
+
+Cada conexão de API oferece limites opcionais de chamadas por dia, semana e mês, além do teto acumulado. As janelas começam à meia-noite UTC, na segunda-feira para a semana e no dia 1 para o mês. Um campo vazio deixa o período sem limite adicional. Zero impede novas reservas. Vale o menor saldo. Reservas de versões anteriores sem data contam em todas as janelas. O relógio anterior à última reserva também impede novos débitos. As verificações valem no perfil Windows atual. Instalações em máquinas distintas não compartilham esses tetos.
+
+Antes de iniciar uma coordenação paralela, o Desktop verifica se há saldo para o plano, a preparação opcional, os pareceres, a revisão, uma possível correção e a conclusão. O consumo é debitado por envio. Uma atividade concorrente ainda pode ocupar o saldo previsto. O provedor controla o preço e a cobrança.
 
 Deixe a lista de modelos em branco para consultar o catálogo. A descoberta considera a primeira página, limitada a mil IDs, e pode incluir modelos sem suporte ao formato exigido. Uma lista explícita restringe o catálogo local e substitui a descoberta remota. Nesse último caso, só o envio confirma se a chave permite usar aquele modelo. Os IDs aceitam até 100 caracteres. Para a conexão compatível, use um domínio público HTTPS sem credenciais na URL, parâmetros ou fragmentos. O cliente não segue redirecionamentos nem usa proxies.
 

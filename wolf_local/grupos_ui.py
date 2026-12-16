@@ -11,7 +11,7 @@ from uuid import uuid4
 from ensaios.extensoes.analistas import MODELOS
 from . import acesso, dupla_ia
 from .fila import Fila
-from .config_modelos import HTTP
+from .config_modelos import APIS, HTTP
 
 
 class ErroCatalogo(ValueError):
@@ -206,11 +206,13 @@ def _validar(d):
     if type(p) is not dict or (p.get("id") != "" and not _id(p.get("id"))):
         raise ErroCatalogo(_INVALIDO)
     if d["acao"] == "agente":
-        if (p.keys() - {"modelo_real", "conta"} != {"id", "nome", "instrucoes", "ferramentas", "permissoes", "teto", *_OPCOES}
+        if (p.keys() - {"modelo_real", "conta", "conexao_api"} != {"id", "nome", "instrucoes", "ferramentas", "permissoes", "teto", *_OPCOES}
                 or any(p[k] not in opcoes for k, opcoes in _OPCOES.items())
                 or not _lista(p["ferramentas"], MODELOS)
                 or not _lista(p["permissoes"], ("ler", "enviar", "receber"))
                 or type(p["teto"]) is not int or not 0 <= p["teto"] <= 1000):
+            raise ErroCatalogo(_INVALIDO)
+        if "conexao_api" in p and (p["provedor"] not in APIS or not _id(p["conexao_api"])):
             raise ErroCatalogo(_INVALIDO)
         if "conta" in p and (p["provedor"] in HTTP or not _id(p["conta"])):
             raise ErroCatalogo(_INVALIDO)

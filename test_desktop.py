@@ -186,6 +186,121 @@ class Desktop(unittest.TestCase):
             config.conferir_conta("codex", ref, "outra-" + email)
         self.assertNotIn(email.encode(), (self.raiz / "WOLF/Conexoes/modelos.sqlite").read_bytes())
 
+    @unittest.skipUnless(os.name == "nt", "DPAPI")
+    def test_franquias_sem_expor_identidade_ou_inferir_saldo(self):
+        from wolf_local import antigravity
+        email = secrets.token_hex(8) + "@example.invalid"
+        def preparar_agi(local, *, conferir, medir):
+            conferir(email)
+            medir.extend([81, 34])
+            return None, None, ["gemini"]
+        with patch("wolf_local.assinaturas.modelos_chatgpt", return_value=(email, ["codex"], [67])), \
+             patch("wolf_local.claude._conta", return_value=email), patch("wolf_local.claude._cliente"), \
+             patch.object(antigravity, "_preparar", side_effect=preparar_agi):
+            r = self.mesa.livre.executar(dict(acao="consultar_provedores",
+                provedores=["codex", "claude-code", "antigravity"]))
+        self.assertEqual(r["franquias"], {"codex":[67], "claude-code":None, "antigravity":[81,34]})
+        self.assertEqual(len(set(r["contas"].values())), 3)
+        self.assertNotIn(email, json.dumps(r))
+        self.assertEqual(antigravity._cota(dict(status="SUCCESS", response=(
+            "Gemini Models\tWeekly Limit Remaining\t34%\t-\n"
+            "Gemini Models\tFive Hour Limit Remaining\t81%\t-"))), [81, 34])
+
+    def _api(self, **campos):
+        p = "openai-api"
+        pedido = dict(acao="configurar_conexao", provedor=p, url=config.URLS[p],
+                      chave=secrets.token_urlsafe(32), modelos=["gpt-4.1"], limite=9, max_saida=128)
+        return config.administrar(pedido | campos)[p]
+
+    @unittest.skipUnless(os.name == "nt", "DPAPI")
+    def test_limites_utc_api_na_virada_e_concorrencia(self):
+        segunda = 1704067200
+        with patch("wolf_local.config_modelos.time.time", return_value=segunda) as hora:
+            c = self._api(periodos=dict(dia=1, semana=2, mes=3))
+            def reservar(chave):
+                try:
+                    config.configuracao("openai-api", revisao=c["revisao"], reservar=True, recibo=chave)
+                    return True
+                except ValueError:
+                    return False
+            chaves = [secrets.token_hex(32) for _ in range(4)]
+            with ThreadPoolExecutor(4) as pool:
+                resultados = list(pool.map(reservar, chaves))
+            self.assertEqual(sum(resultados), 1)
+            self.assertTrue(reservar(chaves[resultados.index(True)]))
+            hora.return_value = segunda + 86400
+            self.assertTrue(reservar(secrets.token_hex(32)))
+            hora.return_value += 86400
+            self.assertFalse(reservar(secrets.token_hex(32)))
+            hora.return_value = segunda + 7 * 86400
+            self.assertTrue(reservar(secrets.token_hex(32)))
+            hora.return_value += 86400
+            self.assertFalse(reservar(secrets.token_hex(32)))
+            hora.return_value = segunda + 31 * 86400
+            self.assertTrue(reservar(secrets.token_hex(32)))
+            hora.return_value = segunda + 15 * 86400
+            self.assertFalse(reservar(secrets.token_hex(32)))
+            self.assertEqual(config.configuracao("openai-api")["usados"], 4)
+            c = self._api(periodos={"dia":0})
+            self.assertFalse(reservar(secrets.token_hex(32)))
+            for periodos in ({"ano":3}, {"dia":True}, {"mes":-1}, {"semana":10001}):
+                with self.assertRaises(ValueError):
+                    self._api(periodos=periodos)
+
+    @unittest.skipUnless(os.name == "nt", "DPAPI")
+    def test_migracao_de_reservas_sem_datas_e_revogacao(self):
+        with config._banco() as db:
+            db.execute("DROP TABLE datas_api")
+            db.execute("DROP TABLE reservas")
+            db.execute("CREATE TABLE reservas(recibo TEXT PRIMARY KEY, provedor TEXT NOT NULL, revisao TEXT NOT NULL) STRICT")
+            db.execute("INSERT INTO reservas VALUES(?,?,?)", (secrets.token_hex(32), "openai-api", "anterior"))
+            db.execute("INSERT INTO conexoes VALUES('openai-api',NULL,1)")
+        c = self._api(periodos={"dia":1, "mes":2})
+        self.assertEqual((c["restantes"], c["uso_periodos"]), (0, {"dia":1, "mes":1}))
+        config.administrar(dict(acao="remover_conexao", provedor="openai-api"))
+        c = self._api(periodos={"dia":1})
+        self.assertEqual((c["restantes"], c["usados"]), (0, 1))
+
+    @unittest.skipUnless(os.name == "nt", "DPAPI")
+    def test_nova_chave_exige_confirmar_o_vinculo_antes_da_reserva(self):
+        anterior = self._api()
+        dados = dict(id="", nome="Análise", icone="shield", cor="teal", modelo="cobertura",
+                     instrucoes="Confira o histórico.", ferramentas=[], permissoes=["enviar", "receber"],
+                     provedor="openai-api", modelo_real="gpt-4.1", teto=4, conexao_api=anterior["revisao"])
+        c = self.mesa.executar(dict(acao="agente", dados=dados, versao=0))
+        chave = c["agentes"][0]["id"]
+        atual = self._api()
+        perfil = dict(provedor="openai-api", modelo="gpt-4.1", teto=1, confirmado=True,
+                      revisao=atual["revisao"], pago=True)
+        d = dict(acao="livre", canal="direto", id=chave, destino=chave, texto="Como usar o WOLF?",
+                 perfis={chave: perfil}, autorizo=True, teto=1, maximo=1, versao=c["versao"])
+        with patch("wolf_local.turno._enviar", side_effect=AssertionError), self.assertRaisesRegex(ErroMesa, "API"):
+            self.mesa.livre.executar(d)
+        self.assertEqual(config.configuracao("openai-api")["usados"], 0)
+        self.assertEqual(self.mesa.executar(dict(acao="catalogo"))["uso"]["tentativas"], 0)
+
+    @unittest.skipUnless(os.name == "nt", "DPAPI")
+    def test_api_compartilhada_cobre_rodada_antes_de_consultar(self):
+        cfg = self._api(periodos={"dia":5})
+        rev = cfg["revisao"]
+        v = 0
+        for nome in ("Coordenação", "Revisão", "Custos"):
+            dados = dict(id="", nome=nome, icone="shield", cor="teal", modelo="cobertura",
+                         instrucoes="Verifique o histórico.", ferramentas=[], permissoes=["enviar","receber"],
+                         provedor="openai-api", modelo_real="gpt-4.1", teto=4, conexao_api=rev)
+            c = self.mesa.executar(dict(acao="agente", dados=dados, versao=v))
+            v = c["versao"]
+        ids = [a["id"] for a in c["agentes"]]
+        c = self.mesa.executar(dict(acao="grupo", versao=v, dados=dict(id="", nome="Revisão", membros=ids)))
+        perfis = {k: dict(provedor="openai-api", modelo="gpt-4.1", revisao=rev,
+                          confirmado=True, teto=3, pago=True) for k in ids}
+        d = dict(acao="coordenar", canal="grupo", id=c["grupos"][0]["id"], texto="Analise os custos.",
+                 destino=ids[0], perfis=perfis, teto=6, maximo=6, autorizo=True, versao=c["versao"])
+        with patch("wolf_local.turno._enviar", side_effect=AssertionError), self.assertRaisesRegex(ErroMesa, "6 chamada"):
+            self.mesa.livre.executar(d)
+        self.assertEqual(config.configuracao("openai-api")["usados"], 0)
+        self.assertEqual(self.mesa.executar(dict(acao="catalogo"))["uso"]["tentativas"], 0)
+
     def test_sem_consentimento_de_cobranca(self):
         agente = secrets.token_hex(16)
         perfil = dict(provedor="openai-api", modelo="gpt-4.1", teto=1, confirmado=True,

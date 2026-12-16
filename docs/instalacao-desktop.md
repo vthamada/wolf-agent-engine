@@ -1,11 +1,11 @@
 # WOLF Desktop para Windows x64
 
-Na revisão 047, vincule cada assinatura em **Agentes → Ver modelos → Salvar agente** antes de enviar. Confira o perfil conectado no cliente oficial. Em um grupo misto, o parecer local pode seguir para a nuvem na revisão. Para manter toda a conversa no computador, use apenas servidores locais de confiança sem saída externa.
+Na revisão 048, vincule cada assinatura ou conexão de API em **Agentes → Ver modelos → Salvar agente** antes de enviar. Confira o perfil conectado no cliente oficial. Em um grupo misto, o parecer local pode seguir para a nuvem na revisão. Para manter toda a conversa no computador, use apenas servidores locais de confiança sem saída externa.
 
 ## Primeira instalação
 
 1. Use uma conta individual em uma estação Windows x64 com Microsoft Edge ou Google Chrome em Arquivos de Programas. Não precisa de Python, terminal de desenvolvimento, Docker nem administrador.
-2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
+2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-048.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
 3. Extraia todo o conteúdo em uma pasta local nova e curta, fora de sincronização. Abra **Instalar ou atualizar.cmd** e aguarde a confirmação. Guarde o ZIP para manutenção.
 4. Abra **WOLF Desktop** pelo menu Iniciar. Se o atalho estiver indisponível, abra **%LOCALAPPDATA%\Programs\WOLF-Desktop\WOLF Desktop.cmd**. Mantenha a janela do terminal aberta enquanto usa o programa.
 5. Abra **Provedores** e configure seu próprio provedor antes de conversar. Para modelos locais, execute seu servidor no mesmo computador e carregue um modelo. Para assinatura, instale o cliente oficial e entre na sua conta. APIs exigem chave pessoal e podem cobrar por uso. Verifique o modelo e o destino antes de enviar conteúdo.
@@ -16,6 +16,8 @@ Na revisão 047, vincule cada assinatura em **Agentes → Ver modelos → Salvar
 Consulte o arquivo **PROVEDORES.txt** na raiz do pacote. O catálogo tem teto de 1.000 tentativas acumuladas. A estimativa de saída e o limite de chamadas de API não garantem um teto monetário. Use o controle de gastos da conta do provedor.
 
 Nenhum modelo, cliente de assinatura, conta ou histórico acompanha a instalação. O aplicativo usa o navegador em janela própria e um servidor local temporário. Não exponha sua porta na rede. Use somente provedores e dados autorizados.
+
+Na atualização de agentes anteriores com API, use **Ver modelos** e salve o vínculo. Uma mudança da conexão exige nova confirmação. Antes de atualizar, termine as rodadas pagas em andamento. As versões anteriores não aplicam os limites por período. Suspenda envios pagos se precisar voltar de versão.
 
 ## Atualização e remoção
 

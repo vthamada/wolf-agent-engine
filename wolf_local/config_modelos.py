@@ -7,6 +7,9 @@ import os
 from pathlib import Path
 import secrets
 import sqlite3
+import time
+
+from .consumo import _inicio
 
 from . import protecao_local
 
@@ -47,6 +50,10 @@ def _banco():
             provedor TEXT PRIMARY KEY, dados BLOB, usados INTEGER NOT NULL CHECK(usados>=0)) STRICT""")
         db.execute("""CREATE TABLE IF NOT EXISTS reservas(
             recibo TEXT PRIMARY KEY, provedor TEXT NOT NULL, revisao TEXT NOT NULL) STRICT""")
+        # A tabela original continua legível. Recibos sem data não liberam cota por decurso de prazo.
+        db.execute("""CREATE TABLE IF NOT EXISTS datas_api(
+            recibo TEXT PRIMARY KEY, instante INTEGER NOT NULL) STRICT""")
+        db.execute("CREATE INDEX IF NOT EXISTS provedor_api ON reservas(provedor)")
         yield db
 
 
@@ -70,29 +77,35 @@ def conferir_conta(provedor, esperado, email):
     _exigir(hmac.compare_digest(referencia(provedor, email), esperado))
 
 
-def catalogo_assinatura(provedor):
+def catalogo_assinatura(provedor, *, medir=False):
     from tempfile import TemporaryDirectory
     from . import assinaturas, antigravity, claude
+    saldos = None
     if provedor == "codex":
-        email, modelos = assinaturas.modelos_chatgpt(identificar=True)
+        email, modelos, saldos = assinaturas.modelos_chatgpt(medir=True)
     elif provedor == "claude-code":
         with TemporaryDirectory(prefix="wolf-conta-") as local:
             email = claude._conta(claude._cliente(), local, claude._ambiente())
             modelos = list(claude._ALIASES)
     else:
         _exigir(provedor == "antigravity")
-        emails = []
+        emails, saldos = [], []
         with TemporaryDirectory(prefix="wolf-conta-") as local:
-            modelos = antigravity._preparar(local, conferir=emails.append)[2]
+            modelos = antigravity._preparar(local, conferir=emails.append, medir=saldos)[2]
         email, = emails
-    return modelos, referencia(provedor, email)
+    titular = referencia(provedor, email)
+    if medir:
+        if saldos is not None:
+            _exigir(1 <= len(saldos) <= 2 and all(type(n) is int and 0 <= n <= 100 for n in saldos))
+        return modelos, titular, saldos
+    return modelos, titular
 
 
 def _contexto(provedor):
     return b"wolf-conexao-v1:" + provedor.encode("ascii")
 
 
-def _ler(db, provedor):
+def _ler(db, provedor, agora=None):
     _exigir(provedor in HTTP)
     linha = db.execute("SELECT dados,usados FROM conexoes WHERE provedor=?", (provedor,)).fetchone()
     blob, usados = linha or (None, 0)
@@ -100,13 +113,29 @@ def _ler(db, provedor):
         c = json.loads(protecao_local.abrir(blob, _contexto(provedor)))
     else:
         c = dict(url=URLS[provedor], chave="", max_saida=2048, modelos=[], limite=0, revisao="padrao")
+    if provedor in APIS:
+        limites = c.setdefault("periodos", {})
+        c["restantes"] = max(0, c["limite"] - usados)
+        c["uso_periodos"] = {}
+        ultimo = db.execute("SELECT max(instante) FROM reservas JOIN datas_api USING(recibo) WHERE provedor=?", (provedor,)).fetchone()[0]
+        if agora is None:
+            agora = int(time.time())
+        if ultimo is not None and ultimo > agora:
+            c["restantes"] = 0
+        for periodo, teto in limites.items():
+            n, = db.execute("""SELECT count(*) FROM reservas LEFT JOIN datas_api USING(recibo)
+                WHERE provedor=? AND (instante IS NULL OR instante>=?)""",
+                (provedor, _inicio(agora, periodo))).fetchone()
+            c["uso_periodos"][periodo] = n
+            c["restantes"] = max(0, min(c["restantes"], teto - n))
     return dict(c, usados=usados, configurado=provedor in LOCAIS or bool(c["chave"]))
 
 
 def _salvar(db, d):
     from .modelos_http import validar_url, id_valido
     p = d["provedor"]
-    _exigir(d.keys() == _CAMPOS and p in HTTP and type(d["url"]) is str)
+    _exigir(p in HTTP and d.keys() in (_CAMPOS, _CAMPOS | {"periodos"}) and type(d["url"]) is str)
+    _exigir("periodos" not in d or p in APIS)
     url, chave = d["url"].rstrip("/"), d["chave"]
     _exigir(1 <= len(url) <= 500 and type(chave) is str and len(chave) <= 2048)
     validar_url(p, url)
@@ -127,6 +156,11 @@ def _salvar(db, d):
         _exigir(not chave and limite == 0)
     c = dict(url=url, chave=chave, modelos=modelos, max_saida=saida, limite=limite,
              revisao=secrets.token_hex(16))
+    if p in APIS:
+        periodos = d.get("periodos", anterior["periodos"])
+        _exigir(type(periodos) is dict and periodos.keys() <= {"dia", "semana", "mes"}
+                and all(type(n) is int and 0 <= n <= 10000 for n in periodos.values()))
+        c["periodos"] = periodos
     blob = protecao_local.selar(json.dumps(c).encode(), _contexto(p))
     db.execute("""INSERT INTO conexoes VALUES(?,?,0)
                   ON CONFLICT(provedor) DO UPDATE SET dados=excluded.dados""", (p, blob))
@@ -148,7 +182,8 @@ def administrar(d):
 def configuracao(provedor, *, revisao=None, reservar=False, recibo=None):
     """O débito é conservador. Nunca há estorno automático após falha ou interrupção."""
     with _banco() as db:
-        c = _ler(db, provedor)
+        agora = int(time.time())
+        c = _ler(db, provedor, agora)
         _exigir(c["configurado"] and (revisao is None or revisao == c["revisao"]))
         if reservar:
             _exigir(revisao is not None)
@@ -157,9 +192,11 @@ def configuracao(provedor, *, revisao=None, reservar=False, recibo=None):
                 # Uma queda entre o débito e o commit do catálogo preserva a mesma reserva.
                 anterior = db.execute("SELECT provedor,revisao FROM reservas WHERE recibo=?", (recibo,)).fetchone()
                 if anterior is None:
-                    _exigir(c["usados"] < c["limite"])
+                    _exigir(c["restantes"] > 0)
                     db.execute("INSERT INTO reservas VALUES (?,?,?)", (recibo, provedor, revisao))
+                    db.execute("INSERT INTO datas_api VALUES (?,?)", (recibo, agora))
                     db.execute("UPDATE conexoes SET usados=usados+1 WHERE provedor=?", (provedor,))
+                    c = _ler(db, provedor, agora)
                 else:
                     _exigir(anterior == (provedor, revisao))
                 c["reservado"] = True

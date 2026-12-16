@@ -127,11 +127,13 @@ const studioGroups=(()=>{
   const form=$('agentForm');
   const {provedor,modelo_real}=form.elements;
   const hint=$('providerHint'),list=$('listModels');
-  let conta;
+  let conta,apiRevision;
   const accountHint=$('accountHint');
   function selectProvider(){
    conta=provedor.value===a.provedor?a.conta:null;
+   apiRevision=provedor.value===a.provedor?a.conexao_api:null;
    accountHint.textContent=conta?'Conta vinculada · '+conta.slice(0,8):desktop&&connections.subscription(provedor.value)?'Clique em Ver modelos para vincular a conta conectada.':'';
+   if(desktop&&connections.paid(provedor.value))accountHint.textContent=apiRevision?'Conexão vinculada · '+apiRevision.slice(0,8):'Clique em Ver modelos para conferir a conexão de API.';
    const saved=provedor.value===a.provedor&&a.modelo_real;
    modelo_real.replaceChildren(new Option('Escolher ao iniciar',''));
    if(saved)modelo_real.add(new Option(saved,saved,true,true));
@@ -144,7 +146,14 @@ const studioGroups=(()=>{
    provedor.disabled=list.disabled=form.querySelector('[type=submit]').disabled=true;
    hint.textContent='Consultando o catálogo…';
    try{
-    const ids=await connections.models(p,ref=>{
+    const ids=await connections.models(p,(ref,values,connection)=>{
+     if(desktop&&connections.paid(p)){
+      if(!connection?.configurado)throw Error('Configure a API.');
+      if(apiRevision&&apiRevision!==connection.revisao&&!window.confirm('Vincular a nova configuração de '+connection.url+'? A memória anterior não será enviada.'))throw Error('Troca cancelada.');
+      apiRevision=connection.revisao;
+      accountHint.textContent='Conexão ao salvar · '+connection.url+' · '+apiRevision.slice(0,8);
+      return;
+     }
      if(!ref)return;
      if(conta&&conta!==ref&&!window.confirm('Trocar o vínculo da conta '+conta.slice(0,8)+' pela conta '+ref.slice(0,8)+'? A memória anterior não será enviada ao novo titular.'))throw Error('Troca cancelada.');
      conta=ref;
@@ -178,6 +187,10 @@ const studioGroups=(()=>{
    if(desktop&&connections.subscription(dados.provedor)){
     if(!conta){accountHint.textContent='Verifique a conta em Ver modelos antes de salvar.';return}
     dados.conta=conta;
+   }
+   if(desktop&&connections.paid(dados.provedor)){
+    if(!apiRevision){accountHint.textContent='Confira a conexão de API em Ver modelos.';return}
+    dados.conexao_api=apiRevision;
    }
    save({acao:'agente',dados},'Agente salvo.');
   };
