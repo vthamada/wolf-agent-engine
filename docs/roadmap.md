@@ -6,6 +6,8 @@ O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta d
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
+**[Grupos mistos e liberação gradual · decisão 047](decisoes/047-producao.md).** Duas tarefas combinaram Ollama e três assinaturas reais. A segunda retomou três etapas após o corte, preservou as cinco anteriores e concluiu sem duplicatas. Avançaram o vínculo de conta, a conciliação de parecer local, a medição de excedentes, a [continuidade](continuidade-047.md), a [restauração da organização](recuperacao-047.md) e o [controle de implantação](rollout-047.md).
+
 **[WOLF Desktop · decisão 046](decisoes/046-desktop.md).** A edição individual inicia sem exemplos e permite combinar três assinaturas, três servidores locais e quatro opções de API em agentes e grupos. O pacote incorpora o Python. As evidências de execução local e os limites de cobrança mantêm 18.2, 18.4 e 22.4 em homologação.
 
 **[Consultas assíncronas · decisão 044](decisoes/044-consultas-assincronas.md).** O controlador de equipes recebeu consultas duráveis e o Estúdio ganhou preparação simultânea da revisão. Os ensaios locais cobriram interrupções antes e depois do commit. A [decisão 045](decisoes/045-entrega-protegida.md) registra as duas rodadas com assinaturas reais e a entrega automática de pareceres e resultados na conversa protegida do projeto, com referências de [agentes.chat](pesquisa/agentes-chat.md) e [Paperclip](pesquisa/paperclip.md). O avanço não altera o aceite empresarial.
