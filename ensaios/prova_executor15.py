@@ -20,11 +20,21 @@ def diagnosticar_hermes():
     if not finder.is_file() or finder.is_symlink():
         return {"estado": "instalacao_nao_identificada"}
     codigo = finder.read_bytes()
-    if sha256(codigo).hexdigest() != "39e955c05bf00cffffa2ba6dfba57f27a4bb1b141cc3671cfb817009fcc3d07d":
+    soma = sha256(codigo).hexdigest()
+    if soma not in {"39e955c05bf00cffffa2ba6dfba57f27a4bb1b141cc3671cfb817009fcc3d07d",
+                    "2abca910c407afd3715373d831f1dff69053869a83847b6d343af5c2ad6bce7a"}:
         return {"estado": "revisao_necessaria"}
     caminho = next(ast.literal_eval(x.value)["run_agent"] for x in ast.parse(codigo).body
                    if isinstance(x, ast.AnnAssign) and x.target.id == "MAPPING")
     pasta = Path(caminho).parent
+    if soma.startswith("2abca910"):
+        for arquivo, digest in {
+            "run_agent.py": "423e7e5d435ef637c4bc4b84b9484c3dd4640ea34c5570054479cade408d2b7d",
+            "tools/memory_tool.py": "eac7dc70afb46e20f3d4731abb41d6cb754bafdc9d41d4cfdaeb32f904e5392d",
+        }.items():
+            p = pasta / arquivo
+            if not p.is_file() or p.is_symlink() or sha256(p.read_bytes()).hexdigest() != digest:
+                return {"estado": "revisao_necessaria"}
     return dict(versao_metadados="0.7.0", pasta_fonte=pasta.is_dir(),
                 executor=(pasta / "run_agent.py").is_file(), executado=False)
 

@@ -11,7 +11,7 @@ if ($LASTEXITCODE -ne 0 -or $rev -notmatch '^[a-f0-9]{40}$') { throw 'Revisão a
 python -I -B -S (Join-Path $PSScriptRoot 'liberar_estudio.py') $dest
 if ($LASTEXITCODE -ne 0) { throw 'A distribuição não passou pelos testes.' }
 $verificador = Join-Path $PSScriptRoot 'assinatura.ps1'
-$alvo = @{Pasta=$dest; Versao=17; Revisao=$rev}
+$alvo = @{Pasta=$dest; Versao=18; Revisao=$rev}
 $rsa = [Security.Cryptography.RSA]::Create(3072)
 try {
     $pub = $rsa.ExportSubjectPublicKeyInfo()

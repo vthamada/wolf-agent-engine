@@ -1,14 +1,16 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 15/12/2026 · Estúdio 17 em homologação · Versões 13 a 24**
+**Atualização de 16/12/2026 · Estúdio 18 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
-**57 de 67 itens verificados nos escopos indicados.** A [decisão 042](decisoes/042-estudio-17.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. O [painel Empresa](guia-estudio.md#empresa-no-estúdio-17) usa o mesmo projeto protegido do terminal. A homologação de produção continua aberta.
+**57 de 67 itens verificados nos escopos indicados.** A [decisão 043](decisoes/043-estudio-18.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. O [painel Empresa](guia-estudio.md#empresa-no-estúdio-18) usa o mesmo projeto protegido do terminal. A homologação de produção continua aberta.
 
 **10 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2 e 18.4 incluem contas autorizadas, custos entre dispositivos e APIs opcionais. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
+
+Na edição 18, o [percurso guiado](pesquisa/diario18.md) preserva cinco etapas e permite conferir os resultados antes da importação. O [controle da liberação](../wolf_local/implantacao.py) restringe novos turnos por projeto e operador após a adesão ao modo empresarial. O painel reúne [franquias recentes](pesquisa/contas18.md) e a [recuperação](pesquisa/recuperacao18.md) tolera uma nova interrupção durante a retomada.
 
 Na edição 17, a interface ganhou [contas e consumo](pesquisa/contas17.md), [diário e incidentes](pesquisa/diario17.md), [recuperação](pesquisa/recuperacao17.md), equipe, auditoria e aprovações. A verificação de 20.3 cobre os caminhos protegidos do WOLF. Conversas pessoais e clientes iniciados fora dele continuam fora desse controle.
 

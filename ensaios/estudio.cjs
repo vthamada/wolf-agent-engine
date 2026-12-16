@@ -318,7 +318,10 @@ async function empresa(){
  await sel('#emp-revisar .primary');
  await wait("!!document.querySelector('[data-usuario=operador][data-op=suspender]')");
  await check('reativacao', "!!$('emp-criar')");
- await abrir('diario');
+ await abrir('operacao');
+ await wait("!!document.querySelector('[data-operacao=sem_avaliacao]')");
+ await check('sem liberacao inicial',"!$('emp-detalhes').querySelector('form')");
+ await sel('#emp-detalhes [data-area=diario]');
  await wait("!!document.querySelector('[data-diario-estado=inicial]')");
  await capture('empresa-diario');
  await size(390,844);

@@ -20,8 +20,8 @@ TESTES = """test_laboratorio test_evolution test_operacao test_evolution_pesquis
 
 TESTES.extend(["test_promocao", "test_contas", "test_custodia", "test_continuidade", "test_piloto15", "test_triagem15"])
 TESTES.extend(["test_despacho", "test_homologacao16", "test_recuperacao16"])
-TESTES.extend(["test_empresa_ui", "test_contas_ui", "test_diario_ui", "test_recuperacao_ui"])
-TESTES.extend(["test_assinaturas"])
+TESTES.extend(["test_implantacao", "test_empresa_ui", "test_contas_ui", "test_diario_ui", "test_recuperacao_ui"])
+TESTES.extend(["test_assinaturas", "test_contratos_ia"])
 
 
 def liberar(destino):
@@ -53,7 +53,7 @@ def liberar(destino):
     itens[f"WOLF-Estudio-{VERSAO}.zip"] = pacote
     itens["WOLF-Estudio-fontes.zip"] = fonte
     manifesto = dict(versao=VERSAO, revisao=rev, assinatura="homologação interna, verificar inventario.sig separadamente",
-                     testes=TESTES, notas="docs/decisoes/042-estudio-17.md",
+                     testes=TESTES, notas="docs/decisoes/043-estudio-18.md",
                      licencas={"Python": "PSF e avisos agregados", "Git": "GPLv2",
                                "Node": "MIT e avisos de terceiros",
                                "Windows e Edge": "termos Microsoft", "Chrome": "termos Google"},
