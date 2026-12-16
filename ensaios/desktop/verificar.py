@@ -54,7 +54,50 @@ def verificar(antigo, novo):
         executar(b, "instalar")
         exigir(atual() != inicial)
         executar(b, "instalar")
+        login = atalho.parent / "Startup/WOLF Rotinas.cmd"
+        exigir(not login.exists())
+        executar(b, "ativar-login")
+        exigir(login.is_file())
+        executar(b, "desativar-login")
+        exigir(not login.exists())
+        executar(b, "ativar-login")
+        with closing(sqlite3.connect(dados.with_name("WOLF-rotinas-lock.sqlite"))) as db:
+            db.execute("BEGIN EXCLUSIVE")
+            executar(b, "voltar", False)
+            exigir(login.exists())
+        instalado = raiz / atual()
+        def rodar(*args):
+            return subprocess.run([str(instalado / "python.exe"), "-I", "-B", "-S", *args],
+                env=env, cwd=instalado, timeout=40, capture_output=True, check=True)
+        rodar("gerenciar.py", "retomar")
+        exigir(not dados.with_name("rotinas-049.sqlite").exists())
+        # Executa o .pyz instalado com o Python incorporado e a DPAPI do perfil descartável.
+        rodar("-c", """import sys
+sys.path.insert(0, 'WOLF-Estudio.pyz')
+from wolf_local.rotinas import Rotinas
+from uuid import uuid4
+from unittest.mock import patch
+s = Rotinas()
+with patch.object(s, 'iniciar'):
+    s.executar(dict(acao='criar', nome='Leitura', agente='Estudos', tipo='lembrete',
+        id=str(uuid4()), alvo='', termo='', atraso=0, intervalo=0, limite=1, confirmar=True))
+""")
+        rodar("gerenciar.py", "retomar")
+        rodar("-c", """import sys, time
+sys.path.insert(0, 'WOLF-Estudio.pyz')
+from wolf_local.rotinas import Rotinas
+s = Rotinas()
+for i in range(80):
+    p = s.executar({'acao':'painel'})
+    if len(p['avisos']) == 1 and not p['executor']:
+        break
+    time.sleep(.2)
+else:
+    raise RuntimeError('Falha de retomada')
+""")
         executar(b, "voltar")
+        exigir(not login.exists())
+        print("Inicialização optativa, recibo único no pacote e bloqueio durante execução conferidos.")
         exigir(atual() == inicial)
         executar(a, "verificar")
         executar(b, "remover")

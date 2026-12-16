@@ -20,6 +20,7 @@ LISTA = "SHA256SUMS.txt"
 APP = "WOLF-Estudio.pyz"
 MENU_CMD = b'@echo off\r\ncall "%LOCALAPPDATA%\\Programs\\WOLF-Desktop\\WOLF Desktop.cmd"\r\n'
 ID = r"[a-f0-9]{64}"
+LOGIN = MENU.parent / "Startup/WOLF Rotinas.cmd"
 
 
 def exigir(ok):
@@ -111,6 +112,32 @@ def instalar(atual, anterior):
     print("Versao ativa", nova[:12])
 
 
+def comando_login(ativo):
+    exigir(re.fullmatch(ID, ativo))
+    return (f"@rem WOLF-ROTINAS-049 {ativo}\r\n@echo off\r\nsetlocal\r\n"
+            f'set "app=%LOCALAPPDATA%\\Programs\\WOLF-Desktop\\{ativo}"\r\n'
+            '"%app%\\python.exe" -I -B -S "%app%\\gerenciar.py" retomar\r\n').encode("ascii")
+
+
+def desativar_login():
+    if local(LOGIN).exists():
+        conteudo = LOGIN.read_bytes()
+        exigir(conteudo == comando_login(conteudo.decode("ascii").splitlines()[0].split()[-1]))
+        LOGIN.unlink()
+
+
+def ativar_login(ativo):
+    exigir(ativo == conferir(FONTE))
+    conferir(RAIZ / ativo, ativo)
+    local(LOGIN).parent.mkdir(parents=True, exist_ok=True)
+    conteudo = comando_login(ativo)
+    if not LOGIN.exists():
+        with LOGIN.open("xb") as f:
+            f.write(conteudo)
+    exigir(LOGIN.read_bytes() == conteudo)
+    print("Ao entrar no Windows, apenas as rotinas autorizadas poderao continuar.")
+
+
 def remover(atual):
     exigir(atual != "-")
     pastas = []
@@ -132,20 +159,35 @@ def remover(atual):
 
 
 def executar(acao):
-    if acao == "abrir":
+    if acao in ("abrir", "retomar"):
         ativo, _ = estado()
         exigir(FONTE == RAIZ / ativo)
         conferir(FONTE, ativo)
+        if acao == "retomar":
+            exigir(local(LOGIN).read_bytes() == comando_login(ativo))
+            return subprocess.call([sys.executable, "-I", "-B", "-S", str(FONTE / APP),
+                                    "rotinas", "iniciar"], cwd=FONTE)
         return subprocess.call([sys.executable, "-I", "-B", "-S", str(FONTE / APP), "--desktop"], cwd=FONTE)
-    exigir(acao in ("instalar", "verificar", "voltar", "remover"))
+    if acao == "desativar-login":
+        desativar_login()
+        print("Inicio ao entrar desativado. Para pausar agora, use Rotinas no Desktop.")
+        return 0
+    exigir(acao in ("instalar", "verificar", "voltar", "remover", "ativar-login"))
     local(RAIZ).mkdir(parents=True, exist_ok=True)
     local(DADOS).mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(local(DADOS / "WOLF-sessao.sqlite"), timeout=0)) as trava:
+    with (closing(sqlite3.connect(local(DADOS / "WOLF-sessao.sqlite"), timeout=0)) as trava,
+          closing(sqlite3.connect(local(DADOS / "WOLF-rotinas-lock.sqlite"), timeout=0)) as rotinas):
         trava.execute("BEGIN EXCLUSIVE")
+        rotinas.execute("BEGIN EXCLUSIVE")
         atual, anterior = estado()
-        if acao == "instalar":
+        if acao == "ativar-login":
+            ativar_login(atual)
+        elif acao == "instalar":
+            if atual != conferir(FONTE):
+                desativar_login()
             instalar(atual, anterior)
         elif acao == "remover":
+            desativar_login()
             remover(atual)
         else:
             alvo = anterior if acao == "voltar" else atual
@@ -153,6 +195,7 @@ def executar(acao):
             conferir(RAIZ / alvo, alvo)
             testar(RAIZ / alvo)
             if acao == "voltar":
+                desativar_login()
                 ativar(alvo, atual)
             print("Versao verificada", alvo[:12])
     return 0
@@ -162,7 +205,7 @@ if __name__ == "__main__":
     try:
         sys.exit(executar(sys.argv[1]))
     except sqlite3.OperationalError:
-        print("Feche o WOLF e confira o acesso a pasta de dados.")
+        print("Pause as rotinas, feche o WOLF e confira o acesso a pasta de dados.")
         sys.exit(1)
     except Exception:
         print("Confira o ZIP, a instalacao e a disponibilidade da versao. Preserve os dados.")

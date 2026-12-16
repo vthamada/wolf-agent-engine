@@ -18,6 +18,7 @@ ORIGEM = "https://www.python.org/ftp/python/3.14.11/" + PYTHON
 # https://www.python.org/downloads/release/python-31411/
 SOMA = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
 COMANDOS = {"Instalar ou atualizar": "instalar", "Restaurar anterior": "voltar",
+            "Ativar rotinas ao entrar": "ativar-login", "Desativar rotinas ao entrar": "desativar-login",
             "Remover WOLF": "remover", "Verificar instalacao": "verificar"}
 INICIAR = r"""@echo off
 setlocal
@@ -58,7 +59,12 @@ def criar(destino):
         for nome, conteudo in sorted(itens.items()):
             incluir(pacote, "programa/" + nome, conteudo)
         for nome, comando in COMANDOS.items():
-            incluir(pacote, nome + ".cmd", INICIAR.format(comando).replace("\n", "\r\n").encode("ascii"))
+            script = INICIAR.format(comando)
+            if comando == "ativar-login":
+                script = script.replace("setlocal\n", "setlocal\n"
+                    "choice /C SN /N /M \"Iniciar rotinas autorizadas ao entrar no Windows? [S/N]\"\n"
+                    "if not \"%errorlevel%\"==\"1\" exit /b 1\n")
+            incluir(pacote, nome + ".cmd", script.replace("\n", "\r\n").encode("ascii"))
         incluir(pacote, "LEIA-ME.txt", itens["LEIA-ME.txt"])
         incluir(pacote, "PROVEDORES.txt", itens["PROVEDORES.txt"])
     print(sha256(destino.read_bytes()).hexdigest())
