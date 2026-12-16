@@ -179,4 +179,3 @@ if __name__ == "__main__":
         gerar(args.destino, compactar=args.zip)
     except (OSError, ValueError, subprocess.SubprocessError):
         parser.error("Use um destino novo fora do repositório. Com --zip, informe um nome terminado em .zip.")
-

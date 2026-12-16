@@ -331,4 +331,3 @@ class TreinosTest(unittest.TestCase):
         cli(*args, "--treino-integridade", "1", codigo=2)
         cli(*args, "--treino-variacao", "1", codigo=2)
         self.assertEqual(cli(*args)["perfis"]["integridade"]["treino"], 1)
-

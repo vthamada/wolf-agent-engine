@@ -196,4 +196,3 @@ class ReciboLeitura(unittest.TestCase):
         fim = self.f.executar_lote({"b": b["pedido"]})
         self.assertEqual((fim["motivo"], fim["missoes"][0]["leituras"]), ("concluida", 11))
         self.assertEqual(self.f.ver("a")["leituras"], 3)
-
