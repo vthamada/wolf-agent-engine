@@ -4,6 +4,8 @@
 
 Base de estudo `4e09d36`. A edição 16 registra o percurso do operador (19.3), a comparação manual (21.4), o ensaio opcional (E21), as metas de serviço e as decisões por etapa (22.3 e 22.4). Só o supervisor registra a decisão. Nenhum comando implanta, interrompe processos ou altera uma regra ativa. O estado `implantado` é sempre falso. O percentual é o alcance declarado do piloto, sem seleção ou habilitação de usuários.
 
+Desde a [revisão 048](../aceite-048.md), o modo empresarial exige os cinco registros de percurso pelo operador. A conclusão agregada no roteiro abaixo vale apenas para treinamento.
+
 ## Antes de começar
 
 Use um [projeto protegido](../decisoes/039-homologacao.md#uso-empresarial-protegido) com quatro pessoas. O gestor estabelece escopo e metas, o operador executa o percurso, o auditor confere as evidências e assume o plantão, e o supervisor responde pelo aceite. Para a Nova Estrela, a decisão e a conferência pessoal pertencem ao responsável indicado. O auditor importa a avaliação dele. Preserve o saldo digital da Olist como referência e o teto de 100 variantes. O comando trabalha apenas com arquivos já autorizados, sem chamar canais ou modelos.

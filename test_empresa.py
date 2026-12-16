@@ -92,7 +92,8 @@ class ConferenciaTeste(TestCase):
         resumo = conferir(html, json.dumps(a), digest)
         self.assertEqual(resumo["sem_previsao_com_referencia"], {"divergente": 1})
         self.assertNotIn("observacoes", resumo)
-        for d in [dict(referencia="outra"), dict(segundos=True), dict(avaliacoes=["igual"]),
+        for d in [dict(decisao="aceitar"), dict(decisao="aceitar", segundos=0, avaliacoes=["igual", "incerto"]),
+                  dict(referencia="outra"), dict(segundos=True), dict(avaliacoes=["igual"]),
                   dict(metricas=dict(m, acertos=2)), dict(avaliacoes=["divergente","incerto"],
                   metricas=dict(m, acertos=0, omissoes=1), decisao="aceitar")]:
             with self.assertRaises(ValueError):

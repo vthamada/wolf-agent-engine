@@ -51,6 +51,8 @@ def conferir(html, dados, digest):
     m = dict(acertos=0, omissoes=0, falsos_positivos=0, inconclusivos=0, pendentes=0)
     faltas = Counter()
     for previsto, manual in zip(pagina.estados, r["avaliacoes"], strict=True):
+        _exigir(previsto in ("igual", "divergente", "sem_identificacao", "ambiguo", "nao_localizado",
+                             "indisponivel", "falha", "duplicado"))
         _exigir(manual in ("", "igual", "divergente", "incerto"))
         if not manual:
             campo = "pendentes"
@@ -67,7 +69,8 @@ def conferir(html, dados, digest):
     _exigir((r["segundos"] is None and m["pendentes"] == len(pagina.estados)) or
             (type(r["segundos"]) is int and r["segundos"] >= 0))
     _exigir(r["decisao"] != "aceitar" or
-            (m["acertos"] and not (m["pendentes"] or m["omissoes"] or m["falsos_positivos"])))
+            (m["acertos"] and r["segundos"] and not faltas["divergente"]
+             and not (m["pendentes"] or m["omissoes"] or m["falsos_positivos"])))
     return dict(decisao_informada=r["decisao"], segundos=r["segundos"], total=len(pagina.estados),
                 metricas=m, sem_previsao_com_referencia=dict(faltas), custo_medido=None)
 

@@ -120,7 +120,7 @@ def _passo(e, d, agora):
             dificuldades=[p["etapa"] for p in passos if p["dificuldade"]], indicacao=d["decisao"]))
 
 
-def _conferencia(e, d, arquivos, escopo):
+def _conferencia(e, d, arquivos, escopo, agora):
     previa = d["acao"] == "prever"
     _campos(d, "custo_micros_usd", *(["previa"] if not previa and "previa" in d else []))
     custo = d["custo_micros_usd"]
@@ -136,13 +136,17 @@ def _conferencia(e, d, arquivos, escopo):
     resumo.pop("custo_medido")
     manual = json.loads(dados, object_pairs_hook=_unicos)
     instante = datetime.fromisoformat(manual["data"]).timestamp()
+    if e["modo"] == "empresarial":
+        # O relógio da fila tem resolução de segundos. O HTML usa milissegundos.
+        _exigir(instante < agora + 1)
     resumo.update(custo_micros_usd=custo, avaliacao=_chave([manual["referencia"], instante]))
     m = resumo["metricas"]
     cobertura = (m["acertos"] + m["omissoes"] + m["falsos_positivos"]) * 10000 // resumo["total"]
     resumo.update(cobertura_bp=cobertura)
     if previa:
         resumo["previa"] = vinculo
-    elif e["avaliar_regra"] and not m["pendentes"] and manual["decisao"] != "pendente":
+    elif (e["avaliar_regra"] and not m["pendentes"] and manual["decisao"] in ("aceitar", "corrigir")
+          and e["percurso"].get("indicacao") != "interromper" and resumo["segundos"] and cobertura):
         pagina = Linhas()
         pagina.feed(html.decode("utf8"))
         pagina.close()
@@ -177,7 +181,15 @@ def _auditar(e, d, provas):
     c, m = e["conferencia"], e["metas"]
     r = c["metricas"]
     cobertura = (r["acertos"] + r["omissoes"] + r["falsos_positivos"]) * 10000 // c["total"]
-    condicoes = {"disponibilidade": disponibilidade >= m["disponibilidade_bp"],
+    passos = e.get("passos", [])
+    percurso = e["percurso"]
+    observado = ([p["etapa"] for p in passos] == list(_PERCURSOS)
+                 and sum(p["segundos"] for p in passos) == percurso["segundos"]
+                 and sum(p["erros"] for p in passos) == percurso["erros"]
+                 and [p["etapa"] for p in passos if p["dificuldade"]] == percurso["dificuldades"]
+                 and "indicacao" in percurso)
+    condicoes = {"etapas": observado or e["modo"] == "treino",
+                 "disponibilidade": disponibilidade >= m["disponibilidade_bp"],
                  "recuperacao": _numero(d["recuperacao_s"]) <= m["rto_s"],
                  "perda": _numero(d["perda_s"]) <= m["rpo_s"],
                  "tempo": e["percurso"]["segundos"] <= m["tempo_s"],
@@ -230,7 +242,7 @@ def _transicao(indice, e, d, s, agora, arquivos, escopo):
         _passo(e, d, agora)
     elif a == "concluir":
         _campos(d, "erros", "dificuldades")
-        _exigir(e["estado"] == "observacao" and agora > e["inicio"] and not e.get("passos"))
+        _exigir(e["modo"] == "treino" and e["estado"] == "observacao" and agora > e["inicio"] and not e.get("passos"))
         lista = d["dificuldades"]
         _exigir(type(lista) is list and len(lista) <= len(_PERCURSOS)
                 and all(x in _PERCURSOS for x in lista) and len(set(lista)) == len(lista))
@@ -238,7 +250,7 @@ def _transicao(indice, e, d, s, agora, arquivos, escopo):
                                                  dificuldades=lista))
     elif a in ("conferir", "prever"):
         _exigir(e["estado"] == "observada" and arquivos is not None)
-        e.update(estado="conferida", conferencia=_conferencia(e, d, arquivos, escopo))
+        e.update(estado="conferida", conferencia=_conferencia(e, d, arquivos, escopo, agora))
     elif a == "auditar":
         _exigir(e["estado"] == "conferida")
         _auditar(e, d, provas)

@@ -48,6 +48,7 @@ window.wolfDiario = async function (root, api, sessao) {
     perda: 'Perda acima do limite', tempo: 'Percurso acima do prazo', percurso: 'Erros ou dificuldades do operador',
     cobertura: 'Cobertura insuficiente', referencia: 'Revisão manual desfavorável ou incompleta',
     tempo_manual: 'Tempo manual ausente ou inválido', custo: 'Custo desconhecido',
+    etapas: 'O diário precisa de cinco etapas com duração, erros, dificuldades e indicação final coerentes',
     indicacao: 'O operador indicou correção ou interrupção'
   };
   const painel = document.createElement('div');
@@ -99,7 +100,7 @@ window.wolfDiario = async function (root, api, sessao) {
       nota('Preparar uma avaliação empresarial bloqueia novos despachos protegidos no projeto até o aceite e a liberação em Operação. O projeto permanece empresarial. O treinamento fica separado e não altera despachos.') +
       '<h3>Metas de serviço</h3>' + grupo(metas) +
       marcar('avaliar_regra', 'Autorizo o ensaio isolado do Evolution com classificações após a conferência.') +
-      nota('A revisão da candidata exige cobertura suficiente, duas classes no treino e no teste, mais acertos e nenhuma omissão adicional. Divergências sem previsão impedem a recomendação. O ensaio não ativa regras. O treinamento não registra aceite empresarial.'),
+      nota('A revisão da candidata exige cobertura suficiente, duas classes no treino e no teste, mais acertos e nenhuma omissão adicional. Divergências sem previsão impedem a recomendação. A interrupção, a falta de tempo medido ou a ausência de pares conclusivos impede o ensaio. O ensaio não ativa regras. O treinamento não registra aceite empresarial.'),
       'Conferi a modalidade, o efeito sobre os despachos, os responsáveis e as metas.');
   }
 
@@ -183,6 +184,7 @@ window.wolfDiario = async function (root, api, sessao) {
         (t.pendentes || c.decisao_informada === 'pendente' ?
           nota('A conferência está pendente. Importar assim bloqueia o aceite e o ensaio do Evolution.') : ''));
       if (c.previa) return html;
+      if (e.avaliar_regra && !a) html += nota('Ensaio do Evolution não executado. Confira as decisões, o tempo e a cobertura da revisão.');
       if (a) html += cartao('Evolution · Ensaio isolado',
         nota(`${a.treino} pares de treino e ${a.teste} de teste. ` +
           (a.ambas_classes ? 'As duas classes aparecem no teste.' : 'Faltam classes no teste.')) +

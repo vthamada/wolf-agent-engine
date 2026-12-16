@@ -1,6 +1,7 @@
 """Piloto descartável, sem dados de empresa nem aceite operacional."""
 from contextlib import redirect_stdout
 from hashlib import sha256
+from datetime import datetime, timezone
 from io import StringIO
 import json
 from pathlib import Path
@@ -60,8 +61,16 @@ class HomologacaoTeste(TestCase):
     def percorrer(self, erros=0, dificuldades=None):
         self.acao("gestor","preparar",**self.avaliar)
         self.acao("operador","iniciar")
-        self.t += 40
-        r=self.acao("operador","concluir",erros=erros,dificuldades=dificuldades or [])
+        if self.avaliar["modo"] == "empresarial":
+            for etapa in ("responsavel", "fonte", "tentativa", "retomada", "decisao"):
+                self.t += 8
+                r = self.acao("operador", "passo", etapa=etapa, erros=erros if etapa=="fonte" else 0,
+                              dificuldade=etapa in (dificuldades or []),
+                              **({"decisao": "prosseguir"} if etapa == "decisao" else {}))
+            self.revisao["data"] = datetime.fromtimestamp(self.t, timezone.utc).isoformat()
+        else:
+            self.t += 40
+            r=self.acao("operador","concluir",erros=erros,dificuldades=dificuldades or [])
         self.assertEqual(r["percurso"]["segundos"],40)
 
     def conferir(self,custo=0):
@@ -173,6 +182,35 @@ class HomologacaoTeste(TestCase):
         self.assertGreater(ensaio["candidata"]["acertos"], ensaio["referencia"]["acertos"])
         self.assertEqual(ensaio["impedimentos"], ["classes_treino"])
         self.assertFalse(ensaio["recomendar_revisao"] or ensaio["ativada"])
+
+    def test_percurso_empresarial_exige_registro_de_cada_etapa(self):
+        self.acao("gestor", "preparar", **dict(self.avaliar, modo="empresarial"))
+        self.acao("operador", "iniciar")
+        self.t += 20
+        with self.assertRaises(ValueError):
+            self.acao("operador", "concluir", erros=0, dificuldades=[])
+        self.assertEqual(executar(self.usuarios["gestor"], dict(acao="estado"))["estado"], "observacao")
+
+    def test_conferencia_futura_recusada_na_previa_e_na_gravacao(self):
+        self.avaliar["modo"] = "empresarial"
+        self.percorrer()
+        self.revisao["data"] = datetime.fromtimestamp(self.t + 1, timezone.utc).isoformat()
+        for acao in ("prever", "conferir"):
+            with self.assertRaises(ValueError):
+                self.acao("auditor", acao, (self.html, json.dumps(self.revisao).encode()), custo_micros_usd=0)
+        self.t += 1
+        self.assertEqual(self.conferir()["estado"], "conferida")
+
+    def test_interrupcao_ou_tempo_ausente_nao_aciona_evolution(self):
+        for d in (dict(decisao="interromper"), dict(decisao="corrigir", segundos=0)):
+            with self.subTest(d=d):
+                self.percorrer()
+                self.revisao.update(**d)
+                with patch("wolf_local.homologacao.ensaiar", side_effect=AssertionError):
+                    self.assertNotIn("ensaio", self.conferir()["conferencia"])
+                self.acao("auditor", "auditar", **self.auditar)
+                self.acao("supervisor", "decidir", decisao="corrigir", confirmar=True)
+                self.revisao["data"] = "2026-12-14T14:00:00Z"
 
     def test_referencia_incompleta_e_tempo_zero(self):
         self.avaliar["modo"] = "empresarial"

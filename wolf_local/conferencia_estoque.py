@@ -115,6 +115,9 @@ Nenhuma decisão nesta página altera os canais. A conferência é local. Salve 
 <script>
 const el=id=>document.getElementById(id), linhas=[...document.querySelectorAll('tbody tr')];
 let inicio=null;
+function semPrevisao(tr){
+ return !['igual','divergente'].includes(tr.dataset.e)&&tr.querySelector('select').value==='divergente'
+}
 function calcular(){
  let m={acertos:0,omissoes:0,falsos_positivos:0,inconclusivos:0,pendentes:0};
  for(let tr of linhas){
@@ -125,18 +128,21 @@ function calcular(){
   else if(real==='divergente')m.omissoes++;
   else m.falsos_positivos++;
  }
- el('contagem').textContent=(linhas.length-m.pendentes)+' de '+linhas.length+' revisados · '+m.omissoes+' omissões · '+m.falsos_positivos+' falsos positivos';
+ el('contagem').textContent=(linhas.length-m.pendentes)+' de '+linhas.length+' revisados · '+m.omissoes+' omissões · '+m.falsos_positivos+' falsos positivos · '+linhas.filter(semPrevisao).length+' divergências sem previsão';
  return m
 }
-function iniciar(){if(inicio===null)inicio=Date.now();el('iniciar').textContent='Conferência iniciada'}
+function iniciar(){if(inicio===null)inicio=performance.now();el('iniciar').textContent='Conferência iniciada'}
 el('iniciar').onclick=iniciar;
 for(let tr of linhas)tr.querySelector('select').onchange=()=>{iniciar();calcular()};
 el('filtro').onchange=()=>{let f=el('filtro').value;for(let tr of linhas){
  tr.hidden=f==='pendente'?!!tr.querySelector('select').value:f==='outros'?['igual','divergente'].includes(tr.dataset.e):!!f&&tr.dataset.e!==f}};
 el('salvar').onclick=()=>{
  const m=calcular(),d=el('decisao').value;
+ const segundos=inicio===null?null:Math.floor((performance.now()-inicio)/1000);
+ if(d==='aceitar'&&!segundos){el('aviso').textContent='Inicie a conferência para medir o tempo antes de aceitar.';return}
+ if(d==='aceitar'&&linhas.some(semPrevisao)){el('aviso').textContent='Há divergências sem previsão. Registre correção ou interrupção.';return}
  if(d==='aceitar'&&(m.pendentes||m.omissoes||m.falsos_positivos||!m.acertos)){el('aviso').textContent='Revise todas as linhas e trate os erros antes do aceite.';return}
- const dados={referencia:'@ref',decisao:d,metricas:m,segundos:inicio===null?null:Math.round((Date.now()-inicio)/1000),
+ const dados={referencia:'@ref',decisao:d,metricas:m,segundos,
  data:new Date().toISOString(),observacoes:el('obs').value,avaliacoes:linhas.map(tr=>tr.querySelector('select').value)};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dados)],{type:'application/json'}));
  a.download='avaliacao-wolf.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
