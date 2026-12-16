@@ -7,7 +7,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-from secrets import compare_digest
+from secrets import compare_digest, token_urlsafe
 import sqlite3
 import sys
 from tempfile import TemporaryDirectory
@@ -513,7 +513,12 @@ def exportar_organizacao(filas, destino, senha, *, dias=7):
             arquivos[projeto] = {n: b64encode(_preparar(n, b.serialize(), escopo)).decode()
                                  for n, b in grupo.items()}
         criado = int(time.time())
-        meta = dict(formato=_ORG, organizacao=org, criado=criado, validade=criado+dias*86400)
+        from . import recuperacao
+        sal = token_urlsafe(24)
+        desafio = protecao_local.selar(sal.encode(), recuperacao._CONTEXT)
+        _exigir(protecao_local.abrir(desafio, recuperacao._CONTEXT) == sal.encode())
+        prova = dict(sal=sal, maquina=recuperacao._maquina(sal), desafio=desafio.hex())
+        meta = dict(formato=_ORG, organizacao=org, criado=criado, validade=criado+dias*86400, prova=prova)
         pacote = cifra.cifrar(_bytes(dict(meta, projetos=arquivos, livro=b64encode(dados).decode())), senha)
         _exigir(_inventario(filas) == nomes)
         for projeto, f in filas.items():
@@ -566,12 +571,91 @@ def excluir_organizacao(filas, arquivo, senha, *, digest, confirmar=False):
     return dict(excluida=True)
 
 
-def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestores):
-    """Gestores é o mapa projeto -> (novo nome, nova senha) entregue fora do pacote."""
+def _vigente(obj):
+    agora = int(time.time())
+    _exigir(type(obj["criado"]) is int and type(obj["validade"]) is int
+            and obj["criado"] <= agora < obj["validade"] <= obj["criado"] + 90*86400)
+    return agora
+
+
+def _comparar(antes, depois, consulta, *, admite_acrescimo=False):
+    """Confere os registros em ordem, sem persistir identidades ou conteúdo no relatório."""
+    linhas = depois.execute(consulta)
+    total = 0
+    for original in antes.execute(consulta):
+        _exigir(linhas.fetchone() == original)
+        total += 1
+    _exigir(admite_acrescimo or linhas.fetchone() is None)
+    return total
+
+
+@contextmanager
+def _reler(caminho, bruto):
+    """A cópia autenticada já teve segredos, cache e permissões revogados na exportação."""
+    uri = copia._local(caminho).as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(":memory:")) as antes, closing(sqlite3.connect(uri, uri=True)) as depois:
+        antes.deserialize(b64decode(bruto, validate=True))
+        for db in (antes, depois):
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            db.execute("PRAGMA temp_store=MEMORY")
+            db.execute("BEGIN")
+        _exigir(depois.execute("PRAGMA integrity_check").fetchall() == [("ok",)])
+        _exigir(not depois.execute("PRAGMA foreign_key_check").fetchone())
+        yield antes, depois
+
+
+def _conferir_restauracao(raiz, obj, gestores):
+    org = obj["organizacao"]
+    admin = org, _ADMIN
+    livro = _local(raiz, admin, _partes(admin)["livro"])
+    _exigir(copia._local(raiz / _MARCA).read_bytes() == _chave(org).encode("ascii")
+            and copia._local(livro.with_suffix(".sqlite.v1")).is_file())
+    with _reler(livro, obj["livro"]) as (antes, depois):
+        recibos = _comparar(antes, depois, "SELECT * FROM recibos ORDER BY id")
+        limites = _comparar(antes, depois, "SELECT * FROM limites ORDER BY filtro,periodo")
+        _exigir(not depois.execute("SELECT 1 FROM politicas").fetchone())
+        if depois.execute("PRAGMA user_version").fetchone()[0] == 2:
+            _exigir(not depois.execute("SELECT 1 FROM vinculos").fetchone())
+        incertas, = depois.execute("SELECT count(*) FROM recibos WHERE estado='incerta'").fetchone()
+    missoes = eventos = liberacoes = 0
+    for projeto, arquivos in obj["projetos"].items():
+        escopo = org, projeto
+        indice = _local(raiz, escopo, "indice.sqlite")
+        with _reler(indice, arquivos["indice.sqlite"]) as (antes, depois):
+            _exigir(depois.execute("SELECT nome,papel FROM operadores WHERE ativo=1").fetchall()
+                    == [(gestores[projeto][0], "gestor")])
+            missoes += _comparar(antes, depois, "SELECT * FROM fila ORDER BY codigo")
+            eventos += _comparar(antes, depois, "SELECT * FROM auditoria ORDER BY seq", admite_acrescimo=True)
+            _exigir(depois.execute("""SELECT 1 FROM auditoria WHERE acao='custodia_restaurar_org'
+                                    AND resultado='concluida' AND usuario=?""", (gestores[projeto][0],)).fetchone())
+            diario = _diario(escopo)
+            if diario in arquivos:
+                with _reler(raiz / diario, arquivos[diario]) as (origem, atual):
+                    estado = _conferir_diario(depois, atual, escopo)
+                    _exigir(not estado or estado["estado"] in ("incidente", "suspensa", "interromper"))
+                    _comparar(origem, atual, "SELECT * FROM eventos ORDER BY versao", admite_acrescimo=True)
+                    if origem.execute("SELECT 1 FROM sqlite_schema WHERE name='liberacoes'").fetchone():
+                        liberacoes += _comparar(origem, atual, "SELECT * FROM liberacoes ORDER BY versao")
+            else:
+                _conferir_diario(depois, None, escopo)
+    return dict(recibos=recibos, limites=limites, incertas=incertas, missoes=missoes,
+                eventos_auditoria=eventos, liberacoes_historicas=liberacoes)
+
+
+def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestores,
+                           ensaio=False, exigir_outra_estacao=False):
+    """Com ensaio=True, valida uma restauração inteira sem publicar a nova raiz."""
+    inicio = time.monotonic_ns()
+    _exigir(type(ensaio) is bool and type(exigir_outra_estacao) is bool)
     origem, destino = copia._local(origem), copia._local(destino)
     _exigir(not destino.exists() and destino.parent.is_dir() and type(gestores) is dict)
     obj = _abrir_org(origem, organizacao, senha, digest, set(gestores))
-    _exigir(obj["criado"] <= int(time.time()) < obj["validade"] <= obj["criado"] + 90*86400)
+    _vigente(obj)
+    if exigir_outra_estacao:
+        from . import recuperacao
+        _exigir(type(obj.get("prova")) is dict)
+        recuperacao._validar_destino(obj["prova"])
     projetos = obj["projetos"]
     bases = 1 + sum(map(len, projetos.values()))
     _exigir(bases <= 256)
@@ -602,9 +686,15 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
                 _reabrir(f)
             finally:
                 f.sair()
-        raiz.rename(destino)
-    return dict(bases=bases, projetos=len(projetos), contas_ativas=len(projetos),
-                referencias=0, autorizacoes_de_consumo=0)
+        conferencia = _conferir_restauracao(raiz, obj, gestores)
+        _exigir(not copia._local(destino).exists())
+        fim = _vigente(obj)
+        if not ensaio:
+            raiz.rename(destino)
+    return dict(bases=bases, projetos=len(projetos), contas_ativas=0 if ensaio else len(projetos),
+                referencias=0, autorizacoes_de_consumo=0, publicada=not ensaio,
+                estacao_distinta_verificada=exigir_outra_estacao, segundos_desde_corte=fim-obj["criado"],
+                tempo_tecnico_ms=(time.monotonic_ns()-inicio+999999)//1000000, **conferencia)
 
 
 def _reabrir(fila):
@@ -633,9 +723,11 @@ def _cli_org(args, confirmar):
         responsaveis[projeto] = _id(nome)
     if args.acao == "restaurar-org":
         senha = getpass.getpass("Senha da cópia: ")
-        gestores = {p: (nome, confirmar(f"Nova senha de gestão de {p}: ")) for p, nome in responsaveis.items()}
+        gestores = {p: (nome, token_urlsafe(24) if args.ensaio else confirmar(f"Nova senha de gestão de {p}: "))
+                    for p, nome in responsaveis.items()}
         return restaurar_organizacao(args.arquivo, args.raiz, args.organizacao, senha,
-                                     digest=args.sha256, gestores=gestores)
+                                     digest=args.sha256, gestores=gestores, ensaio=args.ensaio,
+                                     exigir_outra_estacao=args.outra_estacao)
     with ExitStack() as stack:
         filas = []
         for projeto, gestor in responsaveis.items():
@@ -683,6 +775,9 @@ def main(argv=None):
             a.add_argument("--dias", type=int, default=7)
         else:
             a.add_argument("--sha256", required=True)
+        if acao == "restaurar-org":
+            a.add_argument("--ensaio", action="store_true", help="Confere a recuperação e descarta a raiz temporária.")
+            a.add_argument("--outra-estacao", action="store_true", help="Exige instalação e proteção local distintas.")
         if acao == "excluir-org":
             a.add_argument("--confirmar", action="store_true", required=True)
     args = p.parse_args(argv)

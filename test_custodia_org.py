@@ -3,6 +3,7 @@ from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from wolf_local import custodia, governanca, homologacao, implantacao
 from wolf_local.consumo import Consumo, Rota
@@ -92,6 +93,75 @@ class CustodiaOrganizacao(TestCase):
         self.assertEqual(livro.resumo("mes")["turnos"], 2)
         self.assertTrue(custodia.excluir_organizacao(self.filas, self.copia, self.chave, digest=digest,
                                                     confirmar=True)["excluida"])
+
+    def test_ensaio_e_prova_exigem_evidencia_distinta(self):
+        self.livro.somar(("azul", "grupo", "lia"), "leitura", "um",
+                         dispositivo="pc", fonte="v1", valores=[0])
+        digest = self.exportar()["sha256"]
+        estrutura = set(self.tmp.iterdir())
+        with self.assertRaises(ValueError):
+            self.restaurar(digest, exigir_outra_estacao=True)
+        prova = self.restaurar(digest, ensaio=True)
+        self.assertFalse(prova["publicada"])
+        self.assertFalse(prova["estacao_distinta_verificada"])
+        self.assertEqual((prova["recibos"], prova["limites"], prova["incertas"]), (1, 3, 0))
+        self.assertGreater(prova["eventos_auditoria"], 0)
+        self.assertGreater(prova["tempo_tecnico_ms"], 0)
+        self.assertEqual(set(self.tmp.iterdir()), estrutura)
+        with self.assertRaises(ValueError):
+            self.restaurar(digest, ensaio=1)
+        self.assertFalse(self.volta.exists())
+
+    def test_recusa_perda_de_recibo_e_expiracao_no_fim(self):
+        import sqlite3
+        from contextlib import closing
+
+        self.livro.somar(("azul", "grupo", "lia"), "leitura", "um",
+                         dispositivo="pc", fonte="v1", valores=[0])
+        info = self.exportar()
+        digest = info["sha256"]
+        estrutura = set(self.tmp.iterdir())
+        conferir = custodia._conferir_restauracao
+
+        def perder(raiz, obj, gestores):
+            with closing(sqlite3.connect(next(raiz.glob("consumo-*.sqlite")))) as db, db:
+                self.assertEqual(db.execute("DELETE FROM recibos").rowcount, 1)
+            return conferir(raiz, obj, gestores)
+
+        with patch.object(custodia, "_conferir_restauracao", perder), self.assertRaises(ValueError):
+            self.restaurar(digest)
+        self.assertEqual(set(self.tmp.iterdir()), estrutura)
+
+        def expirar(*args):
+            resultado = conferir(*args)
+            relogio.return_value = info["validade"]
+            return resultado
+
+        agora = custodia.time.time()
+        with patch.object(custodia.time, "time", return_value=agora) as relogio, \
+                patch.object(custodia, "_conferir_restauracao", expirar), self.assertRaises(ValueError):
+            self.restaurar(digest)
+        self.assertEqual(set(self.tmp.iterdir()), estrutura)
+        self.assertEqual(self.livro.resumo("mes")["turnos"], 1)
+        self.assertEqual(self.restaurar(digest)["recibos"], 1)
+
+    def test_falha_de_escrita_descarta_destino(self):
+        import errno
+        digest = self.exportar()["sha256"]
+        gravar = custodia._gravar_novo
+        estrutura = set(self.tmp.iterdir())
+
+        def falhar(alvo, dados):
+            if alvo.name == "indice.sqlite":
+                gravar(alvo, dados[:128])
+                raise OSError(errno.ENOSPC, "Espaço insuficiente")
+            gravar(alvo, dados)
+
+        with patch.object(custodia, "_gravar_novo", falhar), self.assertRaises(OSError) as erro:
+            self.restaurar(digest)
+        self.assertEqual(erro.exception.errno, errno.ENOSPC)
+        self.assertEqual(set(self.tmp.iterdir()), estrutura)
+        self.assertTrue(self.restaurar(digest)["publicada"])
 
     def test_pendencia_e_autorizacao(self):
         with self.assertRaises(ValueError):
