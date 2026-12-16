@@ -8,6 +8,10 @@ O Estúdio inicia em simulação local, com dez itens fictícios. Em **Conversas
 
 ## Empresa no Estúdio 18
 
+### Conferência da implantação
+
+Na revisão 048, a consulta da implantação mostra aos gestores, supervisores e auditores quantos operadores selecionados têm um despacho confirmado e medido na etapa. Também indica quantos recibos estão pendentes e quantos têm resultado incerto no projeto. Atualize para conferir os dados. Uma medição indisponível exige conferir o livro. A ampliação revalida a seleção, as confirmações e a janela de observação no servidor.
+
 ### Conversas protegidas
 
 Nesta candidata, entre em **Empresa** com a conta de operador do projeto e abra **Conversas protegidas**. O coordenador recebe a consolidação após a aprovação do supervisor. Quem solicitou uma consulta recebe o parecer confirmado. O painel mostra autor, horário, versão e recibo. Ele atualiza a cada 15 segundos enquanto aberto. Use **Atualizar** para conferir antes disso. A leitura não consome assinaturas.

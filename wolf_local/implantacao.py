@@ -77,8 +77,6 @@ def observar(fila, indice, versao, recibo):
 
 def observar_etapa(fila, indice, db, linha, e, agora):
     """Só uma etapa liberada, observada e sem pendências pode avançar."""
-    from .consumo import Consumo
-
     v, escopo, instante, _ = linha
     _exigir(e.get("instalacao") == instalacao() and e["decisao"] == "aceitar" and not e["pendencias"])
     homologacao._revalidar(indice, e["equipe"])
@@ -94,6 +92,15 @@ def observar_etapa(fila, indice, db, linha, e, agora):
     selecao = indice.execute("""SELECT seq,alvo FROM auditoria WHERE seq>? AND acao='implantacao_selecao'
                                 AND resultado='concluida' ORDER BY seq DESC LIMIT 1""", (marco[0],)).fetchone()
     _exigir(selecao and selecao[1] == _chave(registro))
+    sinais = _medir(fila, indice, v, selecao[0], inicio, agora, ids)
+    _exigir(sinais["pendentes"] == 0 and sinais["observados"] == len(ids))
+    usados = sinais["observados"]
+    return dict(versao=v, liberados=len(ids), observados=usados, inicio=inicio, fim=agora,
+                selecao=selecao[1], instalacao=e["instalacao"])
+
+
+def _medir(fila, indice, v, seq, inicio, agora, ids):
+    from .consumo import Consumo
     # Leitura sem criar livro, vencer reservas ou alterar relógios. A trava do
     # projeto exclui novos despachos durante a transição do diário.
     livro = Consumo(fila.pasta.parent, fila.escopo[0], relogio=fila.relogio)
@@ -103,11 +110,12 @@ def observar_etapa(fila, indice, db, linha, e, agora):
         uso.execute("PRAGMA trusted_schema=OFF")
         uso.execute("BEGIN")
         _exigir(uso.execute("SELECT org FROM controle").fetchall() == [(livro.org,)])
-        _exigir(not uso.execute("""SELECT 1 FROM recibos WHERE projeto=?
-                    AND estado IN ('reservada','enviada','incerta') LIMIT 1""", (fila.escopo[1],)).fetchone())
+        pendentes, incertas = uso.execute("""SELECT count(*),count(*) FILTER(WHERE estado='incerta')
+                    FROM recibos WHERE projeto=? AND estado IN ('reservada','enviada','incerta')""",
+                    (fila.escopo[1],)).fetchone()
         marcadores = {alvo for alvo, in indice.execute("""SELECT alvo FROM auditoria WHERE seq>?
                 AND acao='implantacao_envio' AND resultado='concluida' AND instante BETWEEN ? AND ?""",
-                (selecao[0], inicio, agora))}
+                (seq, inicio, agora))}
         usados = set()
         for recibo, in uso.execute("""SELECT id FROM recibos WHERE projeto=? AND instante BETWEEN ? AND ?
                 AND estado='confirmada' AND origem IS NULL AND modalidade='assinatura' AND tokens>0""",
@@ -116,9 +124,10 @@ def observar_etapa(fila, indice, db, linha, e, agora):
                 alvo = _chave([v, titular, recibo])
                 if alvo in marcadores:
                     usados.add(titular)
-    _exigir(usados == set(ids))
-    return dict(versao=v, liberados=len(ids), observados=len(usados), inicio=inicio, fim=agora,
-                selecao=selecao[1], instalacao=e["instalacao"])
+                    break
+            if len(usados) == len(ids):
+                break
+    return dict(observados=len(usados), pendentes=pendentes, incertas=incertas)
 
 
 def _ler(fila, indice, pedido):
@@ -191,12 +200,18 @@ def _ler(fila, indice, pedido):
         r.pop("operadores", None)
         ids = _selecao(escopo, v, e, instante, agora, publico, registro)
         quando = registro[3]
-        atual = indice.execute("""SELECT alvo FROM auditoria WHERE acao='implantacao_selecao'
+        atual = indice.execute("""SELECT alvo,seq FROM auditoria WHERE acao='implantacao_selecao'
                                   AND resultado='concluida' ORDER BY seq DESC LIMIT 1""").fetchone()
         _exigir(atual and atual[0] == _chave(registro))
         r["observacao_ate"] = quando + e["medicao"]["janela_s"]
         if supervisor or s.papel in ("gestor","auditor"):
             r["incluidos"] = [n for n in publico if publico[n] in ids]
+            if not liberar:
+                try:
+                    r["medicao"] = _medir(fila, indice, v, atual[1], quando, agora, ids)
+                except (OSError, sqlite3.Error, PermissionError, ValueError):
+                    # Estado desconhecido nunca substitui a comprovação na transição.
+                    r["medicao"] = None
         return dict(r, alcance=len(ids), liberado=True, selecionado=publico.get(s.nome) in ids, liberado_em=quando)
 
 

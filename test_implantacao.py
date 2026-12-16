@@ -183,6 +183,10 @@ class Implantacao(TestCase):
         self.cliente.side_effect = TimeoutError()
         self.assertEqual(self.cli.executar(self.envio | dict(chave="b"))["estado"], "incerta")
         self._avancar_janela()
+        for papel in ("gestor", "supervisor", "auditor"):
+            medicao = implantacao.executar(self.u[papel], dict(acao="estado"))["medicao"]
+            self.assertEqual(medicao, dict(observados=1, pendentes=1, incertas=1))
+        self.assertNotIn("medicao", implantacao.executar(self.op, dict(acao="estado")))
         self._ampliacao_recusada()
 
     def test_ampliacao_exige_reavaliacao_e_nova_liberacao(self):

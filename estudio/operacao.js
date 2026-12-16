@@ -29,6 +29,9 @@ window.wolfOperacao=async function(root,api,{papel}){
     <p>Revisão <code>${esc(r.revisao)}</code> · Evento ${r.versao}</p>
     ${r.instalacao?`<p>Instalação verificada <code>${esc(r.instalacao.slice(0,12))}</code></p>`:''}
     ${r.observacao_ate?`<p>Observação mínima até ${esc(new Date(r.observacao_ate*1000).toLocaleString('pt-BR'))}. Para ampliar, todos os selecionados precisam ter um envio confirmado nesta etapa.</p>`:''}
+    ${r.medicao?`<div class="emp-grid">${kpi('Operadores com uso confirmado',r.medicao.observados+' de '+r.alcance)}${kpi('Recibos pendentes no projeto',r.medicao.pendentes)}${kpi('Desfecho incerto',r.medicao.incertas)}</div>
+     ${r.medicao.pendentes?'<p role="alert" class="emp-error">A ampliação está bloqueada. Aguarde o fim dos envios e confira os recibos incertos antes de qualquer nova tentativa.</p>':''}`:
+     r.medicao===null?'<p role="alert">Medição indisponível. Confira o livro de consumo antes de ampliar a etapa.</p>':''}
     ${r.incluidos?`<p>Operadores incluídos · ${r.incluidos.map(esc).join(', ')}</p>`:''}
     ${ativo&&papel==='operador'?'<p>'+(r.selecionado?'Seu acesso foi incluído nesta etapa.':'Seu acesso ficou fora desta etapa.')+'</p>':''}
     ${r.limite===0?'<p>O percentual autorizado ainda não cobre um operador inteiro. Revise o alcance com o responsável antes de prosseguir.</p>':''}
