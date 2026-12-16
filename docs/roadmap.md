@@ -6,6 +6,8 @@ O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta d
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
+[Agentes em operação contínua, navegador e computador próprio](pesquisa/agentes-continuos.md) · Proposta de evolução e testes para 17.3, 18.2, 19.3, 20.4 e 22.3.
+
 [Proposta de produto e critérios de validação com operadores](posicionamento.md) · Subsídio para 19.3 e 21.4.
 
 **[Homologação das dez pendências · decisão 048](decisoes/048-homologacao.md).** O Desktop ganhou limites de API por período e vínculo de conexão. A revisão documenta a comparação do Hermes com o Qwen via Ollama, a [retomada após queda](continuidade-048.md), a [restauração sem publicar](recuperacao-048.md), as [exigências do aceite](aceite-048.md) e a evidência necessária para encerrar cada item.

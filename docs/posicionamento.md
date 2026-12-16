@@ -4,6 +4,8 @@ Avaliação de produto de 16/12/2026, com base na [revisão 048](decisoes/048-ho
 
 **O WOLF ajuda uma equipe a retomar uma rotina interrompida e a conferir cada decisão sem refazer o trabalho já confirmado.** A hipótese é que isso economize mais tempo de operação do que acrescentar outro modelo ao chat.
 
+**Próxima direção.** Atribuir ao agente uma responsabilidade contínua, com ambiente próprio, intervenção humana e avisos por exceção. A [comparação de Dots, Duet, Grok Bot, Muse e Skydive](pesquisa/agentes-continuos.md) separa o trabalho autônomo do controle assistido em tempo real.
+
 ## Primeiro público e primeira entrega
 
 Começaria com uma equipe de comércio eletrônico que confere estoques entre sistemas. O operador quer saber quais variantes merecem atenção, qual fonte foi consultada e quando, e quem pode resolver cada pendência. O gestor quer saber se o lote inteiro foi coberto e quanto esforço restou para a equipe.
