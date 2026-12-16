@@ -42,6 +42,7 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
     def paralelo(prompt):
         etapa = json.loads(prompt.split("\n")[-1]).get("etapa")
         return {
+            "preparacao": ("Conferir saldo e devoluções.", 0, 40, 8),
             "plano": ("1|Calcule o saldo provisório.\n2|Confira o movimento líquido.", 0, 81, 17),
             "revisao": ("Lia, desconte os dois livros devolvidos ao fornecedor.", 1, 94, 14),
             "correcao": ("Corrigi o saldo para 14 livros.", 0, 48, 11),

@@ -15,7 +15,7 @@ from ensaios.empacotar_estudio import criar
 from wolf_local.atualizacao import VERSAO
 
 
-TESTES = """test_laboratorio test_evolution test_operacao test_evolution_pesquisa test_missao_mcp test_estudio test_memoria_livre test_conector_mcp test_wolf_engine test_acesso test_governanca test_politicas test_protecao_missao test_cotas test_cofre test_biblioteca test_conhecimento test_equipes test_servico test_consumo test_empresa test_ferramentas test_modulo test_atualizacao test_pesquisa""".split()
+TESTES = """test_laboratorio test_evolution test_operacao test_evolution_pesquisa test_missao_mcp test_estudio test_coordenacao test_memoria_livre test_conector_mcp test_wolf_engine test_acesso test_governanca test_politicas test_protecao_missao test_cotas test_cofre test_biblioteca test_conhecimento test_equipes test_servico test_consumo test_empresa test_ferramentas test_modulo test_atualizacao test_pesquisa""".split()
 
 
 TESTES.extend(["test_promocao", "test_contas", "test_custodia", "test_continuidade", "test_piloto15", "test_triagem15"])

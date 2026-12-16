@@ -92,6 +92,12 @@ class Registro:
                         perfis={k: dict(nome=a["nome"], marca=_perfil(a), permissoes=a["permissoes"])
                                 for k, a in equipe.items()}))
 
+    def funcao(self, etapa, agente):
+        # A preparação é o recibo do coordenador no mesmo lote atômico dos pareceres.
+        if etapa == "parecer" and agente == self.inicio and self.pedido.get("assincrona"):
+            return "preparacao"
+        return etapa
+
     def anexar(self, db, reservas, etapa):
         if self.rodada is None:
             self.rodada = next(iter(reservas.values()))
@@ -127,7 +133,7 @@ class Registro:
                         modelo=p["modelo"], entrada=entrada, saida=saida)
             self.respostas.append(item)
             if self.paralela:
-                item["etapa"] = etapa
+                item["etapa"] = self.funcao(etapa, k)
                 if k != self.inicio:
                     item.update(origem=self.inicio, origemNome=perfis[self.inicio]["nome"])
                 if etapa == "plano":
@@ -159,7 +165,8 @@ class Registro:
         participantes = [dict(nome=self.base["perfis"][k]["nome"], modelo=p["modelo"], provedor=p["provedor"])
                          for k, p in self.pedido["perfis"].items()]
         return dict(rodada=self.rodada, pergunta=self.pedido["texto"], respostas=self.respostas,
-                    estado=self.estado, restantes=self.restantes, participantes=participantes, paralela=self.paralela)
+                    estado=self.estado, restantes=self.restantes, participantes=participantes, paralela=self.paralela,
+                    assincrona=self.pedido.get("assincrona", False))
 
     def equipe(self, catalogo):
         _exigir(_membros(catalogo, self.pedido["canal"], self.pedido["id"]) == self.membros, _MUDOU)

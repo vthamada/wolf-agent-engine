@@ -31,11 +31,13 @@ def _limite(x, maximo=1000):
 
 def _validar(d):
     paralelo = d.get("acao") == "coordenar"
-    _exigir(d.keys() == _CAMPOS and d["acao"] in ("livre", "coordenar") and d["autorizo"] is True
+    assincrona = paralelo and d.get("assincrona") is True
+    campos = _CAMPOS | {"assincrona"} if assincrona else _CAMPOS
+    _exigir(d.keys() == campos and d["acao"] in ("livre", "coordenar") and d["autorizo"] is True
             and _limite(d["versao"], 2**63-1) and _limite(d["teto"])
             and d["canal"] in ("direto", "grupo") and grupos_ui._id(d["id"])
             and (d["destino"] == "" or grupos_ui._id(d["destino"]))
-            and _limite(d["maximo"], 11 if paralelo else 8) and type(d["texto"]) is str
+            and _limite(d["maximo"], 11 + int(assincrona) if paralelo else 8) and type(d["texto"]) is str
             and d["texto"].strip() and len(d["texto"]) <= 4000 and "\0" not in d["texto"]
             and type(d["perfis"]) is dict and 1 <= len(d["perfis"]) <= 8)
     d["texto"].encode()
@@ -212,8 +214,7 @@ class ConversaLivre:
             capacidade = min(d["maximo"], d["teto"] - c["uso"]["tentativas"], len(equipe))
             if acao == "coordenar":
                 from .coordenacao import _validar_equipe
-                _validar_equipe(d, c)
-                capacidade = len(equipe) + 3
+                capacidade = _validar_equipe(d, c)
             self.registro = memoria_livre.Registro.novo(d, membros, equipe, inicio, capacidade)
         equipe = self.registro.equipe(c)
         if d["acao"] == "coordenar":

@@ -45,7 +45,7 @@ class CoordenacaoTest(TestCase):
             self.encontro.wait()
         if (etapa, nome) in self.falhas:
             raise ValueError("PrivadoX")
-        texto = dict(plano=self.plano, parecer="ParecerX"+nome, revisao="AjusteX",
+        texto = dict(plano=self.plano, preparacao="CriteriosX", parecer="ParecerX"+nome, revisao="AjusteX",
                      correcao="CorrigidoX", final="ConsolidadoX")
         return texto[etapa], self.escolha if etapa == "revisao" else 0, 10, 2
 
@@ -56,6 +56,44 @@ class CoordenacaoTest(TestCase):
         d = dict(acao="coordenar", canal="grupo", id=self.grupo, versao=self.catalogo()["versao"],
                  destino=self.ids[2], perfis=self.perfis, teto=6, maximo=6, texto="PedidoX", autorizo=True)
         return self.mesa.livre.executar(dict(d, **mudancas))
+
+    def test_consultas_assincronas(self):
+        self.perfis[self.ids[2]]["teto"] = 4
+        self.encontro = Barrier(3, timeout=8)
+        original = self.clientes[2].side_effect
+
+        def coordenar(prompt, modelo, cancelar):
+            if json.loads(prompt.split("\n")[-1])["etapa"] == "preparacao":
+                self.encontro.wait()  # Os dois especialistas ainda estão trabalhando.
+            return original(prompt, modelo, cancelar)
+
+        self.clientes[2].side_effect = coordenar
+        r = self.enviar(assincrona=True, maximo=7, teto=7)
+        self.assertFalse(r["aviso"])
+        self.assertEqual([x["etapa"] for x in r["respostas"]],
+                         ["plano", "parecer", "parecer", "preparacao", "revisao", "correcao", "final"])
+        self.assertEqual(set(self.dados["preparacao", "Nina"]), {"plano"})
+        for etapa in ("revisao", "final"):
+            self.assertEqual(self.dados[etapa, "Nina"]["preparacao"], "CriteriosX")
+            self.assertEqual(len(self.dados[etapa, "Nina"]["pareceres"]), 2)
+        self.assertEqual([c.call_count for c in self.clientes], [2, 1, 4])
+        h = preparar(self.pasta).livre.executar(dict(acao="historico_livre", canal="grupo", id=self.grupo))
+        troca, = h["trocas"]
+        self.assertTrue(troca["assincrona"])
+        self.assertEqual([x["etapa"] for x in troca["respostas"]], [x["etapa"] for x in r["respostas"]])
+        self.assertEqual(len({x["recibo"] for x in troca["respostas"]}), 7)
+
+    def test_preparacao_exige_tetos_e_opcao_explicita(self):
+        for opcao in (True, 1, "sim"):
+            with self.assertRaises(ErroMesa):
+                self.enviar(assincrona=opcao, maximo=7, teto=7)
+        self.perfis[self.ids[2]]["teto"] = 4
+        for campos in (dict(teto=6), dict(maximo=6), dict(acao="livre"), dict(assincrona=1)):
+            with self.assertRaises(ErroMesa):
+                self.enviar(**dict(dict(assincrona=True, maximo=7, teto=7), **campos))
+        self.assertEqual(self.catalogo()["uso"]["tentativas"], 0)
+        for cliente in self.clientes:
+            cliente.assert_not_called()
 
     def test_paralelo_com_correcao_isolada(self):
         r = self.enviar()

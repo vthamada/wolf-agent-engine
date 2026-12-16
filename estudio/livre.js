@@ -5,9 +5,9 @@ const liveChat=(()=>{
  const call=(acao,dados={})=>post({acao,...dados},'/assinatura');
  const catalog=()=>studioGroups.catalog();
  let channel=null, profiles={}, cap=0, turns=1, models=null, notices={}, exchanges=[], running=false, unlocked=false;
- let draft='', destination='', warning='', parallel=false;
+ let draft='', destination='', warning='', parallel=false, asynchronous=false;
  let selectedRound=null;
- const stages={plano:'Plano',parecer:'Parecer',revisao:'Revisão',correcao:'Correção',final:'Resposta final'};
+ const stages={plano:'Plano',parecer:'Parecer',preparacao:'Preparação da revisão',revisao:'Revisão',correcao:'Correção',final:'Resposta final'};
  const active=()=>unlocked;
  const group=()=>channel.canal.canal==='grupo';
  const find=id=>channel.membros.find(a=>a.id===id);
@@ -20,7 +20,7 @@ const liveChat=(()=>{
  function reset(){
   selectedRound=null;
   unlocked=false;channel=null;profiles={};cap=0;turns=1;models=null;notices={};exchanges=[];
-  draft='';destination='';warning='';parallel=false;
+  draft='';destination='';warning='';parallel=false;asynchronous=false;
  }
  function costs(){
   const c=catalog();
@@ -50,17 +50,19 @@ const liveChat=(()=>{
   }finally{busy=false;document.body.classList.remove('busy')}
  }
  // Um especialista pode voltar para corrigir. Mesmo assim, só há uma correção por envio.
- function plan(team,lead){
+ function plan(team,lead,prepare){
   if(team.length<3)return {error:'Selecione pelo menos três agentes para a coordenação paralela.'};
   const blocked=team.filter(a=>!a.permissoes.includes('enviar')||!a.permissoes.includes('receber'));
   if(blocked.length)return {error:'Habilite Enviar e Receber em Agentes para '+blocked.map(a=>a.nome).join(', ')+'.'};
   const leader=lead||team[0].id;
   if(!team.some(a=>a.id===leader))return {error:'Escolha um coordenador com modelo ativo.'};
-  const limits=team.map(a=>({agent:a,limit:(usage().agentes[a.id]||0)+(a.id===leader?3:2)}));
-  return {limits,steps:team.length+3,total:usage().tentativas+team.length+3};
+  const turnsLeader=prepare?4:3;
+  const steps=team.length+turnsLeader;
+  const limits=team.map(a=>({agent:a,limit:(usage().agentes[a.id]||0)+(a.id===leader?turnsLeader:2)}));
+  return {limits,steps,turnsLeader,total:usage().tentativas+steps};
  }
- function checkPlan(values,lead,total,max){
-  const p=plan(participants().filter(a=>values[a.id]),lead);
+ function checkPlan(values,lead,total,max,prepare){
+  const p=plan(participants().filter(a=>values[a.id]),lead,prepare);
   if(p.error)return p.error;
   if(total<p.total||max<p.steps)return 'Ajuste os limites para '+p.steps+' turnos por envio e teto total de pelo menos '+p.total+'.';
   const missing=p.limits.find(({agent,limit})=>values[agent.id].teto<limit);
@@ -69,23 +71,25 @@ const liveChat=(()=>{
  function bindPlan(members){
   const toggle=$('liveParallel'), lead=$('liveLead'), suggest=$('liveSuggest');
   if(!toggle)return;
+  const prepare=$('liveAsync');
   const selected=()=>members.filter(a=>$('model-'+a.id).value);
   function update(){
    $('livePlan').hidden=!toggle.checked;
    $('liveSequence').hidden=toggle.checked;
    const team=selected();
-   const max=toggle.checked?team.length+3:members.length;
+   const max=toggle.checked?team.length+(prepare.checked?4:3):members.length;
    $('liveTurns').max=max;
-   if(!toggle.checked&&$('liveTurns').valueAsNumber>max)$('liveTurns').value=max;
+   if($('liveTurns').valueAsNumber>max)$('liveTurns').value=max;
    for(const opt of lead.options)opt.disabled=!!opt.value&&!team.some(a=>a.id===opt.value);
-   const p=plan(team,lead.value);
+   const p=plan(team,lead.value,prepare.checked);
    suggest.disabled=!!p.error||p.total>1000;
    $('liveEstimate').textContent=p.error||(p.total>1000?'O teto de 1.000 turnos não cobre a rodada.':
-    'Até '+p.steps+' turnos por envio. Reserve 3 para '+(lead.value?find(lead.value):team[0]).nome+' e 2 para cada especialista. Só um deles poderá ser chamado novamente.');
+    'Até '+p.steps+' turnos por envio. Reserve '+p.turnsLeader+' para '+(lead.value?find(lead.value):team[0]).nome+' e 2 para cada especialista. Só um deles poderá ser chamado novamente.');
   }
   for(const el of [toggle,lead,...members.map(a=>$('model-'+a.id))])el.onchange=update;
+  prepare.onchange=()=>{$('liveConsent').checked=false;update()};
   suggest.onclick=()=>{
-   const p=plan(selected(),lead.value);
+   const p=plan(selected(),lead.value,prepare.checked);
    if(p.error||p.total>1000)return;
    for(const {agent,limit} of p.limits)$('limit-'+agent.id).value=limit;
    $('liveCap').value=p.total;$('liveTurns').value=p.steps;
@@ -106,6 +110,7 @@ const liveChat=(()=>{
    ${group()&&members.length>=3?`<label class="consent"><input type="checkbox" id="liveParallel" ${parallel?'checked':''} aria-controls="livePlan">Coordenação paralela</label>
    <div id="livePlan" hidden>
     <small>Todos os agentes ativos recebem o pedido. Só quem coordena recebe todos os pareceres e pode pedir uma correção ao especialista escolhido antes da resposta final.</small>
+    <label class="consent"><input type="checkbox" id="liveAsync" ${asynchronous?'checked':''}>Preparar a revisão enquanto a equipe responde (+1 turno do coordenador)</label>
     <div class="livePlanRow"><label>Coordenador<select id="liveLead"><option value="">Automático</option>
      ${members.map(a=>`<option value="${a.id}" ${a.id===destination?'selected':''}>${esc(a.nome)}</option>`).join('')}</select></label>
      <button type="button" id="liveSuggest" class="secondary">Preencher para uma rodada</button></div>
@@ -131,9 +136,10 @@ const liveChat=(()=>{
   }
   if(!Object.keys(values).length||!$('liveConsent').checked){$('feedback').textContent='Escolha um modelo e confirme o uso da assinatura.';return}
   const coordinated=!!$('liveParallel')?.checked;
+  const prepare=coordinated&&$('liveAsync').checked;
   const lead=coordinated?$('liveLead').value:destination;
   if(coordinated){
-   const error=checkPlan(values,lead,total,max);
+   const error=checkPlan(values,lead,total,max,prepare);
    if(error){$('feedback').textContent=error;return}
   }
   if(total<=usage().tentativas||!Object.keys(values).some(id=>values[id].teto>(usage().agentes[id]||0))){
@@ -142,7 +148,7 @@ const liveChat=(()=>{
   perform(async()=>{
    if(!active())await readHistory();
    profiles=values;cap=total;turns=max;unlocked=true;warning='';
-   parallel=coordinated;destination=profiles[lead]?lead:'';
+   parallel=coordinated;asynchronous=prepare;destination=profiles[lead]?lead:'';
    $('modal').close();render();$('freeDraft').focus();
   });
  }
@@ -205,7 +211,7 @@ const liveChat=(()=>{
    state==='bloqueada'?'A retomada exige conferência. Verifique as entregas, o consumo e os perfis antes de prosseguir.':
    state==='pausada'?remaining(item)+' para continuar a partir da última etapa salva.':'';
   return `<details class="liveRecord" data-state="${esc(state)}" ${open?'open':''}>
-   <summary><span>${badge(state)}<small>${item.paralela?'Coordenação paralela':group()?'Grupo':'Individual'} · ${item.respostas.length} ${item.respostas.length===1?'resposta':'respostas'}</small></span>
+   <summary><span>${badge(state)}<small>${item.assincrona?'Consultas assíncronas':item.paralela?'Coordenação paralela':group()?'Grupo':'Individual'} · ${item.respostas.length} ${item.respostas.length===1?'resposta':'respostas'}</small></span>
     <b>${esc(item.pergunta)}</b></summary>
    ${hint?`<div class="liveRecordHint"><span>${esc(hint)}</span>${state==='pausada'?btn('liveResume:'+item.rodada,'Retomar','enter','primary'):''}</div>`:''}
    ${events(item)}${exchange(item)}</details>`;
@@ -270,7 +276,7 @@ const liveChat=(()=>{
  }
  function composer(){
   const u=usage();
-  return `<div class="talkFoot liveFoot"><div class="liveBar"><small>${parallel?'Coordenação paralela · ':''}Saldo total · ${Math.max(0,cap-u.tentativas)} turnos</small>
+  return `<div class="talkFoot liveFoot"><div class="liveBar"><small>${asynchronous?'Consultas assíncronas · ':parallel?'Coordenação paralela · ':''}Saldo total · ${Math.max(0,cap-u.tentativas)} turnos</small>
    ${btn('liveOff','Sair da conversa livre','','link')}</div>
    <div class="composer">
     <textarea id="freeDraft" rows="3" maxlength="4000" placeholder="Escreva uma mensagem…" aria-label="Mensagem livre" autocomplete="off" spellcheck="false">${esc(draft)}</textarea>
@@ -294,9 +300,9 @@ const liveChat=(()=>{
   if(exchanges.some(x=>x.estado==='pausada'))return {erro:'Abra o Histórico local para retomar a tarefa pausada.'};
   if(u.pendente)return {erro:'Confira a tentativa pendente em Limites.'};
   if(parallel){
-   const erro=checkPlan(profiles,destino,cap,turns);
+   const erro=checkPlan(profiles,destino,cap,turns,asynchronous);
    if(erro)return {erro};
-   return {texto,destino,maximo:turns};
+   return {texto,destino,maximo:turns,...(asynchronous?{assincrona:true}:{})};
   }
   const eligible=participants().filter(a=>left(a)>0);
   if(u.tentativas>=cap||(destino?!left(find(destino)):!eligible.length))return {erro:'Sem saldo. Confira os limites.'};
@@ -329,7 +335,7 @@ const liveChat=(()=>{
     const {atual}=await call('andamento');
     if(running&&atual&&!stop.disabled){
      const agents=(atual.agentes||[atual.agente]).map(id=>find(id)?.nome||'Participante');
-     const phase=stages[atual.etapa]||'Turno '+atual.passo;
+     const phase=atual.total?atual.confirmados+' de '+atual.total+' entregas · Aguardando':stages[atual.etapa]||'Turno '+atual.passo;
      status.textContent='Em andamento · '+phase+' · '+agents.join(', ');
     }
    }catch{}

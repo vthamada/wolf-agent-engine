@@ -14,7 +14,10 @@ _ETAPAS = {
               "Não escreva cabeçalho, Markdown ou conclusão. Não resolva a tarefa nesta etapa."),
     "parecer": ("Você é especialista. Execute somente material.tarefa em relação ao pedido. Entregue "
                 "seu parecer ao coordenador em texto, sem delegar. Indique dados ausentes ou incertezas."),
-    "revisao": ("Você coordena. Confira todos os pareceres e o cumprimento das tarefas. Se uma correção for "
+    "preparacao": ("Enquanto os especialistas trabalham, prepare critérios para verificar as tarefas do plano. "
+                   "Aponte dados necessários e possíveis inconsistências. Não antecipe pareceres nem conclua."),
+    "revisao": ("Você coordena. Confira todos os pareceres e o cumprimento das tarefas. Considere os critérios "
+                "de material.preparacao quando presentes. Se uma correção for "
                 "necessária ou exigida no pedido, escolha em proximo a posição de um único autor e escreva em "
                 "texto a correção específica a solicitar a ele. Caso contrário, use proximo 0 e explique a "
                 "aprovação. Haverá uma etapa posterior de consolidação."),
@@ -58,18 +61,19 @@ def _tarefas(texto, posicoes):
 
 
 def _validar_equipe(d, catalogo):
-    membros, equipe, chefe = livre._plano(d, catalogo)
+    _, equipe, chefe = livre._plano(d, catalogo)
     uso = catalogo["uso"]
-    custo = len(d["perfis"]) + 3
+    turnos_chefe = 4 if d.get("assincrona") else 3
+    custo = len(d["perfis"]) + turnos_chefe
     livre._exigir(len(equipe) == len(d["perfis"]) and d["maximo"] >= custo
                   and d["teto"] - uso["tentativas"] >= custo,
                   "Os limites precisam cobrir a rodada completa, incluindo uma possível correção.")
     for chave, agente in equipe.items():
         livre._exigir({"enviar", "receber"}.issubset(agente["permissoes"]),
                       "Todos os participantes precisam de Enviar e Receber para a coordenação paralela.")
-        livre._exigir(d["perfis"][chave]["teto"] - uso["agentes"].get(chave, 0) >= (3 if chave == chefe else 2),
-                      "Reserve três turnos para o coordenador e dois para cada especialista.")
-    return equipe, chefe, {membros.index(k)+1: k for k in equipe if k != chefe}
+        livre._exigir(d["perfis"][chave]["teto"] - uso["agentes"].get(chave, 0) >= (turnos_chefe if chave == chefe else 2),
+                      f"Reserve {turnos_chefe} turnos para o coordenador e dois para cada especialista.")
+    return custo
 
 
 class _Rodada:
@@ -92,6 +96,7 @@ class _Rodada:
 
     def _chamar(self, k, etapa, material, seq, lote):
         a = self.equipe[k]
+        etapa = self.controle.registro.funcao(etapa, k)
         opcoes = self.destinos if etapa == "revisao" else []
         prompt = _prompt(a, self.d["texto"], self.memorias[k], etapa, material, opcoes)
         return turno.executar(self.controle, seq, prompt, self.versao, lote)
@@ -99,12 +104,13 @@ class _Rodada:
     def _etapa(self, etapa, materiais, origem=None):
         controle = self.controle
         agentes = list(materiais)
-        controle.atual = dict(etapa=etapa, agentes=agentes, agente=agentes[0], passo=self.tentativas+1)
         livre._exigir(self.tentativas + len(agentes) <= self.d["maximo"])
         registro = controle.registro
         resultados = {k: registro.confirmados[etapa, k] for k in agentes if (etapa, k) in registro.confirmados}
         faltam = [k for k in agentes if k not in resultados]
         if faltam:
+            controle.atual = dict(etapa=etapa, agentes=faltam, agente=faltam[0], passo=self.tentativas+1)
+            self._progresso(etapa, materiais, resultados)
             self._consultar(self.equipe if etapa == "plano" and not self.rodada else faltam)
             if registro.reservados:
                 livre._exigir(set(registro.reservados) == {(etapa, k) for k in faltam})
@@ -121,7 +127,8 @@ class _Rodada:
                 continue
             texto, proximo, entrada, saida = resultados[k]
             entregas[k] = dict(agente=k, provedor=self.equipe[k]["provedor"], modelo=self.d["perfis"][k]["modelo"],
-                               texto=texto, etapa=etapa, entrada=entrada, saida=saida, origem=origem)
+                               texto=texto, etapa=registro.funcao(etapa, k), entrada=entrada, saida=saida,
+                               origem=origem if k != self.chefe else None)
             decisoes[k] = proximo
         self.respostas.extend(entregas.values())
         livre._exigir(len(entregas) == len(agentes), livre._PENDENTE + " " + _INCOMPLETA)
@@ -129,6 +136,13 @@ class _Rodada:
         livre._exigir(all(type(n) is int and n in permitidos for n in decisoes.values()),
                       "Encaminhamento fora da etapa autorizada. Rodada interrompida.")
         return entregas, decisoes[agentes[0]]
+
+    def _progresso(self, etapa, materiais, resultados):
+        if etapa == "parecer" and self.d.get("assincrona"):
+            pendentes = [k for k in materiais if k not in resultados]
+            if pendentes:
+                self.controle.atual = dict(self.controle.atual, agente=pendentes[0], agentes=pendentes,
+                                           confirmados=len(resultados), total=len(materiais))
 
     def _coletar(self, materiais, etapa, reservas, resultados):
         # Cada auxiliar confirma seu próprio recibo. A versão inicial é a mesma para todo o lote.
@@ -144,6 +158,7 @@ class _Rodada:
                     continue
                 entregas += 1
                 resultados[k] = texto, proximo, entrada, saida
+                self._progresso(etapa, materiais, resultados)
         self.versao += entregas
 
     def executar(self):
@@ -151,9 +166,14 @@ class _Rodada:
         plano, _ = self._etapa("plano", {chefe: dict(equipe=self.destinos)})
         tarefas = _tarefas(plano[chefe]["texto"], self.posicoes)
         plano[chefe]["texto"] = "\n".join(self.equipe[k]["nome"] + " · " + t for k, t in tarefas.items())
-        pareceres, _ = self._etapa("parecer", {k: dict(tarefa=t) for k, t in tarefas.items()}, chefe)
+        consultas = {k: dict(tarefa=t) for k, t in tarefas.items()}
+        if self.d.get("assincrona"):
+            consultas[chefe] = dict(plano=plano[chefe]["texto"])
+        pareceres, _ = self._etapa("parecer", consultas, chefe)
         material = dict(pareceres=[dict(numero=n, nome=self.equipe[k]["nome"], tarefa=tarefas[k],
                                         parecer=pareceres[k]["texto"]) for n, k in self.posicoes.items()])
+        if chefe in pareceres:
+            material["preparacao"] = pareceres[chefe]["texto"]
         revisao, alvo = self._etapa("revisao", {chefe: material})
         material["revisao"] = revisao[chefe]["texto"]
         if alvo:
