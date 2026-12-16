@@ -20,7 +20,9 @@ from wolf_local.empresa_ui import Central, Encerrada
 from wolf_local.ia import Homologacao
 from wolf_local.mesa_ui import ErroMesa, Mesa
 
-ARQUIVOS = {"/rotinas.js": ("rotinas.js", "text/javascript"), "/rotinas.css": ("rotinas.css", "text/css"),
+ARQUIVOS = {"/navegacao050.js": ("navegacao050.js", "text/javascript"),
+            "/navegacao050.css": ("navegacao050.css", "text/css"),
+            "/rotinas.js": ("rotinas.js", "text/javascript"), "/rotinas.css": ("rotinas.css", "text/css"),
             "/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
             "/aprovacoes.js": ("aprovacoes.js", "text/javascript"),
             "/operacao.js": ("operacao.js", "text/javascript"),
@@ -119,7 +121,8 @@ class Handler(BaseHTTPRequestHandler):
                    "/empresa/diario": 10 << 20, "/empresa/recuperacao": 10 << 20}
         empresa = self.path in limites
         rotinas = app.desktop and self.path == "/rotinas"
-        if ((not empresa and not rotinas and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
+        navegacao = app.desktop and self.path == "/navegacao"
+        if ((not empresa and not rotinas and not navegacao and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
                 or self.headers.get("Host") != app.host
                 or any(len(self.headers.get_all(k, [])) > 1 for k in
                        ("Host", "Origin", "X-Wolf", "Content-Length", "Content-Type", "X-Projeto"))
@@ -134,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._recusar(403)
         if empresa and self.path != "/empresa/acesso" and not app.central.habilitada(token):
             return self._recusar(401)
-        teto = limites.get(self.path, 65536 if self.path == "/laboratorio" else 24576 if livre else 4096)
+        teto = limites.get(self.path, 65536 if self.path == "/laboratorio" else 24576 if livre or rotinas or navegacao else 4096)
         if not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 8 or not 1 <= int(tamanho) <= teto:
             return self._recusar(400)
         try:
@@ -143,12 +146,23 @@ class Handler(BaseHTTPRequestHandler):
                                parse_constant=_recusar_constante)
         except (ValueError, RecursionError):
             return self.enviar(400)
+        if navegacao:
+            if app.fim:
+                return self.enviar(410)
+            app.ultimo = time.monotonic()
+            try:
+                resposta = app.navegacao.executar(dados)
+            except Exception:
+                return self.enviar(409, {"erro": "Não foi possível navegar. Confira a página e a autorização."})
+            return self.enviar(200, resposta)
         if rotinas:
             if app.fim:
                 return self.enviar(410)
             from wolf_local.rotinas import Recusa, Rotinas
             app.ultimo = time.monotonic()
             try:
+                if dados == {"acao": "parar"}:
+                    app.navegacao.parar()
                 resposta = Rotinas().executar(dados)
             except Recusa as erro:
                 return self.enviar(409, {"erro": str(erro)})
@@ -216,6 +230,9 @@ class Estudio(ThreadingHTTPServer):
 
     def __init__(self, mesa, projetos=None, *, desktop=False):
         self.desktop = desktop
+        if desktop:
+            from wolf_local.navegacao050 import Navegacao
+            self.navegacao = Navegacao()
         super().__init__(("127.0.0.1", 0), Handler)
         self.host = "127.0.0.1:" + str(self.server_port)
         self.origem = "http://" + self.host
@@ -226,6 +243,11 @@ class Estudio(ThreadingHTTPServer):
         self.fim = False
         self.timeout = 1
         self.ultimo = time.monotonic()
+
+    def server_close(self):
+        if self.desktop:
+            self.navegacao.fechar()
+        super().server_close()
 
     def handle_error(self, *args):
         pass

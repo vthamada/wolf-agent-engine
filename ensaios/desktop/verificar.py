@@ -61,10 +61,11 @@ def verificar(antigo, novo):
         executar(b, "desativar-login")
         exigir(not login.exists())
         executar(b, "ativar-login")
-        with closing(sqlite3.connect(dados.with_name("WOLF-rotinas-lock.sqlite"))) as db:
-            db.execute("BEGIN EXCLUSIVE")
-            executar(b, "voltar", False)
-            exigir(login.exists())
+        for trava in ("WOLF-rotinas-lock.sqlite", "WOLF-supervisao-lock.sqlite"):
+            with closing(sqlite3.connect(dados.with_name(trava))) as db:
+                db.execute("BEGIN EXCLUSIVE")
+                executar(b, "voltar", False)
+                exigir(login.exists())
         instalado = raiz / atual()
         def rodar(*args):
             return subprocess.run([str(instalado / "python.exe"), "-I", "-B", "-S", *args],
@@ -89,11 +90,39 @@ from wolf_local.rotinas import Rotinas
 s = Rotinas()
 for i in range(80):
     p = s.executar({'acao':'painel'})
-    if len(p['avisos']) == 1 and not p['executor']:
+    if len(p['avisos']) == 1 and not p['executor'] and not p.get('supervisor'):
         break
     time.sleep(.2)
 else:
     raise RuntimeError('Falha de retomada')
+""")
+        # Exercita o emissor externo através do mesmo CLI disponível no pacote.
+        import json
+        from uuid import uuid4
+        chave, evento = str(uuid4()), str(uuid4())
+        rodar("-c", """import sys
+sys.path.insert(0, 'WOLF-Estudio.pyz')
+from wolf_local.rotinas import Rotinas
+s = Rotinas()
+s.executar(dict(acao='criar', nome='Avisar', agente='Estudos', tipo='lembrete',
+    id=sys.argv[1], alvo='', termo='', atraso=0, intervalo=0, limite=1, confirmar=True, por_evento=True))
+s.trabalhar()
+assert len(s.executar(dict(acao='painel'))['avisos']) == 1
+""", chave)
+        for repetido in (False, True):
+            resposta = rodar("WOLF-Estudio.pyz", "rotinas", "evento", chave, evento)
+            exigir(json.loads(resposta.stdout) == dict(aceito=True, repetido=repetido))
+        rodar("-c", """import sys, time
+sys.path.insert(0, 'WOLF-Estudio.pyz')
+from wolf_local.rotinas import Rotinas
+s = Rotinas()
+for i in range(80):
+    p = s.executar({'acao':'painel'})
+    if len(p['avisos']) == 2 and not p['executor'] and not p['supervisor']:
+        break
+    time.sleep(.2)
+else:
+    raise RuntimeError('Falha no evento')
 """)
         executar(b, "voltar")
         exigir(not login.exists())

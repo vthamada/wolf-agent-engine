@@ -176,8 +176,10 @@ def executar(acao):
     local(RAIZ).mkdir(parents=True, exist_ok=True)
     local(DADOS).mkdir(parents=True, exist_ok=True)
     with (closing(sqlite3.connect(local(DADOS / "WOLF-sessao.sqlite"), timeout=0)) as trava,
+          closing(sqlite3.connect(local(DADOS / "WOLF-supervisao-lock.sqlite"), timeout=0)) as supervisor,
           closing(sqlite3.connect(local(DADOS / "WOLF-rotinas-lock.sqlite"), timeout=0)) as rotinas):
         trava.execute("BEGIN EXCLUSIVE")
+        supervisor.execute("BEGIN EXCLUSIVE")
         rotinas.execute("BEGIN EXCLUSIVE")
         atual, anterior = estado()
         if acao == "ativar-login":

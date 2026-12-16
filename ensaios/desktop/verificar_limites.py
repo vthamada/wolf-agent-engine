@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 from threading import Thread
 from unittest.mock import patch
@@ -10,6 +11,13 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from estudio import Estudio, navegador, preparar
+from wolf_local.rotinas import Rotinas
+
+
+def preparar_desktop(pasta):
+    base = Path(pasta) / "WOLF" / "Desktop"
+    base.mkdir(parents=True)
+    return preparar(base / "dados-estudio-18", desktop=True)
 
 
 def main():
@@ -19,7 +27,7 @@ def main():
     with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
             patch("wolf_local.modelos_http._trocar", side_effect=AssertionError) as rede, \
             patch("wolf_local.turno._enviar", side_effect=AssertionError) as envio, \
-            Estudio(preparar(Path(pasta) / "dados", desktop=True), desktop=True) as servidor:
+            Estudio(preparar_desktop(pasta), desktop=True) as servidor:
         t = Thread(target=servidor.atender)
         t.start()
         try:
@@ -31,6 +39,16 @@ def main():
         finally:
             servidor.fim = True
             t.join()
+            if modo == "--desktop-rotinas":
+                servico = Rotinas()
+                servico.executar({"acao": "parar"})
+                for _ in range(100):
+                    estado = servico.executar({"acao": "painel"})
+                    if not estado["executor"] and not estado["supervisor"]:
+                        break
+                    time.sleep(.1)
+                else:
+                    raise RuntimeError("O supervisor de teste não parou no prazo.")
 
 
 if __name__ == "__main__":

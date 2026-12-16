@@ -1,0 +1,18 @@
+#modal:has(#nvRoot){width:min(780px,95vw);max-height:94dvh}
+#nvRoot,#nvWork,.nvPreview,.nvBody,#nvForm{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+#nvRoot label{margin:0;min-width:0}
+#nvRoot input{min-width:0}
+#nvRoot code{font-size:13px;overflow-wrap:anywhere}
+#nvState{font-size:14px;font-weight:600;color:var(--ink)}
+.nvActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.nvActions button{font-size:13px;min-height:38px}
+#nvRoot button:disabled{cursor:progress;opacity:.65}
+.nvPreview{background:var(--soft);padding:15px;border-radius:12px;gap:9px}
+.nvPreview .nvActions{justify-content:flex-end}
+.nvBody{border-top:1px solid var(--line);padding-top:15px}
+#nvText{position:relative;max-height:30dvh;overflow:auto;white-space:pre-wrap;line-height:1.65;padding:16px;background:var(--soft);border-radius:12px;user-select:text}
+#nvText mark{background:#ffe08a;color:#332613}
+#nvFound:empty{display:none}
+#nvLinks{display:grid;grid-template-columns:minmax(0,1fr);max-height:20dvh;overflow:auto}
+#nvLinks button{display:block;overflow-wrap:anywhere;text-align:left;white-space:normal;padding:10px 6px;font-size:13px;color:var(--accent)}
+#nvLinks button:focus-visible{outline-offset:-2px}

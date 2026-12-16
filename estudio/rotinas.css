@@ -27,6 +27,20 @@ html[data-desktop] #side{overflow-y:auto}
 #rtForm .rtConsent{flex-direction:row;align-items:flex-start;gap:10px;background:var(--soft);padding:14px;border-radius:10px;cursor:pointer}
 #rtForm .rtConsent input{flex:none;width:17px;height:17px;margin:2px 0;accent-color:var(--accent)}
 #rtForm button:disabled,#rtConfirm button:disabled{opacity:.65;cursor:progress}
+#rtLink{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+#rtLink ol{margin:0;padding-left:20px;font-size:13px;color:var(--muted)}
+#rtLink li+li{margin-top:5px}
+#rtLink b,#rtBudget{color:var(--ink)}
+#rtReason:empty{display:none}
+#rtReason{color:var(--accent)}
+#rtLink small{display:block;margin-block:12px}
+#rtLink .rtConsent{margin-bottom:0}
+.rtNotices li>div{min-width:0;flex:1 1 270px}
+.rtReplies{font-size:13px;margin-top:6px}
+.rtReplies summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.rtReplies>div{padding:12px;background:var(--soft);border-radius:10px;margin-top:8px}
+.rtReplies small{display:block}
+.rtReplies p{white-space:pre-wrap;margin-top:6px;color:var(--body)}
 @media(max-width:880px){
  .rtStart{grid-template-columns:1fr}
  .rtStart button{grid-template-columns:auto 1fr;gap:3px 12px;padding:14px}

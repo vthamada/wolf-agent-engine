@@ -138,6 +138,7 @@ const studioChat=(()=>{
     ${thread?btn('liveSetup',liveChat.active()?'Limites':'Provedores','bolt','promptChip liveSwitch'):''}
     ${tool('channelList','Trocar conversa','list')}
     ${tool('participants',isGroup()?'Participantes e saldos':'Perfil e saldo','team')}</div>
+    ${desktop?'<section id="channelNotices" aria-label="Avisos de rotinas" hidden></section>':''}
     <div id="messages" role="log" aria-label="Conversa"><div>${liveChat.active()?liveChat.timeline():desktop?start():timeline()}</div></div>
     ${liveChat.active()?liveChat.composer():thread&&!desktop?composer():''}
    </div>
@@ -200,7 +201,35 @@ const studioChat=(()=>{
   const log=$('messages');
   if(log&&pinned)log.scrollTop=log.scrollHeight;
  });
+ let noticeTimer;
+ async function updateNotices(container,selection){
+  if(!container.isConnected||selection!==key(current))return;
+  try{
+   const result=await post({acao:'canal',...endpoint()},'/rotinas');
+   if(!container.isConnected||selection!==key(current))return;
+   const list=result.avisos;
+   const body=list.map(a=>`<article><b>${esc(a.nome)}</b>
+    <small>${esc(new Date(a.quando*1000).toLocaleString('pt-BR'))}</small>
+    <p>${esc(a.resumo)}</p>
+    ${a.equipe.map(m=>`<p><b>${esc(m.nome)}</b> · ${esc(m.modelo)}<br>${esc(m.texto)}</p>`).join('')}</article>`).join('');
+   if(container._body!==body){
+    const open=container.querySelector('details')?.open;
+    container.innerHTML=list.length?`<details ${open?'open':''}><summary>${esc(list[0].nome)} · ${list.length} ${list.length===1?'aviso':'avisos'} de rotinas</summary>
+     <small>Somente para consulta. Os avisos ficam fora da memória do chat.</small>
+     ${body}</details>`:'';
+    container._body=body;
+   }
+   container.hidden=!list.length;
+  }catch{
+   container.hidden=true;
+   container.replaceChildren();
+   delete container._body;
+  }
+  if(container.isConnected&&selection===key(current))noticeTimer=setTimeout(()=>updateNotices(container,selection),10000);
+ }
  function bind(){
+  clearTimeout(noticeTimer);
+  if(desktop&&$('channelNotices'))updateNotices($('channelNotices'),key(current));
   const log=$('messages');
   if(!log)return;
   pinned=true;

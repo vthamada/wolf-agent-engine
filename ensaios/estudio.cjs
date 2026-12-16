@@ -468,6 +468,62 @@ async function desktopRoutines(){
  await click('go:routines');
  await wait("!!document.querySelector('.rtNotices')");
  await check('persistência sem duplicar',fit+"&&document.querySelectorAll('.rtRow').length===2&&$('rtData').textContent.includes('Concluída')");
+ await js(`(async()=>{
+  let catalog=await post({acao:'catalogo'});
+  for(const [nome,provedor,permissoes] of [
+    ['Roteiro','ollama',['receber','enviar']],['Edição','lmstudio',['receber']],
+    ['Sem acesso','ollama',[]],['Assinatura','codex',['receber']]]){
+   const dados={id:'',nome,provedor,permissoes,instrucoes:'Sugerir uma revisão.',modelo_real:provedor==='codex'?'':'local',
+    ferramentas:[],teto:0,modelo:'cobertura',icone:'book',cor:'blue'};
+   catalog=await post({acao:'agente',versao:catalog.versao,dados});
+  }
+  const membros=catalog.agentes.slice(0,2).map(m=>m.id);
+  await post({acao:'grupo',versao:catalog.versao,dados:{id:'',nome:'Estudos',membros}});
+ })()`);
+ await click('go:talk');
+ await click('go:routines');
+ await wait("!!document.querySelector('.rtNotices')");
+ await size(360,720);
+ await press('nova');
+ await js(`const set050=(f,key,value)=>{
+  const el=f[key];el.value=value;
+  for(const name of ['input','change'])el.dispatchEvent(new Event(name,{bubbles:true}));
+ },plan050=(f,label)=>set050(f,'destino',[...f.destino.options].find(o=>o.textContent.endsWith(label)).value);
+ const team050=$('rtForm').elements;
+ team050.nome.value='Sessão de leitura';plan050(team050,'Sem acesso');`);
+ await check('recebimento bloqueado por permissão',"!team050.destino.checkValidity()&&team050.autorizarVinculo.disabled&&!!$('rtReason').textContent");
+ await js("plan050(team050,'Assinatura')");
+ await check('assinatura limitada a avisos sem inferência',"team050.modo.value==='aviso'&&team050.modo.options[1].disabled&&team050.destino.checkValidity()");
+ await js("plan050(team050,'Estudos')");
+ await check('grupo exige autorização própria',fit+"&&!team050.autorizarVinculo.checked&&team050.autorizarVinculo.required&&team050.agente.disabled&&$('rtMembers').children.length===2&&!team050.modo.options[1].disabled");
+ await js("team050.confirmar.click();team050.autorizarVinculo.click();set050(team050,'modo','analisar');set050(team050,'frequencia','repetir');set050(team050,'limite','11')");
+ await check('análise em grupo limitada a 20 chamadas',fit+"&&team050.meta.required&&team050.limite.max==='10'&&!team050.limite.checkValidity()&&!team050.confirmar.checked&&!team050.autorizarVinculo.checked");
+ await js("set050(team050,'limite','10');set050(team050,'meta','Organizar estudos');team050.confirmar.click();team050.autorizarVinculo.click()");
+ await check('orçamento visível antes de ativar',fit+"&&$('rtForm').checkValidity()&&$('rtBudget').textContent.includes('20 chamadas')");
+ await js("set050(team050,'frequencia','unica');set050(team050,'modo','aviso');team050.confirmar.click()");
+ await check('sem consentimento separado a entrega fica bloqueada',"!$('rtForm').checkValidity()&&!team050.meta.required");
+ await js("team050.autorizarVinculo.click();$('rtForm').requestSubmit()");
+ await wait("!$('modal').open&&document.querySelectorAll('.rtNotices li').length===2");
+ await check('grupo recebe aviso sem IA',fit+"&&$('rtData').textContent.includes('Conversa do grupo')&&$('rtData').textContent.includes('Estudos')");
+ await press('nova');
+ await js("const direct050=$('rtForm').elements;direct050.nome.value='Organizar tópicos';plan050(direct050,'Roteiro');direct050.confirmar.click();direct050.autorizarVinculo.click();$('rtForm').requestSubmit()");
+ await wait("!$('modal').open&&document.querySelectorAll('.rtNotices li').length===3");
+ await check('agente recebe aviso sem IA',fit+"&&$('rtData').textContent.includes('Conversa do agente')&&$('rtData').textContent.includes('Roteiro')");
+ await click('go:talk');
+ await wait("!!document.querySelector('#channelNotices summary')");
+ await js("document.querySelector('#channelNotices summary').click()");
+ await check('somente o aviso do grupo em Estudos',
+  "document.querySelector('.channelTitle h1').textContent==='Estudos'&&document.querySelectorAll('#channelNotices article').length===1&&$('channelNotices').textContent.includes('Sessão de leitura')&&!$('channelNotices').textContent.includes('Organizar tópicos')&&$('channelNotices').scrollWidth<=$('channelNotices').clientWidth+1");
+ await size(1280,840);
+ await click(await js("document.querySelector('.talkDirectory [data-act^=direct]').dataset.act"));
+ await wait("document.querySelector('.channelTitle h1')?.textContent==='Roteiro'&&!!document.querySelector('#channelNotices summary')");
+ await check('troca para agente sem vazamento do aviso de grupo',
+  "document.querySelectorAll('#channelNotices article').length===1&&$('channelNotices').textContent.includes('Organizar tópicos')&&!$('channelNotices').textContent.includes('Sessão de leitura')");
+ await click(await js("document.querySelector('.talkDirectory [data-act^=room]').dataset.act"));
+ await wait("document.querySelector('.channelTitle h1')?.textContent==='Estudos'&&!!document.querySelector('#channelNotices summary')");
+ await check('reabrir o canal preserva um único aviso',
+  "document.querySelectorAll('#channelNotices article').length===1&&!$('channelNotices').textContent.includes('Organizar tópicos')");
+ await check('zero turnos de conversa',"(async()=>(await post({acao:'catalogo'})).uso.tentativas===0)()");
  if(err.length)throw Error('runtime errors');
 }
 
@@ -505,6 +561,66 @@ async function desktopLimits(){
  await check('zero tentativas', "studioGroups.catalog().uso.tentativas===0");
  if(err.length)throw Error('runtime errors');
 }
+async function desktopNavigation(){
+ const at=selector=>"document.querySelector("+JSON.stringify(selector)+")";
+ const press=async selector=>{
+  await wait(at(selector)+"&&!"+at(selector)+".disabled");
+  await js(at(selector)+".click()");
+ };
+ const fit="$('modal').scrollWidth<=$('modal').clientWidth+1";
+ await wait("!!document.querySelector('[data-act=\\\"go:routines\\\"]')");
+ const search=term=>js("$('nvSearch').value="+JSON.stringify(term)+";$('nvSearch').dispatchEvent(new Event('input'))");
+ await click('go:routines');
+ await size(360,720);
+ await press('[data-routine=navegar]');
+ await wait("!!$('nvForm')");
+ await check('sessão sem credenciais em tela estreita',fit+"&&!$('nvURL').value");
+ await js("$('nvURL').value='https://leitura.example/';$('nvForm').requestSubmit()");
+ await wait("!!document.querySelector('[data-nv=abrir]')");
+ await check('confirmação prévia do endereço',fit+"&&document.querySelector('.nvPreview code').textContent==='https://leitura.example/'&&!$('nvText')");
+ await press('[data-nv=abrir]');
+ await wait("!!$('nvText')");
+ await check('HTML sem script, imagens ou links externos',fit+"&&$('nvText').textContent.includes('Texto público')&&!$('nvText').querySelector('script,img,a')&&$('nvLinks').children.length===2");
+ await search('público');
+ await check('pesquisa local', "$('nvText').querySelectorAll('mark').length===1");
+ await search('.*');
+ await check('pesquisa literal', "$('nvText').querySelectorAll('mark').length===0");
+ await press('[data-link="0"]');
+ await wait("document.querySelector('.nvPreview code')?.textContent==='https://leitura.example/guia'");
+ await press('[data-nv=assumir]');
+ await wait("!!document.querySelector('[data-nv=retomar]')");
+ await check('controle manual sem links ou aprovação pendente',fit+"&&!$('nvLinks')&&!document.querySelector('[data-nv=abrir]')&&!!$('nvText')");
+ await press('[data-nv=retomar]');
+ await press('[data-link="0"]');
+ await press('[data-nv=abrir]');
+ await wait("$('nvText')?.textContent.includes('Parte dois')");
+ await check('segundo documento isolado',fit+"&&!!document.querySelector('[data-nv=voltar]')");
+ await size(1280,840);
+ await press('[data-nv=voltar]');
+ await wait("$('nvText')?.textContent.includes('Texto público')");
+ await press('[data-link="0"]');
+ await wait("!!document.querySelector('[data-nv=abrir]')");
+ await check('voltar e revisitar em memória',fit+"&&document.querySelector('[data-nv=abrir]').textContent==='Usar cópia'");
+ await press('[data-nv=abrir]');
+ await wait("$('nvText')?.textContent.includes('Parte dois')");
+ await search('Parte');
+ await press('[data-nv=rotina]');
+ await wait("!!$('rtForm')");
+ await check('rascunho de rotina sem autorização herdada',"$('rtForm').elements.alvo.value.startsWith('https://leitura.example/')&&$('rtForm').elements.termo.value==='Parte'&&!$('rtForm').elements.confirmar.checked");
+ await js("const fr050=$('rtForm').elements;fr050.frequencia.value='evento';fr050.frequencia.dispatchEvent(new Event('change'))");
+ await check('evento sem horário ou recorrência',"fr050.atraso.disabled&&fr050.intervalo.disabled&&fr050.limite.disabled&&!$('rtEvent').hidden");
+ await click('close');
+ await check('fechar rascunho', "!$('modal').open");
+ await click('theme');
+ await press('[data-routine=navegar]');
+ await check('nova janela de navegação', "$('modal').open&&!!$('nvRoot')");
+ await wait("!!$('nvForm')");
+ await check('histórico descartado ao encerrar',fit+"&&!$('nvText')&&!$('nvURL').value");
+ await click('close');
+ await wait("!$('modal').open");
+ if(err.length)throw Error('runtime errors');
+}
+
 async function main(){
  const url=fs.readFileSync(0,'utf8').trim();
  const portfile=path.join(profile,'DevToolsActivePort');
@@ -517,6 +633,7 @@ async function main(){
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
  await send('Page.navigate',{url});
+ if(process.argv.includes('--desktop-navegacao'))return desktopNavigation();
  if(process.argv.includes('--desktop-rotinas'))return desktopRoutines();
  if(process.argv.includes('--desktop-limites'))return desktopLimits();
  await wait("!!document.querySelector('.hero')");await sleep(500);

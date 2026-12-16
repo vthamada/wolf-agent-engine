@@ -29,6 +29,8 @@ ESTUDIO = ("estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/ap
            "ensaios/mcp_001/conector.py", "ensaios/mcp_001/servidor.py",
            "estudio/grupos.js", "estudio/grupos.css", "wolf_local/grupos_ui.py",
            "estudio/conversas.js", "estudio/conversas.css", "wolf_local/conversas_ui.py",
+           "estudio/navegacao050.js", "estudio/navegacao050.css", "wolf_local/navegacao050.py",
+           "wolf_local/supervisao050.py", "wolf_local/vinculos050.py",
            "estudio/rotinas.js", "estudio/rotinas.css", "wolf_local/rotinas.py",
            "wolf_local/navegador049.py", "wolf_local/revisao049.py",
            "estudio/livre.js", "estudio/livre.css", "wolf_local/livre.py", "wolf_local/assinaturas.py",
