@@ -596,8 +596,31 @@ async function desktopComputer(){
  await press('ler-ampliar');
  await wait("$('pcTools').textContent.includes('125%')");
  await check('ampliação do leitor',"$('pcTools').textContent.includes('125%')");
- await press('stop');
- await wait("!!document.querySelector('[data-computer=ler-retomar]')");
+ const pauseReader=async()=>{
+  await js(`(()=>{
+   const agent=$('pcAgent').value;
+   window.pcLoad=Promise.allSettled(Array.from({length:8},()=>post({agente:agent,ferramenta:'leitor',pedido:{acao:'estado'}},'/computador')));
+   window.pcMs=0;
+   const start=performance.now();
+   const observer=new MutationObserver(()=>{
+    if(document.querySelector('[data-computer=ler-retomar]')){
+     window.pcMs=performance.now()-start;
+     observer.disconnect();
+    }
+   });
+   observer.observe($('pcTools'),{childList:true,subtree:true});
+   document.querySelector('[data-computer=stop]').click();
+  })()`);
+  await wait('window.pcMs>0');
+  await check('oito consultas de estado simultâneas',"window.pcLoad.then(res=>res.length===8&&res.every(r=>r.status==='fulfilled'))");
+  console.log('Pausa do clique ao painel, ms',await js('Math.round(window.pcMs)'));
+ };
+ for(let i=0;i<4;i++){
+  await pauseReader();
+  await press('ler-retomar');
+  await wait("!!document.querySelector('[data-computer=ler-assumir]')");
+ }
+ await pauseReader();
  await check('leitor pausado com página e zoom preservados',fit+"&&$('pcTools').textContent.includes('Página 2 de 2 · 125%')");
  await press('ler-encerrar');
  await wait("!!$('pcReader')");
@@ -837,4 +860,4 @@ async function main(){
  await conversation(false);
  if(err.length)throw Error('runtime errors '+err.length);
 }
-main().then(()=>{process.exitCode=0}).catch(e=>{console.log(e.name, e.message.startsWith('Timeout')?'Tempo excedido':'Erro'); console.log('Falha no navegador. Verifique a última etapa concluída.');process.exitCode=1}).finally(async()=>{if(ws?.readyState===1)ws.send(JSON.stringify({id:++n,method:'Browser.close'}));await sleep(1000);ws?.close();chrome.kill()});
+main().then(()=>{process.exitCode=0}).catch(e=>{console.log(e.name, e.message.startsWith('Timeout')?'Tempo excedido':e.message.startsWith('UI JS')?'Falha de execução JS':'Erro'); console.log('Falha no navegador. Verifique a última etapa concluída.');process.exitCode=1}).finally(async()=>{if(ws?.readyState===1)ws.send(JSON.stringify({id:++n,method:'Browser.close'}));await sleep(1000);ws?.close();chrome.kill()});

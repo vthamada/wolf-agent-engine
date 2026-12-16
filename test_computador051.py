@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from estudio import Estudio
+from wolf_engine import WorkerBusy
 
 A, B = "a" * 32, "b" * 32
 ESTADO = dict(ferramenta="computador", agente=A, pedido=dict(acao="estado"))
@@ -33,6 +34,19 @@ class Painel(unittest.TestCase):
             req.request("POST", "/computador", corpo, headers)
             resposta = req.getresponse()
             return resposta.status, resposta.read()
+
+    def test_concorrencia_repete_somente_catalogo(self):
+        srv = self.servidor()
+        c = srv.computador
+        c.catalogo.executar.side_effect = [WorkerBusy(), {"agentes": [{"id": A}]}]
+        with patch.object(c.estacoes, "executar", return_value={}) as acao:
+            self.assertEqual(self.postar(srv, dict(ESTADO, ferramenta="estacao"))[0], 200)
+            acao.assert_called_once_with({"acao": "estado"}, A)
+        c.catalogo.executar.side_effect = WorkerBusy()
+        with patch("wolf_local.computador051.monotonic", side_effect=[1, 5]), \
+                patch.object(c.estacoes, "executar") as acao:
+            self.assertEqual(self.postar(srv, dict(ESTADO, ferramenta="estacao"))[0], 409)
+            acao.assert_not_called()
 
     def test_restrito_ao_desktop(self):
         self.assertEqual(self.postar(self.servidor(False))[0], 403)

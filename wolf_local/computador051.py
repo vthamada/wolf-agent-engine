@@ -1,6 +1,8 @@
 """Ferramentas assistidas, disponíveis exclusivamente na janela individual."""
 import sys
 from threading import Lock
+from time import monotonic, sleep
+from wolf_engine import WorkerBusy
 from .ambientes051 import Ambientes
 from .estacao052 import Estacoes
 from .grupos_ui import _id
@@ -9,6 +11,7 @@ from .grupos_ui import _id
 class Computador:
     def __init__(self, catalogo, navegador):
         self.catalogo = catalogo
+        self.trava_catalogo = Lock()
         self.navegador = navegador
         self.trava = Lock()
         self.dono = None
@@ -52,7 +55,20 @@ class Computador:
         if not _id(agente) or type(pedido) is not dict or type(pedido.get("acao")) is not str or "agente" in pedido:
             raise ValueError()
         # O perfil selecionado identifica o destino. Nenhuma permissão de IA é concedida.
-        perfis = self.catalogo.executar({"acao": "catalogo"})["agentes"]
+        # O índice do catálogo exige acesso exclusivo até em leitura.
+        # Nunca manter a trava enquanto um aplicativo opera ou na pausa geral.
+        prazo = monotonic() + 3
+        with self.trava_catalogo:
+            while True:
+                try:
+                    perfis = self.catalogo.executar({"acao": "catalogo"})["agentes"]
+                    break
+                except WorkerBusy:
+                    # Há outros leitores do índice fora de Computador. Só repetir
+                    # a consulta local de autorização, nunca o comando do agente.
+                    if monotonic() >= prazo:
+                        raise
+                    sleep(.03)
         if not any(a["id"] == agente for a in perfis):
             raise ValueError()
         if alvo == "computador" and pedido == {"acao": "estado"}:
