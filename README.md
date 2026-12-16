@@ -1,6 +1,8 @@
 # WOLF Agent Engine
 
-**[Rotinas no Desktop 049](docs/decisoes/049-rotinas.md)** · Programe lembretes, acompanhe uma página pública ou detecte mudanças na revisão local de um projeto Git. Funciona com a janela fechada e a sessão do Windows ativa. Sugestões por IA local são opcionais. Veja a [instalação](docs/instalacao-desktop.md) e as [próximas prioridades para pessoas, desenvolvedores e equipes](docs/roadmap.md#rotinas-e-agentes-em-operação-contínua).
+**[Rotinas no Desktop 050](docs/decisoes/050-rotinas.md)** · Escolha um agente ou grupo para receber avisos e, se quiser, analisar eventos com modelos locais. Em **Rotinas → Navegar**, confira links públicos e crie um acompanhamento a partir da página. Scripts podem sinalizar uma rotina pelo terminal.
+
+**[Primeiras rotinas no Desktop 049](docs/decisoes/049-rotinas.md)** · Programe lembretes, acompanhe uma página pública ou detecte mudanças na revisão local de um projeto Git. Funciona com a janela fechada e a sessão do Windows ativa. Sugestões por IA local são opcionais. Veja a [instalação](docs/instalacao-desktop.md) e as [próximas prioridades para pessoas, desenvolvedores e equipes](docs/roadmap.md#rotinas-e-agentes-em-operação-contínua).
 
 [Capacidades atuais e proposta de diferenciação](docs/posicionamento.md) · O que já foi demonstrado e como medir o ganho para a equipe.
 

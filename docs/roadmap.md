@@ -8,14 +8,14 @@ O WOLF deve ajudar pessoas, desenvolvedores, profissionais independentes e equip
 
 ## Rotinas e agentes em operação contínua
 
-A [decisão 049](decisoes/049-rotinas.md) registra o primeiro recorte funcional no Desktop e os testes de instalação, retomada e IA local. A tabela acompanha a expansão de produto separadamente das 67 entregas originais. Cada linha exige a prova indicada para encerrar a prioridade.
+A [decisão 049](decisoes/049-rotinas.md) registra o primeiro recorte funcional no Desktop e os testes de instalação, retomada e IA local. A [decisão 050](decisoes/050-rotinas.md) documenta o vínculo com conversas, o disparo local, a supervisão e a navegação assistida. A tabela acompanha a expansão de produto separadamente das 67 entregas originais. Cada linha exige a prova indicada para encerrar a prioridade.
 
 | Prioridade | Capacidade e público | Disponível agora | Próximo aceite |
 | --- | --- | --- | --- |
-| P0.1 | Continuidade sem janela para todos | Processo independente, início opcional no login, recuperação de interrupções e trava local | Provar 24 h, reinício do Windows, detecção e recuperação de executor parado e continuidade em outra máquina com o computador pessoal desligado |
-| P0.2 | Navegador para pesquisa e acompanhamento | Página estática HTTPS em perfil descartável, comparação de texto e termos | Navegação interativa restrita, duas identidades sem vazamento, pausa para autenticação e transferência de controle |
-| P0.3 | Iniciativa por objetivo | Lembretes, mudança de página e HEAD local, sugestões optativas por modelo local | Vincular agentes e grupos com autorização própria, eventos externos deduplicados, alertas úteis fora do painel e medição de omissões |
-| P0.4 | Permissões e supervisão | Consentimento, limites, validade, parada geral, revogação e conciliação | Aprovar ações específicas por ferramenta, interromper comandos pendentes e medir o tempo de parada em aplicativo real |
+| P0.1 | Continuidade sem janela para todos | Executor independente com supervisor, recuperação após queda ou falta de progresso do filho, início optativo no login | Provar 24 h, reinício do Windows, recuperação do próprio supervisor e continuidade em outra máquina com o computador pessoal desligado |
+| P0.2 | Navegador para pesquisa e acompanhamento | Leitura HTTPS em perfil descartável, links confirmados, busca, histórico efêmero, interrupção e criação de rotina | Duas identidades autenticadas sem vazamento, pausa para login e transferência de controle de uma aba viva |
+| P0.3 | Iniciativa por objetivo | Lembretes, página e Git, vínculo autorizado a agente ou grupo, pareceres locais, avisos na conversa e evento único pela CLI | Medir utilidade e omissões com usuários, notificações fora da janela e fontes recorrentes autenticadas |
+| P0.4 | Permissões e supervisão | Confirmação por endereço e vínculo, limites, pausa, revogação, conciliação e interrupção medida no Edge | Ampliar a aprovação e o cancelamento a comandos de aplicativos e validar a latência sob carga |
 | P1 | Computadores próprios e coordenação | [Estudo de arquitetura](pesquisa/agentes-continuos.md) | VM persistente por identidade, isolamento de disco e rede, restauração e painel de sessões ao vivo |
 | P2 | Assistência em tempo real | Pesquisa | Controle de janela autorizada, voz, demonstração de tarefas e distribuição entre máquinas com revisão independente |
 
