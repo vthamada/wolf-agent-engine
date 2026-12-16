@@ -1,5 +1,7 @@
 # WOLF Agent Engine
 
+**[Rotinas no Desktop 049](docs/decisoes/049-rotinas.md)** · Programe lembretes, acompanhe uma página pública ou detecte mudanças na revisão local de um projeto Git. Funciona com a janela fechada e a sessão do Windows ativa. Sugestões por IA local são opcionais. Veja a [instalação](docs/instalacao-desktop.md) e as [próximas prioridades para pessoas, desenvolvedores e equipes](docs/roadmap.md#rotinas-e-agentes-em-operação-contínua).
+
 [Capacidades atuais e proposta de diferenciação](docs/posicionamento.md) · O que já foi demonstrado e como medir o ganho para a equipe.
 
 **[WOLF Desktop para Windows x64](docs/instalacao-desktop.md)** · Conversas individuais e grupos com [modelos locais, assinaturas e APIs](docs/modelos-http.md). Começa vazio. Para abrir a partir do código no Windows, execute `python -I -B -S estudio.py --desktop`. Veja a [decisão 046](docs/decisoes/046-desktop.md) para os limites de uso e a [decisão 047](docs/decisoes/047-producao.md) para a retomada de grupos reais com Ollama, Codex, Claude Code e Antigravity. A [revisão 048](docs/decisoes/048-homologacao.md) inclui limites de API por período, diagnóstico de implantação e ensaio de restauração. A liberação empresarial segue em homologação.

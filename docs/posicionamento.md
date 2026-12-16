@@ -2,13 +2,17 @@
 
 Avaliação de produto de 16/12/2026, com base na [revisão 048](decisoes/048-homologacao.md). Proposta para validação com operadores. Os critérios do [roadmap](roadmap.md) e da [Issue #1](estudo-001.md) permanecem em vigor.
 
-**O WOLF ajuda uma equipe a retomar uma rotina interrompida e a conferir cada decisão sem refazer o trabalho já confirmado.** A hipótese é que isso economize mais tempo de operação do que acrescentar outro modelo ao chat.
+**O WOLF acompanha as tarefas que você delegou e mostra o que mudou, o que precisa da sua atenção e o que já foi concluído.** A hipótese é que isso economize mais tempo de operação do que acrescentar outro modelo ao chat.
 
 **Próxima direção.** Atribuir ao agente uma responsabilidade contínua, com ambiente próprio, intervenção humana e avisos por exceção. A [comparação de Dots, Duet, Grok Bot, Muse e Skydive](pesquisa/agentes-continuos.md) separa o trabalho autônomo do controle assistido em tempo real.
 
-## Primeiro público e primeira entrega
+## Uso pessoal, desenvolvimento e trabalho
 
-Começaria com uma equipe de comércio eletrônico que confere estoques entre sistemas. O operador quer saber quais variantes merecem atenção, qual fonte foi consultada e quando, e quem pode resolver cada pendência. O gestor quer saber se o lote inteiro foi coberto e quanto esforço restou para a equipe.
+A [primeira versão das rotinas](decisoes/049-rotinas.md) atende quem quer acompanhar inscrições, organizar estudos, monitorar publicações ou detectar mudanças em um projeto Git. A pessoa pode começar sem conta empresarial e sem IA. A sugestão de próximo passo é opcional. Para cada público, o [roadmap](roadmap.md#experiências-a-validar) indica o resultado que precisamos medir.
+
+## Primeira aplicação empresarial
+
+O primeiro piloto empresarial envolve uma equipe de comércio eletrônico que confere estoques entre sistemas. O operador quer saber quais variantes merecem atenção, qual fonte foi consultada e quando, e quem pode resolver cada pendência. O gestor quer saber se o lote inteiro foi coberto e quanto esforço restou para a equipe.
 
 No [piloto da Nova Estrela](decisoes/040-estudio-15.md), em 14/12, a seleção incluiu 100 anúncios ativos do Mercado Livre. A primeira passagem teve 30 falhas de leitura. A consulta sequencial só das pendências recuperou as 30 respostas. O saldo digital disponível da Olist era a referência autorizada para esse cliente. As leituras ocorreram em horários diferentes e a correspondência de variantes teve limitações. Recuperar as respostas não valida todos os vínculos nem equivale a auditar o catálogo. A prova foi de leitura, sem enviar dados empresariais a modelos ou alterar os canais.
 

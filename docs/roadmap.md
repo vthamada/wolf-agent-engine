@@ -4,7 +4,29 @@
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
-O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
+O WOLF deve ajudar pessoas, desenvolvedores, profissionais independentes e equipes a delegar tarefas e acompanhar resultados. Uma rotina pessoal deve funcionar sem cadastro empresarial. Cada usuário escolhe se precisa de IA. A Nova Estrela continua como primeira aplicação empresarial, com regras e credenciais separadas do núcleo.
+
+## Rotinas e agentes em operação contínua
+
+A [decisão 049](decisoes/049-rotinas.md) registra o primeiro recorte funcional no Desktop e os testes de instalação, retomada e IA local. A tabela acompanha a expansão de produto separadamente das 67 entregas originais. Cada linha exige a prova indicada para encerrar a prioridade.
+
+| Prioridade | Capacidade e público | Disponível agora | Próximo aceite |
+| --- | --- | --- | --- |
+| P0.1 | Continuidade sem janela para todos | Processo independente, início opcional no login, recuperação de interrupções e trava local | Provar 24 h, reinício do Windows, detecção e recuperação de executor parado e continuidade em outra máquina com o computador pessoal desligado |
+| P0.2 | Navegador para pesquisa e acompanhamento | Página estática HTTPS em perfil descartável, comparação de texto e termos | Navegação interativa restrita, duas identidades sem vazamento, pausa para autenticação e transferência de controle |
+| P0.3 | Iniciativa por objetivo | Lembretes, mudança de página e HEAD local, sugestões optativas por modelo local | Vincular agentes e grupos com autorização própria, eventos externos deduplicados, alertas úteis fora do painel e medição de omissões |
+| P0.4 | Permissões e supervisão | Consentimento, limites, validade, parada geral, revogação e conciliação | Aprovar ações específicas por ferramenta, interromper comandos pendentes e medir o tempo de parada em aplicativo real |
+| P1 | Computadores próprios e coordenação | [Estudo de arquitetura](pesquisa/agentes-continuos.md) | VM persistente por identidade, isolamento de disco e rede, restauração e painel de sessões ao vivo |
+| P2 | Assistência em tempo real | Pesquisa | Controle de janela autorizada, voz, demonstração de tarefas e distribuição entre máquinas com revisão independente |
+
+### Experiências a validar
+
+- **Vida pessoal e estudos.** Acompanhar inscrições e organizar sessões de estudo. Medir tempo de configuração e avisos úteis, inclusive sem provedor.
+- **Desenvolvimento.** Detectar uma nova revisão, oferecer uma lista de conferência e futuramente executar testes em cópia isolada com aprovação. Medir mudanças detectadas, repetições e isolamento.
+- **Criação e trabalho independente.** Acompanhar prazos de publicação e atualizações de fontes públicas. Avaliar se a sugestão ajuda a escolher a próxima ação.
+- **Equipes e empresas.** Ligar a exceção a uma missão protegida sem transferir dados pessoais por padrão. Manter a leitura e o aceite da Nova Estrela no escopo já acordado.
+
+## Histórico de entregas
 
 [Agentes em operação contínua, navegador e computador próprio](pesquisa/agentes-continuos.md) · Proposta de evolução e testes para 17.3, 18.2, 19.3, 20.4 e 22.3.
 
@@ -18,7 +40,7 @@ O objetivo é permitir que uma equipe de agentes execute uma missão empresarial
 
 **[Consultas assíncronas · decisão 044](decisoes/044-consultas-assincronas.md).** O controlador de equipes recebeu consultas duráveis e o Estúdio ganhou preparação simultânea da revisão. Os ensaios locais cobriram interrupções antes e depois do commit. A [decisão 045](decisoes/045-entrega-protegida.md) registra as duas rodadas com assinaturas reais e a entrega automática de pareceres e resultados na conversa protegida do projeto, com referências de [agentes.chat](pesquisa/agentes-chat.md) e [Paperclip](pesquisa/paperclip.md). O avanço não altera o aceite empresarial.
 
-**57 de 67 itens verificados nos escopos indicados.** A [decisão 043](decisoes/043-estudio-18.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. O [painel Empresa](guia-estudio.md#empresa-no-estúdio-18) usa o mesmo projeto protegido do terminal. A homologação de produção continua aberta.
+**57 de 67 itens da série original verificados nos escopos indicados.** A [decisão 043](decisoes/043-estudio-18.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. O [painel Empresa](guia-estudio.md#empresa-no-estúdio-18) usa o mesmo projeto protegido do terminal. A homologação de produção continua aberta.
 
 **10 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2 e 18.4 incluem contas autorizadas, custos entre dispositivos e APIs opcionais. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
 
