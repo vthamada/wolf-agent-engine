@@ -32,6 +32,7 @@ const studioChat=(()=>{
   current=list.find(c=>key(c)===selection)||list[0];
   if(!current)return;
   sessionStorage.setItem('talkChannel',key(current));
+  if(desktop){thread={versao:catalog().versao};return}
   try{
    const result=await post({acao:'conversa',...endpoint()});
    if(result.versao!==catalog().versao)throw Error();
@@ -60,11 +61,18 @@ const studioChat=(()=>{
    if(!entries.length)return '';
    return `<h3>${type==='grupo'?'Grupos':'Agentes'}</h3>${entries.map(c=>`<button data-act="${type==='grupo'?'room':'direct'}:${esc(c.id)}"
     aria-current="${key(current)===key(c)}">${badgeFor(c)}<span><b>${esc(c.nome)}</b>
-    <small>${type==='grupo'?c.membros.length+' participantes':liveChat.active()?liveChat.label(c):esc(names[c.provedor])+' · '+balance(c)+' simulados'}</small></span></button>`).join('')}`;
+    <small>${type==='grupo'?c.membros.length+' participantes':liveChat.active()&&people().some(a=>a.id===c.id)?liveChat.label(c):desktop?esc(names[c.provedor]):esc(names[c.provedor])+' · '+balance(c)+' simulados'}</small></span></button>`).join('')}`;
   }).join('');
  }
  function emptyLibrary(){
   if(!catalog())return empty('Catálogo indisponível','Atualize o projeto antes de abrir uma conversa.')+btn('refresh','Atualizar','refresh','secondary');
+  if(desktop)return `<div class="scroll"><section class="talkStart">
+   <div class="talkBanner"><span>${logo}</span></div>
+   <h1>Crie seu primeiro agente</h1>
+   <p>Escolha uma assinatura, um servidor local ou uma API. Depois defina o papel do agente e o modelo que vai responder.</p>
+   <div>${btn('go:connections','Configurar provedores','bolt','primary')}
+    ${btn('editAgent','Criar agente','plus','secondary')}</div>
+   <small>Você autoriza o envio das mensagens ao iniciar cada conversa.</small></section></div>`;
   return `<div class="scroll"><section class="talkStart">
    <div class="talkBanner"><span>${logo}</span></div>
    <h1>Com quem vamos trabalhar?</h1>
@@ -112,18 +120,26 @@ const studioChat=(()=>{
    <small class="talkNote">Simulação local · Somente os pedidos acima são reconhecidos. O histórico guarda recibos, sem o texto digitado.</small>
   </div>`;
  }
+ function start(){
+  const pending=catalog().uso.pendente;
+  return `<div class="talkIntro">
+   <h2>${pending?'Confira a tentativa pendente':isGroup()?'Como o grupo vai trabalhar?':'Converse com '+esc(current.nome)}</h2>
+   <p>${pending?'Confira o consumo anterior antes de enviar outro pedido.':isGroup()?'Escolha os participantes, os modelos e o limite de turnos por envio.':'Confirme o modelo e o limite de turnos. O histórico pode ser consultado sem enviar novas mensagens.'}</p>
+   <div class="talkStartActions">${btn('liveSetup',pending?'Conferir tentativa':'Modelos e limites','bolt','primary')}
+    ${btn('liveHistory','Histórico local','history','secondary')}</div></div>`;
+ }
  function content(){
   if(!current||!catalog())return emptyLibrary();
   return `<div class="talkRoom">
    <div class="thread">
     <div class="channelTitle">${badgeFor(current)}<div><h1>${esc(current.nome)}</h1>
-    <small>${liveChat.active()?'Conversa livre · Assinaturas':isGroup()?current.membros.length+' agentes · Coordenação WOLF':studioGroups.modelName(current)+' · Saldo '+balance(current)}</small></div>
+    <small>${liveChat.active()?'Conversa livre':isGroup()?current.membros.length+' agentes · Coordenação WOLF':desktop?studioGroups.modelName(current):studioGroups.modelName(current)+' · Saldo '+balance(current)}</small></div>
     ${thread?`<button type="button" data-act="liveHistory" class="promptChip historySwitch" aria-label="Histórico local" title="Histórico local">${ic('history')}<span>Histórico local</span></button>`:''}
-    ${thread?btn('liveSetup',liveChat.active()?'Limites':'Assinatura','bolt','promptChip liveSwitch'):''}
+    ${thread?btn('liveSetup',liveChat.active()?'Limites':'Provedores','bolt','promptChip liveSwitch'):''}
     ${tool('channelList','Trocar conversa','list')}
     ${tool('participants',isGroup()?'Participantes e saldos':'Perfil e saldo','team')}</div>
-    <div id="messages" role="log" aria-label="Conversa"><div>${liveChat.active()?liveChat.timeline():timeline()}</div></div>
-    ${liveChat.active()?liveChat.composer():thread?composer():''}
+    <div id="messages" role="log" aria-label="Conversa"><div>${liveChat.active()?liveChat.timeline():desktop?start():timeline()}</div></div>
+    ${liveChat.active()?liveChat.composer():thread&&!desktop?composer():''}
    </div>
    <aside class="talkDirectory" aria-label="Conversas"><h2>Conversas</h2>${directory()}
    <div class="directoryActions">${btn('library','Gerenciar agentes','team','link') }
@@ -132,10 +148,10 @@ const studioChat=(()=>{
  }
  function showMembers(){
   dialog(isGroup()?'Participantes e saldos':'Perfil e saldo',`<div class="participants">${people().map(a=>`<div>
-   ${studioGroups.icon(a)}<div><b>${esc(a.nome)}</b><small>${liveChat.active()?liveChat.label(a):studioGroups.modelName(a)+' · Saldo '+balance(a)}</small>
+   ${studioGroups.icon(a)}<div><b>${esc(a.nome)}</b><small>${liveChat.active()?liveChat.label(a):desktop?studioGroups.modelName(a):studioGroups.modelName(a)+' · Saldo '+balance(a)}</small>
    <small>${a.permissoes.length?esc(a.permissoes.join(' · ')):'Sem permissões'}</small></div>
    ${tool('editAgent:'+a.id,'Editar agente','edit')}</div>`).join('')}</div>
-   <p>O saldo é compartilhado com outros grupos e rodadas. O envio e o recebimento são conferidos a cada delegação.</p>`);
+   <p>O uso é acumulado entre grupos e rodadas. O envio e o recebimento são conferidos a cada delegação.</p>`);
  }
  function readDraft(){
   let text=$('draft').value.trim();

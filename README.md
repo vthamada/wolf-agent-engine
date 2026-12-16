@@ -1,5 +1,7 @@
 # WOLF Agent Engine
 
+**[WOLF Desktop para Windows x64](docs/instalacao-desktop.md)** · Conversas individuais e grupos com [modelos locais, assinaturas e APIs](docs/modelos-http.md). Começa vazio. Para abrir a partir do código no Windows, execute `python -I -B -S estudio.py --desktop`. Veja a [decisão 046](docs/decisoes/046-desktop.md) para entender o que já foi validado e os limites de uso.
+
 **[Entrega de resultados em conversas protegidas](docs/decisoes/045-entrega-protegida.md) · Homologação local.** Em **Empresa → Conversas protegidas**, o solicitante recebe cada parecer e o coordenador recebe o resultado aprovado. Duas provas com assinaturas reais retomaram as etapas restantes sem repetir os quatro envios anteriores ao corte. Veja o [guia](docs/guia-estudio.md#conversas-protegidas).
 
 **[Consultas assíncronas entre agentes](docs/decisoes/044-consultas-assincronas.md) · Código em homologação local.** Na API de missões, consulte um especialista e acompanhe o retorno pelo mesmo identificador. Em [Conversas](docs/guia-estudio.md#coordenar-tarefas-em-paralelo), o coordenador pode preparar a revisão enquanto aguarda a equipe. A opção consome um turno adicional e começa desligada.

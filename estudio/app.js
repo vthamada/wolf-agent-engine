@@ -42,12 +42,14 @@ function ic(n,s=18){return `<svg aria-hidden="true" width="${s}" height="${s}" v
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(a,label,icon='',cls='',end='')=>`<button class="${cls}" data-act="${esc(a)}">${icon?ic(icon):''}${esc(label)}${end?ic(end,16):''}</button>`;
 const tool=(a,label,icon)=>`<button class="tool" title="${label}" aria-label="${label}" data-act="${a}">${ic(icon,19)}</button>`;
-const names={integridade:'Integridade',variacao:'Variação',codex:'Codex','claude-code':'Claude Code',antigravity:'Antigravity'};
+const desktop=document.documentElement.hasAttribute('data-desktop');
+const names={ollama:'Ollama',lmstudio:'LM Studio',llamacpp:'llama.cpp','openai-api':'OpenAI API','anthropic-api':'Anthropic API','gemini-api':'Gemini API','compatible-api':'API compatível',integridade:'Integridade',variacao:'Variação',codex:'Codex','claude-code':'Claude Code',antigravity:'Antigravity'};
 const states={autorizacao:'Aguardando autorização',pronta:'Pronta',espera:'Em espera',preparando:'Preparando',executando:'Em andamento',delegada:'Delegada',coletada:'Coletada',revisao:'Em revisão',incerta:'Requer atenção',aprovacao:'Aguardando aprovação',pausada:'Pausada',concluida:'Concluída',expirada:'Expirada',cancelada:'Cancelada',encerrada:'Encerrada',pendente:'Em andamento',bloqueada:'Bloqueada',confirmada:'Confirmada',conciliada:'Conciliada',invalida:'Inválida',known:'Conhecido',failed:'Falha',missing:'Ausente',rate_limited:'Limite de consultas',reserved:'Reservada'};
 const actions={autorizar:'Autorizar leitura',avancar:'Um passo',processar:'Processar lote',pausar:'Pausar',retomar:'Retomar',transferir:'Transferir',aprovar:'Aprovar relatório',renovar:'Renovar',cancelar:'Cancelar missão',expirar:'Expirar',reconciliar:'Conferir recibo',reconciliar_cota:'Conciliar cota'};
 icons.evolution='M12 21v-7C4 14 3 9 3 5c6 0 9 3 9 9 0-8 3-11 9-11 0 6-2 10-9 11M6 21h12';
 icons.company='M3 21h18M5 21V4l10-2v19M15 9h4v12M9 7h2M9 11h2M9 15h2';
-const pages={talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
+icons.connections=icons.bolt;
+const pages=desktop?{talk:'Conversas',team:'Agentes',groups:'Grupos',connections:'Provedores',cost:'Uso e custos'}:{connections:'Provedores',talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
 const agents=['integridade','variacao'];
 const fontes={nenhuma:'Leitura simples',transitoria:'Falha transitória',permanente:'Falha persistente'};
 const titulo=c=>!c?'Conferência de lote':({'revisao-de-cadastro':'Revisão de cadastro','falha-persistente':'Falha persistente'}[c]||c.replaceAll('-',' ').replace(/^./,m=>m.toUpperCase()));
@@ -60,7 +62,7 @@ const empty=(title,txt)=>`<div class="empty">${ic('report',28)}<h3>${title}</h3>
 const auth=/^#[\w-]{43}$/.test(location.hash)?location.hash.slice(1):sessionStorage.getItem('wolf');
 if(auth) sessionStorage.setItem('wolf',auth);
 history.replaceState(null,'',location.pathname);
-let data, page='focus', code='', tab='activity', busy=false, waiting, toastTimer;
+let data, page=desktop?'talk':'focus', code='', tab='activity', busy=false, waiting, toastTimer;
 const saved=sessionStorage.getItem('mission')||'';
 if(/^[a-z0-9][a-z0-9-]{0,31}$/.test(saved))code=saved;
 const section=sessionStorage.getItem('section');
@@ -73,7 +75,7 @@ async function post(body,path='/mesa',keepalive=false){
   let r,obj;
   try{
    r=await fetch(path,{keepalive,method:'POST',headers:{'Content-Type':'application/json','X-Wolf':auth},body:JSON.stringify(body)});
-   if(r.status===403||r.status===410)throw Error('Sessão encerrada. Reabra o Estúdio.');
+   if(r.status===403||r.status===410)throw Error('Sessão encerrada. Reabra o WOLF.');
    obj=await r.json();
   }catch(e){
    if(body.acao!=='encerrar'){
@@ -104,7 +106,7 @@ async function update(payload={acao:'estado'},next=null,msg=''){
  if(busy)return;
  busy=true;document.body.classList.add('busy');clearTimeout(waiting);
  try{
-  const result=await post(payload);
+  const result=desktop?{}:await post(payload);
   if(payload.acao==='estado')await studioGroups.load();
   if(page==='talk'&&!next)await studioChat.read();
   data=result;
@@ -113,7 +115,7 @@ async function update(payload={acao:'estado'},next=null,msg=''){
   render();if(msg)toast(msg);
  }catch(err){
   const hint=err instanceof TypeError?'Conexão local interrompida. Reabra o Estúdio e confira o histórico.':err.message;
-  if(!data){code='';page='focus';tab='activity';$('conteudo').innerHTML=empty('Não foi possível abrir o projeto',esc(hint))+btn('refresh','Tentar novamente','refresh')}
+  if(!data){code='';page=desktop?'talk':'focus';tab='activity';$('conteudo').innerHTML=empty('Não foi possível abrir o projeto',esc(hint))+btn('refresh','Tentar novamente','refresh')}
   else if($('modal').open)$('feedback').textContent=hint;else toast(hint);
  }finally{busy=false;document.body.classList.remove('busy')}
 }
@@ -126,6 +128,15 @@ function openMission(c){
 function go(name){$('modal').close();page=name;code='';tab='activity';render()}
 function nav(){
  const keepTheme=$('head').contains(document.activeElement)&&document.activeElement.dataset.act==='theme';
+ if(desktop){
+  $('side').innerHTML=`<div class="brand"><button class="home" data-act="go:talk" aria-label="WOLF · Abrir conversas">${logo}</button>${tool('sidebar','Recolher navegação','panel')}</div>
+   ${btn('editAgent','Novo agente','plus','new')}
+   <nav><button data-act="search">${ic('search')}Buscar<kbd>Ctrl K</kbd></button>
+    ${Object.entries(pages).map(([k,v])=>btn('go:'+k,v,k,page===k?'active':'')).join('')}</nav>
+   <footer>${btn('settings','Preferências','gear')}${btn('exit','Encerrar WOLF','out')}</footer>`;
+  $('head').innerHTML=`<div class="bread">${tool('sidebar','Abrir navegação','menu')}<b>${pages[page]}</b></div>
+   <div class="tools"><span class="local"><i></i>WOLF Desktop</span>${tool('refresh','Atualizar','refresh')}${tool('theme',dark?'Tema claro':'Tema escuro',dark?'sun':'moon')}</div>`;
+ }else{
  const recent=[{codigo:'',estado:data.dialogo.estado},...data.missoes];
  $('side').innerHTML=`<div class="brand"><button class="home" data-act="go:missions" aria-label="WOLF · Abrir missões">${logo}</button>${tool('sidebar','Recolher navegação','panel')}</div>
  ${page==='company'?btn('go:missions','Voltar ao piloto','arrow','new'):btn('new','Nova missão','plus','new')}
@@ -137,7 +148,8 @@ function nav(){
  $('head').innerHTML=`<div class="bread">${tool('sidebar','Abrir navegação','menu')}
  <button class="tool home" data-act="go:missions" aria-label="WOLF · Abrir missões"><img class="logo" src="/wolf.png" alt=""></button>
  ${page==='company'?ic('company',17):ic('folder',17)+'<button data-act="go:missions">Projeto piloto</button>'+ic('next',14)}<b>${page==='focus'?esc(titulo(code)):pages[page]}</b></div>
- <div class="tools"><span class="local"><i></i>${page==='company'?'Acesso protegido':page==='talk'&&liveChat.active()?'Assinaturas':'Simulação local'}</span>${tool('refresh','Atualizar','refresh')}${tool('theme',dark?'Tema claro':'Tema escuro',dark?'sun':'moon')}${page==='focus'?tool('context','Mostrar ou ocultar detalhes','right'):''}</div>`;
+ <div class="tools"><span class="local"><i></i>${page==='company'?'Acesso protegido':page==='talk'&&liveChat.active()?'Conversa livre':page==='connections'?'Configuração':'Simulação local'}</span>${tool('refresh','Atualizar','refresh')}${tool('theme',dark?'Tema claro':'Tema escuro',dark?'sun':'moon')}${page==='focus'?tool('context','Mostrar ou ocultar detalhes','right'):''}</div>`;
+ }
  $('side').querySelector('nav .active,.recent .current')?.setAttribute('aria-current','page');
  navState();
  if(keepTheme)$('head').querySelector('[data-act="theme"]')?.focus({preventScroll:true});
@@ -350,6 +362,8 @@ function teamForm(){
 function content(){
  if(page==='evolution'||page==='company')return '';
  if(page==='talk')return studioChat.content();
+ if(page==='connections')return connections.content();
+ if(desktop&&page==='cost')return `<div class="scroll"><div class="inner page"><h1>Uso e custos</h1><p>O WOLF registra tentativas e tokens disponíveis. Consulte os valores cobrados na conta de cada provedor.</p>${liveChat.costs()}</div></div>`;
  let desc,html;
  if(page==='team'||page==='groups')return studioGroups.content(page);
  if(page==='cost'){
@@ -378,6 +392,7 @@ function render(){
  document.body.classList.toggle('overview',page!=='focus');
  nav();$('conteudo').innerHTML=page==='focus'?focusPage():content();
  if(page==='talk')studioChat.bind();
+ if(page==='connections')connections.load();
  if(page==='evolution')wolfLab.abrir();
  if(page==='company')wolfEmpresa.abrir();
  document.title=(page==='focus'?titulo(code):pages[page])+' · WOLF';
@@ -398,8 +413,8 @@ function confirmDialog(title,text,act,yes){
  dialog(title,`<p>${esc(text)}</p><div class="buttons">${btn('close','Voltar','','secondary')}${btn(act,yes,'','primary')}</div>`);
 }
 function search(){
- dialog('Buscar no projeto','<input id="query" aria-label="Buscar" placeholder="Buscar missões, agentes e páginas…" autocomplete="off"><div class="matches"></div>');
- const all=[[titulo(''),'mission:','chat'],...data.missoes.map(m=>[titulo(m.codigo),'mission:'+m.codigo,'chat']),...agents.map(a=>[names[a]+' · '+provider(a),'pilot','team']),...Object.entries(pages).map(([k,v])=>[v,'go:'+k,k])];
+ dialog('Buscar no projeto','<input id="query" aria-label="Buscar" placeholder="Buscar agentes, grupos e páginas…" autocomplete="off"><div class="matches"></div>');
+ const all=[...(desktop?[]:[[titulo(''),'mission:','chat'],...data.missoes.map(m=>[titulo(m.codigo),'mission:'+m.codigo,'chat']),...agents.map(a=>[names[a]+' · '+provider(a),'pilot','team'])]),...Object.entries(pages).map(([k,v])=>[v,'go:'+k,k])];
  all.push(...studioGroups.search());
  const list=$('modal').querySelector('.matches');
  function show(){list.innerHTML=all.filter(r=>norm(r[0]).includes(norm($('query').value))).map(r=>btn(r[1],r[0],r[2])).join('')||'<p>Nenhum resultado neste projeto.</p>'}
@@ -456,6 +471,7 @@ function togglePanel(side){
 function action(k,v,keyboard){
  if(k==='lab')return wolfLab.action(v);
  const p=data?.painel;
+ if(connections.action(k,v))return;
  if(studioChat.action(k,v))return;
  if(studioGroups.action(k,v))return;
  switch(k){
@@ -467,9 +483,9 @@ function action(k,v,keyboard){
  case 'refresh':if(page==='company')wolfEmpresa.abrir();else refresh();break;
  case 'search':search();break;
  case 'settings':settings();break;
- case 'about':dialog('WOLF · Estúdio',`<p>As missões são sintéticas. Em Conversas você pode ativar assinaturas individuais de Claude Code, Codex e Antigravity.</p><p>O WOLF guarda os recibos de uso. Os pedidos e as respostas são enviados aos provedores selecionados e salvos com a proteção da conta do Windows. Consulte ou apague as conversas em Histórico local.</p><p><kbd>Ctrl K</kbd> Buscar no projeto &nbsp; <kbd>Esc</kbd> Fechar</p>`);break;
- case 'exit':confirmDialog('Encerrar Estúdio?','Seu progresso continuará salvo neste dispositivo.','quit','Encerrar');break;
- case 'quit':post({acao:'encerrar'}).catch(()=>{}).finally(()=>{sessionStorage.clear();window.close();document.body.textContent='Estúdio encerrado. Você pode fechar esta janela.'});break;
+ case 'about':if(desktop){dialog('WOLF Desktop','<p>Escolha os provedores, crie agentes e reúna sua equipe em grupos. O histórico de cada conversa fica neste computador. Antes de enviar, confira quais modelos recebem o texto e o contexto, inclusive nos grupos.</p>');break}dialog('WOLF · Estúdio',`<p>As missões são sintéticas. Em Conversas você pode usar assinaturas, modelos locais e APIs.</p><p>O WOLF guarda os recibos de uso. Os pedidos e as respostas são enviados aos provedores selecionados e salvos com a proteção da conta do Windows. Consulte ou apague as conversas em Histórico local.</p><p><kbd>Ctrl K</kbd> Buscar no projeto &nbsp; <kbd>Esc</kbd> Fechar</p>`);break;
+ case 'exit':confirmDialog('Encerrar WOLF?','Seu progresso continuará salvo neste dispositivo.','quit','Encerrar');break;
+ case 'quit':post({acao:'encerrar'}).catch(()=>{}).finally(()=>{sessionStorage.clear();window.close();document.body.textContent='WOLF encerrado. Você pode fechar esta janela.'});break;
  case 'new':create();break;
  case 'mission':$('modal').close();openMission(v);break;
  case 'go':go(v);break;

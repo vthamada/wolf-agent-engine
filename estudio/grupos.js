@@ -7,7 +7,6 @@ const studioGroups=(()=>{
  const models={cobertura:'Cobertura',cadastro:'Cadastro',limiar:'Limiar',robusto:'Robusto'};
  const tools={integridade:'Integridade',variacao:'Variação'};
  const permissions={ler:'Ler lote',receber:'Receber',enviar:'Enviar'};
- const clients=['codex','claude-code','antigravity'];
  const required=m=>['cobertura','cadastro'].includes(m)?'integridade':'variacao';
  const glyph=k=>({shield:'integridade',chart:'variacao'}[k]||k);
  const templates={
@@ -23,9 +22,9 @@ const studioGroups=(()=>{
  const agent=id=>catalog.agentes.find(a=>a.id===id);
  const group=id=>catalog.grupos.find(g=>g.id===id);
  const icon=a=>`<span class="avatar customIcon tone-${esc(a.cor)}">${ic(glyph(a.icone),22)}</span>`;
- const modelName=a=>esc(names[a.provedor])+' · '+esc(models[a.modelo]);
+ const modelName=a=>esc(names[a.provedor])+' · '+esc(desktop?a.modelo_real||'Escolher ao iniciar':models[a.modelo]);
  const uses=a=>catalog.grupos.filter(g=>g.membros.includes(a.id)).length;
- const tabs=()=>`<div class="tabs libraryTabs">${btn('library','Personalizados','team',pilot?'':'selected')}
+ const tabs=()=>desktop?'':`<div class="tabs libraryTabs">${btn('library','Personalizados','team',pilot?'':'selected')}
   ${btn('pilot','Equipe piloto','flow',pilot?'selected':'')}</div>`;
  const wrap=html=>`<div class="scroll"><div class="inner page library">${html}</div></div>`;
  const heading=(title,desc,button)=>`<div class="libHead"><div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div>${button}</div>`;
@@ -66,8 +65,10 @@ const studioGroups=(()=>{
   return `<div class="agentTile"><button class="profileCard" data-act="editAgent:${esc(a.id)}">
    <span class="identity">${icon(a)}<span><b>${esc(a.nome)}</b><small>${modelName(a)}</small></span>${ic('edit',16)}</span>
    <span class="instructions">${esc(a.instrucoes)}</span>
+   ${desktop?`<span class="tags">${a.permissoes.map(t=>`<span>${esc(permissions[t])}</span>`).join('')||'<span>Sem delegação</span>'}</span>
+   <span class="quota"><small>${amount} ${amount===1?'grupo':'grupos'}</small><small>${catalog.uso.agentes[a.id]||0} turnos usados</small></span>`:`
    <span class="tags">${a.ferramentas.map(t=>`<span>${esc(tools[t])}</span>`).join('')||'<span>Sem ferramenta</span>'}</span>
-   <span class="quota"><small>${amount} ${amount===1?'grupo':'grupos'}</small><small>${a.gasto} de ${a.teto} turnos</small></span>
+   <span class="quota"><small>${amount} ${amount===1?'grupo':'grupos'}</small><small>${a.gasto} de ${a.teto} turnos</small></span>`}
   </button>${btn('direct:'+a.id,'Conversar','chat','talkLink','next')}</div>`;
  }
  function library(){
@@ -75,6 +76,8 @@ const studioGroups=(()=>{
   if(pilot)return wrap(head+'<p>Perfis da conferência de lote original. A simulação usa somente regras locais.</p>'+teamForm());
   if(!catalog)return wrap(head+unavailable());
   const cards=catalog.agentes.map(profileCard).join('');
+  if(desktop)return wrap(head+`<div class="customGrid">${cards||empty('Nenhum agente ainda','Escolha uma conexão e defina as instruções do agente.')}</div>
+   <div class="libNext"><div><b>Trabalho em grupo</b><small>Use dois a oito agentes. Para coordenação paralela, reúna pelo menos três com permissão para enviar e receber.</small></div>${btn('go:groups','Ver grupos','groups','secondary')}</div>`);
   const examples=Object.entries(templates).map(([key,a])=>`<button class="starter" data-act="template:${key}">
    ${icon(a)}<b>${a.nome}</b><small>${modelName(a)}</small><span>Personalizar ${ic('arrow',15)}</span></button>`).join('');
   return wrap(head+(cards?`<div class="customGrid">${cards}</div>`:'')+
@@ -95,30 +98,61 @@ const studioGroups=(()=>{
    ${field==='cor'?`<span class="paint tone-${key}">${ic('check',16)}</span>`:`<span>${ic(glyph(key),18)}</span>`}
   </label>`).join('')}</div>`;
  }
- function editAgent(id,template){
-  const a=id?agent(id):{id:'',nome:'',cor:'violet',icone:'shield',instrucoes:'',provedor:'codex',
-   modelo:'cobertura',teto:3,gasto:0,ferramentas:template?[required(template.modelo)]:[],permissoes:[],...template};
+ function editAgent(id,template,preferred='codex'){
+  const a=id?agent(id):{id:'',nome:'',cor:'violet',icone:'shield',instrucoes:'',provedor:preferred,
+   modelo:'cobertura',teto:desktop?0:3,gasto:0,ferramentas:template?[required(template.modelo)]:[],permissoes:[],...template};
   if(!a)return;
   dialog(id?'Editar agente':'Novo agente',`<form id="agentForm" autocomplete="off">
    <div class="nameLine"><span id="preview">${icon(a)}</span>
    <label>Nome do agente<input required name="nome" maxlength="40" placeholder="Ex. Analista de catálogo" value="${esc(a.nome)}"></label></div>
    <div class="palettes"><fieldset><legend>Ícone</legend>${palette('icone',symbols,a.icone)}</fieldset>
     <fieldset><legend>Cor</legend>${palette('cor',colors,a.cor)}</fieldset></div>
-   <label>Instruções<textarea name="instrucoes" required maxlength="500" rows="2" placeholder="Descreva o papel do agente com dados fictícios.">${esc(a.instrucoes)}</textarea></label>
-   <small>Na simulação, [detalhes] inclui referências. Na conversa livre, o agente recebe as instruções. Não inclua dados privados.</small>
-   <div class="profileFields"><label>Provedor<select name="provedor">${options(Object.fromEntries(clients.map(k=>[k,names[k]])),a.provedor)}</select></label>
-    <label>Modelo local<select name="modelo">${options(models,a.modelo)}</select></label>
+   <label>Instruções<textarea name="instrucoes" required maxlength="500" rows="2" placeholder="Descreva o papel, o objetivo e os limites do agente.">${esc(a.instrucoes)}</textarea></label>
+   <small>O modelo recebe as instruções. Não inclua senhas, chaves ou dados privados.</small>
+   <div class="modelFields">
+    <label>Provedor<select name="provedor">${connections.options(a.provedor)}</select></label>
+    <label>Modelo preferido<select name="modelo_real"></select></label>
+    <button id="listModels" class="secondary" type="button">Ver modelos</button>
+   </div>
+   <small id="providerHint" role="status"></small>
+   ${desktop?'':`<div class="profileFields">
+    <label>Regra simulada<select name="modelo">${options(models,a.modelo)}</select></label>
     <label>Turnos simulados<input type="number" name="teto" min="0" max="1000" value="${a.teto}" required></label></div>
-   <small>Defina modelo real e limites em Conversas → Assinatura. Habilite Enviar para delegar e Receber para aceitar tarefas.</small>
-   <fieldset><legend>Ferramentas</legend>${choices('ferramentas',tools,a.ferramentas)}</fieldset>
-   <fieldset><legend>Permissões no grupo</legend>${choices('permissoes',permissions,a.permissoes)}</fieldset>
+   <fieldset><legend>Ferramentas simuladas</legend>${choices('ferramentas',tools,a.ferramentas)}</fieldset>`}
+   <fieldset><legend>Permissões no grupo</legend>${choices('permissoes',desktop?{enviar:'Enviar',receber:'Receber'}:permissions,a.permissoes)}</fieldset>
    <small id="accessHint"></small>
-   <div class="formFoot"><small>${a.gasto} turnos usados · Limite compartilhado entre grupos</small>
+   <div class="formFoot"><small>Confirme o modelo e os limites ao iniciar uma conversa.</small>
     <button class="primary" type="submit">Salvar agente</button></div></form>`);
   const form=$('agentForm');
+  const {provedor,modelo_real}=form.elements;
+  const hint=$('providerHint'),list=$('listModels');
+  function selectProvider(){
+   const saved=provedor.value===a.provedor&&a.modelo_real;
+   modelo_real.replaceChildren(new Option('Escolher ao iniciar',''));
+   if(saved)modelo_real.add(new Option(saved,saved,true,true));
+   hint.textContent=connections.hint(provedor.value);
+  }
+  provedor.onchange=selectProvider;
+  selectProvider();
+  list.onclick=async()=>{
+   const p=provedor.value;
+   provedor.disabled=list.disabled=form.querySelector('[type=submit]').disabled=true;
+   hint.textContent='Consultando o catálogo…';
+   try{
+    const ids=await connections.models(p);
+    const choice=modelo_real.value;
+    modelo_real.replaceChildren(new Option('Escolher ao iniciar',''));
+    for(const id of ids)modelo_real.add(new Option(id,id,false,id===choice));
+    hint.textContent=choice&&!ids.includes(choice)?'O modelo anterior ficou indisponível. Escolha outro.':'Selecione um modelo para usar como preferência neste agente.';
+    modelo_real.focus();
+   }catch(e){
+    hint.textContent=(e instanceof TypeError?'Falha ao consultar o catálogo.':e.message)+' Confira a conexão na página Provedores.';
+   }finally{provedor.disabled=list.disabled=form.querySelector('[type=submit]').disabled=false}
+  };
   function preview(){
    const f=new FormData(form);
    $('preview').innerHTML=icon({cor:f.get('cor'),icone:f.get('icone')});
+   if(desktop){$('accessHint').textContent='Habilite Enviar para delegar e Receber para aceitar tarefas. A coordenação paralela requer as duas permissões.';return}
    const t=required(f.get('modelo'));
    $('accessHint').textContent=f.getAll('ferramentas').includes(t)?
     'O primeiro agente lê o lote. Quem entrega precisa enviar e o próximo precisa receber.':
@@ -129,8 +163,8 @@ const studioGroups=(()=>{
    e.preventDefault();
    const f=new FormData(form);
    const dados={id:a.id,nome:f.get('nome').trim(),icone:f.get('icone'),cor:f.get('cor'),instrucoes:f.get('instrucoes').trim(),
-    provedor:f.get('provedor'),modelo:f.get('modelo'),teto:Number(f.get('teto')),
-    ferramentas:f.getAll('ferramentas'),permissoes:f.getAll('permissoes')};
+    provedor:f.get('provedor'),modelo_real:f.get('modelo_real'),modelo:desktop?a.modelo:f.get('modelo'),teto:desktop?a.teto:Number(f.get('teto')),
+    ferramentas:desktop?a.ferramentas:f.getAll('ferramentas'),permissoes:f.getAll('permissoes')};
    save({acao:'agente',dados},'Agente salvo.');
   };
  }
@@ -140,8 +174,8 @@ const studioGroups=(()=>{
   const members=[...g.membros];
   dialog(id?'Editar grupo':'Novo grupo',`<form id="groupForm" autocomplete="off">
    <label>Nome do grupo<input required maxlength="40" name="nome" placeholder="Ex. Conferência de catálogo" value="${esc(g.nome)}"></label>
-   <fieldset><legend>Ordem de execução</legend>
-    <small>${g.passos.length?'Para alterar os participantes, inicie outra rodada.':'Escolha de 2 a 8 agentes. A entrega segue a ordem da lista.'}</small>
+   <fieldset><legend>${desktop?'Participantes':'Ordem de execução'}</legend>
+    <small>${g.passos.length?'Para alterar os participantes, inicie outra rodada.':desktop?'Escolha de 2 a 8 agentes. O primeiro é o coordenador padrão.':'Escolha de 2 a 8 agentes. A entrega segue a ordem da lista.'}</small>
     <div id="memberOrder"></div><div id="pool"></div></fieldset>
    <div class="formFoot"><small id="memberCount"></small><button class="primary" type="submit">Salvar grupo</button></div>
    </form>`);
@@ -188,6 +222,13 @@ const studioGroups=(()=>{
  }
  function groups(){
   const current=catalog&&group(selected);
+  if(current&&desktop)return wrap(`<div class="libBack">${btn('allGroups','Todos os grupos','groups','link')}
+   <div>${btn('editGroup:'+current.id,'Editar grupo','edit','secondary')}${btn('room:'+current.id,'Conversar','chat','primary')}</div></div>
+   <h1>${esc(current.nome)}</h1><ol class="groupPath">${current.membros.map(id=>{
+    const a=agent(id);
+    return `<li class="groupStage">${icon(a)}<div class="stepBody"><b>${esc(a.nome)}</b><small>${modelName(a)}</small>
+    <p>${esc(a.instrucoes)}</p><small>${esc(a.permissoes.map(p=>permissions[p]).join(' · ')||'Sem delegação')}</small></div>${tool('editAgent:'+id,'Editar agente','edit')}</li>`;
+   }).join('')}</ol>`);
   if(current)return wrap(groupDetail(current));
   const canCreate=catalog&&catalog.agentes.length>=2;
   const head=heading('Grupos','Organize como os agentes entregam os resultados entre si.',
@@ -195,12 +236,12 @@ const studioGroups=(()=>{
   if(!catalog)return wrap(head+unavailable());
   const list=catalog.grupos.map(g=>`<button class="groupRow" data-act="group:${esc(g.id)}">
    <span class="portraitStack">${g.membros.slice(0,3).map(id=>icon(agent(id))).join('')}</span>
-   <span><b>${esc(g.nome)}</b><small>Rodada ${g.rodada} · ${g.passos.length} de ${g.membros.length} etapas</small></span>
-   ${groupStatus(g)}${ic('next')}</button>`).join('');
+   <span><b>${esc(g.nome)}</b><small>${desktop?g.membros.length+' participantes':`Rodada ${g.rodada} · ${g.passos.length} de ${g.membros.length} etapas`}</small></span>
+   ${desktop?'':groupStatus(g)}${ic('next')}</button>`).join('');
   return wrap(head+(list||`<div class="firstGroup">
    <div>${icon(templates.conferir)}${ic('arrow') }${icon(templates.comparar)}</div>
    <h2>${canCreate?'Quem trabalha em cada etapa?':'Crie dois agentes para começar'}</h2>
-   <p>O primeiro agente lê o lote sintético e entrega seu parecer ao próximo. Você controla cada execução.</p>
+   <p>${desktop?'Combine provedores e defina as permissões para compartilhar pedidos e respostas.':'O primeiro agente lê o lote sintético e entrega seu parecer ao próximo. Você controla cada execução.'}</p>
    ${canCreate?btn('editGroup','Montar grupo','groups','secondary'):btn('library','Configurar agentes','team','primary')}</div>`));
  }
  function groupDetail(g){
@@ -248,7 +289,8 @@ const studioGroups=(()=>{
    case 'go':if(v==='groups')choose('');if(v==='team')pilot=false;return false;
    case 'pilot':pilot=true;go('team');break;
    case 'library':pilot=false;go('team');break;
-   case 'editAgent':editAgent(v);break;
+   case 'agentWith':editAgent('',null,v);break;
+   case 'editAgent':if(catalog)editAgent(v);else toast('Atualize para abrir o catálogo de agentes.');break;
    case 'template':editAgent('',templates[v]);break;
    case 'editGroup':editGroup(v);break;
    case 'allGroups':choose('');go('groups');break;

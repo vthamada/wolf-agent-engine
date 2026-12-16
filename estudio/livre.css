@@ -81,3 +81,26 @@ dialog:has(#liveResumeProgress) header button{display:none}
  dialog:has(#liveSettings){padding:17px}
  #liveSettings .buttons{position:sticky;bottom:-17px;background:var(--bg);padding-block:10px}
 }
+
+/* Configuração de provedores e consentimento de uso */
+[data-desktop] #side{overflow-y:auto}
+[data-desktop] footer{margin-top:auto;padding-bottom:16px}
+[data-desktop] .library .libHead,[data-desktop] .library .customGrid{margin-bottom:22px}
+[data-desktop] .identity>span:nth-child(2),.connectionSummary,#modelList{overflow-wrap:anywhere}
+.talkStartActions,.connection,.connection>div+div,.modelFields{display:flex;align-items:center;gap:10px}
+.talkStartActions{justify-content:center;flex-wrap:wrap;margin-top:20px}
+.connection{justify-content:space-between;flex-wrap:wrap;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
+.connection>div:first-child{flex:1 1 240px;min-width:0}
+.connection>div+div{flex-wrap:wrap}
+.connection small,.connectionSummary{display:block;margin-top:6px;line-height:1.5;font-size:13px;color:var(--muted)}
+.connectionSummary{font-size:12px}
+.modelFields{align-items:end;flex-wrap:wrap}
+.modelFields label{flex:1 1 165px;min-width:0}
+.modelFields select{min-width:0;max-width:100%}
+#connectionForm input[readonly]{color:var(--muted);background:var(--side)}
+#connectionForm .buttons{flex-wrap:wrap;gap:10px}
+#liveSettings .consent:has(#liveConsentPaid),#liveResumePanel .consent:has(#liveResumeConsentPaid){background:var(--warm);padding:12px;border-radius:10px}
+@media(max-width:600px){
+ .modelFields label{flex-basis:100%}
+ .connection .secondary,.connection .link{font-size:13px}
+}

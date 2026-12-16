@@ -13,6 +13,7 @@ const liveChat=(()=>{
  const find=id=>channel.membros.find(a=>a.id===id);
  const participants=()=>channel.membros.filter(a=>models?.[a.provedor]?.length);
  const providers=()=>[...new Set(channel.membros.map(a=>a.provedor))];
+ let bindings={};
  const provider=p=>p==='codex'?'Codex · ChatGPT':names[p];
  const usage=()=>catalog().uso;
  const left=a=>Math.max(0,(profiles[a.id]?.teto||0)-(usage().agentes[a.id]||0));
@@ -26,7 +27,7 @@ const liveChat=(()=>{
   const c=catalog();
   if(!c?.uso)return '<p>Consumo das conversas indisponível.</p>';
   const u=c.uso;
-  return `<section class="card"><h2>Conversas · Assinaturas individuais</h2>
+  return `<section class="card"><h2>Conversas por provedor</h2>
    <p>${u.tentativas} tentativas · ${u.sem_medicao} sem medição · ${u.pendentes??(u.pendente?1:0)} ${u.pendentes===1?'pendente':'pendentes'}</p>
    <p>Tokens medidos · ${u.entrada.toLocaleString('pt-BR')} de entrada e ${u.saida.toLocaleString('pt-BR')} de saída. O provedor controla a franquia e a cobrança.</p>
    ${u.provedores?table(['Provedor','Turnos','Entrada','Saída','Sem medição'],Object.entries(u.provedores).map(([p,x])=>[esc(provider(p)),x.tentativas,x.entrada??'—',x.saida??'—',x.sem_medicao])):''}
@@ -36,11 +37,21 @@ const liveChat=(()=>{
  function setup(info){
   if(!active())channel=info();
   if(usage().pendente){review();return}
-  if(models){settings();return}
-  dialog('Conectar assinaturas',`<p>O WOLF vai verificar os clientes oficiais deste canal. Faça login em cada aplicativo antes de continuar.</p>
-   <div class="liveProviders">${providers().map(p=>`<b>${esc(provider(p))}</b>`).join('')}</div>
+  if(models){
+   if(providers().some(p=>connections.paid(p)))perform(async()=>{
+    const fresh=(await call('conexoes')).conexoes;
+    for(const p of providers())if(connections.paid(p)){
+     if(bindings[p]?.revisao!==fresh[p]?.revisao)throw Error('A conexão mudou. Atualize e confira os modelos.');
+     bindings[p]=fresh[p];
+    }
+    settings();
+   });else settings();
+   return;
+  }
+  dialog('Conectar provedores',`<p>O WOLF vai consultar os modelos disponíveis para estes agentes.</p>
+   <div class="liveProviders">${providers().map(p=>`<div><b>${esc(provider(p))}</b> · ${esc(connections.hint(p))}</div>`).join('')}</div>
    <p>Somente para uso individual. A verificação não envia a conversa. O WOLF salva os pedidos e as respostas neste dispositivo. Consulte ou apague a memória do canal em Histórico local.</p>
-   <div class="buttons">${btn('close','Voltar','','secondary')}${btn('liveCheck','Verificar acesso','bolt','primary')}</div>`);
+   <div class="buttons">${btn('go:connections','Configurar provedores','','secondary')}${btn('liveCheck','Verificar acesso','bolt','primary')}</div>`);
  }
  async function perform(task){
   busy=true;document.body.classList.add('busy');
@@ -93,18 +104,27 @@ const liveChat=(()=>{
    if(p.error||p.total>1000)return;
    for(const {agent,limit} of p.limits)$('limit-'+agent.id).value=limit;
    $('liveCap').value=p.total;$('liveTurns').value=p.steps;
-   $('liveConsent').checked=false;$('feedback').textContent='';
+   $('liveConsent').checked=false;if($('liveConsentPaid'))$('liveConsentPaid').checked=false;$('feedback').textContent='';
   };
   update();
+ }
+ function consent(team,id){
+  const api=[...new Set(team.filter(a=>connections.paid(a.provedor)).map(a=>names[a.provedor]))];
+  const sub=team.some(a=>connections.subscription(a.provedor));
+  return `<label class="consent"><input type="checkbox" id="${id}"><span>Autorizo os envios aos modelos selecionados dentro dos limites indicados.${sub?' Para assinaturas, conferi as franquias e uso contas individuais sem cobrança extra ou projeto Cloud.':''}</span></label>
+  ${api.length?`<label class="consent"><input type="checkbox" id="${id}Paid"><span>Autorizo cobrança por uso em <b>${esc(api.join(', '))}</b>. Os tetos de chamadas e tokens de saída não limitam o valor em dinheiro.</span></label>`:''}`;
+ }
+ function authorized(id,team){
+  return $(id)?.checked&&(!team.some(a=>connections.paid(a.provedor))||$(id+'Paid')?.checked);
  }
  function settings(){
   const u=usage(), members=participants();
   const current=active();
   const input=(id,value,max=1000)=>`<input type="number" min="1" max="${max}" id="${id}" required value="${value}">`;
-  dialog('Assinaturas e limites',`<section id="liveSettings">
+  dialog('Modelos e limites',`<section id="liveSettings">
    <p>Selecione os agentes e defina os limites acumulados. Cada tentativa reserva um turno antes do envio, inclusive em caso de interrupção.</p>
    ${members.map(a=>`<div class="liveProfile">${studioGroups.icon(a)}<div><b>${esc(a.nome)}</b><small>${esc(names[a.provedor])} · Uso ${u.agentes[a.id]||0}</small></div>
-    <label>Modelo<select id="model-${a.id}"><option value="">Desativado</option>${models[a.provedor].map((m,i)=>`<option ${(profiles[a.id]?.modelo===m||(!current&&!i))?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+    <label>Modelo<select id="model-${a.id}"><option value="">Desativado</option>${models[a.provedor].map((m,i)=>`<option ${(profiles[a.id]?.modelo===m||(!current&&(a.modelo_real?a.modelo_real===m:!i&&!connections.paid(a.provedor))))?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
     <label>Teto${input('limit-'+a.id,profiles[a.id]?.teto||Math.min(1000,(u.agentes[a.id]||0)+1))}</label></div>`).join('')}
    ${Object.entries(notices).map(([p,msg])=>`<p class="liveBlocked"><b>${esc(provider(p))} indisponível.</b> ${esc(msg)}</p>`).join('')}
    ${group()&&members.length>=3?`<label class="consent"><input type="checkbox" id="liveParallel" ${parallel?'checked':''} aria-controls="livePlan">Coordenação paralela</label>
@@ -119,22 +139,30 @@ const liveChat=(()=>{
    <div class="fields"><label>Teto total · Uso atual ${u.tentativas}${input('liveCap',cap||Math.min(1000,u.tentativas+members.length))}</label>
    <label>Turnos por envio${input('liveTurns',current?turns:Math.min(3,members.length),members.length)}</label></div>
    <small>${group()?'<span id="liveSequence">Escolha quem começa no campo da mensagem. A delegação compartilha seu pedido e o parecer anterior com o próximo provedor. </span>':''}Cada cliente pode receber o nome, o papel e o contexto recente de seu agente. ${models['claude-code']?'A disponibilidade do modelo Claude depende do plano.':''}</small>
-   <label class="consent"><input type="checkbox" id="liveConsent">Uso contas pessoais sem cobrança extra, API ou projeto Cloud. Conferi as franquias e autorizo os envios nos limites acima.</label>
+   <div id="liveConfirm"></div>
    <div class="buttons">${btn('close','Voltar','','secondary')}${btn('liveApply',current?'Aplicar limites':'Ativar conversa livre','chat','primary')}</div></section>`);
   bindPlan(members);
+  function confirmModels(){
+   const selected=members.filter(a=>$('model-'+a.id).value);
+   const details=[...new Set(selected.map(a=>a.provedor))].filter(p=>bindings[p]).map(p=>connections.summary(p,bindings[p]));
+   $('liveConfirm').innerHTML=details.join('')+consent(selected,'liveConsent');
+  }
+  confirmModels();
   $('liveSettings').oninput=e=>{
    $('feedback').textContent='';
-   if(e.target!==$('liveConsent'))$('liveConsent').checked=false;
+   if(!$('liveConfirm').contains(e.target))confirmModels();
   };
+  $('liveSettings').onchange=e=>{if(e.target.tagName==='SELECT')confirmModels()};
  }
  function apply(){
   const values={}, total=$('liveCap').valueAsNumber, max=$('liveTurns').valueAsNumber;
   for(const el of $('liveSettings').querySelectorAll('input[type=number]'))if(!el.reportValidity())return;
   for(const a of participants()){
    const modelo=$('model-'+a.id).value;
-   if(modelo)values[a.id]={modelo,teto:$('limit-'+a.id).valueAsNumber,provedor:a.provedor,confirmado:true};
+   if(modelo)values[a.id]={modelo,teto:$('limit-'+a.id).valueAsNumber,provedor:a.provedor,confirmado:true,
+    ...(connections.subscription(a.provedor)?{}:{revisao:bindings[a.provedor]?.revisao}),...(connections.paid(a.provedor)?{pago:true}:{})};
   }
-  if(!Object.keys(values).length||!$('liveConsent').checked){$('feedback').textContent='Escolha um modelo e confirme o uso da assinatura.';return}
+  if(!Object.keys(values).length||!authorized('liveConsent',Object.values(values))){$('feedback').textContent='Escolha um modelo e confirme o uso dos provedores.';return}
   const coordinated=!!$('liveParallel')?.checked;
   const prepare=coordinated&&$('liveAsync').checked;
   const lead=coordinated?$('liveLead').value:destination;
@@ -221,7 +249,7 @@ const liveChat=(()=>{
   const blocked=usage().pendente;
   dialog('Histórico local',`<section id="liveHistoryList">
    <b>${esc(channel.nome)}</b>
-   <p>${exchanges.length?'Até 20 pedidos recentes, do mais novo ao mais antigo.':'Nenhum pedido de assinatura salvo neste canal.'} Consultar o histórico não consome turnos.</p>
+   <p>${exchanges.length?'Até 20 pedidos recentes, do mais novo ao mais antigo.':'Nenhum pedido salvo neste canal.'} Consultar o histórico não consome turnos.</p>
    ${message?`<p role="status" class="liveBlocked">${esc(message)}</p>`:''}
    ${[...exchanges].reverse().map((x,i)=>record(x,!i)).join('')}
    ${blocked?'<p>O histórico só pode ser apagado quando não houver tentativas pendentes.</p>':''}
@@ -234,9 +262,9 @@ const liveChat=(()=>{
   if(!item||channel.versao!==catalog()?.versao)return;
   selectedRound=item.rodada;
   dialog('Retomar tarefa?',`<section id="liveResumePanel">
-   <p>${esc(channel.nome)} · ${esc(remaining(item))} nas assinaturas individuais. Apenas as etapas que faltam serão executadas. As entregas confirmadas serão reutilizadas.</p>
+   <p>${esc(channel.nome)} · ${esc(remaining(item))} nos provedores selecionados. Apenas as etapas que faltam serão executadas. As entregas confirmadas serão reutilizadas.</p>
    <div class="liveProviders">${item.participantes.map(a=>`<div><b>${esc(a.nome)}</b> · ${esc(provider(a.provedor))} · ${esc(a.modelo)}</div>`).join('')}</div>
-   <label class="consent"><input type="checkbox" id="liveResumeConsent">Conferi as franquias e autorizo os envios restantes com estes modelos, sem cobrança extra, API ou projeto Cloud.</label>
+   ${consent(item.participantes,'liveResumeConsent')}
    <div class="buttons">${btn('liveHistory','Voltar','','secondary')}${btn('liveContinue','Retomar tarefa','enter','primary')}</div>
   </section>`);
  }
@@ -249,13 +277,15 @@ const liveChat=(()=>{
    await call('apagar_livre',{...scope,confirmo:true});
    message='Histórico e memória deste canal apagados. Os débitos foram mantidos.';
   }else{
-   if(!selectedRound||!$('liveResumeConsent')?.checked)throw Error('Confirme os modelos e o uso das assinaturas.');
+   const paused=exchanges.find(x=>x.rodada===selectedRound&&x.estado==='pausada');
+   if(!paused||!authorized('liveResumeConsent',paused.participantes))throw Error('Confirme os modelos e o uso dos provedores.');
    const rodada=selectedRound;
    selectedRound=null;
    dialog('Retomando tarefa',`<div id="liveResumeProgress"><span id="resumeStatus" role="status"></span><button class="secondary" id="resumeStop">Parar</button><p id="resumeWarning" role="alert"></p></div>`);
    const finish=watch($('resumeStatus'),$('resumeStop'),$('resumeWarning'));
    try{
-    const r=await call('retomar_livre',{...scope,rodada,autorizo:true});
+    const pago=paused.participantes.some(a=>connections.paid(a.provedor));
+    const r=await call('retomar_livre',{...scope,rodada,autorizo:true,...(pago?{pago:true}:{})});
     message=r.aviso;
    }catch(e){
     message=e instanceof TypeError?'Conexão interrompida. Confira o histórico e o consumo antes de continuar.':e.message;
@@ -283,7 +313,7 @@ const liveChat=(()=>{
     <div class="sendBar"><select id="who" aria-label="${parallel?'Quem coordena':'Quem começa'}">${group()?'<option value="">Automático</option>':''}
      ${participants().filter(a=>profiles[a.id]).map(a=>`<option value="${a.id}" ${a.id===destination?'selected':''}>${esc(a.nome)} · ${left(a)}</option>`).join('')}</select>
      <small id="liveStatus" role="status"></small>
-     <button id="freeSend" aria-label="Enviar pela assinatura" data-act="liveSend" disabled>${ic('send',21)}</button>
+     <button id="freeSend" aria-label="Enviar mensagem" data-act="liveSend" disabled>${ic('send',21)}</button>
      <button id="freeStop" class="secondary" hidden>Parar</button></div>
    </div><p role="alert" id="liveWarning">${esc(warning)}</p>
    <small class="talkNote">O texto vai ao provedor. A conversa e a memória dos agentes ficam salvas neste dispositivo.</small></div>`;
@@ -325,7 +355,7 @@ const liveChat=(()=>{
   };
  }
  function watch(status,stop,notice){
-  running=true;notice.textContent='';status.textContent='Conferindo franquia…';
+  running=true;notice.textContent='';status.textContent='Verificando acesso…';
   stop.onclick=()=>{
    stop.disabled=true;status.textContent='Interrompendo…';
    call('parar').catch(()=>{notice.textContent='Conexão perdida. Confira o consumo.'});
@@ -394,7 +424,7 @@ const liveChat=(()=>{
    case 'liveCheck':perform(async()=>{
     const r=await call('consultar_provedores',{provedores:providers()});
     if(!channel.membros.some(a=>r.modelos[a.provedor]?.length))throw Error(Object.values(r.avisos).join(' ')||'Não há agente disponível.');
-    models=r.modelos;notices=r.avisos;
+    models=r.modelos;notices=r.avisos;bindings=r.conexoes||{};
     if($('modal').open)settings();
    });break;
    case 'liveApply':apply();break;
@@ -418,4 +448,125 @@ const liveChat=(()=>{
   return true;
  }
  return {action,active,reset,timeline,composer,bind,costs,label};
+})();
+
+// As chaves só passam pelo formulário de configuração. O catálogo nunca as devolve.
+const connections=(()=>{
+ const categories={
+  Assinaturas:['codex','claude-code','antigravity'],
+  'Modelos locais':['ollama','lmstudio','llamacpp'],
+  'APIs por uso':['openai-api','anthropic-api','gemini-api','compatible-api']
+ };
+ const paid=p=>categories['APIs por uso'].includes(p);
+ const subscription=p=>categories.Assinaturas.includes(p);
+ const hint=p=>({
+  codex:'Entre com ChatGPT no Codex.',
+  'claude-code':'Entre no Claude Code e confira se o uso extra está desativado.',
+  antigravity:'Use a assinatura pessoal no Antigravity sem cobrança por projeto.',
+  ollama:'Inicie o Ollama com um modelo local instalado.',
+  lmstudio:'Carregue o modelo e ative o servidor local do LM Studio.',
+  llamacpp:'Inicie o llama-server com um modelo GGUF.',
+  'compatible-api':'Use a URL base HTTPS e uma chave do serviço compatível com OpenAI.'
+ }[p]||'Configure uma chave de API e confira os preços do modelo.');
+ const call=(acao,fields={})=>post({acao,...fields},'/assinatura');
+ const summary=(p,d)=>`<small class="connectionSummary"><b>${esc(names[p])}</b> · ${esc(d.url)} · Até ${esc(d.max_saida)} tokens de saída${paid(p)?` · ${esc(d.usados)} de ${esc(d.limite)} chamadas`:''}</small>`;
+ const options=value=>Object.entries(categories).map(([category,ids])=>`<optgroup label="${category}">${ids.map(p=>`<option value="${p}" ${p===value?'selected':''}>${esc(names[p])}</option>`).join('')}</optgroup>`).join('');
+ const content=()=>`<div class="scroll"><div class="inner page library">
+  <div class="libHead"><div><h1>Provedores</h1><p>Escolha uma conexão por agente. Você pode combinar as modalidades em um grupo.</p></div>${btn('editAgent','Novo agente','plus','primary')}</div>
+  <div id="connections" aria-live="polite"><p>Carregando configurações…</p></div></div></div>`;
+ let records={};
+ function show(result){
+  if(!$('connections'))return;
+  records=result.conexoes;
+  $('connections').innerHTML=Object.entries(categories).map(([title,ids])=>`<section><h2>${title}</h2>
+   ${ids.map(p=>{
+    const d=records[p], configurable=!subscription(p);
+    const check=!paid(p)||d?.configurado;
+    return `<div class="connection">
+     <div><b>${esc(names[p])}</b><small>${esc(hint(p))}</small>
+     ${d&&check?summary(p,d):d?'<small>Chave não configurada</small>':''}</div>
+     <div>${check?btn('checkProvider:'+p,'Ver modelos','list','link'):''}
+     ${configurable?btn('editProvider:'+p,d?.configurado?'Editar':'Configurar','gear','secondary'):''}</div>
+    </div>`;
+   }).join('')}</section>`).join('');
+ }
+ async function load(){
+  const box=$('connections');
+  try{
+   const result=await call('conexoes');
+   if(box===$('connections'))show(result);
+  }catch{
+   if(box=== $('connections'))box.innerHTML='<p role="alert">Configurações indisponíveis. Atualize para tentar novamente.</p>';
+  }
+ }
+ async function models(p){
+  const r=await call('consultar_provedores',{provedores:[p]});
+  if(!r.modelos[p]?.length)throw Error(r.avisos[p]||'Não há modelos disponíveis.');
+  return r.modelos[p];
+ }
+ async function check(p){
+  dialog(esc(names[p]),'<p id="modelList" role="status">Consultando modelos…</p>');
+  const box=$('modelList');
+  try{
+   const list=await models(p);
+   if(box.isConnected)box.innerHTML=`${list.length} modelos no catálogo. O acesso para gerar respostas depende do provedor.<ul>${list.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${btn('agentWith:'+p,'Criar agente','plus','primary')}`;
+  }catch(e){box.textContent=e instanceof TypeError?'Conexão interrompida.':e.message}
+ }
+ async function save(acao,data){
+  busy=true;document.body.classList.add('busy');
+  try{
+   const result=await call(acao,data);
+   $('modal').close();show(result);
+   toast(acao==='remover_conexao'?'Configuração removida.':'Configuração salva. Confira os modelos disponíveis.');
+  }catch(e){
+   const hint=e instanceof TypeError?'Conexão interrompida. Confira a configuração antes de repetir.':e.message;
+   if($('modal').open)$('feedback').textContent=hint;else toast(hint);
+  }finally{busy=false;document.body.classList.remove('busy')}
+ }
+ function edit(p){
+  const d=records[p], api=paid(p), custom=p==='compatible-api';
+  if(!d)return;
+  dialog(esc(names[p]),`<form id="connectionForm" autocomplete="off">
+   <p>${esc(hint(p))}</p>
+   <label>URL base<input maxlength="500" type="url" name="url" required value="${esc(d.url)}" ${api&&!custom?'readonly':''} spellcheck="false"></label>
+   ${api?`${custom?'<small>Confirme o domínio antes de salvar. A chave e suas mensagens serão enviadas a esse serviço. Trocar a URL exige outra chave.</small>':''}
+    <label>Chave de API<input maxlength="2048" type="password" name="chave" autocomplete="new-password" ${d.configurado?'placeholder="Deixe em branco para manter a chave"':'required'}></label>
+    <label>Teto de chamadas acumuladas · ${esc(d.usados)} usadas<input type="number" min="1" max="10000" name="limite" required value="${esc(d.limite||1)}"></label>
+    <small>Consulte o preço antes de usar. O provedor define a cobrança.</small>`:'<small>Use 127.0.0.1 com a porta do servidor neste computador. Confira se o modelo é executado localmente.</small>'}
+   <label>Máximo de tokens de saída por chamada<input type="number" name="max_saida" min="128" max="8192" required value="${esc(d.max_saida)}"></label>
+   <label>IDs de modelos permitidos (opcional)<input name="modelos" value="${esc(d.modelos.join(', '))}" spellcheck="false" placeholder="Separe os IDs com vírgulas"></label>
+   <small>Deixe em branco para consultar o catálogo do provedor.</small>
+   <div class="buttons">${d.revisao!=='padrao'?`<button type="button" class="link" data-act="removeProvider:${p}">Remover configuração</button>`:''}
+    <button type="submit" class="primary">Salvar configuração</button></div></form>`);
+  const form=$('connectionForm');
+  form.elements.url.focus();
+  form.elements.url.oninput=()=>{
+   if(custom)form.elements.chave.required=!d.configurado||form.elements.url.value.trim()!==d.url;
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   if(busy)return;
+   const f=form.elements;
+   const payload={provedor:p,url:f.url.value.trim(),chave:f.chave?.value.trim()||'',
+    modelos:f.modelos.value.split(',').map(m=>m.trim()).filter(Boolean),
+    max_saida:f.max_saida.valueAsNumber,limite:api?f.limite.valueAsNumber:0};
+   if(api)f.chave.value='';
+   save('configurar_conexao',payload);
+  };
+ }
+ document.getElementById('modal').addEventListener('close',()=>{
+  const key=$('connectionForm')?.elements.chave;
+  if(key&&!$('modal').open)key.value='';
+ });
+ function action(k,p){
+  switch(k){
+   case 'checkProvider':check(p);break;
+   case 'editProvider':edit(p);break;
+   case 'removeProvider':confirmDialog('Remover configuração?',names[p]+' voltará à configuração inicial. A remoção local não revoga chaves no provedor.','removeConfirmed:'+p,'Remover');break;
+   case 'removeConfirmed':save('remover_conexao',{provedor:p});break;
+   default:return false;
+  }
+  return true;
+ }
+ return {paid,subscription,hint,summary,options,content,load,models,action};
 })();

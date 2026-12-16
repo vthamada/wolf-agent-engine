@@ -44,14 +44,14 @@ def recurso(nome):
     return (ROOT / "estudio" / nome).read_bytes()
 
 
-def preparar(pasta):
+def preparar(pasta, *, desktop=False):
     """A demonstração só preenche uma pasta nova. Reabrir não executa uma etapa."""
     pasta = Path(pasta)
     novo = not pasta.exists()
     if novo:
         pasta.mkdir(exist_ok=False)
     fila = Fila(pasta, "local", "piloto", existente=not novo)
-    if novo:
+    if novo and not desktop:
         perfis = {a: dict(provedor="local", modelo=m, alternativa=None, timeout=15)
                   for a, m in (("integridade", "cobertura"), ("variacao", "robusto"))}
         fila.configurar_time("piloto", perfis, 2)
@@ -90,7 +90,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != self.server.host or self.path not in ARQUIVOS:
             return self.enviar(404)
         nome, tipo = ARQUIVOS[self.path]
-        self.enviar(200, recurso(nome), tipo)
+        corpo = recurso(nome)
+        if self.server.desktop and nome == "index.html":
+            corpo = corpo.replace(b'<html lang="pt-BR">', b'<html lang="pt-BR" data-desktop>', 1)
+        self.enviar(200, corpo, tipo)
 
     def _recusar(self, codigo):
         # No Windows, fechar com dados de entrada pendentes pode abortar a
@@ -122,6 +125,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._recusar(403)
         tamanho = self.headers.get("Content-Length", "")
         token = self.headers.get("X-Projeto", "")
+        if app.desktop and (empresa or self.path == "/laboratorio"):
+            return self._recusar(403)
         if empresa and self.path != "/empresa/acesso" and not app.central.habilitada(token):
             return self._recusar(401)
         teto = limites.get(self.path, 65536 if self.path == "/laboratorio" else 24576 if livre else 4096)
@@ -133,6 +138,11 @@ class Handler(BaseHTTPRequestHandler):
                                parse_constant=_recusar_constante)
         except (ValueError, RecursionError):
             return self.enviar(400)
+        if app.desktop:
+            # A edição individual não tem acesso às rotas do laboratório ou da empresa.
+            permitidas = ("presenca", "encerrar", "agente", "grupo", "catalogo")
+            if not (livre or (self.path == "/mesa" and type(dados) is dict and dados.get("acao") in permitidas)):
+                return self.enviar(403)
         if empresa:
             if app.fim:
                 return self.enviar(410)
@@ -187,13 +197,14 @@ class Estudio(ThreadingHTTPServer):
     daemon_threads = False
     allow_reuse_address = False
 
-    def __init__(self, mesa, projetos=None):
+    def __init__(self, mesa, projetos=None, *, desktop=False):
+        self.desktop = desktop
         super().__init__(("127.0.0.1", 0), Handler)
         self.host = "127.0.0.1:" + str(self.server_port)
         self.origem = "http://" + self.host
         self.chave = secrets.token_urlsafe(32)
         self.mesa = mesa
-        self.central = Central(projetos if projetos is not None else mesa._fila.pasta.parent.parent / "projetos")
+        self.central = None if desktop else Central(projetos if projetos is not None else mesa._fila.pasta.parent.parent / "projetos")
         self.trava = Lock()
         self.fim = False
         self.timeout = 1
@@ -224,14 +235,15 @@ def iniciar(pasta, *, projetos=None):
         return _iniciar(pasta, projetos)
 
 
-def _iniciar(pasta, projetos=None):
+def _iniciar(pasta, projetos=None, *, desktop=False):
     exe = navegador()
     from wolf_local.servico import iniciar_automatico
-    mesa = preparar(pasta)
-    iniciar_automatico(mesa.livre.catalogo.arquivo.parent)
+    mesa = preparar(pasta, desktop=desktop)
+    if not desktop:
+        iniciar_automatico(mesa.livre.catalogo.arquivo.parent)
     if projetos is None:
         projetos = Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Projetos"
-    with Estudio(mesa, projetos) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
+    with Estudio(mesa, projetos, desktop=desktop) as servidor, TemporaryDirectory(prefix="wolf-ui-", ignore_cleanup_errors=True) as perfil:
         proc = subprocess.Popen([exe, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check",
                                  "--disable-extensions", "--disable-background-networking", "--disable-sync",
                                  "--disable-background-mode", "--window-size=1440,940",
@@ -274,7 +286,14 @@ def main():
         sys.exit(servico())
     try:
         pasta = Path(sys.argv[0]).resolve().parent / "dados-estudio-18"
-        if sys.argv[1:2] == ["--projetos"]:
+        if sys.argv[1:] == ["--desktop"]:
+            from wolf_local.atualizacao import sessao
+            raiz = Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop"
+            raiz.mkdir(parents=True, exist_ok=True)
+            pasta = raiz / "dados-estudio-18"
+            with sessao(pasta):
+                _iniciar(pasta, desktop=True)
+        elif sys.argv[1:2] == ["--projetos"]:
             from wolf_local.copia import _local
             if len(sys.argv) != 3 or not Path(sys.argv[2]).is_absolute():
                 raise ValueError()
