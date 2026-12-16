@@ -35,7 +35,9 @@ A [fila transacional](https://github.com/agentes-chat/agentes-chat/blob/96755dfa
 
 A [reserva de orçamento](https://github.com/agentes-chat/agentes-chat/blob/96755dfa68a2f857b2fe707f967ff3dca317225d/docs/adr/0012-budget-reservation-and-usage.md) considera entrada estimada e saída máxima antes da chamada. O [resumo de consumo](https://github.com/agentes-chat/agentes-chat/blob/96755dfa68a2f857b2fe707f967ff3dca317225d/docs/adr/0296-usage-overview.md) reúne contas e agentes. Comparar o custo previsto com o medido e mostrar eventual excesso, inclusive o caso de dez tokens reservados e vinte medidos no WOLF. Uma estimativa não assegura teto rígido. Medir separadamente roteamento, consulta ao especialista e consolidação.
 
-## Primeiro ensaio proposto, ainda não executado
+## Primeiro ensaio e pendências
+
+A [decisão 044](../decisoes/044-consultas-assincronas.md) registra os cortes de processo, a recuperação dos pareceres e o trabalho simultâneo. Os itens abaixo descrevem o programa completo. A abertura por menção com vínculo ao quadro e a comparação cronometrada de qualidade e custo permanecem pendentes.
 
 Usar o mesmo lote [sintético](../../fixtures/estudo-001.json) em duas modalidades. A primeira tem um responsável único. Na segunda, o coordenador chama dois especialistas simulados para revisar qualidade e completude dos mesmos registros, sem nova leitura da fonte. Comparar acertos, omissões, tempo até a decisão, número de intervenções, consultas, chamadas ao modelo e tokens. Fazer pelo menos três repetições para avaliar tempos.
 

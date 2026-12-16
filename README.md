@@ -1,5 +1,7 @@
 # WOLF Agent Engine
 
+**[Consultas assíncronas entre agentes](docs/decisoes/044-consultas-assincronas.md) · Código em homologação local.** Na API de missões, consulte um especialista e acompanhe o retorno pelo mesmo identificador. Em [Conversas](docs/guia-estudio.md#coordenar-tarefas-em-paralelo), o coordenador pode preparar a revisão enquanto aguarda a equipe. A opção consome um turno adicional e começa desligada.
+
 **[Estúdio 18 · Candidata à homologação](docs/decisoes/043-estudio-18.md)** · [Primeiro acesso e atualização das edições 13 a 17](docs/guia-estudio.md#empresa-no-estúdio-18). Em **Empresa**, consulte franquias, registre o percurso do operador e acompanhe a recuperação. Ao iniciar a avaliação empresarial, novos envios por assinatura ficam bloqueados no projeto até o aceite da etapa e a seleção dos operadores em **Operação**. O projeto protegido fica separado das conversas individuais. As alterações de estoque, preço e publicação usam uma cópia fictícia. Veja o [roadmap](docs/roadmap.md) e a [nova comparação com o Hermes em Docker](docs/pesquisa/hermes16.md).
 
 **[Roadmap de implementação · versões 13 a 24](docs/roadmap.md)** — próximas entregas, dependências e critérios de aceite. O [WOLF Evolution](docs/roadmap.md#wolf-evolution) inclui sete mecanismos de evolução e seis níveis de autonomia supervisionada.
@@ -204,7 +206,7 @@ Vale a pena usar o Hermes Agent como executor, combinar o Hermes com um controle
 2. Confira o [levantamento inicial e as versões analisadas](docs/referencias.md).
 3. Siga o [roteiro de avaliação](docs/estudo-001.md) com os [casos sintéticos](fixtures/estudo-001.json).
 4. Leia a [decisão 001](docs/decisoes/001-executor.md), com a comparação dos executores, resultados e limites. Uma capacidade documentada continua pendente de teste até haver evidência reproduzível.
-5. Consulte o [mapa das 17 referências e dez trilhas](docs/pesquisa/README.md) e a [primeira arquitetura proposta](docs/decisoes/002-fronteiras.md).
+5. Consulte o [mapa das 18 referências e dez trilhas](docs/pesquisa/README.md) e a [primeira arquitetura proposta](docs/decisoes/002-fronteiras.md).
 
 ## Limites do núcleo
 
@@ -251,4 +253,4 @@ O [estudo do OpenBot](docs/pesquisa/openbot.md#provedor-e-modelo-por-agente) des
 
 ## Programa de estudos ampliado
 
-O [programa de estudos técnicos](docs/programa-de-estudos.md) reúne 17 referências e dez trilhas de investigação para o núcleo reutilizável, incluindo Hermes Agent, OpenBot, OpenClaw, Codex e protocolos de interoperabilidade. A [ficha do agentes.chat](docs/pesquisa/agentes-chat.md) compara a consulta assíncrona entre especialistas, a memória da equipe e o controle de aprovações. A Issue #1 continua como primeiro ensaio. As referências complementares não são dependências aprovadas.
+O [programa de estudos técnicos](docs/programa-de-estudos.md) reúne 18 referências e dez trilhas de investigação para o núcleo reutilizável, incluindo Hermes Agent, OpenBot, OpenClaw, Codex e protocolos de interoperabilidade. A [ficha do agentes.chat](docs/pesquisa/agentes-chat.md) compara a consulta assíncrona entre especialistas, a memória da equipe e o controle de aprovações. A [ficha do Paperclip](docs/pesquisa/paperclip.md) examina como entregar um resultado já confirmado à conversa correta depois de uma interrupção. A Issue #1 continua como primeiro ensaio. As referências complementares não são dependências aprovadas.

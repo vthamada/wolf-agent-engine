@@ -32,6 +32,10 @@ A [licença da revisão](https://github.com/nightly-labs/openbot/blob/60b60d96bc
 
 Referência complementar de produto incluída em 16/12/2026. A [ficha](pesquisa/agentes-chat.md) compara o [produto](https://agentes.chat/pt) com o [repositório na revisão 96755df](https://github.com/agentes-chat/agentes-chat/blob/96755dfa68a2f857b2fe707f967ff3dca317225d/README.md). Priorizar a ligação entre conversa, execução, decisão e recibo. A análise identifica as condições de licença e as diferenças entre a documentação inicial e a implementação consultada.
 
+## Paperclip
+
+Referência P1 incluída em 16/12/2026 nas trilhas 003, 007 e 009. A [ficha de engenharia](pesquisa/paperclip.md) acompanha a entrega desde a atribuição da tarefa até o recibo da mensagem na [revisão e80ea98](https://github.com/paperclipai/paperclip/blob/e80ea98ba0bb7a4961685902d42ebe611de30303/server/src/services/chat-completion-delivery.ts). Estudar como validar responsável, versão da tarefa e conversa ao recuperar uma entrega. A comparação inclui Microsoft Agent Framework e AutoGen.
+
 ## Hipótese a verificar
 
 A solução mais simples pode ser um executor de consultas com um registro persistente por item. O Hermes será útil se reduzir manutenção ou oferecer capacidades necessárias sem prejudicar isolamento, custo ou recuperação. A [comparação](estudo-001.md) deve indicar o que foi apenas documentado, observado em código ou reproduzido em teste.

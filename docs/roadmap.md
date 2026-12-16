@@ -6,6 +6,8 @@ O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta d
 
 O objetivo é permitir que uma equipe de agentes execute uma missão empresarial, apresente evidências e retome o trabalho após interrupções. A Nova Estrela será a primeira aplicação. Cada organização terá sua própria extensão de domínio, sem regras comerciais ou credenciais no núcleo.
 
+**[Consultas assíncronas · decisão 044](decisoes/044-consultas-assincronas.md).** O controlador de equipes recebeu consultas duráveis e o Estúdio ganhou preparação simultânea da revisão. Os ensaios locais cobriram interrupções antes e depois do commit. A entrega entre a missão protegida e a conversa de destino permanece em estudo com [agentes.chat](pesquisa/agentes-chat.md) e [Paperclip](pesquisa/paperclip.md). O avanço não altera o aceite empresarial.
+
 **57 de 67 itens verificados nos escopos indicados.** A [decisão 043](decisoes/043-estudio-18.md) identifica o que já pode ser executado e a evidência necessária para fechar cada pendência. A [decisão 040](decisoes/040-estudio-15.md) preserva a referência da primeira aplicação. O [painel Empresa](guia-estudio.md#empresa-no-estúdio-18) usa o mesmo projeto protegido do terminal. A homologação de produção continua aberta.
 
 **10 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2 e 18.4 incluem contas autorizadas, custos entre dispositivos e APIs opcionais. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
@@ -277,7 +279,7 @@ O nível efetivo é o menor dos limites de organização, projeto, grupo e agent
 
 ### Pesquisa tecnológica contínua
 
-- [x] **24.1** Manter catálogo com as 17 referências do programa, novas candidatas, fontes, revisões, licenças, termos, data da análise e responsável.
+- [x] **24.1** Manter catálogo com as 18 referências do programa, novas candidatas, fontes, revisões, licenças, termos, data da análise e responsável.
 - [x] **24.2** Identificar mudanças relevantes por consulta autorizada e programar revisão com prazo e teto. Para OpenBot usar apenas documentação pública.
 - [x] **24.3** Formular hipótese, comparar versão vigente e candidata em laboratório e registrar qualidade, custo, compatibilidade e riscos.
 - [x] **24.4** Encaminhar parecer de adotar, adaptar, integrar, adiar ou descartar à engenharia. Vincular a decisão ao estudo e à versão testada.
@@ -307,13 +309,13 @@ O [programa de estudos](programa-de-estudos.md) e as [fichas de pesquisa](pesqui
 | --- | --- | --- |
 | 001 · Executor | 13, 17 | Hermes Agent e executor mínimo. Comparar recuperação, custo e complexidade. |
 | 002 · Contratos | 13, 18 | MCP para ferramentas, ACP para interação com executores e OpenAI Codex para sessões e eventos. |
-| 003 · Coordenação | 16 | OpenBot, CrewAI e OpenAI Agents SDK para equipes e delegação. [agentes.chat](pesquisa/agentes-chat.md) para consulta assíncrona e retorno ao responsável. |
+| 003 · Coordenação | 16 | OpenBot, CrewAI e OpenAI Agents SDK para equipes e delegação. [agentes.chat](pesquisa/agentes-chat.md) para consulta assíncrona e retorno ao responsável. [Paperclip](pesquisa/paperclip.md) para conferir se a atribuição ainda é válida. |
 | 004 · Memória e skills | 14, 15 | Hermes Agent e Agent Skills para recuperação, procedência e portabilidade. |
 | 005 · Multiprovedores | 18 | Claude Agent SDK, Gemini CLI, LiteLLM e Ollama para adaptadores, roteamento e modelos locais. |
 | 006 · Governança | 13 a 22 | OpenAI Codex, OpenClaw e MCP para isolamento, permissões e aprovação externa. |
-| 007 · Durabilidade | 13, 17, 22 | LangGraph e Temporal para comparar pontos de retomada, filas e temporizadores com a solução local. |
+| 007 · Durabilidade | 13, 17, 22 | LangGraph e Temporal para comparar pontos de retomada, filas e temporizadores com a solução local. [Paperclip](pesquisa/paperclip.md) para recuperar a entrega por versão da tarefa. |
 | 008 · Avaliação | 13 a 22 | OpenAI Agents SDK e LiteLLM para métricas de qualidade, latência e custo. |
-| 009 · Gestão | 16, 17, 19 | OpenBot e OpenClaw para supervisão e canais. [agentes.chat](pesquisa/agentes-chat.md) para ligar conversa, autorização e recibo à mesma missão. Avaliar A2A somente se executores independentes precisarem negociar tarefas. |
+| 009 · Gestão | 16, 17, 19 | OpenBot e OpenClaw para supervisão e canais. [agentes.chat](pesquisa/agentes-chat.md) para ligar conversa, autorização e recibo à mesma missão. [Paperclip](pesquisa/paperclip.md) para vincular cada aviso à conversa de origem. Avaliar A2A somente se executores independentes precisarem negociar tarefas. |
 | 010 · Domínio | 21 | Extensão comercial e validação de dois projetos com políticas independentes. |
 
 ## Como acompanhar

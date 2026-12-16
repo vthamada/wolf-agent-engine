@@ -29,11 +29,15 @@ class PesquisaTest(TestCase):
 
     def test_inventario_e_openbot(self):
         itens = self.p.iniciar(Path(__file__).parent / "docs" / "pesquisa", "pesquisador")
-        self.assertEqual(len(itens), 18)  # Programa mais a fonte local de exemplo.
+        self.assertEqual(len(itens), 19)  # Programa mais a fonte local de exemplo.
         agentes = next(r for r in itens if r["nome"] == "agentes-chat")
         self.assertEqual(agentes["fonte"], "https://github.com/agentes-chat/agentes-chat")
         self.assertIn("AGPL-3.0-only", agentes["licenca"])
         self.assertIn("96755dfa68a2f857b2fe707f967ff3dca317225d", agentes["revisoes"])
+        paperclip = next(r for r in itens if r["nome"] == "paperclip")
+        self.assertEqual(paperclip["fonte"], "https://github.com/paperclipai/paperclip")
+        self.assertIn("MIT", paperclip["licenca"])
+        self.assertEqual(paperclip["revisoes"], ["e80ea98ba0bb7a4961685902d42ebe611de30303"])
         self.assertTrue(all(r["fonte"] and r["licenca"] and r["termos"] for r in itens))
         with self.assertRaises(ValueError):
             self.p.cadastrar("alias", "https://github.com/Nightly-Labs/OpenBot", "MIT", "pesquisador")

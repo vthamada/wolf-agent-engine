@@ -1,5 +1,7 @@
 # Mapa de pesquisa · WOLF Agent Engine
 
+**16/12/2026 · [Paperclip](paperclip.md).** A 18ª referência liga as trilhas de coordenação, durabilidade e gestão. A ficha examina o que permite entregar uma resposta já gravada após uma queda sem consultar o especialista novamente.
+
 **16/12/2026 · [agentes.chat](agentes-chat.md).** A 17ª referência amplia as trilhas de coordenação e gestão. O estudo compara conversa, missão, aprovação e consumo com as [lacunas do Estúdio 18](../avaliacao-critica-estudio-18.md).
 
 **13/12/2026 · [Interfaces para retomar missões](interfaces-agentes.md).** Referências funcionais de OpenBot, ChatGPT, Claude e Antigravity aplicadas ao [Estúdio local](../decisoes/029-estudio.md).
@@ -90,6 +92,7 @@ Três investigações independentes cobriram runtimes e coordenação, protocolo
 | [LiteLLM](litellm.md) | Adiar roteador | Dois provedores homologados e benefício sobre adaptadores diretos. |
 | [Ollama](ollama.md) | Avaliar custo total local | Modelo licenciado e qualidade, hardware e latência medidos. |
 | [A2A](a2a.md) | Adiar delegação remota | Executores independentes precisarem negociar tarefas e artefatos. |
+| [Paperclip](paperclip.md) | Adaptar o vínculo entre tarefa, destinatário e entrega | Interromper após confirmar o parecer e contar quantas vezes o coordenador recebe a resposta. |
 | [agentes.chat](agentes-chat.md) | Adaptar consultas assíncronas com retorno ao responsável | Medir se dois especialistas aumentam a qualidade sem duplicar chamadas na retomada. |
 | [Agent Skills](agent-skills.md) | Adaptar manifesto e revisão por versão | Primeiro procedimento reutilizável com aprovação, isolamento e reversão demonstrados. |
 

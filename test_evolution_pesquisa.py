@@ -24,9 +24,9 @@ class TestPesquisa(TestCase):
     def test_inventario_offline(self):
         alvo = self.local / "novo"
         with patch("subprocess.Popen", side_effect=AssertionError), patch("socket.socket", side_effect=AssertionError):
-            self.assertEqual(avaliar(alvo), (17, 17))
+            self.assertEqual(avaliar(alvo), (18, 18))
         ficha = self.ler(alvo / "inventario.json")
-        self.assertEqual(len(set(ficha["vistos"])), 17)
+        self.assertEqual(len(set(ficha["vistos"])), 18)
         self.assertTrue(all(i["revisoes"] for i in ficha["referencias"]))
         for item in ficha["pareceres"]:
             caminho = alvo / item["arquivo"]
@@ -39,31 +39,36 @@ class TestPesquisa(TestCase):
             if parecer["referencia"]["nome"] == "openbot":
                 self.assertIn("somente_documentacao_publica", parecer["bloqueios"])
 
-    def test_adicionar_agentes_chat_preserva_pareceres_anteriores(self):
+    def test_ampliar_inventario_preserva_pareceres_anteriores(self):
         from ensaios import evolution_pesquisa as pesquisa
-        anterior, atual, repetido = (self.local / nome for nome in ("antes", "agora", "depois"))
-        originais = dict(pesquisa._REFERENCIAS)
-        originais.pop("agentes-chat")
-        with patch.object(pesquisa, "_REFERENCIAS", originais):
+        anterior = self.local / "antes"
+        referencias = dict(pesquisa._REFERENCIAS)
+        novas = {nome: referencias.pop(nome) for nome in ("agentes-chat", "paperclip")}
+        with patch.object(pesquisa, "_REFERENCIAS", referencias):
             self.assertEqual(avaliar(anterior, fichas=self.fichas), (16, 16))
-        self.assertEqual(avaliar(atual, anterior, fichas=self.fichas), (17, 1))
-        parecer, = self.ler(atual / "inventario.json")["pareceres"]
-        novo = self.ler(atual / parecer["arquivo"])
-        self.assertEqual(novo["referencia"]["nome"], "agentes-chat")
-        self.assertFalse(novo["integrar"] or novo["distribuir"])
-        self.assertEqual(avaliar(repetido, atual, fichas=self.fichas), (17, 0))
+        for nome, dados in novas.items():
+            with self.subTest(nome=nome), patch.object(pesquisa, "_REFERENCIAS", referencias):
+                referencias[nome] = dados
+                atual, repetido = self.local / nome, self.local / (nome + "-repetido")
+                self.assertEqual(avaliar(atual, anterior, fichas=self.fichas), (len(referencias), 1))
+                parecer, = self.ler(atual / "inventario.json")["pareceres"]
+                novo = self.ler(atual / parecer["arquivo"])
+                self.assertEqual(novo["referencia"]["nome"], nome)
+                self.assertFalse(novo["integrar"] or novo["distribuir"])
+                self.assertEqual(avaliar(repetido, atual, fichas=self.fichas), (len(referencias), 0))
+                anterior = repetido
 
     def test_uma_mudanca_um_parecer_sem_repeticao_na_volta(self):
         a, b, c, d = (self.local / nome for nome in "abcd")
-        self.assertEqual(avaliar(a), (17, 17))
-        self.assertEqual(avaliar(b, a), (17, 0))
+        self.assertEqual(avaliar(a), (18, 18))
+        self.assertEqual(avaliar(b, a), (18, 0))
         with (self.fichas / "mcp.md").open("ab") as f:
             f.write(b"\ntexto-ficticio-nao-copiar")
-        self.assertEqual(avaliar(c, b, fichas=self.fichas), (17, 1))
+        self.assertEqual(avaliar(c, b, fichas=self.fichas), (18, 1))
         self.assertEqual(len(list(c.glob("mcp-*.json"))), 1)
         for arquivo in c.iterdir():
             self.assertNotIn(b"texto-ficticio-nao-copiar", arquivo.read_bytes())
-        self.assertEqual(avaliar(d, c), (17, 0))
+        self.assertEqual(avaliar(d, c), (18, 0))
 
     def test_inventario_adulterado_e_pasta_existente(self):
         a, b = self.local / "a", self.local / "b"

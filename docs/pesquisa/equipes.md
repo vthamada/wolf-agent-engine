@@ -32,6 +32,38 @@ O pedido sempre contém `acao` e `missao`. Acrescentar `evento` único por muta�
 
 Limites máximos por missão de 32 etapas, profundidade 8, 12 especialistas, 6 correções por etapa, 128 turnos, 64 mensagens e 7 dias. Uma etapa sem confirmação em 300 segundos se torna incerta no próximo acesso válido à missão. As ocupações persistem após a expiração e exigem conciliação. Não há liberação automática de uma tentativa sem recibo. O controlador não mantém contagem global entre projetos ou entre máquinas independentes.
 
+## Pareceres assíncronos entre agentes · 16/12/2026
+
+A [pesquisa sobre agentes.chat](agentes-chat.md) motivou separar o envio da pergunta e a leitura do parecer. O solicitante pode continuar outra etapa. O controlador conserva as consultas na mesma missão cifrada e permite a leitura de missões anteriores sem consultas. Nenhum serviço externo foi instalado.
+
+| Ação | Campos além de missão, ação e evento | Efeito |
+| --- | --- | --- |
+| `consultar` | `destino`, `texto` | O coordenador ou um especialista pede um parecer a outro especialista. O `evento` da pergunta identifica a consulta durante toda a missão. |
+| `iniciar_consulta` | `consulta`, `versao` | Só o destinatário pode reservar a pergunta pendente. A reserva ocupa uma vaga do especialista e consome um turno da missão na mesma transação. |
+| `responder_consulta` | `consulta`, `tentativa`, `desfecho`, `texto` | Só o destinatário pode confirmar a tentativa em curso. `entregue` e `falha` são definitivos. `incerta` retém a vaga. |
+| `conciliar_consulta` | Os mesmos de `responder_consulta` | Só o operador da missão pode registrar um resultado ou uma falha comprovada para a tentativa incerta. |
+
+Na [API empresarial](../../wolf_local/empresa.py), a conta de operador representa o coordenador ou especialista atribuído à missão. O supervisor assume a conciliação. A identidade vem da sessão protegida. É necessário habilitar tanto o canal da pergunta como o da resposta no plano. Uma consulta e seu retorno ocupam juntos um dos 64 espaços de comunicação. O grafo de consultas abertas rejeita ciclos diretos e indiretos e usa o mesmo limite de oito níveis das etapas.
+
+Em `estado`, leia `consultas[chave]` e `consultas_pendentes`. Somente remetente e destinatário recebem o conteúdo. O coordenador, o auditor e o operador da missão veem os metadados das demais consultas. Os outros especialistas não recebem esses registros. Uma consulta pendente, em execução ou incerta impede a consolidação. Uma falha comprovada aparece com seu próprio estado e encerra a consulta. O coordenador deve considerar essa limitação na síntese.
+
+O consumidor deve guardar o evento original antes de enviar. Uma repetição com a mesma chave e os mesmos dados retorna `repetido=True`. Mudar o evento de abertura cria outra pergunta, mesmo com texto idêntico. Só iniciar o atendimento externo depois de uma reserva nova confirmada e da checagem de permissões. A resposta substitui o estado da consulta na mesma transação que libera a ocupação e grava o recibo. Ler novamente a projeção recupera o parecer pela chave. Uma interface deve atualizar pelo identificador em vez de acrescentar cópias a cada leitura.
+
+Após 300 segundos sem recibo, a próxima leitura válida classifica a tentativa como incerta. Expirar ou cancelar a missão cancela as perguntas sem reserva e torna incertas as reservas em andamento. Nenhum desses casos autoriza reenvio. Se a prova do resultado não estiver disponível, manter a conciliação aberta. Um emissor externo que ignore a reserva ou troque a chave não tem garantia de execução única.
+
+### Ensaio de interrupção
+
+Windows, Python 3.12.10 e SQLite local descartável. Foram aprovados 16 testes de equipes e cinco do controlador empresarial. Reproduzir na raiz com `python -E -s -B -S -m unittest -v test_equipes test_empresa`.
+
+O teste `test_corte_processo_no_commit` encerra abruptamente um processo filho com `os._exit` dentro da saída da transação de resposta. O processo principal reabre o mesmo arquivo e repete a reserva original. A contagem independente registra a chamada simulada fora do SQLite. Nos dois cenários o estado final apresentou um turno, uma chamada e um único recibo de resposta.
+
+| Corte | Estado encontrado | Retomada |
+| --- | --- | --- |
+| Antes do commit da resposta | Reserva em execução, sem resposta persistida | Após avançar 300 segundos no relógio sintético, a ocupação continuou bloqueada. O operador simulou a conciliação usando um resultado conhecido. |
+| Depois do commit, antes de retornar ao chamador | Resposta persistida | Repetir a reserva e o recibo devolveu o estado existente. Outro evento de resposta foi recusado. |
+
+Os testes também cobriram a disputa simultânea pela mesma reserva, a suspensão da conta antes da reserva, a recusa entre projetos e o cancelamento. Dois especialistas simularam pareceres sobre os mesmos dez registros de [alpha](../../fixtures/estudo-001.json), com duas reservas simultaneamente abertas e entregas em ordem inversa. Identificaram dois valores zero e o único ausente. Usaram a cópia incluída na pergunta. O executor mínimo fez 11 leituras, incluindo a nova tentativa depois do HTTP 429. Reabrir o lote após cada parecer não gerou leituras adicionais. Repetir as perguntas com as chaves originais recuperou os dois resultados. Outro teste preservou os dois autores de respostas idênticas e recusou a troca de conteúdo com o mesmo evento. A [decisão 044](../decisoes/044-consultas-assincronas.md) registra os cortes no Estúdio. O ensaio não mediu consumo de assinatura, latência de modelos ou ganho de qualidade sobre um responsável único. A [regressão da Issue 1](../decisoes/001-executor.md) permanece independente.
+
 ## Reproduzir a missão
 
 O exemplo usa somente participantes fictícios e o perfil local do Windows. A função `plano` mostra o contrato de entrada, inclusive as dependências e os critérios de cada entrega. A função `roteiro` demonstra as chamadas do operador, da coordenação, dos especialistas e da auditoria.
@@ -57,7 +89,7 @@ python -E -s -B -S -c "from test_equipes import comparar; comparar()"
 
 ## Evidências e limitações
 
-Windows, Python 3.12.10, biblioteca padrão, nenhum cliente de IA. Oito testes passaram em 1,043 segundo. Houve duas correções em especialidades distintas, redistribuição depois de falha confirmada, reabertura do controlador após uma entrega e repetição do mesmo evento sem nova confirmação. Um teste disputou a última vaga de um especialista em duas missões concorrentes e apenas uma reserva foi emitida. Outros cobriram ciclos, profundidade, orçamento, prazo, cancelamento, incerteza, canais, separação de funções e estado após revisão desfavorável.
+Windows, Python 3.12.10, biblioteca padrão, nenhum cliente de IA. Na rodada inicial, oito testes passaram em 1,043 segundo. Houve duas correções em especialidades distintas, redistribuição depois de falha confirmada, reabertura do controlador após uma entrega e repetição do mesmo evento sem nova confirmação. Um teste disputou a última vaga de um especialista em duas missões concorrentes e apenas uma reserva foi emitida. Outros cobriram ciclos, profundidade, orçamento, prazo, cancelamento, incerteza, canais, separação de funções e estado após revisão desfavorável.
 
 | Modo | Saldo | Tempos em segundos | Mediana | Turnos por execução |
 | --- | --- | --- | ---: | ---: |

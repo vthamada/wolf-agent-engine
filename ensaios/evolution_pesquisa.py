@@ -28,6 +28,7 @@ _REFERENCIAS = {
     "ollama": ("ollama/ollama", "MIT do runtime, pesos separados"),
     "a2a": ("a2aproject/A2A", "Apache-2.0"),
     "agentes-chat": ("agentes-chat/agentes-chat", "AGPL-3.0-only na raiz, NOTICE e alternativa comercial"),
+    "paperclip": ("paperclipai/paperclip", "MIT na raiz"),
     "agent-skills": ("agentskills/agentskills", "Apache-2.0 e CC BY 4.0"),
 }
 _BASE = dict(formato=1, limiar=18, ferramentas=[], permite_escrita=False, teto=0)
