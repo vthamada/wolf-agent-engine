@@ -174,32 +174,43 @@ class Consumo:
         with self._db() as (db, _):
             db.execute("INSERT OR REPLACE INTO limites VALUES(?,?,?,?,?)", valores)
 
+    @staticmethod
+    def _saldos(db, agora, filtros):
+        """Calcula cada limite compartilhado uma vez por leitura do livro."""
+        saldos = [{"dia": {}, "semana": {}, "mes": {}} for _ in filtros]
+        for limite in db.execute("SELECT * FROM limites"):
+            periodo = limite["periodo"]
+            alvo = json.loads(limite["filtro"])
+            afetados = [s[periodo] for s, f in zip(saldos, filtros) if alvo.items() <= f.items()]
+            if not afetados:
+                continue
+            total = _uso(db, agora, periodo, alvo)
+            for campo, medida in (("turnos", "turnos"), ("tokens", "tokens_comprometidos"),
+                                  ("micros", "micros_orcados")):
+                if limite[campo] is not None:
+                    livre = max(0, limite[campo] - total[medida])
+                    for tetos in afetados:
+                        tetos[campo] = min(livre, tetos.get(campo, livre))
+        return saldos
+
+    @staticmethod
+    def _efetivos(saldos):
+        return {campo: min((s[campo] for s in saldos.values() if campo in s), default=None)
+                for campo in ("turnos", "tokens", "micros")}
+
     def consolidar(self, **filtro):
         """Uma transação para consultar os três períodos e todos os tetos aplicáveis."""
         filtro = _filtro(filtro)
         with self._db() as (db, agora):
             periodos = {}
+            saldos, = self._saldos(db, agora, [filtro])
             for periodo in ("dia", "semana", "mes"):
                 uso = _uso(db, agora, periodo, filtro)
                 orcado = uso.pop("micros_orcados")
                 uso["micros_comprometidos"] = None if uso["sem_preco"] else orcado
-                tetos = {}
-                for limite in db.execute("SELECT * FROM limites WHERE periodo=?", (periodo,)):
-                    alvo = json.loads(limite["filtro"])
-                    if not alvo.items() <= filtro.items():
-                        continue
-                    total = _uso(db, agora, periodo, alvo)
-                    for campo, medida in (("turnos","turnos"), ("tokens","tokens_comprometidos"),
-                                          ("micros","micros_orcados")):
-                        if limite[campo] is not None:
-                            livre = max(0, limite[campo] - total[medida])
-                            tetos[campo] = min(livre, tetos.get(campo, livre))
-                periodos[periodo] = dict(uso, inicio_utc=_inicio(agora, periodo), saldos=tetos)
-            efetivos = {}
-            for campo in ("turnos", "tokens", "micros"):
-                efetivos[campo] = min((p["saldos"][campo] for p in periodos.values()
-                                       if campo in p["saldos"]), default=None)
-            return dict(instante=agora, periodos=periodos, disponiveis=efetivos, franquia_externa=None)
+                periodos[periodo] = dict(uso, inicio_utc=_inicio(agora, periodo), saldos=saldos[periodo])
+            return dict(instante=agora, periodos=periodos, disponiveis=self._efetivos(saldos),
+                        franquia_externa=None)
 
     def resumo(self, periodo, **filtro):
         with self._db() as (db, agora):

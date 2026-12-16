@@ -26,6 +26,7 @@ window.wolfContas = async function(root, api, sessao) {
  const estados = {livre:'Sem vínculo', pendente:'Aguardando revisão', ativa:'Ativa', revogada:'Revogada', expirada:'Expirada',
   reservada:'Reservada', enviada:'Enviada', confirmada:'Confirmada', cancelada:'Cancelada', incerta:'Incerta', conciliada:'Conciliada'};
  const n = v => Number.isSafeInteger(v) ? v.toLocaleString('pt-BR') : '—';
+ const quantidade = (v, singular, plural) => n(v)+' '+(v===1 ? singular : plural);
  const usd = v => v == null ? '—' : (v/1e6).toLocaleString('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:6});
  const metrica = (nome, valor) => `<div class="emp-kpi"><small>${esc(nome)}</small><strong>${esc(valor)}</strong></div>`;
  const aviso = '<p id="ct-aviso" role="status" aria-live="polite"></p>';
@@ -45,6 +46,9 @@ window.wolfContas = async function(root, api, sessao) {
     'maxlength="80" placeholder="Todos" pattern="[a-z0-9][a-z0-9._\\-]{0,79}"')).join(''))}
   ${controles(botao('consumo','Ver consumo','primary'))}
   <div id="ct-resumo"></div>${limites}`) : '';
+ const franquias = financeiro ? card('franquias-projeto','Franquias por agente',
+  dica('Veja as últimas verificações feitas pelos titulares deste projeto. A lista é local e independe dos filtros de consumo.')+
+  controles(botao('franquias','Consultar medições locais'))+'<div id="ct-medicoes"></div>') : '';
  const vinculo = card('vinculo','Conta do agente',
   dica('Informe os identificadores do projeto com letras minúsculas, números, ponto, hífen ou sublinhado.')+
   grade(codigo('grupo','Grupo','equipe')+codigo('agente','Agente','lia'))+
@@ -87,7 +91,7 @@ window.wolfContas = async function(root, api, sessao) {
    controles(botao('conciliar','Registrar conciliação','primary')),true) : '';
  const despachar = operador || auditor ? card('turno',operador?'Turno por assinatura':'Recibo da missão',
    grade(codigo('missao','Missão','lote-1')+codigo('chave','Chave da etapa','passo-1'))+envio+auditoria,operador) : '';
- root.innerHTML = `<div id="ct-painel">${aviso}${consumo}${vinculo}${proposta}${revisao}${despachar}</div>`;
+ root.innerHTML = `<div id="ct-painel">${aviso}${consumo}${franquias}${vinculo}${proposta}${revisao}${despachar}</div>`;
  const painel = $('painel');
  let conta, recibo, ocupado = false;
  function ler(id, opcional=false) {
@@ -141,6 +145,7 @@ window.wolfContas = async function(root, api, sessao) {
     metrica('Complexidade máxima',c.capacidade)+metrica('Qualidade declarada',c.qualidade) : ''))+
     (c ? dica('Informações locais. A disponibilidade da assinatura é verificada no envio.') : '')+
     (operador && r.estado==='ativa' && c?.modalidade==='assinatura' ?
+     dica('A verificação salva a última medição para o gestor e o auditor deste projeto. Nenhuma mensagem será enviada.')+
      controles(botao('verificar','Verificar titular e franquia no cliente'))+'<div id="ct-saldo"></div>' : '');
   ocultar('nova',r.estado==='ativa');
   ocultar('revisar',r.estado!=='pendente');
@@ -152,15 +157,41 @@ window.wolfContas = async function(root, api, sessao) {
   const saldos = resumo.disponiveis;
   $('resumo').innerHTML = grade(metrica('Turnos disponíveis',n(saldos.turnos))+
    metrica('Tokens disponíveis',n(saldos.tokens))+metrica('Saldo financeiro',usd(saldos.micros)))+
-   dica('O menor teto aplicável prevalece. Estes saldos são do WOLF. A franquia externa é desconhecida. Um traço indica valor sem medição ou limite ausente.')+
+   dica('Estes saldos são do WOLF. Prevalece o menor teto aplicável. Um traço indica medição ou limite ausente.')+
    grade(Object.entries(periodos).map(([k,t])=>{
     const p=resumo.periodos[k];
     return `<div><h3>${t}</h3>`+
-      `<p>${n(p.turnos)} turnos · ${n(p.reservas)} reservas · ${n(p.enviadas)} em curso · ${n(p.incertas)} incertos</p>`+
-      `<p>${n(p.tokens_medidos)} tokens medidos · ${n(p.tokens_comprometidos)} comprometidos · ${n(p.sem_medicao)} sem medição</p>`+
+      `<p>${quantidade(p.turnos,'turno','turnos')} · ${quantidade(p.reservas,'reserva','reservas')} · ${n(p.enviadas)} em curso · ${quantidade(p.incertas,'incerto','incertos')}</p>`+
+      `<p>${quantidade(p.tokens_medidos,'token medido','tokens medidos')} · ${quantidade(p.tokens_comprometidos,'comprometido','comprometidos')} · ${n(p.sem_medicao)} sem medição</p>`+
       `<p>${usd(p.micros_comprovados)} comprovados · ${n(p.sem_extrato)} sem extrato</p>`+
       dica('Início em '+new Date(p.inicio_utc*1000).toLocaleString('pt-BR',{timeZone:'UTC'})+' UTC')+'</div>';
    }).join(''));
+ }
+ function apresentarFranquias(r) {
+  const estadosConsulta = {falha:'Verificação inconclusiva', sem_medicao:'Cliente sem medição',
+   atividade:'Há atividade no projeto', antiga:'Medição antiga'};
+  const hora = t => new Date(t*1000).toLocaleString('pt-BR');
+  const conteudo = $('medicoes');
+  conteudo.innerHTML = dica('Consulta local em '+hora(r.instante)+'. Até '+r.maximo+' vínculos consultados neste projeto. A lista omite vínculos sem verificação, vencidos ou revogados.')+
+   (r.limite_geral?'':'<p class="emp-error">O gestor precisa definir o limite geral da organização antes dos envios.</p>')+
+   (r.vinculos.length ? grade(r.vinculos.map((v,i)=>{
+    const janela = v.percentuais_livres?.map((p,j)=>'Janela '+(j+1)+' · '+p+'% livres').join(' / ');
+    return `<div class="emp-kpi">
+      <small>${esc(v.grupo)} · ${esc(v.agente)} · revisão ${n(v.versao)}</small>
+      <b>${esc(provedores[v.provedor])} · ${esc(v.modelo)}</b>
+      <small>${esc(v.conta)}</small>
+      <p id="ct-medicao-${i}">${esc(janela || estadosConsulta[v.estado])}</p>
+      <small>Verificação em ${hora(v.instante)}</small>
+      <p>Saldo WOLF · ${quantidade(v.turnos,'turno','turnos')} · ${quantidade(v.tokens,'token','tokens')}</p>
+     </div>`;
+   }).join('')) : dica('Nenhuma consulta disponível. O titular pode verificar a franquia em Conta do agente.'))+
+   dica('Os limites de missão e dispositivo podem reduzir estes saldos. Uma mesma conta ou limite pode atender a vários agentes. Não some os saldos dos cartões. Percentuais expiram em cinco minutos. Atualize a lista após cada operação.');
+  r.vinculos.forEach((v,i)=>{
+   if(v.estado==='recente') {
+    const el=$('medicao-'+i);
+    setTimeout(()=>{if(el.isConnected)el.textContent=estadosConsulta.antiga}, Math.max(0,300+v.instante-r.instante)*1000);
+   }
+  });
  }
  function apresentarRecibo(r) {
   recibo = r;
@@ -187,6 +218,7 @@ window.wolfContas = async function(root, api, sessao) {
  }
  function pedido(acao) {
   switch(acao) {
+   case 'franquias': return {acao};
    case 'estado': return {acao,...par()};
    case 'verificar': return {acao,...par(),versao:conta.versao,confirmar:true};
    case 'consumo': return {acao,filtro:filtro()};
@@ -241,7 +273,8 @@ window.wolfContas = async function(root, api, sessao) {
   if(['enviar','consultar','recibo','conciliar'].includes(acao)) limparTurno();
   if(['estado','atestar','propor','revogar'].includes(acao)) limparVinculo();
   if(['consumo','limitar'].includes(acao)) $('resumo').replaceChildren();
-  if(acao==='verificar') $('saldo').replaceChildren();
+  if(acao==='verificar'||acao==='enviar') $('saldo')?.replaceChildren();
+  if(['franquias','limitar','conciliar'].includes(acao)) $('medicoes').replaceChildren();
   if(secao.closest('[hidden]')) (acao==='conciliar'?$('turno'):$('vinculo')).append($('aviso'));
   avisar(acao==='enviar'?'Aguardando o cliente da assinatura…':'Consultando…');
   try {
@@ -254,11 +287,18 @@ window.wolfContas = async function(root, api, sessao) {
    if(['estado','atestar','propor','revogar'].includes(acao)) {
     apresentar(r);
     avisar('Vínculo consultado. '+estados[r.estado]+'.');
+   } else if(acao==='franquias') {
+    apresentarFranquias(r);
+    avisar('Medições locais consultadas.');
    } else if(acao==='verificar') {
     $('saldo').innerHTML=(r.percentuais_livres
       ?grade(r.percentuais_livres.map((v,i)=>metrica('Franquia livre · janela '+(i+1),v+'%')).join(''))
       :dica('Percentuais de franquia não informados pelo cliente.'))+
      dica('Consulta em '+new Date(r.instante*1000).toLocaleString('pt-BR')+'. Estes percentuais não representam saldo em dinheiro nem garantem ausência de excedentes.');
+    const saldo=$('saldo'), conteudo=saldo.firstChild;
+    if(r.percentuais_livres)setTimeout(()=>{
+     if(saldo.isConnected && saldo.firstChild===conteudo)saldo.textContent='Medição antiga. Verifique novamente.';
+    },300000);
     avisar('Titular e modalidade verificados sem enviar mensagem.');
    } else if(acao==='modelos') {
     $('catalogo').replaceChildren(...r.modelos.map(m=>new Option(m,m)));

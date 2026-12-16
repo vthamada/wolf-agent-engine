@@ -1,8 +1,11 @@
 """Contas empresariais. A sessão decide escopo e papel, a interface nunca fornece a sonda."""
+import json
+import os
 import re
+from tempfile import NamedTemporaryFile
 
-from . import acesso, assinaturas, claude
-from .consumo import Rota, _exigir, _nome, _numero
+from . import acesso, assinaturas, claude, copia, protecao_local
+from .consumo import Rota, _exigir, _hash, _nome, _numero
 from .contas import Contas, _Livro, _digest, _identidade
 from .despacho import Despacho
 
@@ -12,6 +15,7 @@ _VINCULO = _AGENTE | {"versao"}
 _ACOES = {
     "estado": _AGENTE,
     "verificar": _VINCULO | {"confirmar"},
+    "franquias": set(),
     "modelos": {"provedor", "confirmar"},
     "propor": _VINCULO | {"provedor", "modelo", "conta", "capacidade", "qualidade", "dias", "confirmar"},
     "atestar": _VINCULO | {"evidencia", "confirmar"},
@@ -25,6 +29,94 @@ _ACOES = {
     "conciliar": _TURNO | {"versao", "provedor", "conta", "referencia", "micros", "tokens", "confirmar"},
 }
 _PROVEDORES = ("codex", "claude-code")
+_MAX_MEDICOES = 32
+
+
+def _arquivo(fila):
+    # Cache descartável por instalação. A custódia nunca o transporta.
+    return copia._local(fila.pasta.parent / ("franquias-" + _hash(*fila.escopo) + ".bin"))
+
+
+def _contexto(fila):
+    return _hash("franquias-v1", *fila.escopo, os.path.normcase(str(fila.pasta))).encode()
+
+
+def _leituras(fila):
+    arquivo = _arquivo(fila)
+    if not arquivo.exists():
+        return []
+    _exigir(arquivo.is_file() and arquivo.stat().st_size <= 65536)
+    itens = json.loads(protecao_local.abrir(arquivo.read_bytes(), _contexto(fila)))
+    _exigir(type(itens) is list and len(itens) <= _MAX_MEDICOES)
+    return itens
+
+
+def _gravar(fila, item):
+    # Todas as operações usam a trava exclusiva do projeto. Se a medição
+    # falhar, o marcador anterior à sonda impede reapresentar o saldo antigo.
+    alvo = _arquivo(fila)
+    itens = [item] + [v for v in _leituras(fila) if v["chave"] != item["chave"]]
+    dados = protecao_local.selar(json.dumps(itens[:_MAX_MEDICOES]).encode(), _contexto(fila))
+    with NamedTemporaryFile(dir=alvo.parent, delete_on_close=False) as temporario:
+        temporario.write(dados)
+        temporario.flush()
+        os.fsync(temporario.fileno())
+        temporario.close()
+        os.replace(temporario.name, alvo)
+
+
+def _franquias(fila):
+    with fila._conexao("auditar", "conta_franquias") as indice:
+        _exigir(acesso.protegido(indice) and fila._sessao is not None)
+        livro = _Livro(fila, indice, None)
+        projeto = fila.escopo[1]
+        linhas = []
+        with livro._db() as (db, agora):
+            global_definido = bool(db.execute("SELECT 1 FROM limites WHERE filtro='{}'").fetchone())
+            if db.execute("PRAGMA user_version").fetchone()[0] == 2:
+                for item in _leituras(fila):
+                    chave = livro._escopo((projeto, item["grupo"], item["agente"]))
+                    _exigir(item["chave"] == chave)
+                    p = db.execute("SELECT * FROM politicas WHERE escopo=?", (chave,)).fetchone()
+                    v = db.execute("SELECT * FROM vinculos WHERE escopo=?", (chave,)).fetchone()
+                    if not (p and v and p["validade"] > agora and v["estado"] == "ativa"
+                            and p["revisao"] == v["versao"] == item["versao"]
+                            and item["prova"] == _hash(v["identidade"], v["evidencia"], p["rotas"])):
+                        continue
+                    try:
+                        titular = livro.ativo(v["titular"], "operador")
+                        supervisor = livro.ativo(v["revisor"], "supervisor")
+                    except ValueError:
+                        continue
+                    if titular != v["solicitante"] or supervisor != json.loads(v["evidencia"])["revisor"]:
+                        continue
+                    rota, = json.loads(p["rotas"])
+                    if rota["modalidade"] != "assinatura" or rota["provedor"] not in _PROVEDORES:
+                        continue
+                    instante = item["instante"]
+                    estado = "recente"
+                    if not item["verificada"]:
+                        estado = "falha"
+                    elif item["livres"] is None:
+                        estado = "sem_medicao"
+                    elif not 0 <= agora - instante < 300:
+                        estado = "antiga"
+                    elif db.execute("""SELECT 1 FROM recibos WHERE projeto=? AND provedor=?
+                            AND estado NOT IN ('cancelada','reutilizada')
+                            AND (instante>=? OR estado IN ('reservada','enviada','incerta')) LIMIT 1""",
+                            (projeto, rota["provedor"], instante)).fetchone():
+                        estado = "atividade"
+                    linhas.append(dict(grupo=item["grupo"], agente=item["agente"], versao=v["versao"],
+                                       provedor=rota["provedor"], modelo=rota["modelo"], conta=rota["conta"],
+                                       instante=instante, estado=estado,
+                                       percentuais_livres=item["livres"] if estado == "recente" else None))
+            filtros = [dict(projeto=projeto, **{k: l[k] for k in ("grupo", "agente", "provedor", "conta")})
+                       for l in linhas]
+            for linha, saldos in zip(linhas, livro._saldos(db, agora, filtros), strict=True):
+                disponiveis = livro._efetivos(saldos)
+                linha["turnos"] = disponiveis["turnos"] if global_definido else None
+                linha["tokens"] = disponiveis["tokens"]
+        return dict(instante=agora, vinculos=linhas, limite_geral=global_definido, maximo=_MAX_MEDICOES)
 
 
 def _modelos(fila, provedor):
@@ -72,18 +164,25 @@ def _verificar(fila, pedido, contas):
                 _exigir(v and p and p["revisao"] == pedido["versao"])
                 rota = livro._titular(v, p)
                 _exigir(rota["modalidade"] == "assinatura" and rota["provedor"] in _PROVEDORES)
-                return rota, v["identidade"]
+                return rota, v["identidade"], _hash(v["identidade"], v["evidencia"], p["rotas"]), agora
 
-        rota, identidade = vinculo()
+        rota, identidade, prova_vinculo, inicio = vinculo()
+        item = dict(grupo=pedido["grupo"], agente=pedido["agente"], versao=pedido["versao"],
+                    chave=chave, prova=prova_vinculo, instante=inicio, verificada=False, livres=None)
+        _gravar(fila, item)
         if rota["provedor"] == "codex":
             email, modelos, saldos = assinaturas.modelos_chatgpt(medir=True)
             _exigir(_identidade(fila.escopo, rota, email) == identidade and rota["modelo"] in modelos)
+            _exigir(type(saldos) is list and 1 <= len(saldos) <= 2)
+            for valor in saldos:
+                _numero(valor, 11, 100)
         else:
             prova = contas.verificar(rota)
             _exigir(prova["identidade"] == identidade and prova["disponivel"] and prova["modalidade_validada"])
             saldos = None
-        _exigir((rota, identidade) == vinculo())
-        return dict(verificada=True, percentuais_livres=saldos, instante=int(fila.relogio()))
+        _exigir((rota, identidade, prova_vinculo) == vinculo()[:3])
+        _gravar(fila, dict(item, verificada=True, livres=saldos))
+        return dict(verificada=True, percentuais_livres=saldos, instante=inicio)
 
 
 def executar(fila, pedido):
@@ -105,6 +204,8 @@ def executar(fila, pedido):
         _exigir(type(p["conta"]) is str and re.fullmatch("ref-[0-9a-f]{16}", p["conta"]))
     if op == "modelos":
         return _modelos(fila, p["provedor"])
+    if op == "franquias":
+        return _franquias(fila)
     if op == "recibo":
         return _recibo(fila, p)
     if op in ("enviar", "consultar"):

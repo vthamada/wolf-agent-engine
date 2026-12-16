@@ -18,6 +18,8 @@ _APROVACAO = dict(_PAR, acao="atestar", versao=1, evidencia="a" * 64, confirmar=
 _ENVIO = dict(_TURNO, versao=2, acao="enviar", dispositivo="pc", complexidade=1, qualidade=75,
               texto="pergunta-sintetica", teto=200, confirmar=True, sem_excedente=True, mostrar=False)
 _LIMITE = dict(acao="limitar", periodo="dia", turnos=1, tokens=None, micros=None, filtro={}, confirmar=True)
+_SONDA = dict(_PAR, acao="verificar", confirmar=True, versao=2)
+_PAINEL = dict(acao="franquias")
 
 
 class PainelContas(TestCase):
@@ -64,6 +66,88 @@ class PainelContas(TestCase):
         self.assertEqual(executar(self.operador, p), dict(verificada=True, percentuais_livres=[67,82], instante=self.t))
         with self.assertRaises(ValueError):
             executar(self.operador, p)
+        self.cliente.assert_not_called()
+
+    def test_franquias_no_mesmo_livro_com_teto_e_atualidade(self):
+        self.vincular()
+        outro = dict(agente="rui")
+        executar(self.operador, _PROPOSTA | outro)
+        executar(self.supervisor, _APROVACAO | outro)
+        executar(self.gestor, dict(_LIMITE, periodo="semana", tokens=200, filtro=_PAR))
+        self.catalogo.reset_mock()
+        self.catalogo.side_effect = [("titular@example.invalid", ["modelo-a"], [67, 82]),
+                                    ("titular@example.invalid", ["modelo-a"], [68])]
+        self.assertEqual(executar(self.gestor, _PAINEL)["vinculos"], [])
+        executar(self.operador, _SONDA)
+        executar(self.operador, _SONDA | outro)
+        for f in (self.anonimo, self.operador, self.supervisor):
+            with self.assertRaises(PermissionError):
+                executar(f, _PAINEL)
+        with self.assertRaises(ValueError):
+            executar(self.auditor, dict(_PAINEL, projeto="outro"))
+        self.assertEqual(executar(self.admin, _PAINEL)["vinculos"], [])
+        r = executar(self.auditor, _PAINEL)
+        self.assertTrue(r["limite_geral"])
+        self.assertEqual([l["agente"] for l in r["vinculos"]], ["rui", "lia"])
+        self.assertEqual([l["tokens"] for l in r["vinculos"]], [None, 200])
+        self.assertEqual([l["turnos"] for l in r["vinculos"]], [1, 1])
+        self.assertEqual(r["vinculos"][1]["percentuais_livres"], [67, 82])
+        self.assertNotIn("identidade", str(r))
+        self.assertNotIn("example.invalid", str(r))
+        self.t += 300
+        for l in executar(self.gestor, _PAINEL)["vinculos"]:
+            self.assertEqual(l["estado"], "antiga")
+            self.assertIsNone(l["percentuais_livres"])
+        self.assertEqual(self.catalogo.call_count, 2)
+        self.cliente.assert_not_called()
+
+    def test_franquia_refaz_limites_e_oculta_medicao_apos_envio_e_suspensao(self):
+        self.vincular()
+        executar(self.gestor, dict(_LIMITE, periodo="mes", tokens=200, filtro=_PAR))
+        self.catalogo.side_effect = lambda **kw: (("titular@example.invalid", ["modelo-a"], [67, 82])
+                                                  if kw.get("medir") else ("titular@example.invalid", ["modelo-a"]))
+        executar(self.operador, _SONDA)
+        executar(self.operador, _ENVIO)
+        self.catalogo.side_effect = AssertionError
+        r, = executar(self.auditor, _PAINEL)["vinculos"]
+        self.assertEqual((r["estado"], r["percentuais_livres"]), ("atividade", None))
+        self.assertEqual((r["turnos"], r["tokens"]), (0, 187))
+        self.gestor.operador("suspender", "supervisor")
+        self.gestor.operador("reativar", "supervisor")
+        self.assertEqual(executar(self.auditor, _PAINEL)["vinculos"], [])
+        self.cliente.assert_called_once()
+
+    def test_nova_falha_revogacao_e_troca_de_projeto(self):
+        self.vincular()
+        self.catalogo.side_effect = [("titular@example.invalid", ["modelo-a"], [67]),
+                                    ("outro@example.invalid", ["modelo-a"], [67])]
+        executar(self.operador, _SONDA)
+        with self.assertRaises(ValueError):
+            executar(self.operador, _SONDA)
+        r, = executar(self.gestor, _PAINEL)["vinculos"]
+        self.assertEqual((r["estado"], r["percentuais_livres"]), ("falha", None))
+        cache, = self.raiz.glob("franquias-*.bin")
+        self.assertNotIn(b"example.invalid", cache.read_bytes())
+        self.assertNotIn(b"equipe", cache.read_bytes())
+        from wolf_local.contas_ui import _arquivo
+        _arquivo(self.admin).write_bytes(cache.read_bytes())
+        with self.assertRaises(ValueError):
+            executar(self.admin, _PAINEL)
+        executar(self.supervisor, dict(_SONDA, acao="revogar"))
+        self.assertEqual(executar(self.auditor, _PAINEL)["vinculos"], [])
+        self.cliente.assert_not_called()
+
+    def test_assinatura_sem_percentual_nem_limite_geral(self):
+        with (patch("wolf_local.claude._conta", return_value="titular@example.invalid"),
+              patch("wolf_local.claude._cliente"), patch("wolf_local.claude._ambiente")):
+            executar(self.operador, dict(_PROPOSTA, modelo="sonnet", provedor="claude-code"))
+            executar(self.supervisor, _APROVACAO)
+            executar(self.operador, _SONDA)
+        executar(self.gestor, dict(_LIMITE, filtro=_PAR))
+        painel = executar(self.auditor, _PAINEL)
+        self.assertFalse(painel["limite_geral"])
+        r, = painel["vinculos"]
+        self.assertEqual((r["estado"], r["percentuais_livres"], r["turnos"]), ("sem_medicao", None, None))
         self.cliente.assert_not_called()
 
     def test_recusa_antes_de_consultar_cliente(self):
@@ -196,6 +280,11 @@ def navegador():
  await layout('supervisor');
  await sair();await login('operador');
  await check('enabled',"!$('ct-turno').hidden");
+ await tap('verificar');await ready('verificar');
+ await check('snapshot', "$('ct-saldo').textContent.includes('67%')&&!$('ct-franquias')");
+ await sair();await login('auditor');await tap('franquias');await ready('franquias');
+ await check('read snapshot', "$('ct-medicoes').textContent.includes('67% livres')&&$('ct-medicoes').textContent.includes('1 turno ·')");
+ await sair();await login('operador');
  await field('missao','m1');await field('chave','um');
  await js("$('ct-turno').querySelector('details').open=true");
  await field('dispositivo','pc');await field('teto',100);await field('texto','synthetic');
@@ -207,11 +296,16 @@ def navegador():
  await check('previous cleared',"!$('ct-recebido').textContent&&$('ct-turno').hidden");
  await sair();await login('auditor');await field('missao','m1');await field('chave','um');await tap('recibo');await ready('recibo');
  await check('audit', "!$('ct-acerto').hidden&&!$('ct-mostrar')&&!$('ct-recebido').innerText.includes('<img')");
+ await tap('franquias');await ready('franquias');
+ await check('usage invalidates snapshot', "!$('ct-medicoes').textContent.includes('67%')&&$('ct-medicoes').textContent.includes('0 turnos')");
  await field('referencia','b'.repeat(64));await field('pago',0);await tap('confirmar-acerto');await tap('conciliar');await ready('conciliar');
  await check('settled', "$('ct-recebido').textContent.includes('Conciliada')");
+ await tap('franquias');await ready('franquias');
  await layout('auditor');
  await sair();await login('supervisor');await tap('confirmar-revogacao');await tap('revogar');await ready('revogar');
  await check('revoked', "$('ct-rota').innerText.includes('Revogada')");
+ await sair();await login('auditor');await tap('franquias');await ready('franquias');
+ await check('revocation removes snapshot', "$('ct-medicoes').textContent.includes('Nenhuma consulta')");
  await sair();
  await check('runtime',String(err.length===0));
 }
@@ -232,7 +326,8 @@ def navegador():
         Consumo(projetos, "empresa").limitar("dia", 1)
         with (patch("wolf_local.assinaturas._cliente", side_effect=AssertionError),
               patch("wolf_local.assinaturas.modelos_chatgpt",
-                    side_effect=lambda **kw: ("op@example.invalid", ["modelo-a"]) if kw else ["modelo-a"]),
+                    side_effect=lambda **kw: (("op@example.invalid", ["modelo-a"], [67]) if kw.get("medir")
+                                              else ("op@example.invalid", ["modelo-a"]) if kw else ["modelo-a"])),
               patch("wolf_local.assinaturas.responder_chatgpt", return_value=("<img src=none>", 0, 7, 6)) as cliente,
               estudio.Estudio(estudio.preparar(pasta / "dados"), projetos=projetos) as servidor):
             th = Thread(target=servidor.atender)
@@ -243,7 +338,7 @@ def navegador():
                                    input=(servidor.origem + "/#" + servidor.chave + "|" + senha).encode(),
                                    cwd=pasta, capture_output=True, timeout=180)
                 print(r.stdout.decode("utf8", "replace"))
-                assert r.returncode == 0 and r.stdout.count(b"OK ") == 19
+                assert r.returncode == 0 and r.stdout.count(b"OK ") == 23
                 cliente.assert_called_once()
             finally:
                 servidor.fim = True
