@@ -196,6 +196,9 @@ def _documento(tipo, fonte, conferir):
 
 
 def _navegador():
+    if os.name == "posix":
+        from .linux051 import navegador
+        return navegador()
     for base in ("ProgramFiles(x86)", "ProgramFiles"):
         pasta = Path(os.environ.get(base, ""))
         for nome in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"):

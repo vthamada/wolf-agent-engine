@@ -70,6 +70,21 @@ def verificar(antigo, novo):
         def rodar(*args):
             return subprocess.run([str(instalado / "python.exe"), "-I", "-B", "-S", *args],
                 env=env, cwd=instalado, timeout=40, capture_output=True, check=True)
+        rodar("-c", """import sys
+sys.path.insert(0, 'WOLF-Estudio.pyz')
+from wolf_local.aplicativo051 import Aplicativo
+from wolf_local.sessao051 import Sessoes
+from wolf_local.ambientes051 import Ambientes
+a = Aplicativo(_oculto=True)
+try:
+    p = a.executar(dict(acao="abrir", confirmar=True))
+    p = a.executar(dict(acao="preparar", sessao=p["sessao"], versao=p["versao"],
+                        operacao="escrever", trecho="Pacote"))
+    p = a.executar(dict(acao="confirmar", sessao=p["sessao"], versao=p["versao"], confirmar=True))
+    assert p["texto"] == "Pacote"
+finally:
+    a.fechar()
+""")
         rodar("gerenciar.py", "retomar")
         exigir(not dados.with_name("rotinas-049.sqlite").exists())
         # Executa o .pyz instalado com o Python incorporado e a DPAPI do perfil descartável.

@@ -438,7 +438,8 @@ class Rotinas:
         entrada = Path(__file__).resolve().parents[1]
         if not entrada.is_file():
             entrada /= "estudio.py"
-        return subprocess.Popen([sys.executable, "-I", "-B", "-S", str(entrada), "rotinas", "supervisionar"],
+        return subprocess.Popen([sys.executable, "-I", "-B", *([] if sys.platform == "linux" else ["-S"]), str(entrada), "rotinas", "supervisionar"],
+                                start_new_session=sys.platform == "linux",
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 

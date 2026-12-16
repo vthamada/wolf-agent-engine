@@ -1,0 +1,18 @@
+#computerPage{overflow-wrap:anywhere;max-width:880px}
+#computerPage>.rtLine button{color:var(--accent)}
+#computerPage label,#computerPage form{display:grid;gap:8px}
+#computerPage label{font-size:14px;font-weight:600}
+#computerPage .pcSelect{max-width:380px;margin-block:24px}
+#computerPage select,#computerPage input,#computerPage textarea{box-sizing:border-box;background:var(--bg);color:inherit;border:1px solid var(--line);padding:12px;border-radius:10px;font:inherit;font-weight:400;min-width:0;width:100%}
+#computerPage textarea{resize:vertical}
+#computerPage .pcBlock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:24px 0;border-top:1px solid var(--line)}
+#computerPage .pcIcon{width:40px;height:40px;display:grid;place-items:center;color:var(--accent);background:var(--soft);border-radius:12px}
+#computerPage h2{font-size:18px;margin:2px 0 6px}
+#computerPage .pcBlock p,#computerPage small{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 12px}
+#computerPage .rtActions{justify-content:flex-start;margin-top:12px}
+#computerPage form>button{justify-self:start}
+#computerPage pre{white-space:pre-wrap;max-height:150px;overflow:auto;padding:14px;border-radius:12px;background:var(--soft)}
+#pcCode textarea{font:14px/1.5 monospace}
+#pcStatus{color:var(--accent);margin-bottom:10px}
+.pcEmpty{display:grid;justify-items:center;gap:10px;padding:48px 12px;text-align:center}
+@media(max-width:550px){#computerPage .pcBlock{display:block}#computerPage .pcIcon{margin-bottom:10px}}

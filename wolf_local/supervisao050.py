@@ -63,7 +63,7 @@ def _filho():
     if not entrada.is_file():
         entrada /= "estudio.py"
     return subprocess.Popen(
-        [sys.executable, "-I", "-B", "-S", str(entrada), "rotinas", "executar", "--supervisionado"],
+        [sys.executable, "-I", "-B", *([] if sys.platform == "linux" else ["-S"]), str(entrada), "rotinas", "executar", "--supervisionado"],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 

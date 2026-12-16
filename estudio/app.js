@@ -50,7 +50,8 @@ icons.evolution='M12 21v-7C4 14 3 9 3 5c6 0 9 3 9 9 0-8 3-11 9-11 0 6-2 10-9 11M
 icons.company='M3 21h18M5 21V4l10-2v19M15 9h4v12M9 7h2M9 11h2M9 15h2';
 icons.connections=icons.bolt;
 icons.routines=icons.clock;
-const pages=desktop?{talk:'Conversas',routines:'Rotinas',team:'Agentes',groups:'Grupos',connections:'Provedores',cost:'Uso e custos'}:{connections:'Provedores',talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
+icons.computer='M3 4h18v12H3zM8 20h8M12 16v4';
+const pages=desktop?{talk:'Conversas',routines:'Rotinas',computer:'Computador',team:'Agentes',groups:'Grupos',connections:'Provedores',cost:'Uso e custos'}:{connections:'Provedores',talk:'Conversas',missions:'Missões',team:'Agentes',groups:'Grupos',evolution:'WOLF Evolution',cost:'Uso e custos',history:'Histórico',company:'Empresa'};
 const agents=['integridade','variacao'];
 const fontes={nenhuma:'Leitura simples',transitoria:'Falha transitória',permanente:'Falha persistente'};
 const titulo=c=>!c?'Conferência de lote':({'revisao-de-cadastro':'Revisão de cadastro','falha-persistente':'Falha persistente'}[c]||c.replaceAll('-',' ').replace(/^./,m=>m.toUpperCase()));
@@ -362,6 +363,7 @@ function teamForm(){
 }
 function content(){
  if(page==='evolution'||page==='company')return '';
+ if(desktop&&page==='computer')return wolfComputador.content();
  if(desktop&&page==='routines')return wolfRotinas.content();
  if(page==='talk')return studioChat.content();
  if(page==='connections')return connections.content();
@@ -393,7 +395,7 @@ function render(){
  document.documentElement.classList.toggle('dark',dark);
  document.body.classList.toggle('overview',page!=='focus');
  nav();$('conteudo').innerHTML=page==='focus'?focusPage():content();
- if(desktop)wolfRotinas.mount();
+ if(desktop){wolfRotinas.mount();wolfComputador.mount()}
  if(page==='talk')studioChat.bind();
  if(page==='connections')connections.load();
  if(page==='evolution')wolfLab.abrir();

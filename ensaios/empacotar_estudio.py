@@ -10,7 +10,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ensaios.empacotar import ROOT, aplicativo, incluir
 
-ESTUDIO = ("estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/app.js", "estudio/serra.svg",
+ESTUDIO = ("wolf_local/linux051.py", "estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/app.js", "estudio/serra.svg",
            "wolf_local/missao_mcp.py", "ensaios/mcp_001/__init__.py",
            "wolf_local/conhecimento.py", "wolf_local/laboratorio.py", "wolf_local/evolution.py",
            "wolf_local/operacao.py", "ensaios/extensoes/estoque.py",
@@ -30,6 +30,8 @@ ESTUDIO = ("estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/ap
            "estudio/grupos.js", "estudio/grupos.css", "wolf_local/grupos_ui.py",
            "estudio/conversas.js", "estudio/conversas.css", "wolf_local/conversas_ui.py",
            "estudio/navegacao050.js", "estudio/navegacao050.css", "wolf_local/navegacao050.py",
+           "wolf_local/computador051.py", "wolf_local/aplicativo051.py", "wolf_local/sessao051.py",
+           "wolf_local/ambientes051.py", "estudio/computador051.js", "estudio/computador051.css",
            "wolf_local/supervisao050.py", "wolf_local/vinculos050.py",
            "estudio/rotinas.js", "estudio/rotinas.css", "wolf_local/rotinas.py",
            "wolf_local/navegador049.py", "wolf_local/revisao049.py",
@@ -61,6 +63,8 @@ def montar():
 def criar(destino):
     itens = {"WOLF-Estudio.pyz": montar(), "Abrir WOLF.cmd": ABRIR.replace("\n", "\r\n").encode("ascii"),
              "LEIA-ME.txt": (ROOT / "docs/guia-estudio.md").read_bytes()}
+    for nome in ("LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md"):
+        itens["LEIA-ME.txt"] += b"\n\n" + (ROOT / nome).read_bytes()
     with ZipFile(destino, "x") as pacote:
         for nome, dados in itens.items():
             incluir(pacote, nome, dados)

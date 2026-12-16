@@ -50,6 +50,8 @@ def criar(destino):
     with ZipFile(BytesIO(itens["WOLF-Estudio.pyz"])) as app:
         if b'"--desktop"' not in app.read("estudio.py"):
             raise ValueError("Este aplicativo não oferece o modo Desktop.")
+    for nome in ("LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md"):
+        itens[nome] = (ROOT / nome).read_bytes()
     itens["gerenciar.py"] = (PASTA / "gerenciar.py").read_bytes()
     itens["LEIA-ME.txt"] = (ROOT / "docs/instalacao-desktop.md").read_bytes()
     itens["PROVEDORES.txt"] = (ROOT / "docs/modelos-http.md").read_bytes()
@@ -67,6 +69,8 @@ def criar(destino):
             incluir(pacote, nome + ".cmd", script.replace("\n", "\r\n").encode("ascii"))
         incluir(pacote, "LEIA-ME.txt", itens["LEIA-ME.txt"])
         incluir(pacote, "PROVEDORES.txt", itens["PROVEDORES.txt"])
+        for nome in ("LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md"):
+            incluir(pacote, nome, itens[nome])
     print(sha256(destino.read_bytes()).hexdigest())
 
 

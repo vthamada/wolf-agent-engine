@@ -21,13 +21,17 @@ def preparar_desktop(pasta):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--rotinas"]):
+    if sys.argv[1:] not in ([], ["--rotinas"], ["--computador"]):
         raise SystemExit("Use --rotinas para verificar o painel de rotinas.")
     modo = "--desktop-rotinas" if sys.argv[1:] else "--desktop-limites"
+    if sys.argv[1:] == ["--computador"]:
+        modo = "--desktop-computador"
     with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
             patch("wolf_local.modelos_http._trocar", side_effect=AssertionError) as rede, \
             patch("wolf_local.turno._enviar", side_effect=AssertionError) as envio, \
             Estudio(preparar_desktop(pasta), desktop=True) as servidor:
+        if modo == "--desktop-computador":
+            servidor.computador.app._oculto = True
         t = Thread(target=servidor.atender)
         t.start()
         try:

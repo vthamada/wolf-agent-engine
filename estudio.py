@@ -20,7 +20,9 @@ from wolf_local.empresa_ui import Central, Encerrada
 from wolf_local.ia import Homologacao
 from wolf_local.mesa_ui import ErroMesa, Mesa
 
-ARQUIVOS = {"/navegacao050.js": ("navegacao050.js", "text/javascript"),
+ARQUIVOS = {"/computador051.js": ("computador051.js", "text/javascript"),
+            "/computador051.css": ("computador051.css", "text/css"),
+            "/navegacao050.js": ("navegacao050.js", "text/javascript"),
             "/navegacao050.css": ("navegacao050.css", "text/css"),
             "/rotinas.js": ("rotinas.js", "text/javascript"), "/rotinas.css": ("rotinas.css", "text/css"),
             "/": ("index.html", "text/html"), "/estilo.css": ("estilo.css", "text/css"),
@@ -122,7 +124,8 @@ class Handler(BaseHTTPRequestHandler):
         empresa = self.path in limites
         rotinas = app.desktop and self.path == "/rotinas"
         navegacao = app.desktop and self.path == "/navegacao"
-        if ((not empresa and not rotinas and not navegacao and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
+        computador = app.desktop and self.path == "/computador"
+        if ((not empresa and not rotinas and not navegacao and not computador and self.path not in ("/mesa", "/assinatura", "/laboratorio"))
                 or self.headers.get("Host") != app.host
                 or any(len(self.headers.get_all(k, [])) > 1 for k in
                        ("Host", "Origin", "X-Wolf", "Content-Length", "Content-Type", "X-Projeto"))
@@ -137,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._recusar(403)
         if empresa and self.path != "/empresa/acesso" and not app.central.habilitada(token):
             return self._recusar(401)
-        teto = limites.get(self.path, 65536 if self.path == "/laboratorio" else 24576 if livre or rotinas or navegacao else 4096)
+        teto = limites.get(self.path, 200000 if computador else 65536 if self.path == "/laboratorio" else 24576 if livre or rotinas or navegacao else 4096)
         if not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 8 or not 1 <= int(tamanho) <= teto:
             return self._recusar(400)
         try:
@@ -146,6 +149,15 @@ class Handler(BaseHTTPRequestHandler):
                                parse_constant=_recusar_constante)
         except (ValueError, RecursionError):
             return self.enviar(400)
+        if computador:
+            if app.fim:
+                return self.enviar(410)
+            app.ultimo = time.monotonic()
+            try:
+                resposta = app.computador.executar(dados)
+            except Exception:
+                return self.enviar(409, {"erro": "Confira o agente, o aplicativo e a autorização antes de repetir."})
+            return self.enviar(200, resposta)
         if navegacao:
             if app.fim:
                 return self.enviar(410)
@@ -163,6 +175,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if dados == {"acao": "parar"}:
                     app.navegacao.parar()
+                    app.computador.parar()
                 resposta = Rotinas().executar(dados)
             except Recusa as erro:
                 return self.enviar(409, {"erro": str(erro)})
@@ -233,6 +246,8 @@ class Estudio(ThreadingHTTPServer):
         if desktop:
             from wolf_local.navegacao050 import Navegacao
             self.navegacao = Navegacao()
+            from wolf_local.computador051 import Computador
+            self.computador = Computador(mesa.livre.catalogo, navegador)
         super().__init__(("127.0.0.1", 0), Handler)
         self.host = "127.0.0.1:" + str(self.server_port)
         self.origem = "http://" + self.host
@@ -245,9 +260,12 @@ class Estudio(ThreadingHTTPServer):
         self.ultimo = time.monotonic()
 
     def server_close(self):
-        if self.desktop:
-            self.navegacao.fechar()
-        super().server_close()
+        try:
+            if self.desktop:
+                self.navegacao.fechar()
+                self.computador.fechar()
+        finally:
+            super().server_close()
 
     def handle_error(self, *args):
         pass
@@ -258,6 +276,9 @@ class Estudio(ThreadingHTTPServer):
 
 
 def navegador():
+    if sys.platform == "linux":
+        from wolf_local.linux051 import navegador as obter
+        return obter()
     for base in ("ProgramFiles(x86)", "ProgramFiles"):
         pasta = Path(os.environ.get(base, ""))
         if not pasta.is_absolute():
@@ -272,6 +293,18 @@ def iniciar(pasta, *, projetos=None):
     from wolf_local.atualizacao import sessao
     with sessao(pasta):
         return _iniciar(pasta, projetos)
+
+
+def _entrada(servidor, perfil):
+    url = servidor.origem + "/#" + servidor.chave
+    if sys.platform != "linux":
+        return url
+    # No Linux, não colocar a chave do servidor no argv visível a outros usuários.
+    inicio = Path(perfil) / "iniciar.html"
+    with inicio.open("x", encoding="ascii") as f:
+        f.write('<!doctype html><meta name="referrer" content="no-referrer">'
+                '<meta http-equiv="refresh" content="0;url=' + url + '">')
+    return inicio.as_uri()
 
 
 def _iniciar(pasta, projetos=None, *, desktop=False):
@@ -292,7 +325,7 @@ def _iniciar(pasta, projetos=None, *, desktop=False):
         proc = subprocess.Popen([exe, "--user-data-dir=" + perfil, "--no-first-run", "--no-default-browser-check",
                                  "--disable-extensions", "--disable-background-networking", "--disable-sync",
                                  "--disable-background-mode", "--window-size=1440,940",
-                                 "--app=" + servidor.origem + "/#" + servidor.chave],
+                                 "--app=" + _entrada(servidor, perfil)],
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         servidor.atender()
         try:
@@ -302,6 +335,15 @@ def _iniciar(pasta, projetos=None, *, desktop=False):
 
 
 def main():
+    if sys.platform == "linux" and (sys.argv[1:] == ["--desktop"] or sys.argv[1:2] == ["rotinas"]):
+        from wolf_local.linux051 import preparar as perfil_linux
+        try:
+            perfil_linux()
+        except (ImportError, ValueError, RuntimeError, OSError):
+            sys.exit("Confira o ambiente virtual, a pasta privada e o guia do Linux. Não execute como root.")
+    if sys.argv[1:] == ["rascunho051"]:
+        from wolf_local.aplicativo051 import filho
+        sys.exit(filho())
     if sys.argv[1:2] == ["rotinas"]:
         from wolf_local.rotinas import main as rotinas
         sys.exit(rotinas(sys.argv[2:]))

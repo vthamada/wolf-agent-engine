@@ -561,6 +561,58 @@ async function desktopLimits(){
  await check('zero tentativas', "studioGroups.catalog().uso.tentativas===0");
  if(err.length)throw Error('runtime errors');
 }
+async function desktopComputer(){
+ await wait("!!document.querySelector('[data-act=\"go:computer\"]')");
+ await click('go:computer');
+ await check('primeiro acesso ao computador', "!!document.querySelector('.pcEmpty')");
+ await js(`(async()=>{
+  let c=await post({acao:'catalogo'});
+  for(const nome of ['Autor','Revisor']){
+   const dados={id:'',nome,provedor:'lmstudio',permissoes:[],instrucoes:'Propor uma revisão.',modelo_real:'local',
+    ferramentas:[],teto:0,modelo:'cobertura',icone:'book',cor:'blue'};
+   c=await post({acao:'agente',versao:c.versao,dados});
+  }
+  await studioGroups.load();render()
+ })()`);
+ const press=async k=>{
+  const sel="document.querySelector('[data-computer="+k+"]')";
+  await wait("!!"+sel);
+  await js(sel+'.click()');
+ };
+ await wait("!!$('pcWeb')&&!!$('pcCode')");
+ await size(360,760);
+ const fit="$('computerPage').scrollWidth<=$('computerPage').clientWidth+1";
+ await check('ferramentas em tela estreita',fit+"&&!$('pcWeb').elements.url.value");
+ await js("$('pcWeb').elements.url.value='http://127.0.0.1/';$('pcWeb').requestSubmit()");
+ await wait("!!$('pcStatus').textContent");
+ await check('endereço local bloqueado', "!!$('pcWeb')");
+ await press('open');
+ await wait("!!$('pcText')");
+ await js("$('pcText').elements.texto.value='<b>rascunho</b>';$('pcText').requestSubmit()");
+ await wait("!!document.querySelector('[data-computer=confirmar]')");
+ await check('prévia literal antes de confirmar',fit+"&&!document.querySelector('#pcTools pre b')");
+ await press('confirmar');
+ await wait("!!$('pcText')&&!!document.querySelector('[data-computer=desfazer]')");
+ const change=i=>js("$('pcAgent').selectedIndex="+i+";$('pcAgent').dispatchEvent(new Event('change',{bubbles:true}))");
+ await change(1);
+ await wait("!!$('pcTools')&&$('pcTools').textContent.includes('Outro agente')");
+ await check('outro agente não vê o texto', "!$('pcTools').textContent.includes('<b>rascunho')");
+ await change(0);
+ await wait("!!$('pcText')");
+ await press('limpar');
+ await wait("!!document.querySelector('[data-computer=confirmar]')");
+ await press('stop');
+ await wait("!!document.querySelector('[data-computer=retomar]')");
+ await check('pausa cancelou limpeza', "!!document.querySelector('#pcTools pre')&&!document.querySelector('[data-computer=confirmar]')");
+ await press('encerrar');
+ await wait("!!document.querySelector('[data-computer=open]')");
+ await size(1280,840);
+ await js("$('pcCode').elements.codigo.value='def ola(): return 2';$('pcCode').requestSubmit()");
+ await wait("$('pcTools').textContent.includes('Sintaxe válida')");
+ await check('contêiner validou sem executar',fit+"&&$('pcTools').textContent.includes('1 função')");
+ await check('zero turnos no computador',"studioGroups.catalog().uso.tentativas===0");
+ if(err.length)throw Error('runtime errors');
+}
 async function desktopNavigation(){
  const at=selector=>"document.querySelector("+JSON.stringify(selector)+")";
  const press=async selector=>{
@@ -633,6 +685,7 @@ async function main(){
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
  await send('Page.navigate',{url});
+ if(process.argv.includes('--desktop-computador'))return desktopComputer();
  if(process.argv.includes('--desktop-navegacao'))return desktopNavigation();
  if(process.argv.includes('--desktop-rotinas'))return desktopRoutines();
  if(process.argv.includes('--desktop-limites'))return desktopLimits();

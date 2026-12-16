@@ -52,7 +52,7 @@ def _codex():
 
 
 def _ambiente():
-    chaves = {"HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "PATH", "HOMEDRIVE",
+    chaves = {"XDG_DATA_HOME", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "PATH", "HOMEDRIVE",
               "HOMEPATH", "TEMP", "TMP", "TMPDIR", "PROGRAMDATA", "SYSTEMDRIVE", "WINDIR",
               "PROGRAMFILES", "PROGRAMFILES(X86)"}
     return {k: v for k, v in os.environ.items() if k.upper() in chaves}

@@ -1,4 +1,4 @@
-"""Histórico do Estúdio protegido pela DPAPI do usuário Windows atual."""
+"""Histórico individual protegido por DPAPI no Windows ou AES-GCM no Linux."""
 
 import ctypes as c
 from hashlib import sha256
@@ -55,8 +55,11 @@ def _entropia(dados, contexto):
 
 
 def selar(dados: bytes, contexto: bytes) -> bytes:
-    """Vincula o conteúdo ao contexto informado e ao usuário do Windows."""
+    """Vincula o conteúdo ao contexto informado e ao perfil local."""
     entropia = _entropia(dados, contexto)
+    if sys.platform == "linux":
+        from .linux051 import proteger
+        return proteger(dados, entropia, True)
     # Verificação adicional do texto recuperado, também protegida pela DPAPI.
     conteudo = sha256(entropia + dados).digest() + dados
     cifrado = _dpapi(conteudo, entropia, True)
@@ -66,6 +69,9 @@ def selar(dados: bytes, contexto: bytes) -> bytes:
 def abrir(dados: bytes, contexto: bytes) -> bytes:
     """Recusa outro contexto, perfil incompatível ou dados corrompidos."""
     entropia = _entropia(dados, contexto)
+    if sys.platform == "linux":
+        from .linux051 import proteger
+        return proteger(dados, entropia, False)
     inicio = len(_VERSAO) + 4
     if (not dados.startswith(_VERSAO) or len(dados) <= inicio
             or int.from_bytes(dados[len(_VERSAO):inicio]) != len(dados) - inicio):

@@ -57,8 +57,8 @@ def _enviar(controle, seq, pacote):
     dados = json.dumps([str(controle.catalogo.arquivo.parent), seq, b64encode(pacote).decode()]).encode()
     if len(dados) > _LIMITE:
         raise ErroMesa("Pedido muito grande.")
-    with subprocess.Popen([sys.executable, "-I", "-B", "-S", "-c", _INICIO, raiz],
-                          creationflags=subprocess.CREATE_NO_WINDOW, env=assinaturas._ambiente(),
+    with subprocess.Popen([sys.executable, "-I", "-B", *([] if sys.platform == "linux" else ["-S"]), "-c", _INICIO, raiz],
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=assinaturas._ambiente(),
                           stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
         try:
             proc.stdin.write(len(dados).to_bytes(4, "big") + dados)
