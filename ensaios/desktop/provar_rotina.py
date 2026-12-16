@@ -22,7 +22,69 @@ def exigir(ok):
         raise RuntimeError("Confira a versão local, o modelo e o recibo da rotina.")
 
 
-def provar():
+def provar_equipe(base):
+    from estudio import preparar
+    raiz = base / "WOLF" / "Desktop"
+    raiz.mkdir(parents=True)
+    mesa = preparar(raiz / "dados-estudio-18", desktop=True)
+    catalogo = mesa.livre.catalogo
+    c = catalogo.executar(dict(acao="catalogo"))
+    for nome, instrucao in (("Orientador", "Sugira um exercício curto de Git para iniciantes."),
+                            ("Revisor", "Transforme o parecer anterior em uma tarefa de estudo de dez minutos.")):
+        perfil = dict(id="", nome=nome, instrucoes=instrucao, provedor="ollama", modelo_real=contas._MODELO,
+                      permissoes=["enviar", "receber"], ferramentas=[], teto=0, modelo="cobertura",
+                      icone="book", cor="blue")
+        c = catalogo.executar(dict(acao="agente", versao=c["versao"], dados=perfil))
+    c = catalogo.executar(dict(acao="grupo", versao=c["versao"], dados=dict(
+        id="", nome="Estudos", membros=[a["id"] for a in c["agentes"]])))
+    s = rotinas.Rotinas()
+    destino = next(d for d in s.executar(dict(acao="painel"))["destinos"] if d["canal"] == "grupo")
+    canal = dict(id=destino["id"], canal="grupo")
+    v = dict(canal, referencia=destino["referencia"], confirmar=True, modo="analisar",
+             objetivo="Entender o que muda quando faço um commit.")
+    with patch.object(s, "iniciar"):
+        s.executar(dict(acao="criar", id=str(uuid4()), tipo="lembrete", nome="Estudar Git",
+                        agente=destino["nome"], termo="", alvo="", limite=1, intervalo=0,
+                        atraso=0, confirmar=True, vinculo=v))
+    # Ponto de corte após o primeiro commit de parecer, antes de reservar o próximo.
+    corte = """import os, sys
+sys.path.insert(0, sys.argv[1])
+from wolf_local.rotinas import Rotinas
+class Corte(Rotinas):
+    def _banco(self):
+        from contextlib import contextmanager
+        @contextmanager
+        def transacao():
+            with Rotinas._banco(self) as db:
+                yield db
+                parar = any(r.get("entre") and len(r["equipe"]) == 1 for r in self._abertas(db))
+            if parar:
+                os._exit(77)
+        return transacao()
+Corte().trabalhar()
+"""
+    saida = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", corte, str(ROOT)], timeout=220)
+    exigir(saida.returncode == 77)
+    painel = s.executar(dict(acao="painel"))
+    exigir(not painel["avisos"] and len(painel["rotinas"][0]["equipe"]) == 1)
+    primeiro = painel["rotinas"][0]["equipe"][0]
+    for i in range(2):
+        subprocess.run([sys.executable, "-I", "-B", "-S", str(ROOT / "estudio.py"), "rotinas",
+                        "supervisionar"], check=True, timeout=230)
+        avisos = s.executar(dict(acao="canal", **canal))["avisos"]
+        exigir(len(avisos) == 1 and len(avisos[0]["equipe"]) == 2 and avisos[0]["equipe"][0] == primeiro)
+        if not i:
+            recibo = avisos[0]
+        exigir(avisos[0] == recibo)
+    for a in c["agentes"]:
+        exigir(not s.executar(dict(acao="canal", canal="direto", id=a["id"]))["avisos"])
+    exigir(all(m["texto"] and m["entrada"] and m["saida"] for m in recibo["equipe"]))
+    print(json.dumps(dict(modelo=contas._MODELO, corte=77, confirmados_antes=1, avisos=len(avisos),
+        tokens=[[m["entrada"],m["saida"]] for m in recibo["equipe"]], duracao_ms=recibo["duracao_ms"],
+        recibo_preservado=True, avisos_em_outros_canais=0)))
+
+
+def provar(equipe=False):
     exe = Path(shutil.which("ollama.exe"))
     contas._arquivo(exe, 512 * 1024 * 1024)
     with exe.open("rb") as arq:
@@ -60,6 +122,8 @@ def provar():
             with patch.dict(os.environ, LOCALAPPDATA=d):
                 config_modelos.administrar(dict(acao="configurar_conexao", provedor="ollama",
                     url="http://" + host, chave="", max_saida=384, modelos=[contas._MODELO], limite=0))
+                if equipe:
+                    return provar_equipe(Path(d))
                 ia = dict(provedor="ollama", modelo=contas._MODELO, confirmar=True,
                           objetivo="Planejar 20 minutos de estudo sobre o funcionamento do Git.")
                 servico = rotinas.Rotinas()
@@ -87,4 +151,5 @@ def provar():
 
 
 if __name__ == "__main__":
-    provar()
+    exigir(sys.argv[1:] in ([], ["--grupo"]))
+    provar(equipe=bool(sys.argv[1:]))
