@@ -1,6 +1,6 @@
 # Programa de estudos técnicos — WOLF Agent Engine
 
-Atualização: 11/12/2026. Catálogo de referências e trilhas de investigação, não lista de dependências aprovadas. O núcleo será reutilizável entre organizações, com dados, credenciais, memória e políticas segregados. A primeira aplicação empresarial será comercial; o estudo do núcleo continua exclusivamente com fixtures sintéticas. A Issue #1 e o estudo 001 permanecem a prioridade de execução.
+Atualização de 16/12/2026. O programa reúne 17 referências em dez trilhas. Catálogo de referências e trilhas de investigação, não lista de dependências aprovadas. O núcleo será reutilizável entre organizações, com dados, credenciais, memória e políticas segregados. A primeira aplicação empresarial será comercial; o estudo do núcleo continua exclusivamente com fixtures sintéticas. A Issue #1 e o estudo 001 permanecem a prioridade de execução.
 
 ## 1. Referências prioritárias (P0)
 
@@ -26,9 +26,10 @@ Atualização: 11/12/2026. Catálogo de referências e trilhas de investigação
 | [LiteLLM](https://github.com/BerriAI/litellm) | Roteamento, adapters de API, fallback, limites e custos | Quando houver dois provedores homologados; conferir licença de cada componente |
 | [Ollama](https://github.com/ollama/ollama) | Runtime local, consumo de recursos, modelos e ferramentas | Avaliar qualidade, latência, hardware e licença individual do modelo |
 | [A2A](https://github.com/a2aproject/A2A) | Descoberta, mensagens, tarefas, artefatos e comunicação remota entre agentes | Somente se houver necessidade de interoperabilidade entre executores independentes |
+| [agentes.chat](https://agentes.chat/pt) ([repositório](https://github.com/agentes-chat/agentes-chat)) | Canais com pessoas e agentes, consultas assíncronas, memória, contas, orçamento, aprovações e tarefas | Integrar conversa e missão protegida, com um responsável e recibos recuperáveis. Ver a [ficha de produto](pesquisa/agentes-chat.md). |
 | [Agent Skills](https://agentskills.io/) ([repositório](https://github.com/agentskills/agentskills)) | Formato portável, metadados, descoberta e distribuição de skills | Biblioteca versionada, validação, promoção e rollback de competências |
 
-As URLs dos repositórios foram conferidas via GitHub em 11/12/2026. Isso não constitui auditoria do código, das licenças ou validação funcional. A documentação fixada em revisões de Hermes e OpenBot permanece em [referencias.md](referencias.md). Para cada referência, registre commit/tag, arquivo, link permanente, licença e eventuais termos adicionais. Não use credenciais OAuth de terceiros, não contorne limites de assinaturas, não presuma que a licença de um SDK autorize qualquer uso do serviço remoto. Não execute OpenBot neste estudo. Para Hermes e demais componentes, verifique licença e dependências antes de incorporar código.
+A conferência inicial das 16 referências no GitHub ocorreu em 11/12/2026. A [análise do agentes.chat](pesquisa/agentes-chat.md) registra a revisão adicional consultada em 16/12/2026. Isso não constitui auditoria do código, das licenças ou validação funcional. A documentação fixada em revisões de Hermes e OpenBot permanece em [referencias.md](referencias.md). Para cada referência, registre commit/tag, arquivo, link permanente, licença e eventuais termos adicionais. Não use credenciais OAuth de terceiros, não contorne limites de assinaturas, não presuma que a licença de um SDK autorize qualquer uso do serviço remoto. Não execute OpenBot neste estudo. Para Hermes e demais componentes, verifique licença e dependências antes de incorporar código.
 
 ## 3. Trilhas de estudo (backlog proposto, não autorização de implementação)
 
@@ -36,13 +37,13 @@ As URLs dos repositórios foram conferidas via GitHub em 11/12/2026. Isso não c
 | --- | --- | --- |
 | 001 — Executor | Próprio vs Hermes vs Hermes com controle externo | Executar [estudo 001](estudo-001.md) e seis testes existentes; ADR 001. Não alterar critérios nem fixtures sem justificativa |
 | 002 — Contratos e arquitetura | Núcleo universal, runtime, conector, extensão de domínio; MCP e ACP | ADR de fronteiras e contratos versionados; executar a mesma tarefa simulada com dois adapters, sem dependência de domínio |
-| 003 — Coordenação multiagentes | OpenBot (documentação), OpenClaw, Hermes, CrewAI, Agents SDK, LangGraph | Comparar orquestração central, delegação e workflow determinístico; tarefa com dependências, cancelamento, responsável único e consolidação; medir ganho sobre executor único |
+| 003 — Coordenação multiagentes | OpenBot (documentação), OpenClaw, Hermes, CrewAI, Agents SDK, LangGraph, agentes.chat | Comparar orquestração central, delegação e workflow determinístico; tarefa com dependências, cancelamento, responsável único e consolidação; medir ganho sobre executor único |
 | 004 — Memória e skills | Hermes, Agent Skills, runtimes e persistência | Proveniência, escopo, retenção, compressão e aprovação de versões; impedir vazamento entre projetos e promoção automática de skill que amplie permissões |
 | 005 — Multiprovedores | Codex, Claude Agent SDK, Gemini CLI, LiteLLM, Ollama | Matriz de capacidades, modalidades autorizadas, custo, fallback, timeout e erro; simular limites e comparar saídas com esquema comum. Nenhuma chamada paga no estudo |
 | 006 — Segurança e governança | MCP/ACP, Codex, Hermes, OpenClaw; ameaça por conteúdo externo | Modelo de ameaças, menor privilégio, sandbox, segredo isolado, aprovação externa e trilha de auditoria; testes negativos de escrita, prompt injection e acesso cruzado |
 | 007 — Execução durável | Temporal, LangGraph, Hermes, executor mínimo | Comparar persistência, deduplicação, checkpoints, limites de concorrência, circuit breaker, recuperação e efeitos externos; demonstrar recuperação sem duplicar efeitos confirmados |
 | 008 — Observabilidade e avaliação | Agents SDK, Codex, Hermes, LiteLLM | Métricas por tarefa, custo, latência, qualidade, intervenção humana, logs sem segredos; critérios reproduzíveis e comparação com baseline |
-| 009 — Integração e experiência de gestão | OpenBot (documentação), OpenClaw, A2A, ACP, MCP | Especificação de supervisão, fila, estado, evidências, aprovações e extensões; protótipo apenas sintético se necessário |
+| 009 — Integração e experiência de gestão | OpenBot (documentação), OpenClaw, A2A, ACP, MCP, agentes.chat | Especificação de supervisão, fila, estado, evidências, aprovações e extensões; protótipo apenas sintético se necessário |
 | 010 — Validação de domínio | Extensão de comércio como primeiro caso de uso, sem regras privadas no núcleo | Contrato sintético de catálogo, risco e propostas, fila priorizada e teste de dois projetos isolados; futura homologação real será tarefa separada autorizada |
 
 ## 4. Método e prioridade

@@ -4,7 +4,7 @@
 
 ## O que a prova cobre
 
-O inventário usa as 16 fichas de referência do [programa de estudos](../programa-de-estudos.md). Cada mudança documental pode gerar um parecer de triagem para a engenharia. Um segundo exercício testa o mecanismo de decisão sobre uma configuração fictícia de priorização. A avaliação dessa configuração não concede autorização para incorporar nenhuma referência.
+O inventário usa as 17 fichas de referência do [programa de estudos](../programa-de-estudos.md). Cada mudança documental pode gerar um parecer de triagem para a engenharia. Um segundo exercício testa o mecanismo de decisão sobre uma configuração fictícia de priorização. A avaliação dessa configuração não concede autorização para incorporar nenhuma referência.
 
 Nenhum arquivo de terceiros é importado ou executado. A rotina não acessa rede, sessões ou clientes de IA. O conteúdo das fichas serve apenas para calcular a impressão digital e reconhecer revisões de links permanentes nos repositórios já identificados. O OpenBot permanece restrito à documentação pública.
 
@@ -18,13 +18,15 @@ python -I -B -S ensaios/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-01"
 python -I -B -S ensaios/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-02" --anterior "$env:TEMP/wolf-pesquisa-01"
 ```
 
-Nos dois testes da linha de comando, rodados em pastas temporárias e ambiente filtrado, houve 16 pareceres na primeira execução e nenhum novo na segunda. Passaram os seis testes Python. Entre eles, uma cópia modificada da ficha MCP gerou exatamente um novo parecer. Ao voltar ao conteúdo original, a execução seguinte produziu zero novos pareceres. A volta a uma versão já conhecida exige encadear os inventários com `--anterior`.
+Na rodada original de 16 referências, nos dois testes da linha de comando, rodados em pastas temporárias e ambiente filtrado, houve 16 pareceres na primeira execução e nenhum novo na segunda. Passaram os seis testes Python. Entre eles, uma cópia modificada da ficha MCP gerou exatamente um novo parecer. Ao voltar ao conteúdo original, a execução seguinte produziu zero novos pareceres. A volta a uma versão já conhecida exige encadear os inventários com `--anterior`.
+
+Em 16/12/2026, a inclusão do [agentes.chat](agentes-chat.md) foi testada com um inventário inicial de 16 fichas. O [teste de transição](../../test_evolution_pesquisa.py) gerou um único parecer adicional e nenhum na repetição. A integração e a distribuição permaneceram desativadas. No Windows com Python 3.12.10, passaram os 25 testes de `python -E -s -B -S -m unittest -v test_evolution_pesquisa test_pesquisa test_wolf_engine`. A prova cobre o catálogo local e a regressão do executor. O ensaio de coordenação proposto na ficha ainda está pendente.
 
 ## Arquivos de avaliação
 
 | Saída | Conteúdo e uso |
 | --- | --- |
-| `inventario.json` | Instante UTC, rotina responsável, 16 fichas, origem esperada, revisões citadas, SHA-256 dos bytes locais, indicação histórica de licença, resumo dos pareceres novos, identificadores já vistos e resumo da avaliação de engenharia. |
+| `inventario.json` | Instante UTC, rotina responsável, 17 fichas, origem esperada, revisões citadas, SHA-256 dos bytes locais, indicação histórica de licença, resumo dos pareceres novos, identificadores já vistos e resumo da avaliação de engenharia. |
 | `<referência>-<id>.json` | Parecer individual, revisão identificada, pendências de verificação, proposta de adiar e destino de revisão humana. Não há envio automático. |
 | `engenharia.json` | Incidente, hipótese, hashes da configuração de referência e das candidatas, casos, resultados, custos em comparações, regressões, bloqueios e versão de retorno. |
 

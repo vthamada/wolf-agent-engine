@@ -204,7 +204,7 @@ Vale a pena usar o Hermes Agent como executor, combinar o Hermes com um controle
 2. Confira o [levantamento inicial e as versões analisadas](docs/referencias.md).
 3. Siga o [roteiro de avaliação](docs/estudo-001.md) com os [casos sintéticos](fixtures/estudo-001.json).
 4. Leia a [decisão 001](docs/decisoes/001-executor.md), com a comparação dos executores, resultados e limites. Uma capacidade documentada continua pendente de teste até haver evidência reproduzível.
-5. Consulte o [mapa das 16 referências e dez trilhas](docs/pesquisa/README.md) e a [primeira arquitetura proposta](docs/decisoes/002-fronteiras.md).
+5. Consulte o [mapa das 17 referências e dez trilhas](docs/pesquisa/README.md) e a [primeira arquitetura proposta](docs/decisoes/002-fronteiras.md).
 
 ## Limites do núcleo
 
@@ -251,4 +251,4 @@ O [estudo do OpenBot](docs/pesquisa/openbot.md#provedor-e-modelo-por-agente) des
 
 ## Programa de estudos ampliado
 
-O [programa de estudos técnicos](docs/programa-de-estudos.md) reúne 16 referências e dez trilhas de investigação para o núcleo reutilizável, incluindo Hermes Agent, OpenBot, OpenClaw, Codex e protocolos de interoperabilidade. A Issue #1 continua como primeiro ensaio. As referências complementares não são dependências aprovadas.
+O [programa de estudos técnicos](docs/programa-de-estudos.md) reúne 17 referências e dez trilhas de investigação para o núcleo reutilizável, incluindo Hermes Agent, OpenBot, OpenClaw, Codex e protocolos de interoperabilidade. A [ficha do agentes.chat](docs/pesquisa/agentes-chat.md) compara a consulta assíncrona entre especialistas, a memória da equipe e o controle de aprovações. A Issue #1 continua como primeiro ensaio. As referências complementares não são dependências aprovadas.

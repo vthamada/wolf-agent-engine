@@ -28,6 +28,10 @@ Para o estudo, extrair perguntas de produto a partir do comportamento descrito.
 
 A [licença da revisão](https://github.com/nightly-labs/openbot/blob/60b60d96bc837f65af734596f1b81b39b7bbcf82/LICENSE) é PolyForm Noncommercial 1.0.0. O escopo escolhido é a leitura da documentação pública. Não executar, integrar ou reproduzir a implementação do OpenBot neste projeto.
 
+## agentes.chat
+
+Referência complementar de produto incluída em 16/12/2026. A [ficha](pesquisa/agentes-chat.md) compara o [produto](https://agentes.chat/pt) com o [repositório na revisão 96755df](https://github.com/agentes-chat/agentes-chat/blob/96755dfa68a2f857b2fe707f967ff3dca317225d/README.md). Priorizar a ligação entre conversa, execução, decisão e recibo. A análise identifica as condições de licença e as diferenças entre a documentação inicial e a implementação consultada.
+
 ## Hipótese a verificar
 
 A solução mais simples pode ser um executor de consultas com um registro persistente por item. O Hermes será útil se reduzir manutenção ou oferecer capacidades necessárias sem prejudicar isolamento, custo ou recuperação. A [comparação](estudo-001.md) deve indicar o que foi apenas documentado, observado em código ou reproduzido em teste.

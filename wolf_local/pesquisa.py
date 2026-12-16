@@ -98,7 +98,7 @@ class Pesquisa:
             yield db, int(self.relogio())
 
     def iniciar(self, fichas, responsavel):
-        """Incorpora o inventário das 16 referências sem substituir agendas ou pareceres."""
+        """Incorpora o inventário de referências sem substituir agendas ou pareceres."""
         _codigo(responsavel)
         itens = inventario(fichas)
         with self._db() as (db, agora):
