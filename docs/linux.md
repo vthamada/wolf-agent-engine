@@ -1,4 +1,4 @@
-# WOLF Desktop para Linux x86_64 · prévia 051.1
+# WOLF Desktop para Linux x86_64 · prévia 052
 
 Primeiro alvo de teste com CPython 3.12, módulo venv, glibc 2.28 ou posterior e Chromium ou Google Chrome instalado pelo sistema. A sessão gráfica deve pertencer a uma conta comum. Não use sudo, contêiner privilegiado ou opções que desabilitem o sandbox do navegador. O WOLF busca o navegador em /usr/bin. Distribuições com navegador disponível apenas via Snap ou Flatpak ainda precisam de validação.
 
@@ -26,5 +26,7 @@ Se estiver usando o repositório, crie o ambiente virtual e instale as dependên
 O diretório de dados fica em `$XDG_DATA_HOME/WOLF` ou `~/.local/share/WOLF`. O histórico protegido usa AES-256-GCM. A chave local fica separada em `~/.config/wolf-agent-engine/historico-v1.key` com acesso 0600. Preserve chave e dados em backup seguro. Quem controla essa conta pode acessar ambos. Metadados e configurações de perfil não têm criptografia integral de disco. Não existe migração automática do histórico Windows. Nunca compartilhe essas pastas com outra pessoa.
 
 Prova executada em Linux amd64 sem rede externa, com processo auxiliar de conversa, servidor compatível simulado em loopback, reabertura do histórico, integridade e retomada de rotina. Ainda faltam estação Linux gráfica, modelo real nesse sistema, login de assinaturas e Docker nativo. As janelas com login assistido e o rascunho nativo são exclusivos do Windows nesta revisão.
+
+A estação experimental mantém uma nota cifrada de até 1.000 bytes em volume Docker por agente. Fechar mantém o volume. A reabertura exige o identificador de instalação e a chave originais. A estação ainda aguarda teste em Docker nativo Linux. O roteiro autenticado e o leitor são exclusivos do Windows.
 
 O analisador opcional exige Docker instalado pelo sistema, daemon local acessível e a imagem Linux amd64 `python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`. Não exponha o socket, não altere permissões do sistema e não conceda acesso ao Docker só para experimentar o WOLF. A análise é independente das conversas.

@@ -5,7 +5,7 @@ Na revisão 048, vincule cada assinatura ou conexão de API em **Agentes → Ver
 ## Primeira instalação
 
 1. Use uma conta individual em uma estação Windows x64 com Microsoft Edge ou Google Chrome em Arquivos de Programas. Não precisa de Python, terminal de desenvolvimento, Docker nem administrador.
-2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-051.1.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
+2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-052.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
 3. Extraia todo o conteúdo em uma pasta local nova e curta, fora de sincronização. Abra **Instalar ou atualizar.cmd** e aguarde a confirmação. Guarde o ZIP para manutenção.
 4. Abra **WOLF Desktop** pelo menu Iniciar. Se o atalho estiver indisponível, abra **%LOCALAPPDATA%\Programs\WOLF-Desktop\WOLF Desktop.cmd**. Mantenha a janela do terminal aberta enquanto usa o programa.
 5. Abra **Provedores** e configure seu próprio provedor antes de conversar. Para modelos locais, execute seu servidor no mesmo computador e carregue um modelo. Para assinatura, instale o cliente oficial e entre na sua conta. APIs exigem chave pessoal e podem cobrar por uso. Verifique o modelo e o destino antes de enviar conteúdo.
@@ -21,7 +21,7 @@ Na atualização de agentes anteriores com API, use **Ver modelos** e salve o v�
 
 ## Rotinas pessoais, estudos, desenvolvimento e trabalho
 
-No Desktop 051, abra **Rotinas** mesmo sem configurar um modelo. Escolha um lembrete, o acompanhamento de uma página pública estática HTTPS ou uma pasta local com repositório Git. A primeira consulta cria uma referência. O painel registra mudanças e falhas. Não use segredos ou endereços privados. O navegador usa uma cópia filtrada sem sessão, estilos remotos ou scripts da página. O Git acompanha a revisão HEAD, sem buscar alterações remotas.
+No Desktop 052, abra **Rotinas** mesmo sem configurar um modelo. Escolha um lembrete, o acompanhamento de uma página pública estática HTTPS ou uma pasta local com repositório Git. A primeira consulta cria uma referência. O painel registra mudanças e falhas. Não use segredos ou endereços privados. O navegador usa uma cópia filtrada sem sessão, estilos remotos ou scripts da página. O Git acompanha a revisão HEAD, sem buscar alterações remotas.
 
 Por padrão não há uso de IA. Para receber uma sugestão de próximo passo em cada aviso bem-sucedido, configure um modelo local de confiança e informe o objetivo. O servidor recebe o objetivo e a descrição do evento. O WOLF não inicia o servidor. Cada rotina aceita até 100 execuções ou até 20 com IA. O prazo termina 24 horas após o último horário previsto, mesmo em pausa. Um resultado incerto exige conferência e não é reenviado. **Pausar tudo** interrompe o trabalho futuro, mas não desfaz uma consulta já iniciada.
 
@@ -45,6 +45,20 @@ Crie um agente e abra **Computador**. A escolha do perfil separa as sessões. Os
 - **Rascunho do Windows** controla uma janela própria com texto temporário. Revise antes de confirmar cada alteração. Não há controle global do teclado ou de outros aplicativos.
 - **Ambiente Linux** analisa a estrutura de Python sem executar o trecho. Exige o Docker Desktop Windows 29.8.1 com o cliente verificado e a imagem local Linux amd64 `python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`. Não há download automático. O Docker é opcional para o restante do aplicativo. Se houver indicação de estado incerto, confira os contêineres pelo Docker Desktop antes de repetir.
 
+### Roteiro de leitura no Windows
+
+1. Use o [Node.js](https://nodejs.org/) instalado em Arquivos de Programas. Testado com Node 25.9.0 e Edge. O instalador do WOLF inclui o Playwright Core 1.66.0 original e verifica sua integridade. Sem Node, as demais ferramentas continuam disponíveis.
+2. Em **Computador → Roteiro de leitura**, escolha o agente e abra o endereço inicial de um portal HTTPS confiável. Use apenas uma conta autorizada e respeite os termos do site. Entre diretamente na nova janela. Nenhuma credencial deve ir no endereço, plano ou conversa.
+3. Após o login, confira a conta ativa e o domínio. Indique de um a quatro caminhos do mesmo site, um por linha, por exemplo `/relatorios` e `/relatorios/resumo`. Em cada página precisa haver um único link visível para a próxima, com caminho absoluto ou URL completa. Informe o título esperado na página final e autorize a consulta uma vez.
+4. O painel informa o avanço e se encontrou o título. Cada destino recebe uma leitura GET sem parâmetros ou redirecionamentos. O navegador não executa scripts nas páginas devolvidas pelo roteiro. O site pode tratar até uma leitura como ação. Use exclusivamente caminhos de consulta. Login por outro domínio, pop-ups e páginas dependentes de JavaScript após o login podem não funcionar.
+5. A janela dura até dez minutos e fecha ao fim da consulta, que tem até 55 segundos. Em caso de pausa durante a leitura, queda, sessão expirada ou HTTP 429, confira o portal e seus limites antes de abrir outra sessão. Não há reenvio automático. O resultado é temporário. O perfil de login não é armazenado na estação Docker. Uma queda abrupta pode deixar pastas temporárias no sistema.
+
+### Leitor e estação
+
+O **Leitor do Windows** exibe texto simples em uma janela própria por até dez minutos. Clique em avançar, voltar, ampliar ou reduzir para autorizar essa operação. O WOLF verifica a janela, o processo e o recibo da página. A pausa suspende o controle e fechar descarta o texto.
+
+Em **Estação do agente**, abrir cria ou recupera um volume local do Docker. A nota de até 1.000 bytes fica cifrada, com versão e recibo. Cada operação usa um contêiner sem rede e sem diretórios do computador montados. Após interrupção, reabra a estação para verificar a versão antes de salvar outra vez. Fechar, desinstalar o programa ou excluir um agente não destrói o volume. Mantenha o identificador local em `WOLF/Desktop/estacoes052` e o perfil que protege a chave. Não remova volumes `wolf-estacao-*` sem confirmar titularidade e cópia dos dados. O volume não é uma máquina virtual com sistema gráfico.
+
 ## Atualização e remoção
 
 Em **Rotinas**, use **Pausar tudo** e aguarde a parada do executor antes de fechar o aplicativo. Aguarde o fim das chamadas. Antes de atualizar, preserve uma cópia offline dos dados com acesso restrito. Dados individuais ficam em **%LOCALAPPDATA%\WOLF\Desktop** e as conexões em **%LOCALAPPDATA%\WOLF\Conexoes**. A proteção depende do usuário Windows. Copiar essas pastas para outra estação não garante recuperação.
@@ -57,6 +71,8 @@ Em **Rotinas**, use **Pausar tudo** e aguarde a parada do executor antes de fech
 A conferência por SHA-256 detecta mudanças em relação ao manifesto. A confiança inicial depende da origem do ZIP e da verificação independente do seu hash.
 
 ## Montagem
+
+Para montar o instalador, crie `.private` na raiz e obtenha a distribuição oficial com `npm pack playwright-core@1.66.0 --pack-destination .private --ignore-scripts`. O gerador confere o SHA-512 fixado. Não há download de navegadores via npm.
 
 Na raiz do projeto, execute `python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop.zip`. O destino precisa ser novo. O gerador usa o [Python 3.14.11 incorporável x64](https://www.python.org/downloads/release/python-31411/) da Python Software Foundation, confere o SHA-256 fixado e inclui os arquivos originais com a licença em **programa\LICENSE.txt**. Para montar offline, coloque o arquivo oficial **python-3.14.11-embed-amd64.zip** em **.private** na raiz. O WOLF usa a lista explícita de módulos e recursos do Estúdio. O modo Desktop não inicializa o piloto de demonstração.
 

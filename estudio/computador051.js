@@ -35,6 +35,34 @@ const wolfComputador=(()=>{
    <div class="rtActions"><button type="submit" class="primary">Revisar texto</button>${e.desfazer?action('desfazer','Desfazer'):''}${e.texto?action('limpar','Limpar'):''}</div></form>`;
   return preview+body+row((e.estado!=='manual'?action('pause','Pausar ações'):'')+action('encerrar','Descartar e fechar'));
  }
+ function route(r){
+  if(r.estado==='indisponivel')return '<small>Requer Node.js e o pacote verificado do Playwright Core. Consulte o guia Windows.</small>';
+  if(r.estado==='fechado')return `<form id="pcRoute" autocomplete="off"><label>Portal HTTPS de confiança<input name="portal" type="url" required maxlength="1024" placeholder="https://…"></label>
+   <small>Entre diretamente na nova janela. Use um site autorizado que mantenha o login no mesmo domínio.</small>
+   <button type="submit" class="primary">Abrir para login</button></form>`;
+  const status={abrindo:'Preparando janela…',executando:'Consultando os links autorizados…',login:'Login necessário ou redirecionamento bloqueado.',bloqueado:'Leitura bloqueada. Confira o site e o acesso.',limite:'O portal limitou as consultas. Aguarde antes de iniciar outra sessão.',alvo:'Link ausente ou ambíguo. Confira o caminho.',encontrado:'Título encontrado na última página.',ausente:'A página não apresentou um único título visível com esse nome.',interrompido:'Sessão encerrada.',incerto:'Consulta interrompida. Confira no portal antes de repetir.'};
+  const plan=`<form id="pcPlan" autocomplete="off"><label>Caminhos de leitura, um por linha<textarea name="caminhos" rows="3" maxlength="724" placeholder="/relatorios&#10;/relatorios/resumo" required></textarea></label>
+   <label>Título que deve aparecer no destino<input name="titulo" maxlength="100" required></label>
+   <small>Após entrar, confira os caminhos. Até quatro links visíveis no mesmo domínio, sem parâmetros. Autorize apenas páginas que não alteram dados. A janela fecha ao terminar.</small>
+   <button class="primary" type="submit">Autorizar e percorrer os links</button></form>`;
+  return `<b>${esc(r.origem)}</b>`+(r.estado==='manual'?plan:`<p role="status">${esc(status[r.estado]||'Confira a sessão.')} ${r.total?r.passos+' de '+r.total+' etapas confirmadas.':''}</p>`)+row(action('endRoute',['manual','abrindo','executando'].includes(r.estado)?'Interromper e fechar':'Dispensar resultado'));
+ }
+ function reader(r){
+  if(r.estado==='ocupado')return '<small>Outro agente está usando o leitor.</small>';
+  if(r.estado==='encerrado')return `<form id="pcReader"><label>Texto para leitura<textarea name="documento" rows="3" required maxlength="12000" placeholder="Até 12.000 caracteres"></textarea></label>
+   <button class="primary" type="submit">Abrir no leitor</button></form>`;
+  return `<b>Página ${r.pagina} de ${r.paginas} · ${r.zoom}%</b>`+row((r.estado==='manual'?action('ler-retomar','Retomar assistência'):
+   (r.pagina>1?action('ler-anterior','Anterior'):'')+(r.pagina<r.paginas?action('ler-proxima','Próxima'):'')+
+   (r.zoom<150?action('ler-ampliar','Ampliar'):'')+(r.zoom>100?action('ler-reduzir','Reduzir'):'')+action('ler-assumir','Pausar leitor'))+action('ler-encerrar','Fechar leitor'));
+ }
+ function desk(w){
+  if(w.estado==='aberta')return `<form id="pcNote" autocomplete="off"><label>Nota de trabalho · versão ${w.versao}<textarea rows="4" name="nota" maxlength="1000" spellcheck="false">${esc(w.texto)}</textarea></label>
+   <small>Até 1.000 bytes em UTF-8. Evite dados sensíveis. Fechar mantém a nota no volume.</small>
+   <div class="rtActions"><button class="primary" type="submit">Salvar no volume</button>${action('endDesk','Fechar estação')}</div></form>`;
+  if(w.estado==='ocupada')return '<small>Conferindo o volume…</small>'+row(action('endDesk','Interromper'));
+  const info={incerto:'Gravação incerta. Reabra a estação e confira a versão antes de salvar.',indisponivel:'Confira o Docker, a imagem e o volume conforme o guia.'};
+  return (info[w.estado]?'<small>'+info[w.estado]+'</small>':'')+row(action('openDesk','Abrir ou criar estação'));
+ }
  function sandbox(a){
   const r=a.resultado;
   const result=r?(r.valido?`Sintaxe válida · ${r.linhas} linha(s) · ${r.funcoes} função(ões) · ${r.classes} classe(s) · ${r.imports} importação(ões)`:`Erro de sintaxe na linha ${r.linha}, coluna ${r.coluna}.`):
@@ -54,12 +82,16 @@ const wolfComputador=(()=>{
   const show=msg=>{if(active()&&$('pcStatus'))$('pcStatus').textContent=msg};
   const request=(ferramenta,pedido)=>post({agente:selected,ferramenta,pedido},'/computador');
   function paint(s){
+   const prev=state;
    state=s;
-   const html=(s.navegador?block('search','Navegador','Perfil temporário separado por agente. A assistência não lê o conteúdo do site.',web(s.janela)):'')+
+   const html=(s.roteiro?block('search','Roteiro de leitura','Faça o login em um perfil temporário e autorize uma sequência de consultas. O resultado indica se o título foi encontrado.',route(s.roteiro)):'')+
+    (s.leitor?block('book','Leitor do Windows','Cada botão autoriza uma ação na janela do leitor. Sessão de até dez minutos.',reader(s.leitor)):'')+
+    block('computer','Estação do agente','Guarde uma nota cifrada no disco do agente. Cada operação usa um contêiner Linux temporário sem rede. Requer Docker.',desk(s.estacao))+
+    (s.navegador?block('search','Navegador','Perfil temporário separado por agente. A assistência não lê o conteúdo do site.',web(s.janela)):'')+
     (s.rascunho?block('edit','Rascunho do Windows','Controle apenas a janela do WOLF. O texto é descartado ao fechar ou após 10 minutos.',editor(s.editor)):'')+
     block('computer','Ambiente Linux','Verifique a sintaxe e a estrutura de um trecho Python sem executar o código. Contêiner descartável, sem rede ou pastas compartilhadas.',sandbox(s.ambiente));
    if(html!==last){
-    const fields=['pcCode','pcText','pcWeb'].map(id=>$(id)?.querySelector('input,textarea')).filter(Boolean);
+    const fields=Array.from(root.querySelectorAll('#pcTools input,#pcTools textarea')).filter(f=>f.name!=='nota'||(prev?.estacao.estado==='aberta'&&prev.estacao.versao===s.estacao.versao));
     const saved=fields.map(f=>[f.name,f.value,f===document.activeElement]);
     $('pcTools').innerHTML=html;
     for(const [name,val,focus] of saved){
@@ -80,6 +112,7 @@ const wolfComputador=(()=>{
   }
   async function run(tool,d){
    show('');
+   if(tool==='estacao'&&d.acao!=='parar')paint({...state,estacao:{estado:'ocupada'}});
    if(tool==='ambiente'&&d.acao==='analisar')paint({...state,ambiente:{ativo:true,id:d.id,estado:'analisando'}});
    try{await request(tool,d)}
    catch(e){show(e.message)}
@@ -97,6 +130,14 @@ const wolfComputador=(()=>{
    const f=e.target;
    if(!state)return;
    f.querySelector('button').disabled=true;
+   if(f.id==='pcReader')run('leitor',{acao:'abrir',confirmar:true,texto:f.elements.documento.value});
+   if(f.id==='pcRoute')run('roteiro',{acao:'abrir',confirmar:true,url:f.elements.portal.value.trim()});
+   if(f.id==='pcPlan')run('roteiro',{acao:'consultar',confirmar:true,sessao:state.roteiro.sessao,caminhos:f.elements.caminhos.value.trim().split(/\r?\n/).map(x=>x.trim()),titulo:f.elements.titulo.value.trim()});
+   if(f.id==='pcNote'){
+    const texto=f.elements.nota.value;
+    if(new TextEncoder().encode(texto).length>1000)show('Reduza a nota para até 1.000 bytes.');
+    else run('estacao',{acao:'salvar',confirmar:true,texto,versao:state.estacao.versao,id:crypto.randomUUID()});
+   }
    if(f.id==='pcWeb')run('navegador',{acao:'abrir',url:f.elements.url.value.trim(),confirmar:true});
    if(f.id==='pcCode')run('ambiente',{acao:'analisar',id:crypto.randomUUID(),codigo:f.elements.codigo.value,confirmar:true});
    if(f.id==='pcText')run('rascunho',{acao:'preparar',operacao:'escrever',trecho:f.elements.texto.value,sessao:state.editor.sessao,versao:state.editor.versao});
@@ -113,6 +154,10 @@ const wolfComputador=(()=>{
    }
    if(!state)return;
    const j=state.janela,r=state.editor;
+   if(k==='openDesk')return run('estacao',{acao:'abrir',confirmar:true});
+   if(k==='endDesk')return run('estacao',{acao:'parar'});
+   if(k==='endRoute')return run('roteiro',{acao:'encerrar',sessao:state.roteiro.sessao});
+   if(k.startsWith('ler-'))return run('leitor',{acao:k.slice(4),sessao:state.leitor.sessao,versao:state.leitor.versao,confirmar:true});
    if(k==='cancelDocker')return run('ambiente',{acao:'cancelar',id:state.ambiente.id});
    if(['assistir','assumir','fechar','ampliar'].includes(k))return run('navegador',{acao:k,sessao:j.sessao,...(['assumir','fechar'].includes(k)?{}:{versao:j.versao,confirmar:true})});
    if(k==='open')return run('rascunho',{acao:'abrir',confirmar:true});

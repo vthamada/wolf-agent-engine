@@ -75,6 +75,21 @@ sys.path.insert(0, 'WOLF-Estudio.pyz')
 from wolf_local.aplicativo051 import Aplicativo
 from wolf_local.sessao051 import Sessoes
 from wolf_local.ambientes051 import Ambientes
+from wolf_local.roteiro052 import _preparar
+from wolf_local.controle052 import Controle
+from tempfile import TemporaryDirectory
+from pathlib import Path
+with TemporaryDirectory() as d:
+    _preparar(Path(d))
+    assert (Path(d)/"package"/"NOTICE").is_file()
+leitor = Controle(_oculto=True)
+try:
+    perfil = "a"*32
+    p = leitor.executar(dict(acao="abrir", texto="Leitura", confirmar=True), perfil)
+    p = leitor.executar(dict(acao="ampliar", confirmar=True, sessao=p["sessao"], versao=p["versao"]), perfil)
+    assert p["zoom"] == 125
+finally:
+    leitor.fechar()
 a = Aplicativo(_oculto=True)
 try:
     p = a.executar(dict(acao="abrir", confirmar=True))

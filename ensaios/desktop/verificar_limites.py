@@ -32,6 +32,7 @@ def main():
             Estudio(preparar_desktop(pasta), desktop=True) as servidor:
         if modo == "--desktop-computador":
             servidor.computador.app._oculto = True
+            servidor.computador.leitor._oculto = True
         t = Thread(target=servidor.atender)
         t.start()
         try:

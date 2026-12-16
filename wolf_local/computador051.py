@@ -2,6 +2,7 @@
 import sys
 from threading import Lock
 from .ambientes051 import Ambientes
+from .estacao052 import Estacoes
 from .grupos_ui import _id
 
 
@@ -13,12 +14,19 @@ class Computador:
         self.dono = None
         self.app = self.web = None
         self.ambientes = Ambientes()
+        self.estacoes = Estacoes()
+        self.leitor = self.roteiro = None
         if sys.platform == "win32":
             from .aplicativo051 import Aplicativo
             from .sessao051 import Sessoes
+            from .controle052 import Controle
+            from .roteiro052 import Roteiros
+            self.leitor = Controle()
             self.app = Aplicativo()
             try:
-                self.web = Sessoes(navegador())
+                exe = navegador()
+                self.web = Sessoes(exe)
+                self.roteiro = Roteiros(exe)
             except OSError:
                 pass
 
@@ -49,9 +57,18 @@ class Computador:
             raise ValueError()
         if alvo == "computador" and pedido == {"acao": "estado"}:
             return {"navegador": bool(self.web), "rascunho": bool(self.app),
+                    "leitor": self.leitor.executar(pedido, agente) if self.leitor else None,
+                    "estacao": self.estacoes.executar(pedido, agente),
+                    "roteiro": self.roteiro.executar(pedido, agente) if self.roteiro else None,
                     "ambiente": self.ambientes.executar(dict(pedido, agente=agente), agente),
                     "editor": self._editor(pedido, agente) if self.app else None,
                     "janela": self._janela(pedido, agente) if self.web else None}
+        if alvo == "estacao":
+            return self.estacoes.executar(pedido, agente)
+        if alvo == "leitor" and self.leitor:
+            return self.leitor.executar(pedido, agente)
+        if alvo == "roteiro" and self.roteiro:
+            return self.roteiro.executar(pedido, agente)
         if alvo == "rascunho" and self.app:
             return self._editor(pedido, agente)
         if alvo == "navegador" and self.web:
@@ -66,14 +83,24 @@ class Computador:
         return next((j for j in todas if j["agente"] == agente), None)
 
     def parar(self):
+        if self.roteiro:
+            self.roteiro.parar()
+        self.estacoes.parar()
         self.ambientes.parar()
+        if self.leitor:
+            self.leitor.parar()
         if self.app:
             self.app.parar()
         if self.web:
             self.web.parar()
 
     def fechar(self):
+        self.estacoes.fechar()
         self.ambientes.fechar()
+        if self.leitor:
+            self.leitor.fechar()
+        if self.roteiro:
+            self.roteiro.fechar()
         if self.app:
             self.app.fechar()
         if self.web:

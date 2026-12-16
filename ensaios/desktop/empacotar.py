@@ -45,7 +45,9 @@ def incorporar():
 
 
 def criar(destino):
+    from wolf_local.roteiro052 import PACOTE, pacote
     itens = incorporar()
+    itens[PACOTE] = pacote(ROOT / ".private" / PACOTE)
     itens["WOLF-Estudio.pyz"] = montar()
     with ZipFile(BytesIO(itens["WOLF-Estudio.pyz"])) as app:
         if b'"--desktop"' not in app.read("estudio.py"):

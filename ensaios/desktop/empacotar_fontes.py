@@ -17,7 +17,8 @@ EXTRAS = (
     "ensaios/desktop/gerenciar.py", "ensaios/desktop/empacotar.py",
     "ensaios/desktop/empacotar_linux.py", "test_wolf_engine.py", "test_linux051.py",
     "test_ambientes051.py", "test_aplicativo051.py", "test_sessao051.py", "test_computador051.py",
-    "ensaios/desktop/empacotar_fontes.py",
+    "ensaios/desktop/empacotar_fontes.py", "test_controle052.py", "test_estacao052.py",
+    "test_roteiro052.py", "ensaios/desktop/provar_roteiro.py", "ensaios/desktop/provar_sessao.py",
 )
 RESERVADOS = {"estudio/wolf.png", "estudio/wolf-minimalista-horizontal.png"}
 LEIA = """# WOLF Agent Engine · fontes do núcleo e Desktop
