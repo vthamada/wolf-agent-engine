@@ -73,6 +73,9 @@ def criar(destino):
     app = aplicativo()
     itens = {"WOLF.pyzw": app, "Iniciar WOLF.cmd": INICIAR.replace("\n", "\r\n").encode("ascii"),
              "LEIA-ME.txt": (ROOT / "docs/guia-local.md").read_bytes()}
+    # Manter o conjunto de nomes aceito pelos verificadores de versões anteriores.
+    for nome in ("LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md"):
+        itens["LEIA-ME.txt"] += b"\n\n" + (ROOT / nome).read_bytes()
     for nome in ("catalogo-exemplo.csv", "catalogo-revisao.csv", "catalogo-base.csv"):
         itens[nome] = (ROOT / "fixtures" / nome).read_bytes()
     with ZipFile(destino, "x") as pacote:

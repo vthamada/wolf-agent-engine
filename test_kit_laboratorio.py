@@ -28,7 +28,7 @@ class KitLaboratorioTest(unittest.TestCase):
             kit.criar(outro)
         self.assertEqual(self.alvo.read_bytes(), outro.read_bytes())
         arquivos = {
-            *MODULOS, "ensaios/empacotar.py",
+            *MODULOS, "ensaios/empacotar.py", "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md",
             "ensaios/hermes_001/ambiente.py", "ensaios/hermes_001/preparar.py",
             "ensaios/hermes_acp/cliente.py", "ensaios/hermes_acp/servidor.py", "ensaios/hermes_acp/central.py",
             "ensaios/hermes_acp/prova.py", "ensaios/hermes_acp/ponte.py",

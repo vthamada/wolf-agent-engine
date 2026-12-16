@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c"
 ARQUIVOS = (
+    "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md",
     "test_recuperar_leitura.py", "test_recibo_leitura.py",
     "test_rotas.py", "test_painel_rotas.py",
     "wolf_local/mcp.py", "wolf_local/consulta_mcp.py", "test_mcp.py",

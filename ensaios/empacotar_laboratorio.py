@@ -13,7 +13,7 @@ from ensaios.empacotar import MODULOS, ROOT, conteudo, incluir
 
 
 ARQUIVOS = (
-    *MODULOS,
+    *MODULOS, "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md",
     "fixtures/catalogo-exemplo.csv", "fixtures/catalogo-revisao.csv", "fixtures/catalogo-base.csv",
     "ensaios/empacotar.py",
     "ensaios/hermes_001/ambiente.py", "ensaios/hermes_001/preparar.py",

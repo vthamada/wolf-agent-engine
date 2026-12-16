@@ -39,7 +39,11 @@ def preparar(caminho, destino, digest):
         assert hashes.keys() == set(pacote.namelist()) - {"SHA256SUMS.txt"}
         assert all(sha256(pacote.read(n)).hexdigest() == soma for n, soma in hashes.items())
         assert pacote.read(APP) == aplicativo(), "Aplicativo diferente do checkout"
-        assert pacote.read("central/LEIA-ME.txt") == (roteiros.parent / "docs/guia-local.md").read_bytes(), (
+        guia = (roteiros.parent / "docs/guia-local.md").read_bytes()
+        if digest != PACOTE:
+            for nome in ("LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md"):
+                guia += b"\n\n" + (roteiros.parent / nome).read_bytes()
+        assert pacote.read("central/LEIA-ME.txt") == guia, (
             "Guia da central diferente do checkout")
         selecionados = [n for n in hashes if n.startswith(DADOS)]
         assert len(selecionados) == 10

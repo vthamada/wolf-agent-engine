@@ -94,7 +94,7 @@ th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd}th{background:#2
 tr[data-e=divergente]{background:#ffe4cf}tr[data-e=igual]{background:#edf8f2}
 button,select,input{border:1px solid #a7b2ae;background:white;padding:9px;border-radius:8px;font:inherit}
 button{background:#154f48;color:white;cursor:pointer}label{margin-right:12px}output{font-weight:600}
-</style><body><b>WOLF / Nova Estrela · Homologação de leitura</b><h1>Conferência de estoque</h1>
+</style><body><b>WOLF · Homologação de leitura</b><h1>Conferência de estoque</h1>
 <p>A Olist é a referência para o saldo disponível. A comparação exige SKU individual exato e variante identificada no Mercado Livre.
 A diferença é o saldo do Mercado Livre menos o disponível na Olist. Horários de consulta em Brasília.
 As fontes foram consultadas em momentos distintos. Um traço indica informação ausente.</p><section>@cards</section>

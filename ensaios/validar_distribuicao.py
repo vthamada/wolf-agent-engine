@@ -64,7 +64,7 @@ def validar(anterior=None):
     with TemporaryDirectory() as temp:
         pasta = Path(temp)
         limpo = pasta / "fontes"
-        for nome in (*MODULOS, *ESTUDIO, "ensaios/empacotar.py", "ensaios/empacotar_estudio.py", "docs/guia-estudio.md"):
+        for nome in (*MODULOS, *ESTUDIO, "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md", "ensaios/empacotar.py", "ensaios/empacotar_estudio.py", "docs/guia-estudio.md"):
             (limpo / nome).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / nome, limpo / nome)
         base = pasta / "base.zip"
