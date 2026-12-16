@@ -1,0 +1,80 @@
+"""Ferramentas assistidas, disponíveis exclusivamente na janela individual."""
+import sys
+from threading import Lock
+from .ambientes051 import Ambientes
+from .grupos_ui import _id
+
+
+class Computador:
+    def __init__(self, catalogo, navegador):
+        self.catalogo = catalogo
+        self.navegador = navegador
+        self.trava = Lock()
+        self.dono = None
+        self.app = self.web = None
+        self.ambientes = Ambientes()
+        if sys.platform == "win32":
+            from .aplicativo051 import Aplicativo
+            from .sessao051 import Sessoes
+            self.app = Aplicativo()
+            try:
+                self.web = Sessoes(navegador())
+            except OSError:
+                pass
+
+    def _editor(self, d, agente):
+        with self.trava:
+            estado = self.app.executar({"acao": "estado"})
+            if estado["estado"] == "encerrado":
+                self.dono = None
+            if self.dono and self.dono != agente:
+                if d == {"acao": "estado"}:
+                    return {"estado": "ocupado"}
+                raise ValueError()
+            if d["acao"] != "abrir" and d != {"acao": "estado"} and self.dono != agente:
+                raise ValueError()
+            estado = self.app.executar(d)
+            self.dono = None if estado["estado"] == "encerrado" else agente
+            return estado
+
+    def executar(self, d):
+        if type(d) is not dict or set(d) != {"ferramenta", "agente", "pedido"}:
+            raise ValueError()
+        alvo, agente, pedido = d["ferramenta"], d["agente"], d["pedido"]
+        if not _id(agente) or type(pedido) is not dict or type(pedido.get("acao")) is not str or "agente" in pedido:
+            raise ValueError()
+        # O perfil selecionado identifica o destino. Nenhuma permissão de IA é concedida.
+        perfis = self.catalogo.executar({"acao": "catalogo"})["agentes"]
+        if not any(a["id"] == agente for a in perfis):
+            raise ValueError()
+        if alvo == "computador" and pedido == {"acao": "estado"}:
+            return {"navegador": bool(self.web), "rascunho": bool(self.app),
+                    "ambiente": self.ambientes.executar(dict(pedido, agente=agente), agente),
+                    "editor": self._editor(pedido, agente) if self.app else None,
+                    "janela": self._janela(pedido, agente) if self.web else None}
+        if alvo == "rascunho" and self.app:
+            return self._editor(pedido, agente)
+        if alvo == "navegador" and self.web:
+            return self._janela(pedido, agente)
+        if alvo == "ambiente":
+            return self.ambientes.executar(dict(pedido, agente=agente), agente)
+        raise ValueError()
+
+    def _janela(self, pedido, agente):
+        d = pedido if pedido["acao"] == "estado" else dict(pedido, agente=agente)
+        todas = self.web.executar(d)["sessoes"]
+        return next((j for j in todas if j["agente"] == agente), None)
+
+    def parar(self):
+        self.ambientes.parar()
+        if self.app:
+            self.app.parar()
+        if self.web:
+            self.web.parar()
+
+    def fechar(self):
+        self.ambientes.fechar()
+        if self.app:
+            self.app.fechar()
+        if self.web:
+            self.web.fechar()
