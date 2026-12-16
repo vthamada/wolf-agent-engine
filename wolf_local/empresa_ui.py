@@ -121,6 +121,9 @@ class Central:
                 trava.release()
 
     def _agir(self, fila, area, pedido):
+        if area == "conversas":
+            from . import entregas
+            return entregas.executar(fila, pedido)
         if area == "operacao":
             from . import implantacao
             return implantacao.executar(fila, pedido)

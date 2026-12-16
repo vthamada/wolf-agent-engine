@@ -1,8 +1,8 @@
 'use strict';
 const wolfEmpresa = (() => {
- let token='', perfil=null, painel='inicio', geracao=0, expira, verifica, pendentes=0;
+ let token='', perfil=null, painel='inicio', geracao=0, expira, verifica, avisos, pendentes=0;
  const secoes={
-  inicio:['Visão geral','missions'],contas:['Contas e consumo','cost'],diario:['Homologação','report'],
+  inicio:['Visão geral','missions'],conversas:['Conversas protegidas','chat'],contas:['Contas e consumo','cost'],diario:['Homologação','report'],
   operacao:['Operação','integridade'],piloto:['Aprovações','done'],recuperacao:['Recuperação','refresh'],equipe:['Equipe','team'],auditoria:['Auditoria','history'],senha:['Senha','integridade']
  };
  const papeis={gestor:'Gestor',operador:'Operador',supervisor:'Supervisor',auditor:'Auditor'};
@@ -29,7 +29,7 @@ const wolfEmpresa = (() => {
   return d;
  }
  function fechar(){
-  geracao++;clearTimeout(expira);clearInterval(verifica);
+  geracao++;clearTimeout(avisos);clearTimeout(expira);clearInterval(verifica);
   const anterior=token;token='';perfil=null;painel='inicio';
   if(anterior)transporte('acesso',{acao:'sair'},anterior,true).catch(()=>{});
  }
@@ -38,7 +38,7 @@ const wolfEmpresa = (() => {
   token=chave;perfil=Object.freeze(info);
   expira=setTimeout(()=>{fechar();if(page==='company')entrada(false,'Sessão expirada. Entre novamente.')},Math.max(0,info.validade*1000-Date.now()));
   verifica=setInterval(()=>{
-   if(chave===token&&!pendentes)transporte('acesso',{acao:'estado'},chave).catch(()=>{});
+   if(chave===token&&!pendentes&&painel!=='conversas')transporte('acesso',{acao:'estado'},chave).catch(()=>{});
   },30000);
   painel='inicio';abrir();
  }
@@ -79,10 +79,12 @@ const wolfEmpresa = (() => {
  }
  function opcoes(){
   const gestor=perfil.papel==='gestor';
-  return Object.keys(secoes).filter(k=>k==='equipe'?gestor:k==='auditoria'?gestor||perfil.papel==='auditor':true);
+  const participante=perfil.papel==='operador'&&perfil.projeto!=='administracao';
+  return Object.keys(secoes).filter(k=>k==='conversas'?participante:k==='equipe'?gestor:k==='auditoria'?gestor||perfil.papel==='auditor':true);
  }
  function resumo(root){
   const descricoes={
+   conversas:'Leia os pareceres e resultados entregues pelas suas missões.',
    contas:'Vincule agentes às assinaturas, consulte limites e confira recibos.',
    operacao:'Confira alertas e escolha quem pode usar as assinaturas em cada etapa.',
    piloto:'Ensaie propostas, aprovações e reversões em uma cópia de estoque, preço e publicação.',
@@ -94,6 +96,65 @@ const wolfEmpresa = (() => {
   if(perfil.projeto==='administracao')descricoes.equipe='Crie projetos e gerencie o acesso à administração.';
   root.innerHTML=`<section class="emp-hint">${ic('integridade',20)}<div><strong>Projeto protegido</strong><p>Os controles se aplicam apenas a este projeto. Ao sair de Empresa, a sessão será encerrada. Conversas e missões do piloto individual ficam separadas.</p></div></section>
    <div class="emp-links">${opcoes().filter(k=>descricoes[k]).map(k=>`<button data-area="${k}"><span>${ic(secoes[k][1],21)}</span><strong>${secoes[k][0]}</strong><small>${descricoes[k]}</small>${ic('next',16)}</button>`).join('')}</div>`;
+ }
+ function conversas(root,api){
+  const pagina=geracao;
+  const ativa=()=>pagina===geracao&&page==='company'&&root.isConnected;
+  root.innerHTML=`<section class="emp-card">
+   <div class="emp-title"><h2>Conversas protegidas</h2><button data-atualizar>${ic('refresh',16)} Atualizar</button></div>
+   <p class="emp-muted">Os pareceres e resultados das suas missões aparecem aqui automaticamente. Abrir uma resposta não consome outro turno.</p>
+   <small data-estado role="status">Buscando mensagens…</small>${aviso}
+   <div data-conversas></div></section>`;
+  const atualizar=root.querySelector('[data-atualizar]'),lista=root.querySelector('[data-conversas]');
+  const estado=root.querySelector('[data-estado]'),erro=root.querySelector('[data-erro]');
+  let anterior='',ocupado=false;
+  function exibir(itens){
+   const conteudo=JSON.stringify(itens);
+   if(anterior===conteudo)return;
+   lista.innerHTML=itens.map(c=>`<section class="emp-thread">
+    <div class="emp-title"><h3>Missão ${esc(c.missao)}</h3><small>${esc(c.estado)} · Conversa ${esc(c.geracao)}</small></div>
+    ${c.mensagens.map(m=>`<article>
+     <div class="emp-actions"><strong>${m.tipo==='resultado'?'Resultado':'Parecer'} · ${esc(m.autor)}</strong><small>${esc(clock(m.instante,true))}</small></div>
+     <p dir="auto">${esc(m.texto)}</p>
+     <small>Versão ${esc(m.versao)} · Recibo ${esc(m.id)}</small>
+    </article>`).join('')||'<p class="emp-muted">Aguardando novas entregas.</p>'}
+    <button data-reiniciar>Reiniciar conversa</button>
+    <form hidden><p>Reiniciar a conversa da missão <b>${esc(c.missao)}</b>? Você perderá acesso ao histórico desta conversa. Os retornos pendentes continuarão vinculados à conversa anterior.</p>
+    <div class="emp-actions"><button type="button">Cancelar</button><button class="danger">Confirmar reinício</button></div></form>
+   </section>`).join('')||'<p class="emp-muted">Nenhuma conversa neste projeto.</p>';
+   lista.querySelectorAll('.emp-thread').forEach((secao,i)=>{
+    const {missao,geracao}=itens[i],botao=secao.querySelector('[data-reiniciar]'),form=secao.querySelector('form');
+    const cancelar=form.querySelector('[type=button]');
+    botao.onclick=()=>{botao.hidden=true;form.hidden=false;cancelar.focus()};
+    cancelar.onclick=()=>{form.hidden=true;botao.hidden=false;botao.focus()};
+    form.onsubmit=e=>{e.preventDefault();ler({acao:'reiniciar',missao,geracao})};
+   });
+   anterior=conteudo;
+  }
+  function agendar(){
+   if(ativa())avisos=setTimeout(()=>pendentes?agendar():ler(),15000);
+  }
+  async function ler(pedido={acao:'listar'}){
+   if(!ativa()||ocupado)return;
+   clearTimeout(avisos);
+   ocupado=true;atualizar.disabled=true;lista.inert=pedido.acao==='reiniciar';
+   try{
+    const d=await api(pedido);
+    if(!ativa())return;
+    exibir(d.conversas);
+    erro.textContent='';
+    estado.textContent=pedido.acao==='reiniciar'?'Conversa reiniciada.':'Atualizado às '+clock(Date.now()/1000);
+   }catch(e){
+    if(!ativa())return;
+    anterior='';lista.replaceChildren();estado.textContent='';
+    erro.textContent=e.message;
+   }finally{
+    ocupado=false;atualizar.disabled=false;lista.inert=false;
+    agendar();
+   }
+  }
+  atualizar.onclick=()=>ler();
+  return ler();
  }
  async function equipe(root,api){
   const {operadores}=await api({acao:'equipe'});
@@ -141,6 +202,7 @@ const wolfEmpresa = (() => {
   root.querySelector('form').onsubmit=e=>executar(e,api,'senha');
  }
  async function abrir(){
+  clearTimeout(avisos);
   if(!perfil){entrada();return}
   const id=++geracao,chave=token;
   const area=painel;
@@ -159,13 +221,13 @@ const wolfEmpresa = (() => {
    if(id!==geracao||chave!==token)throw Error('Tela desatualizada.');
    pendentes++;
    try{
-    const d=await transporte(['contas','diario','recuperacao','piloto','operacao'].includes(area)?area:'acesso',pedido,chave);
+    const d=await transporte(['conversas','contas','diario','recuperacao','piloto','operacao'].includes(area)?area:'acesso',pedido,chave);
     if(id!==geracao||chave!==token)throw Error('Tela desatualizada.');
     return d;
    }finally{pendentes--}
   };
   try{
-   await ({inicio:resumo,operacao:window.wolfOperacao,contas:window.wolfContas,diario:window.wolfDiario,piloto:window.wolfAprovacoes,recuperacao:window.wolfRecuperacao,equipe,auditoria,senha:trocar})[area](root,api,perfil);
+   await ({inicio:resumo,conversas,operacao:window.wolfOperacao,contas:window.wolfContas,diario:window.wolfDiario,piloto:window.wolfAprovacoes,recuperacao:window.wolfRecuperacao,equipe,auditoria,senha:trocar})[area](root,api,perfil);
   }catch(e){if(id===geracao)root.innerHTML='<p class="emp-error" role="alert">'+esc(e.message)+'</p>'}
  }
  window.addEventListener('pagehide',fechar);

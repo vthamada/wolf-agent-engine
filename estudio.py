@@ -108,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         app = self.server
         livre = self.path == "/assinatura"
-        limites = {"/empresa/acesso": 4096, "/empresa/operacao": 65536, "/empresa/piloto": 4096, "/empresa/contas": 98304,
+        limites = {"/empresa/acesso": 4096, "/empresa/conversas": 4096, "/empresa/operacao": 65536, "/empresa/piloto": 4096, "/empresa/contas": 98304,
                    "/empresa/diario": 10 << 20, "/empresa/recuperacao": 10 << 20}
         empresa = self.path in limites
         if ((not empresa and self.path not in ("/mesa", "/assinatura", "/laboratorio"))

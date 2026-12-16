@@ -295,6 +295,7 @@ async function empresa(){
  await enviar('emp-login',{organizacao,usuario,senha,repetir:senha});
  await wait("!!$('emp-sair')");
  await check('organizacao protegida',"document.querySelector('.emp-title h1').textContent==='administracao'");
+ await check('administracao sem conversas',"!document.querySelector('[data-area=conversas]')");
  await capture('empresa-painel');
  await abrir('contas');
  await sel('#ct-consumo');
@@ -351,6 +352,10 @@ async function empresa(){
  await enviar('emp-login',{organizacao,projeto:'operacao',usuario:'operador',senha});
  await wait("!!$('emp-sair')");
  await check('menor privilegio',"!document.querySelector('[data-area=equipe],[data-area=auditoria]')");
+ await abrir('conversas');
+ await wait("document.querySelector('[data-conversas]')?.textContent.includes('Nenhuma conversa')");
+ await check('caixa protegida do operador',"!document.querySelector('[data-erro]').textContent");
+
  await abrir('contas');
  await wait("!!$('ct-estado')");
  await check('sem alterar limite',"!$('ct-limitar')");
@@ -393,6 +398,17 @@ async function empresa(){
  await trocar('operador');await confirmar('aplicar','aplicada');
  await trocar('auditor');await confirmar('conferir','conferida');
  await check('reversao na copia',"document.querySelector('.emp-kpi strong').textContent==='12'&&$('emp-detalhes').textContent.split('Recibo ').length===3");
+ await trocar('operador');await abrir('conversas');
+ await wait("!!document.querySelector('.emp-thread article')");
+ await sel('[data-atualizar]');await wait("!document.querySelector('[data-atualizar]').disabled");
+ await check('parecer unico em texto simples',"document.querySelectorAll('.emp-thread article').length===2&&!document.querySelector('.emp-thread em')&&document.querySelector('.emp-thread p').textContent==='<em>TesteProtegido</em>'");
+ await check('resultado aprovado unico',"document.querySelectorAll('.emp-thread article')[1].querySelector('p').textContent==='Saldo aprovado 14'");
+ await size(390,844);await capture('empresa-conversas-protegidas');await size(1440,900);
+ await sel('[data-reiniciar]');await sel('.emp-thread [type=button]');
+ await check('cancelar preserva historico',"!!document.querySelector('.emp-thread article')");
+ await sel('[data-reiniciar]');await sel('.emp-thread .danger');
+ await wait("document.querySelector('.emp-thread')?.textContent.includes('Conversa 2')");
+ await check('reinicio sem parecer antigo',"!document.querySelector('.emp-thread article')&&![JSON.stringify(sessionStorage),JSON.stringify(localStorage)].join('').includes('TesteProtegido')");
  }
  await click('go:missions');await click('go:company');
  await check('retorno pede nova sessao',"!!$('emp-login')&&!$('emp-sair')");

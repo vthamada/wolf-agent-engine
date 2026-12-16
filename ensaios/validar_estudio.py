@@ -18,6 +18,39 @@ from zipfile import ZipFile
 AQUI = Path(__file__).resolve().parent
 
 
+def entregar_missao(raiz, senha):
+    """Exercita os mesmos controles do projeto que o navegador acabou de criar."""
+    from wolf_local.empresa import Empresa
+    contas = {}
+    for nome in ("gestor", "operador", "lia", "auditor", "supervisor"):
+        conta = Empresa(raiz, "demonstracao", "operacao")
+        conta.fila.entrar(nome, senha)
+        contas[nome] = conta
+        if nome == "gestor":
+            conta.fila.operador("criar", "lia", "operador", senha)
+
+    def agir(nome, acao, **dados):
+        return contas[nome].executar("equipe", dict(missao="lote", evento=acao, acao=acao, **dados))
+
+    try:
+        agir("gestor", "criar", aprovador="supervisor", auditor="auditor", coordenador="operador",
+             especialistas=["lia"], objetivo="Conferir 7 + 7", prazo=600, teto=2, rodadas=1,
+             canais=[["operador", "lia"], ["lia", "operador"]],
+             etapas=[dict(id="saldo", criterio="Somar", responsavel="lia", deps=[], risco=False)])
+        agir("operador", "consultar", destino="lia", texto="Conferir a origem")
+        agir("lia", "iniciar_consulta", consulta="consultar", versao=2)
+        agir("lia", "responder_consulta", consulta="consultar", tentativa=1,
+             desfecho="entregue", texto="<em>TesteProtegido</em>")
+        agir("lia", "iniciar", etapa="saldo", versao=4)
+        agir("lia", "responder", etapa="saldo", tentativa=2, texto="14", desfecho="entregue", divergencia="")
+        agir("operador", "consolidar", texto="Saldo aprovado 14", versao=6)
+        agir("auditor", "auditar", texto="Certo", favoravel=True, versao=7)
+        agir("supervisor", "decidir", texto="Aprovado", aprovar=True, versao=8)
+    finally:
+        for conta in contas.values():
+            conta.fila.sair()
+
+
 def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=False, empresa=False):
     node = shutil.which("node")
     if not node:
@@ -111,7 +144,10 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
                     stderr=subprocess.DEVNULL, timeout=240).returncode
             senha = secrets.token_urlsafe(24)
             falha = rodada(False)
-            return falha if falha or not empresa else rodada(True)
+            if falha or not empresa:
+                return falha
+            entregar_missao(servidor.central.raiz, senha)
+            return rodada(True)
         finally:
             servidor.fim = True
             thread.join()

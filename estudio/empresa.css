@@ -82,6 +82,12 @@
 .emp-links strong,.emp-links small{grid-column:1/-1}
 .emp-links strong{font-size:17px;letter-spacing:-.02em}
 .emp-links small{font-weight:400}
+.emp-thread{display:grid;gap:15px;border-top:1px solid var(--line);padding-top:18px;grid-template-columns:minmax(0,1fr)}
+.emp-thread+.emp-thread{margin-top:24px}
+.emp-thread article{display:grid;gap:6px;border-left:3px solid var(--teal);padding:4px 14px}
+.emp-thread article p{white-space:pre-wrap}
+.emp-thread>button{justify-self:start;font-size:13px}
+.emp-thread form{display:grid;gap:12px;border-radius:12px;padding:14px;background:var(--warm)}
 .emp-people>div{display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .emp-people>div>span{flex:1 1 150px}
 .emp-people button{font-size:13px;padding:6px 12px;min-height:34px}
