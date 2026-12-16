@@ -1,5 +1,7 @@
 # WOLF Desktop para Windows x64
 
+Na revisão 047, vincule cada assinatura em **Agentes → Ver modelos → Salvar agente** antes de enviar. Confira o perfil conectado no cliente oficial. Em um grupo misto, o parecer local pode seguir para a nuvem na revisão. Para manter toda a conversa no computador, use apenas servidores locais de confiança sem saída externa.
+
 ## Primeira instalação
 
 1. Use uma conta individual em uma estação Windows x64 com Microsoft Edge ou Google Chrome em Arquivos de Programas. Não precisa de Python, terminal de desenvolvimento, Docker nem administrador.

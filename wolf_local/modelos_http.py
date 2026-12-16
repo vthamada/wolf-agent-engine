@@ -98,7 +98,8 @@ def _trocar(provedor, cfg, rota, dados=None, cancelar=None):
         cabecalhos["Content-Type"] = "application/json"
 
     # O prazo total cobre também DNS e servidores que pingam bytes indefinidamente.
-    prazo = monotonic() + (180 if cancelar is not None else 12)
+    geracao = 420 if provedor in _LOCAIS else 180
+    prazo = monotonic() + (geracao if cancelar is not None else 12)
     finalizado, parar = Event(), Event()
     saida = []
     cliente = HTTPConnection if provedor in _LOCAIS else _Publica
@@ -192,20 +193,26 @@ def modelos(provedor, *, conexao=None):
 
 
 def _pedido(provedor, modelo, prompt, limite):
+    # O modelo não pode inventar um encaminhamento. O controlador envia os destinos por etapa.
+    dados = json.loads(prompt.rsplit("\n", 1)[-1])
+    opcoes = [0, *(d["numero"] for d in dados["destinos"])]
+    _exigir(all(type(n) is int and 0 <= n <= 8 for n in opcoes))
+    esquema = dict(_ESQUEMA, properties=dict(_ESQUEMA["properties"],
+                                            proximo={"type": "integer", "enum": opcoes}))
     mensagem = dict(role="user", content=_FORMATO + prompt)
     if provedor == "ollama":
         return "/api/chat", dict(model=modelo + ":local", messages=[mensagem], stream=False,
-                                 think=False, format=_ESQUEMA, options=dict(num_predict=limite))
+                                 think=False, format=esquema, options=dict(num_predict=limite, temperature=0.2))
     if provedor == "gemini-api":
         _exigir(_gemini(modelo))
         return "/models/" + modelo + ":generateContent", dict(
             contents=[dict(role="user", parts=[dict(text=mensagem["content"])])],
             generationConfig=dict(maxOutputTokens=limite, responseMimeType="application/json",
-                                  responseJsonSchema=_ESQUEMA))
+                                  responseJsonSchema=esquema))
     if provedor == "anthropic-api":
         return "/messages", dict(model=modelo, messages=[mensagem], max_tokens=limite,
-                                 output_config=dict(format=dict(type="json_schema", schema=_ESQUEMA)))
-    formato = dict(type="json_schema", json_schema=dict(name="wolf", strict=True, schema=_ESQUEMA))
+                                 output_config=dict(format=dict(type="json_schema", schema=esquema)))
+    formato = dict(type="json_schema", json_schema=dict(name="wolf", strict=True, schema=esquema))
     dados = dict(model=modelo, messages=[mensagem], response_format=formato, stream=False)
     if provedor == "openai-api":
         dados.update(max_completion_tokens=limite, store=False)

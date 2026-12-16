@@ -162,7 +162,7 @@ def _resultado(linhas, modelo, escolhas):
     return texto.strip(), proximo, entrada, saida
 
 
-def _preparar(local):
+def _preparar(local, *, conferir=None):
     # O cliente oficial resolve o próprio login. Não copiar perfil, projetos ou credenciais.
     ambiente = assinaturas._ambiente()
     ambiente.update(dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"), local))
@@ -174,6 +174,11 @@ def _preparar(local):
     # A ausência de um marcador empresarial não comprova o plano. O titular também o confirma na UI.
     login = _consultar(cliente, local, ambiente, "login", "--status")
     _exigir(not re.search(r"\b(gcp|google cloud|enterprise|pay[ -]as[ -]you[ -]go|api[ _-]?key)\b", login, re.I))
+    if conferir is not None:
+        # O status em texto identifica a sessão. Não comprova a modalidade do plano.
+        enderecos = set(re.findall(r"[A-Za-z0-9.+_%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", login))
+        _exigir(len(enderecos) == 1)
+        conferir(enderecos.pop())
     plugins = _json(_consultar(cliente, local, ambiente, "plugin", "list", "--json"))
     _exigir(plugins == [])
     _cota(_json(_consultar(cliente, local, ambiente, "usage", "--json")))
@@ -190,13 +195,13 @@ def modelos() -> list[str]:
         raise ValueError(_INDISPONIVEL) from None
 
 
-def responder(prompt: str, modelo: str, cancelar: Event) -> tuple[str, int, int | None, int | None]:
+def responder(prompt: str, modelo: str, cancelar: Event, *, conferir=None) -> tuple[str, int, int | None, int | None]:
     """Inicia, contribui ou encerra uma rodada sem executar a delegação pelo cliente."""
     try:
         _exigir(type(modelo) is str and _MODELO.fullmatch(modelo) and not cancelar.is_set())
         pedido, escolhas = _tarefa(prompt)
         with TemporaryDirectory(prefix="wolf-turno-agy-") as local:
-            cliente, ambiente, disponiveis = _preparar(local)
+            cliente, ambiente, disponiveis = _preparar(local, conferir=conferir)
             _exigir(modelo in disponiveis and not cancelar.is_set())
             perfil = Path(local) / ".gemini/config/agents/wolf.md"
             perfil.parent.mkdir(exist_ok=True, parents=True)

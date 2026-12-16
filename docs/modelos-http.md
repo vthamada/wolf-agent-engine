@@ -8,6 +8,10 @@ As assinaturas pessoais continuam nos clientes oficiais. Não cole cookies ou to
 
 Instale o cliente oficial e entre na sua conta individual antes de abrir o WOLF. Escolha Codex com ChatGPT, Claude Code com assinatura ou Antigravity com conta Google pessoal. Confira a modalidade, as cotas e a ausência de uso extra ou de cobrança por projeto antes de confirmar. Não compartilhe contas entre instalações. As credenciais ficam sob a gestão do cliente oficial. A disponibilidade depende do plano e dos diagnósticos do cliente.
 
+No Desktop, edite cada agente de assinatura, clique em **Ver modelos**, confira o vínculo e clique em **Salvar agente**. Faça isso também para agentes criados em versões anteriores. O WOLF guarda uma referência por cliente e perfil do Windows, derivada por HMAC com chave protegida por DPAPI. A identificação é conferida novamente antes do envio. A referência não comprova saldo ou modalidade de cobrança. Confira esses limites no serviço.
+
+A troca de conta exige confirmar o novo vínculo. O agente deixa de receber automaticamente as lembranças do vínculo anterior. O histórico continua acessível ao usuário do Windows. Mantenha a conta original até concluir tarefas pausadas. Rodadas antigas sem identificação da conta podem ser lidas, mas ficam impedidas de enviar novas consultas pela assinatura.
+
 ## Servidores locais
 
 Inicie o servidor no próprio computador, disponível somente em `127.0.0.1`. Carregue um modelo de conversa com saída estruturada. A porta pode ser alterada. O transporte local usa HTTP sem chave. Não habilite acesso pela LAN.
@@ -41,7 +45,9 @@ Os pedidos e as respostas ficam protegidos pela DPAPI do Windows. Chaves são pr
 
 ## Limites e evidência
 
-A integração aceita somente texto com os campos `texto` e `proximo`. Não oferece ferramentas ao modelo. Respostas truncadas, chamadas de ferramentas ou formato inválido deixam o turno sem confirmação. Confira a cobrança antes de conciliar. O cliente limita o corpo a 4 MiB, o catálogo e a consulta de detalhes a 12 segundos cada e a geração a 180 segundos. Interromper o cliente não garante cancelamento no servidor.
+A integração aceita somente texto com os campos `texto` e `proximo`. Não oferece ferramentas ao modelo. Respostas truncadas, chamadas de ferramentas ou formato inválido deixam o turno sem confirmação. Confira a cobrança antes de conciliar. O cliente limita o corpo a 4 MiB, o catálogo e a consulta de detalhes a 12 segundos cada e a geração remota a 180 segundos e a local a 420 segundos. Interromper o cliente não garante cancelamento no servidor.
+
+Se apenas o parecer de um especialista local falhar e o auxiliar já tiver encerrado, confira o servidor em **Conferir tentativa**. Depois de confirmar a falha, é possível reservar um turno adicional no mesmo modelo local uma vez por especialista nessa rodada. A tentativa anterior é mantida sem medição. A reserva não aciona provedores. Em **Histórico local**, confira as etapas e autorize a retomada. Esta opção não vale para assinaturas ou APIs.
 
 Em 16/12/2026, o Qwen3 4B Instruct respondeu pelo Ollama, pelo llama.cpp b13378 e pelo [daemon oficial do LM Studio](https://lmstudio.ai/docs/developer/core/headless) llmster 0.1.5-1. O histórico recuperou cada resposta ao reabrir o WOLF, com uma tentativa em cada perfil descartável. Cada prova fez uma pergunta técnica diferente. Os números de tokens não servem como comparação de desempenho.
 

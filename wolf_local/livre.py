@@ -5,7 +5,7 @@ from time import monotonic
 
 from . import assinaturas, grupos_ui, memoria_livre, turno
 from .mesa_ui import ErroMesa
-from .config_modelos import APIS, HTTP, LOCAIS, administrar, configuracao
+from .config_modelos import APIS, HTTP, LOCAIS, administrar, configuracao, catalogo_assinatura
 
 _CAMPOS = {"acao", "versao", "canal", "id", "destino", "texto", "maximo", "teto", "perfis", "autorizo"}
 _INVALIDO = "Confira o canal, o texto, os modelos e os limites autorizados."
@@ -52,6 +52,9 @@ def _validar(d):
         _exigir(type(p) is dict)
         provedor = p.get("provedor")
         campos_perfil = {"modelo", "teto", "provedor", "confirmado"}
+        if provedor in ("codex", "claude-code", "antigravity") and "conta" in p:
+            campos_perfil.add("conta")
+            _exigir(grupos_ui._id(p["conta"]))
         if provedor in HTTP:
             campos_perfil.add("revisao")
             _exigir(type(p.get("revisao")) is str and 1 <= len(p["revisao"]) <= 32)
@@ -125,6 +128,7 @@ def _prompt(agente, texto, memoria, anterior, opcoes):
 class ConversaLivre:
     def __init__(self, catalogo, homologacao):
         self.catalogo = catalogo
+        self.desktop = False
         self.h = homologacao
         self.parar = Event()
         self.sair = Event()
@@ -170,21 +174,32 @@ class ConversaLivre:
             if d.keys() == {"acao", "provedores"} and d["acao"] == "consultar_provedores":
                 _exigir(grupos_ui._lista(d["provedores"], _CLIENTES) and d["provedores"])
                 self.catalogo.executar({"acao": "catalogo"})
-                modelos, avisos = {}, {}
+                modelos, avisos, contas = {}, {}, {}
                 for provedor in d["provedores"]:
                     try:
-                        modelos[provedor] = _modelos(provedor)
-                    except ErroMesa as erro:
-                        avisos[provedor] = str(erro)
+                        if self.desktop and provedor not in HTTP:
+                            modelos[provedor], contas[provedor] = catalogo_assinatura(provedor)
+                        else:
+                            modelos[provedor] = _modelos(provedor)
+                    except Exception:
+                        avisos[provedor] = _ACESSO[provedor]
+                resultado = dict(modelos=modelos, avisos=avisos)
                 if any(p in HTTP for p in d["provedores"]):
-                    return dict(modelos=modelos, avisos=avisos, conexoes=administrar({"acao": "conexoes"}))
-                return dict(modelos=modelos, avisos=avisos)
+                    resultado["conexoes"] = administrar({"acao": "conexoes"})
+                if contas:
+                    resultado["contas"] = contas
+                return resultado
             with self.h._turno():
                 if d == {"acao": "limpar_livre"}:
                     if self.contexto:
                         memoria_livre.limpar(self.catalogo, *self.contexto)
                     self._limpar()
                     return {}
+                if d.get("acao") == "repor_local":
+                    _exigir(d.keys() == {"acao", "pendente", "versao", "sem_resposta", "autorizo"}
+                            and d["sem_resposta"] is True and d["autorizo"] is True
+                            and _limite(d["pendente"], 2**63-1) and _limite(d["versao"], 2**63-1))
+                    return self._repor_local(d)
                 if d.keys() == {"acao", "pendente"} and d["acao"] == "baixar_livre":
                     _exigir(_limite(d["pendente"], 2**63-1))
                     self._fechar(d["pendente"], None, None)
@@ -245,6 +260,16 @@ class ConversaLivre:
             self.registro = memoria_livre.Registro.novo(d, membros, equipe, inicio, capacidade)
         for chave, perfil in d["perfis"].items():
             provedor = perfil.get("provedor")
+            if self.desktop and provedor not in HTTP:
+                agente = next(a for a in c["agentes"] if a["id"] == chave)
+                _exigir(perfil.get("conta") and agente.get("conta") == perfil["conta"],
+                        "Confira o vínculo de assinatura do agente antes de enviar.")
+                if acao != "retomar_livre" or r.precisa_consultar(chave):
+                    try:
+                        _, conta = catalogo_assinatura(provedor)
+                    except Exception:
+                        raise ErroMesa(_ACESSO[provedor]) from None
+                    _exigir(conta == perfil["conta"], "A conta da assinatura mudou. Confira o vínculo do agente.")
             if provedor in HTTP:
                 if acao == "retomar_livre" and not r.precisa_consultar(chave):
                     continue
@@ -290,6 +315,49 @@ class ConversaLivre:
             self._checar()
             db.execute("UPDATE origem SET versao=versao+1")
             return reservas
+
+    def _repor_local(self, d):
+        """Substitui só o parecer local perdido. A nova reserva não inicia inferência."""
+        seq = d["pendente"]
+        c = self.catalogo.executar({"acao": "catalogo"})
+        uso = c["uso"]
+        _exigir(c["versao"] == d["versao"] and uso["pendente"] == seq and uso["detalhe"].get("local")
+                and uso["tentativas"] < 1000, "Não há parecer local elegível para reposição.")
+        with self.catalogo.fila._conexao("operar") as indice, self.catalogo._abrir(True) as db:
+            _exigir(db.execute("SELECT versao FROM origem").fetchone()[0] == c["versao"], _MUDOU)
+            _exigir(not turno.ativo(self.catalogo, seq), turno._OCUPADO)
+            agente, modelo, provedor, rodada, canal, alvo, blob = db.execute("""
+                SELECT t.agente,t.modelo,p.provedor,m.rodada,t.canal,t.alvo,c.pedido
+                FROM turnos_livres t JOIN provedores_livres p USING(seq)
+                JOIN passos_memoria m USING(seq) JOIN conversas_livres c USING(rodada)
+                WHERE t.seq=? AND m.etapa='parecer' AND m.iniciado=1 AND m.resultado IS NULL
+                AND t.estado='pendente' AND m.agente=t.agente AND t.alvo=c.alvo AND t.canal=c.canal
+            """, (seq,)).fetchone()
+            from . import protecao_local
+            contexto = memoria_livre._contexto(db, "pedido", canal, alvo, rodada)
+            base = memoria_livre._ler(blob, contexto)
+            r = memoria_livre.Registro(base, rodada)
+            r.equipe(c)
+            p = r.pedido["perfis"][agente]
+            _exigir(provedor in LOCAIS and provedor == p["provedor"] and modelo == p["modelo"]
+                    and r.paralela and canal == "grupo" and agente != r.inicio
+                    and r.pedido["teto"] < 1000 and p["teto"] < 1000
+                    and agente not in base.get("reposicoes", []), "Limite de reposição local atingido.")
+            configuracao(provedor, revisao=p["revisao"])
+            base.setdefault("reposicoes", []).append(agente)
+            r.pedido["teto"] += 1
+            p["teto"] += 1
+            novo = protecao_local.selar(memoria_livre._bytes(base), contexto)
+            db.execute("UPDATE conversas_livres SET pedido=? WHERE rodada=?", (novo, rodada))
+            db.execute("UPDATE turnos_livres SET estado='conciliada' WHERE seq=?", (seq,))
+            reserva = db.execute("""INSERT INTO turnos_livres(agente,canal,alvo,instante,modelo,limite,individual,estado)
+                VALUES(?,?,?,?,?,?,?,'pendente')""", (agente, canal, alvo, self.catalogo.fila._agora(indice),
+                                                    modelo, r.pedido["teto"], p["teto"])).lastrowid
+            db.execute("INSERT INTO provedores_livres VALUES(?,?)", (reserva, provedor))
+            db.execute("INSERT INTO etapas_livres VALUES(?,?,'parecer')", (reserva, rodada))
+            db.execute("UPDATE passos_memoria SET seq=?,iniciado=0 WHERE seq=?", (reserva, seq))
+            db.execute("UPDATE origem SET versao=versao+1")
+            return dict(reserva=reserva, rodada=rodada)
 
     def _fechar(self, seq, entrada, saida, *, confirmado=False, texto=None, proximo=None, material=None):
         with self.escrita, self.catalogo.fila._conexao("operar"), self.catalogo._abrir(True) as db:

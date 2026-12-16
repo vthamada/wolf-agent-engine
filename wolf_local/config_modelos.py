@@ -1,6 +1,8 @@
 """Conexões HTTP individuais. Credenciais protegidas fora do projeto e do pacote."""
 from contextlib import closing, contextmanager
 import json
+import hmac
+import re
 import os
 from pathlib import Path
 import secrets
@@ -46,6 +48,44 @@ def _banco():
         db.execute("""CREATE TABLE IF NOT EXISTS reservas(
             recibo TEXT PRIMARY KEY, provedor TEXT NOT NULL, revisao TEXT NOT NULL) STRICT""")
         yield db
+
+
+def referencia(provedor, email):
+    """Referência opaca por perfil Windows. Nunca guarda o identificador original."""
+    _exigir(provedor in ("codex", "claude-code", "antigravity"))
+    _exigir(type(email) is str and re.fullmatch(r"[^@\s]{1,128}@[^@\s]{1,128}", email))
+    contexto = b"wolf-titular-v1"
+    with _banco() as db:
+        db.execute("CREATE TABLE IF NOT EXISTS titular(id INTEGER PRIMARY KEY CHECK(id=1), segredo BLOB NOT NULL) STRICT")
+        linha = db.execute("SELECT segredo FROM titular WHERE id=1").fetchone()
+        if linha:
+            chave = protecao_local.abrir(linha[0], contexto)
+        else:
+            chave = secrets.token_bytes(32)
+            db.execute("INSERT INTO titular VALUES(1,?)", (protecao_local.selar(chave, contexto),))
+        return hmac.digest(chave, (provedor + ":" + email.strip().casefold()).encode(), "sha256").hex()[:32]
+
+
+def conferir_conta(provedor, esperado, email):
+    _exigir(hmac.compare_digest(referencia(provedor, email), esperado))
+
+
+def catalogo_assinatura(provedor):
+    from tempfile import TemporaryDirectory
+    from . import assinaturas, antigravity, claude
+    if provedor == "codex":
+        email, modelos = assinaturas.modelos_chatgpt(identificar=True)
+    elif provedor == "claude-code":
+        with TemporaryDirectory(prefix="wolf-conta-") as local:
+            email = claude._conta(claude._cliente(), local, claude._ambiente())
+            modelos = list(claude._ALIASES)
+    else:
+        _exigir(provedor == "antigravity")
+        emails = []
+        with TemporaryDirectory(prefix="wolf-conta-") as local:
+            modelos = antigravity._preparar(local, conferir=emails.append)[2]
+        email, = emails
+    return modelos, referencia(provedor, email)
 
 
 def _contexto(provedor):

@@ -88,7 +88,7 @@ class Registro:
         pedido = {k: v for k, v in d.items() if k not in ("versao", "autorizo", "perfis")}
         pedido["perfis"] = {k: dict(modelo=d["perfis"][k]["modelo"], teto=d["perfis"][k]["teto"],
                                     provedor=a["provedor"],
-                                    **{c: d["perfis"][k][c] for c in ("revisao", "pago") if c in d["perfis"][k]})
+                                    **{c: d["perfis"][k][c] for c in ("revisao", "pago", "conta") if c in d["perfis"][k]})
                             for k, a in equipe.items()}
         return cls(dict(pedido=pedido, membros=membros, inicio=inicio, capacidade=capacidade,
                         perfis={k: dict(nome=a["nome"], marca=_perfil(a), permissoes=a["permissoes"])
@@ -111,6 +111,13 @@ class Registro:
             db.execute("INSERT INTO passos_memoria(seq,rodada,etapa,agente) VALUES(?,?,?,?)",
                        (seq, self.rodada, etapa, k))
 
+    def correcao_sem_destino(self, etapa, k, proximo):
+        from .config_modelos import LOCAIS
+        revisao = self.confirmados.get(("revisao", self.inicio))
+        return bool(proximo and etapa == "correcao" and self.paralela and revisao
+                    and self.posicoes.get(revisao[1]) == k
+                    and self.pedido["perfis"][k]["provedor"] in LOCAIS)
+
     def carregar(self, db):
         passos = db.execute("""SELECT m.seq,m.etapa,m.agente,m.iniciado,m.resultado,t.estado,t.entrada,t.saida
             FROM passos_memoria m JOIN turnos_livres t USING(seq) WHERE m.rodada=? ORDER BY m.seq""",
@@ -129,10 +136,17 @@ class Registro:
                     self.estado = "bloqueada"
                 continue
             texto, proximo = _ler(blob, _material(db, seq))
-            self.confirmados[etapa, k] = (texto, proximo, entrada, saida)
             p = self.pedido["perfis"][k]
+            # A correção volta obrigatoriamente ao coordenador. Nunca executar uma segunda
+            # delegação sugerida pelo especialista. O recibo original permanece íntegro.
+            ignorado = self.correcao_sem_destino(etapa, k, proximo)
+            if ignorado:
+                proximo = 0
+            self.confirmados[etapa, k] = (texto, proximo, entrada, saida)
             item = dict(recibo=seq, agente=k, nome=perfis[k]["nome"], texto=texto, provedor=p["provedor"],
                         modelo=p["modelo"], entrada=entrada, saida=saida)
+            if ignorado:
+                item["encaminhamento_recusado"] = True
             self.respostas.append(item)
             if self.paralela:
                 item["etapa"] = self.funcao(etapa, k)
@@ -228,7 +242,8 @@ def ler(catalogo, d, c):
                 continue
             # Uma troca por autor e rodada. A correção substitui o primeiro parecer.
             for k, r in {r["agente"]: r for r in registro.respostas}.items():
-                mesma_conexao = registro.pedido["perfis"][k].get("revisao") == perfis.get(k, {}).get("revisao")
+                mesma_conexao = all(registro.pedido["perfis"][k].get(c) == perfis.get(k, {}).get(c)
+                                    for c in ("revisao", "conta"))
                 if agentes.get(k) == base["perfis"][k]["marca"] and mesma_conexao:
                     lembrancas.setdefault(k, deque(maxlen=4)).append(
                         dict(pedido=registro.pedido["texto"], resposta=r["texto"][:4000]))

@@ -61,7 +61,9 @@ def preparar(pasta, *, desktop=False):
         fila.nova("revisao-de-cadastro", fonte="nenhuma")
         fila.nova("falha-persistente", fonte="permanente", prioridade=3)
         h.cooperar("piloto", 1, 1, "integridade")
-    return Mesa(fila)
+    mesa = Mesa(fila)
+    mesa.livre.desktop = desktop
+    return mesa
 
 
 class Handler(BaseHTTPRequestHandler):

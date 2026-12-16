@@ -115,6 +115,7 @@ const studioGroups=(()=>{
     <button id="listModels" class="secondary" type="button">Ver modelos</button>
    </div>
    <small id="providerHint" role="status"></small>
+   <small id="accountHint" role="status"></small>
    ${desktop?'':`<div class="profileFields">
     <label>Regra simulada<select name="modelo">${options(models,a.modelo)}</select></label>
     <label>Turnos simulados<input type="number" name="teto" min="0" max="1000" value="${a.teto}" required></label></div>
@@ -126,7 +127,11 @@ const studioGroups=(()=>{
   const form=$('agentForm');
   const {provedor,modelo_real}=form.elements;
   const hint=$('providerHint'),list=$('listModels');
+  let conta;
+  const accountHint=$('accountHint');
   function selectProvider(){
+   conta=provedor.value===a.provedor?a.conta:null;
+   accountHint.textContent=conta?'Conta vinculada · '+conta.slice(0,8):desktop&&connections.subscription(provedor.value)?'Clique em Ver modelos para vincular a conta conectada.':'';
    const saved=provedor.value===a.provedor&&a.modelo_real;
    modelo_real.replaceChildren(new Option('Escolher ao iniciar',''));
    if(saved)modelo_real.add(new Option(saved,saved,true,true));
@@ -139,7 +144,12 @@ const studioGroups=(()=>{
    provedor.disabled=list.disabled=form.querySelector('[type=submit]').disabled=true;
    hint.textContent='Consultando o catálogo…';
    try{
-    const ids=await connections.models(p);
+    const ids=await connections.models(p,ref=>{
+     if(!ref)return;
+     if(conta&&conta!==ref&&!window.confirm('Trocar o vínculo da conta '+conta.slice(0,8)+' pela conta '+ref.slice(0,8)+'? A memória anterior não será enviada ao novo titular.'))throw Error('Troca cancelada.');
+     conta=ref;
+     accountHint.textContent='Conta vinculada ao salvar · '+ref.slice(0,8);
+    });
     const choice=modelo_real.value;
     modelo_real.replaceChildren(new Option('Escolher ao iniciar',''));
     for(const id of ids)modelo_real.add(new Option(id,id,false,id===choice));
@@ -165,6 +175,10 @@ const studioGroups=(()=>{
    const dados={id:a.id,nome:f.get('nome').trim(),icone:f.get('icone'),cor:f.get('cor'),instrucoes:f.get('instrucoes').trim(),
     provedor:f.get('provedor'),modelo_real:f.get('modelo_real'),modelo:desktop?a.modelo:f.get('modelo'),teto:desktop?a.teto:Number(f.get('teto')),
     ferramentas:desktop?a.ferramentas:f.getAll('ferramentas'),permissoes:f.getAll('permissoes')};
+   if(desktop&&connections.subscription(dados.provedor)){
+    if(!conta){accountHint.textContent='Verifique a conta em Ver modelos antes de salvar.';return}
+    dados.conta=conta;
+   }
    save({acao:'agente',dados},'Agente salvo.');
   };
  }

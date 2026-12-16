@@ -129,6 +129,14 @@ def _uso(db):
             if formato >= 6:
                 reserva = db.execute("""SELECT t.canal,t.alvo FROM turnos_livres t JOIN passos_memoria p USING(seq)
                                         WHERE t.seq=? AND p.iniciado=0""", (uso["pendente"],)).fetchone()
+                if formato >= 7 and not reserva:
+                    local = db.execute("""SELECT t.canal,t.alvo,p.provedor FROM turnos_livres t
+                        JOIN provedores_livres p USING(seq) JOIN passos_memoria m USING(seq)
+                        WHERE t.seq=? AND m.iniciado=1 AND m.resultado IS NULL AND m.etapa='parecer'
+                        AND t.seq<>m.rodada""", (uso["pendente"],)).fetchone()
+                    from .config_modelos import LOCAIS
+                    if local and local[2] in LOCAIS:
+                        uso["detalhe"].update(local=True, canal=local[0], alvo=local[1])
                 if reserva:
                     uso["detalhe"].update(reservada=True, canal=reserva[0], alvo=reserva[1])
         if formato >= 4:
@@ -198,11 +206,13 @@ def _validar(d):
     if type(p) is not dict or (p.get("id") != "" and not _id(p.get("id"))):
         raise ErroCatalogo(_INVALIDO)
     if d["acao"] == "agente":
-        if (p.keys() - {"modelo_real"} != {"id", "nome", "instrucoes", "ferramentas", "permissoes", "teto", *_OPCOES}
+        if (p.keys() - {"modelo_real", "conta"} != {"id", "nome", "instrucoes", "ferramentas", "permissoes", "teto", *_OPCOES}
                 or any(p[k] not in opcoes for k, opcoes in _OPCOES.items())
                 or not _lista(p["ferramentas"], MODELOS)
                 or not _lista(p["permissoes"], ("ler", "enviar", "receber"))
                 or type(p["teto"]) is not int or not 0 <= p["teto"] <= 1000):
+            raise ErroCatalogo(_INVALIDO)
+        if "conta" in p and (p["provedor"] in HTTP or not _id(p["conta"])):
             raise ErroCatalogo(_INVALIDO)
         if "modelo_real" in p and p["modelo_real"] != "":
             if _texto(p["modelo_real"], 100) != p["modelo_real"]:

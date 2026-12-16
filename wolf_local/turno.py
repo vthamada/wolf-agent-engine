@@ -107,7 +107,7 @@ def processar(controle, seq, pacote):
                                              JOIN provedores_livres USING(seq) WHERE seq=?""", (seq,)).fetchone()
             controle._checar()
             extras = {}
-            if provedor in HTTP:
+            if provedor in HTTP or provedor in ("codex", "claude-code", "antigravity"):
                 # A autorização original está no pedido cifrado, inclusive após uma retomada.
                 rodada, canal, alvo, blob, agente = db.execute("""
                     SELECT c.rodada,c.canal,c.alvo,c.pedido,m.agente FROM conversas_livres c
@@ -116,8 +116,13 @@ def processar(controle, seq, pacote):
                 perfil = memoria_livre._ler(blob, contexto)["pedido"]["perfis"][agente]
                 _exigir(perfil["provedor"] == provedor and perfil["modelo"] == modelo
                         and (provedor not in APIS or perfil.get("pago") is True), _MUDOU)
-                extras["conexao"] = configuracao(provedor, revisao=perfil["revisao"], reservar=True,
-                                                recibo=sha256(material).hexdigest())
+                if provedor in HTTP:
+                    extras["conexao"] = configuracao(provedor, revisao=perfil["revisao"], reservar=True,
+                                                    recibo=sha256(material).hexdigest())
+                elif "conta" in perfil:
+                    from functools import partial
+                    from .config_modelos import conferir_conta
+                    extras["conferir"] = partial(conferir_conta, provedor, perfil["conta"])
             memoria_livre.iniciar(db, seq)
             return material, provedor, modelo, prompt, extras
 

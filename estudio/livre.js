@@ -13,7 +13,7 @@ const liveChat=(()=>{
  const find=id=>channel.membros.find(a=>a.id===id);
  const participants=()=>channel.membros.filter(a=>models?.[a.provedor]?.length);
  const providers=()=>[...new Set(channel.membros.map(a=>a.provedor))];
- let bindings={};
+ let bindings={}, accounts={};
  const provider=p=>p==='codex'?'Codex · ChatGPT':names[p];
  const usage=()=>catalog().uso;
  const left=a=>Math.max(0,(profiles[a.id]?.teto||0)-(usage().agentes[a.id]||0));
@@ -145,7 +145,9 @@ const liveChat=(()=>{
   function confirmModels(){
    const selected=members.filter(a=>$('model-'+a.id).value);
    const details=[...new Set(selected.map(a=>a.provedor))].filter(p=>bindings[p]).map(p=>connections.summary(p,bindings[p]));
-   $('liveConfirm').innerHTML=details.join('')+consent(selected,'liveConsent');
+   const titulares=[...new Set(selected.map(a=>a.provedor))].filter(p=>accounts[p])
+    .map(p=>`<small class="connectionSummary">${esc(names[p])} · Conta ${esc(accounts[p].slice(0,8))}</small>`);
+   $('liveConfirm').innerHTML=details.join('')+titulares.join('')+consent(selected,'liveConsent');
   }
   confirmModels();
   $('liveSettings').oninput=e=>{
@@ -160,7 +162,7 @@ const liveChat=(()=>{
   for(const a of participants()){
    const modelo=$('model-'+a.id).value;
    if(modelo)values[a.id]={modelo,teto:$('limit-'+a.id).valueAsNumber,provedor:a.provedor,confirmado:true,
-    ...(connections.subscription(a.provedor)?{}:{revisao:bindings[a.provedor]?.revisao}),...(connections.paid(a.provedor)?{pago:true}:{})};
+    ...(connections.subscription(a.provedor)?(accounts[a.provedor]?{conta:accounts[a.provedor]}:{}):{revisao:bindings[a.provedor]?.revisao}),...(connections.paid(a.provedor)?{pago:true}:{})};
   }
   if(!Object.keys(values).length||!authorized('liveConsent',Object.values(values))){$('feedback').textContent='Escolha um modelo e confirme o uso dos provedores.';return}
   const coordinated=!!$('liveParallel')?.checked;
@@ -197,6 +199,12 @@ const liveChat=(()=>{
     <div class="buttons">${btn('liveAbandon','Encerrar reserva','','link')}${btn(target,'Abrir conversa','','primary')}</div>`);
    return;
   }
+  if(d.local){
+   dialog('Conferir parecer local',`<p>${esc(detail)}</p>
+    <p>Verifique no servidor se o pedido terminou sem resposta. Uma nova tentativa local usa mais um turno. A anterior continua contabilizada. Nenhuma assinatura será acionada ao reservar.</p>
+    <div class="buttons">${btn('liveResolve','Encerrar sem repetir','','secondary')}${btn('liveLocalRetry','Conferi a falha local','','primary')}</div>`);
+   return;
+  }
   confirmDialog(count>1?count+' tentativas pendentes':'Conferir tentativa sem resposta',`${detail}. Confira o consumo desta tentativa no cliente oficial. Ao confirmar, ela continua contando no teto, sem medição de tokens. O pedido não será repetido.`,'liveResolve','Conferi o consumo');
  }
  function attribution(responses,i){
@@ -221,7 +229,7 @@ const liveChat=(()=>{
  function exchange(item){
   return `<section class="exchange liveText"><div class="question">${esc(item.pergunta)}</div>
    ${item.respostas.map((r,i)=>`<div class="answer">${find(r.agente)?studioGroups.icon(find(r.agente)):avatar('team')}<div>
-    <div class="author"><h3>${esc(r.nome||find(r.agente)?.nome||'Participante anterior')}</h3>${stages[r.etapa]?`<small class="liveStage" data-stage="${esc(r.etapa)}">${esc(stages[r.etapa])}</small>`:''}<small>${esc(names[r.provedor])} · ${esc(r.modelo)}</small></div>
+    <div class="author"><h3>${esc(r.nome||find(r.agente)?.nome||'Participante anterior')}</h3>${r.encaminhamento_recusado?'<small>Encaminhamento extra recusado</small>':''}${stages[r.etapa]?`<small class="liveStage" data-stage="${esc(r.etapa)}">${esc(stages[r.etapa])}</small>`:''}<small>${esc(names[r.provedor])} · ${esc(r.modelo)}</small></div>
     <small class="receiptLabel">${esc(receiptLabel(item,r,i))}</small>
     <p>${esc(r.texto)}</p><div class="trace">${ic('done',15)}${attribution(item.respostas,i)}${r.entrada==null?'Tokens não informados':r.entrada+' tokens de entrada · '+r.saida+' de saída'}</div>
    </div></div>`).join('')}</section>`;
@@ -424,6 +432,9 @@ const liveChat=(()=>{
    case 'liveCheck':perform(async()=>{
     const r=await call('consultar_provedores',{provedores:providers()});
     if(!channel.membros.some(a=>r.modelos[a.provedor]?.length))throw Error(Object.values(r.avisos).join(' ')||'Não há agente disponível.');
+    accounts=r.contas||{};
+    for(const a of channel.membros)if(accounts[a.provedor]&&a.conta!==accounts[a.provedor])
+     throw Error(a.conta?'A assinatura de '+a.nome+' mudou. Entre na conta original ou edite o agente para confirmar a troca.':'Edite '+a.nome+' e use Ver modelos para vincular a assinatura antes do primeiro envio.');
     models=r.modelos;notices=r.avisos;bindings=r.conexoes||{};
     if($('modal').open)settings();
    });break;
@@ -435,6 +446,18 @@ const liveChat=(()=>{
    case 'liveAbandon':
     if(usage().detalhe?.reservada)confirmDialog('Renunciar à retomada?','A tarefa ficará bloqueada e o turno reservado continuará contando no teto. Nenhum pedido será enviado.','liveResolve','Renunciar à retomada');
     break;
+   case 'liveLocalRetry':
+    if(usage().detalhe?.local)confirmDialog('Reservar mais um turno local?','Autorizo uma tentativa adicional no mesmo modelo local. Para enviar, ainda preciso retomar a tarefa pelo Histórico local. Os demais participantes continuam com os limites anteriores.','liveRetryConfirmed','Reservar turno');
+    break;
+   case 'liveRetryConfirmed':perform(async()=>{
+    const d=usage().detalhe;
+    if(!d?.local||d.ativo)return;
+    await call('repor_local',{pendente:usage().pendente,versao:catalog().versao,sem_resposta:true,autorizo:true});
+    await studioGroups.load();
+    $('modal').close();
+    if(page==='talk')await studioChat.read();
+    render();review();
+   });break;
    case 'liveResolve':perform(async()=>{
     await call('baixar_livre',{pendente:usage().pendente});
     await studioGroups.load();
@@ -499,9 +522,10 @@ const connections=(()=>{
    if(box=== $('connections'))box.innerHTML='<p role="alert">Configurações indisponíveis. Atualize para tentar novamente.</p>';
   }
  }
- async function models(p){
+ async function models(p,onAccount){
   const r=await call('consultar_provedores',{provedores:[p]});
   if(!r.modelos[p]?.length)throw Error(r.avisos[p]||'Não há modelos disponíveis.');
+  onAccount?.(r.contas?.[p]);
   return r.modelos[p];
  }
  async function check(p){
