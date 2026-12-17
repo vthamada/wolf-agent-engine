@@ -1,10 +1,14 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 16/12/2026 · Estúdio 18 em homologação · Versões 13 a 24**
+**Atualização de 17/12/2026 · Estúdio 18 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
 O WOLF deve ajudar pessoas, desenvolvedores, profissionais independentes e equipes a delegar tarefas e acompanhar resultados. Uma rotina pessoal deve funcionar sem cadastro empresarial. Cada usuário escolhe se precisa de IA. A Nova Estrela continua como primeira aplicação empresarial, com regras e credenciais separadas do núcleo.
+
+## Organização do código e distribuição
+
+A [etapa 054](decisoes/054-arquitetura.md) separou as aplicações dos pacotes internos, das integrações e dos ensaios. Windows e Linux usam a mesma montagem do aplicativo. A [regressão de arquitetura](../tests/test_arquitetura.py) acompanha a Issue #1. Os critérios de aceite operacional e de produção permanecem abertos conforme as trilhas abaixo.
 
 ## Rotinas e agentes em operação contínua
 

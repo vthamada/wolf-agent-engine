@@ -6,6 +6,7 @@ Cada documento registra a revisão, as evidências disponíveis e as limitaçõe
 
 ## Desktop, rotinas e computador
 
+- [054 · Separação do produto, dos ensaios e dos instaladores](054-arquitetura.md)
 - [053 · Uma estação Linux gráfica por agente](053-linux.md)
 - [052 · Navegação autenticada, aplicativos e estação por agente](052-computador.md)
 - [051 · Computador, prévia Linux e distribuição do código](051-computador.md)

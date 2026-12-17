@@ -2,7 +2,7 @@
 
 O WOLF coordena agentes de IA que podem trabalhar sozinhos ou em grupo. Cada agente tem instruções, ferramentas, permissões e um provedor configurável. O executor registra o progresso para retomar tarefas depois de uma interrupção.
 
-**Desktop 053 em homologação** · [Windows](docs/instalacao-desktop.md) · [Linux x86_64 em prévia](docs/linux.md) · [Documentação](docs/README.md) · [Roadmap](docs/roadmap.md)
+**[Desktop 054 em homologação](docs/decisoes/054-arquitetura.md)** · [Windows](docs/instalacao-desktop.md) · [Linux x86_64 em prévia](docs/linux.md) · [Documentação](docs/README.md) · [Roadmap](docs/roadmap.md)
 
 ## Começar pelo Desktop
 

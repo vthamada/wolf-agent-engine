@@ -5,6 +5,7 @@ Execute os comandos na raiz do checkout com Python 3.12. Para o Linux, use o int
 | Escopo | Comando |
 | --- | --- |
 | [Issue #1](../docs/estudo-001.md) · 12 testes com dados sintéticos | `python -B -S -m unittest -v tests.test_wolf_engine` |
+| [Dependências e instaladores](test_arquitetura.py) | `python -B -S -m unittest tests.test_arquitetura` |
 | Apenas um caso | `python -B -S -m unittest tests.test_wolf_engine.WolfEngineTest.test_cli_resume_and_replay` |
 | Painel e controlador Linux sem exigir Docker | `python -B -S -m unittest tests.test_computador051 tests.test_desktop053 tests.test_convidado053 tests.test_pesquisa053` |
 | Descoberta completa | `python -B -S -m unittest discover -s tests -t .` |
