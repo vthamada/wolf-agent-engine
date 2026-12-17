@@ -580,6 +580,31 @@ async function desktopComputer(){
   await js(sel+'.click()');
  };
  await wait("!!$('pcWeb')&&!!$('pcCode')");
+ if(process.argv.includes('--desktop-vm')){
+  await press('vm-open');
+  for(let i=0;i<200;i++){
+   if(await js("!!$('pcVmScreen')?.naturalWidth")||i>10&&await js("!!document.querySelector('[data-computer=vm-open]')"))break;
+   await sleep(1000);
+  }
+  await check('tela Linux entregue', "$('pcVmScreen')?.naturalWidth===800&&$('pcVmScreen').naturalHeight===480&&!$('pcVmScreen').hidden");
+  await press('vm-notas');
+  await wait("!!$('pcVmNote')");
+  await js("$('pcVmNote').elements.nota.value='Agenda <b>A</b>';$('pcVmNote').requestSubmit()");
+  await wait("document.querySelector('.vmRevision')?.textContent.includes('Versão 2')&&!!$('pcVmNote')");
+  await size(360,760);
+  await check('nota literal em tela estreita', "$('pcVmNote').elements.nota.value==='Agenda <b>A</b>'&&$('computerPage').scrollWidth<=$('computerPage').clientWidth+1");
+  const trocar=i=>js("$('pcAgent').selectedIndex="+i+";$('pcAgent').dispatchEvent(new Event('change',{bubbles:true}))");
+  await trocar(1);
+  await wait("!!document.querySelector('[data-computer=vm-open]')");
+  await check('troca limpa tela e nota', "!$('pcVmScreen')&&!$('pcVmNote')&&!$('pcVM').textContent.includes('Agenda')");
+  await trocar(0);
+  await wait("!!$('pcVmNote')&&!!$('pcVmScreen')?.naturalWidth");
+  await check('retorno ao agente', "$('pcVmNote').elements.nota.value==='Agenda <b>A</b>'");
+  await press('vm-stop');
+  await wait("!!document.querySelector('[data-computer=vm-open]')");
+  await check('desligamento limpa tela', "!$('pcVmScreen')&&!$('pcVmNote')");
+  return;
+ }
  await size(360,760);
  const fit="$('computerPage').scrollWidth<=$('computerPage').clientWidth+1";
  await check('ferramentas em tela estreita',fit+"&&!$('pcWeb').elements.url.value");
@@ -725,7 +750,7 @@ async function main(){
  await new Promise(resolve=>ws.onopen=resolve);
  await send('Runtime.enable');await send('Page.enable');await size(1440,900);
  await send('Page.navigate',{url});
- if(process.argv.includes('--desktop-computador'))return desktopComputer();
+ if(process.argv.includes('--desktop-computador')||process.argv.includes('--desktop-vm'))return desktopComputer();
  if(process.argv.includes('--desktop-navegacao'))return desktopNavigation();
  if(process.argv.includes('--desktop-rotinas'))return desktopRoutines();
  if(process.argv.includes('--desktop-limites'))return desktopLimits();

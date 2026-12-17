@@ -5,7 +5,7 @@ Na revisão 048, vincule cada assinatura ou conexão de API em **Agentes → Ver
 ## Primeira instalação
 
 1. Use uma conta individual em uma estação Windows x64 com Microsoft Edge ou Google Chrome em Arquivos de Programas. Não precisa de Python, terminal de desenvolvimento, Docker nem administrador.
-2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-052.1.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
+2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-053.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
 3. Extraia todo o conteúdo em uma pasta local nova e curta, fora de sincronização. Abra **Instalar ou atualizar.cmd** e aguarde a confirmação. Guarde o ZIP para manutenção.
 4. Abra **WOLF Desktop** pelo menu Iniciar. Se o atalho estiver indisponível, abra **%LOCALAPPDATA%\Programs\WOLF-Desktop\WOLF Desktop.cmd**. Mantenha a janela do terminal aberta enquanto usa o programa.
 5. Abra **Provedores** e configure seu próprio provedor antes de conversar. Para modelos locais, execute seu servidor no mesmo computador e carregue um modelo. Para assinatura, instale o cliente oficial e entre na sua conta. APIs exigem chave pessoal e podem cobrar por uso. Verifique o modelo e o destino antes de enviar conteúdo.
@@ -21,7 +21,7 @@ Na atualização de agentes anteriores com API, use **Ver modelos** e salve o v�
 
 ## Rotinas pessoais, estudos, desenvolvimento e trabalho
 
-No Desktop 052.1, abra **Rotinas** mesmo sem configurar um modelo. Escolha um lembrete, o acompanhamento de uma página pública estática HTTPS ou uma pasta local com repositório Git. A primeira consulta cria uma referência. O painel registra mudanças e falhas. Não use segredos ou endereços privados. O navegador usa uma cópia filtrada sem sessão, estilos remotos ou scripts da página. O Git acompanha a revisão HEAD, sem buscar alterações remotas.
+No Desktop 053, abra **Rotinas** mesmo sem configurar um modelo. Escolha um lembrete, o acompanhamento de uma página pública estática HTTPS ou uma pasta local com repositório Git. A primeira consulta cria uma referência. O painel registra mudanças e falhas. Não use segredos ou endereços privados. O navegador usa uma cópia filtrada sem sessão, estilos remotos ou scripts da página. O Git acompanha a revisão HEAD, sem buscar alterações remotas.
 
 Por padrão não há uso de IA. Para receber uma sugestão de próximo passo em cada aviso bem-sucedido, configure um modelo local de confiança e informe o objetivo. O servidor recebe o objetivo e a descrição do evento. O WOLF não inicia o servidor. Cada rotina aceita até 100 execuções ou até 20 com IA. O prazo termina 24 horas após o último horário previsto, mesmo em pausa. Um resultado incerto exige conferência e não é reenviado. **Pausar tudo** interrompe o trabalho futuro, mas não desfaz uma consulta já iniciada.
 
@@ -44,6 +44,19 @@ Crie um agente e abra **Computador**. A escolha do perfil separa as sessões. Os
 - **Navegador** abre uma janela temporária por agente por até dez minutos. Digite somente um endereço público HTTPS simples de confiança. Se necessário, faça o login diretamente na janela. O WOLF não solicita senhas ou códigos e não lê a página. A assistência permite maximizar a janela selecionada. **Assumir controle** bloqueia a assistência. A janela continua navegável pela pessoa. O proxy restringe o túnel ao domínio escolhido. Sites com recursos ou login de terceiros podem falhar. O perfil separado não protege o computador de todas as ações do site. Evite arquivos, links externos, segredos e contas sensíveis. Um encerramento abrupto pode deixar resíduos temporários.
 - **Rascunho do Windows** controla uma janela própria com texto temporário. Revise antes de confirmar cada alteração. Não há controle global do teclado ou de outros aplicativos.
 - **Ambiente Linux** analisa a estrutura de Python sem executar o trecho. Exige o Docker Desktop Windows 29.8.1 com o cliente verificado e a imagem local Linux amd64 `python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`. Não há download automático. O Docker é opcional para o restante do aplicativo. Se houver indicação de estado incerto, confira os contêineres pelo Docker Desktop antes de repetir.
+
+### Máquina virtual Linux por agente · experimental
+
+O painel funciona sem a VM. Para habilitá-la localmente, use o Docker e a imagem do analisador acima, os fontes 053 e Python 3.12.10 x64. Não use um diretório sincronizado. Com os fontes, crie `.private` na raiz se necessário. Siga [a preparação e a conferência do Linux](pesquisa/linux053.md) nessa pasta de projeto. A montagem local exige os pacotes Debian exatos. Se as somas divergirem, interrompa a instalação. Os ZIPs do produto não contêm a imagem nem o emulador.
+
+- **A partir do código-fonte**, com os três arquivos conferidos em `.private`, execute `python -IBS estudio.py --desktop`.
+- **No Desktop instalado**, feche o WOLF e, na raiz dos fontes, execute `python -IBS ensaios/desktop/instalar_vm053.py --instalar`. O utilitário verifica os arquivos e instala apenas a imagem e o emulador em `%LOCALAPPDATA%\WOLF\Desktop\vm053`. Não substitui uma instalação existente. Não requer elevação, não liga serviços e não inicia a VM.
+
+Em **Computador**, escolha o agente e clique em **Iniciar máquina virtual**. Aguarde a tela de 800 × 480. A emulação por software pode levar mais de um minuto. Cada sessão usa até 1,5 GiB de memória no contêiner e dura até 20 minutos após a primeira tela. Há espaço para duas simultâneas por processo. Trocar de agente oculta a tela e mantém a sessão anterior até desligar, pausar tudo ou atingir o prazo.
+
+Use os controles abaixo da imagem. **Notas** salva até 500 caracteres e aceita uma nota vazia. **Calculadora** aceita dois números e uma operação. Em **Navegador**, autorize somente uma página pública HTTPS de confiança. O computador local pode consultar até três páginas estáticas do mesmo domínio por busca. O termo é comparado localmente. Use somente conteúdo de teste sem contas. O roteiro autenticado abaixo é separado. Se uma leitura for interrompida, verifique o serviço antes de reconhecer a interrupção. O reconhecimento não refaz a visita.
+
+Para retomar, inicie novamente a máquina do mesmo agente. O WOLF reconstrói o último estado confirmado. Rascunhos não enviados, processos e memória RAM são descartados. Preserve o perfil, o diário protegido em `WOLF/Desktop/linux053`, a identidade em `WOLF/Desktop/estacoes052` e o volume Docker `wolf-vm053-*` correspondente. Desligar e desinstalar preservam esses dados. Não remova volumes em lote. A recuperação em outro computador continua em estudo.
 
 ### Roteiro de leitura no Windows
 

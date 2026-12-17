@@ -15,4 +15,6 @@ A [licença do projeto](LICENSE) cobre os arquivos de código próprios. Consult
 
 Os três pacotes Linux são obtidos pelo usuário no ambiente virtual. A revisão 051 conferiu a expressão de licença nos metadados, os arquivos de licença e os hashes dos binários Linux x86_64 contra o PyPI. Os pacotes Linux distribuídos pelo WOLF não incorporam esses binários.
 
+A opção experimental de computador virtual 053 utiliza QEMU, SeaBIOS e um Linux mínimo com componentes Debian, Python, Xvfb, Tcl/Tk e DejaVu. O emulador, os pacotes Debian, o kernel e o initramfs não são distribuídos nos ZIPs. A relação de versões, avisos e pendências para uma eventual redistribuição consta em `docs/pesquisa/linux053.md` no pacote de fontes. Mantenha a preparação restrita ao ambiente local.
+
 O catálogo de estudos não é uma lista de bibliotecas incorporadas. O OpenBot foi consultado como referência funcional. Os avisos e termos de projetos externos permanecem independentes. Antes de distribuir novos componentes, confira origem, versão, licença, dependências transitivas e avisos no artefato final.

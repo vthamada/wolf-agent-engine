@@ -18,6 +18,10 @@ EXTRAS = (
     "ensaios/desktop/empacotar_linux.py", "test_wolf_engine.py", "test_linux051.py",
     "test_ambientes051.py", "test_aplicativo051.py", "test_sessao051.py", "test_computador051.py",
     "ensaios/desktop/empacotar_fontes.py", "test_controle052.py", "test_estacao052.py",
+    "test_convidado053.py", "test_pesquisa053.py", "test_desktop053.py",
+    "ensaios/desktop/provar_vm052.py", "ensaios/desktop/preparar_linux053.py",
+    "ensaios/desktop/instalar_vm053.py", "ensaios/desktop/provar_retomada053.py",
+    "docs/pesquisa/linux053.md", "docs/pesquisa/vm052.md",
     "test_roteiro052.py", "ensaios/desktop/provar_roteiro.py", "ensaios/desktop/provar_sessao.py",
 )
 RESERVADOS = {"estudio/wolf.png", "estudio/wolf-minimalista-horizontal.png"}

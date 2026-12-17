@@ -1,6 +1,8 @@
 # WOLF Agent Engine
 
-**[Desktop 052.1](docs/decisoes/052-computador.md)** · No [Windows](docs/instalacao-desktop.md), abra **Computador** para autorizar uma sequência de leituras após o login manual, controlar o leitor de texto e recuperar uma nota cifrada por agente com Docker. O [estudo do Browser Use e do Playwright](docs/pesquisa/navegadores052.md) explica as escolhas. O [Linux](docs/linux.md) segue em prévia.
+**[Desktop 053](docs/decisoes/053-linux.md)** · Cada agente pode ter uma máquina virtual Linux com tela gráfica, notas, calculadora e pesquisa pública limitada. A opção experimental requer [preparação local](docs/instalacao-desktop.md). A retomada foi testada com dois agentes após interrupção do controlador. O painel recupera o estado salvo ao reabrir a máquina. O sistema convidado inicia novamente.
+
+**[Recursos da versão 052.1](docs/decisoes/052-computador.md)** · No [Windows](docs/instalacao-desktop.md), abra **Computador** para autorizar uma sequência de leituras após o login manual, controlar o leitor de texto e recuperar uma nota cifrada por agente com Docker. O [estudo do Browser Use e do Playwright](docs/pesquisa/navegadores052.md) explica as escolhas. O [Linux](docs/linux.md) segue em prévia.
 
 **[Desktop 051.1 e painel Computador](docs/decisoes/051-computador.md)** · No [Windows](docs/instalacao-desktop.md), abra uma sessão temporária por agente e confirme ações em uma janela de rascunho. A análise de Python usa um contêiner opcional. A [prévia Linux x86_64](docs/linux.md) permite testar conversas e rotinas. Consulte os limites antes de conectar uma conta.
 

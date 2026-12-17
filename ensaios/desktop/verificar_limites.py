@@ -21,11 +21,13 @@ def preparar_desktop(pasta):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--rotinas"], ["--computador"]):
+    if sys.argv[1:] not in ([], ["--rotinas"], ["--computador"], ["--vm"]):
         raise SystemExit("Use --rotinas para verificar o painel de rotinas.")
     modo = "--desktop-rotinas" if sys.argv[1:] else "--desktop-limites"
     if sys.argv[1:] == ["--computador"]:
         modo = "--desktop-computador"
+    if sys.argv[1:] == ["--vm"]:
+        modo = "--desktop-vm"
     with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
             patch("wolf_local.modelos_http._trocar", side_effect=AssertionError) as rede, \
             patch("wolf_local.turno._enviar", side_effect=AssertionError) as envio, \
@@ -37,13 +39,24 @@ def main():
         t.start()
         try:
             subprocess.run(["node", str(ROOT / "ensaios/estudio.cjs"), navegador(), str(Path(pasta)/"perfil"),
-                            pasta, modo], cwd=pasta, timeout=110, check=True,
+                            pasta, modo], cwd=pasta, timeout=260 if modo == "--desktop-vm" else 110, check=True,
                            input=(servidor.origem + "/#" + servidor.chave).encode())
             rede.assert_not_called()
             envio.assert_not_called()
         finally:
             servidor.fim = True
             t.join()
+            if modo == "--desktop-vm":
+                from wolf_local import maquina053 as m
+                maquinas = servidor.computador.maquinas
+                maquinas.fechar()
+                cli, op = m._cliente(pasta)
+                for agente in maquinas.sessoes:
+                    marca, _ = m._perfil(agente)
+                    nome = "wolf-vm053-" + marca
+                    rotulo = "label=" + m._ROTULO + "=" + marca
+                    if m._chamar(cli, op, ["volume", "ls", "-q", "--filter", rotulo], time.monotonic()+10) == nome.encode():
+                        m._chamar(cli, op, ["volume", "rm", nome], time.monotonic()+10)
             if modo == "--desktop-rotinas":
                 servico = Rotinas()
                 servico.executar({"acao": "parar"})

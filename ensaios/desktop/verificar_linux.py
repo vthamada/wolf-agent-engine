@@ -24,6 +24,8 @@ subprocess.run([sys.executable, '-I', '-m', 'venv', 'venv'], check=True)
 exe = 'venv/bin/python'
 subprocess.run([exe,'-I','-m','pip','install','-q','--no-index','--no-cache-dir','--find-links=.',
                 '--only-binary=:all:', '--require-hashes','-r','requirements-linux.txt'],check=True)
+if Path("vm.py").is_file():
+    subprocess.run([exe,'-I','-B','vm.py'], check=True)
 os.execv(exe, [exe,'-I','-B','prova.py'])
 """
 
@@ -31,7 +33,18 @@ os.execv(exe, [exe,'-I','-B','prova.py'])
 def main():
     arquivo = BytesIO()
     with ZipFile(arquivo, "w") as z:
-        if len(sys.argv) == 2:
+        if sys.argv[2:] == ["--vm"]:
+            z.writestr("vm.py", """import sys, unittest, os
+sys.path.insert(0, 'WOLF-Estudio.pyz')
+sys.path.insert(1, '.')
+os.umask(0o077)
+unittest.main(module=None, argv=['test','test_desktop053','test_pesquisa053','test_convidado053'])
+""")
+            for nome in ("test_desktop053.py", "test_convidado053.py", "test_pesquisa053.py"):
+                z.write(ROOT / nome, nome)
+        elif sys.argv[2:]:
+            raise SystemExit("Use o ZIP Linux e a opção --vm para incluir os testes do controlador.")
+        if len(sys.argv) >= 2:
             with ZipFile(sys.argv[1]) as pacote:
                 for item in ("WOLF-Estudio.pyz", "requirements-linux.txt", "abrir-wolf.sh"):
                     z.writestr(item, pacote.read(item))
