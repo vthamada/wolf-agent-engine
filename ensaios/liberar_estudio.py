@@ -24,6 +24,9 @@ TESTES.extend(["test_implantacao", "test_empresa_ui", "test_contas_ui", "test_di
 TESTES.extend(["test_assinaturas", "test_contratos_ia"])
 
 
+TESTES = ["tests." + nome for nome in TESTES]
+
+
 def liberar(destino):
     if destino.exists():
         raise FileExistsError("Escolha uma pasta nova.")

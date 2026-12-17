@@ -14,10 +14,10 @@ import time
 from ensaios.evolution_pesquisa import inventario, ensaiar
 
 
-# Revisão interna a766f13. Não ler nem executar testes indicados por uma ficha ou proposta.
+# Revisão interna a766f13 com a suíte no pacote tests. Somente entradas fixas e verificadas.
 _FIXOS = {
     "wolf_engine.py": "c57c3f3393cb0814bfa241bf9a0387fe08f553210cec55f2f99a6fd3ae4638b1",
-    "test_wolf_engine.py": "9c76e26eb307c1469298f3c8ce15b6fe879ce21fe5ea6baad88eda01a593d0b6",
+    "tests/test_wolf_engine.py": "e1f4b81382bf63c2d0068a1a725490b5e76818dbda6349b5227a45a7224372dd",
     "wolf_run.py": "536178acd080e4a4ee8fb90eba6db1d69be7c4797e9be0da2f2d4dbfc7386d70",
     "fixtures/estudo-001.json": "99677a14e90b6ac511f76850d728bba527080d60539a986fac0c7ee5d2f35ce9",
 }
@@ -56,7 +56,7 @@ def regressao():
         ambiente = dict(TMP=temporario, TEMP=temporario, TMPDIR=temporario)
         if "SystemRoot" in os.environ:
             ambiente["SystemRoot"] = os.environ["SystemRoot"]
-        r = subprocess.run([sys.executable, "-E", "-s", "-B", "-S", "test_wolf_engine.py"],
+        r = subprocess.run([sys.executable, "-E", "-s", "-B", "-S", "tests/test_wolf_engine.py"],
                            cwd=copia, env=ambiente, timeout=90, stdin=subprocess.DEVNULL,
                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         _exigir(r.returncode == 0 and b"Ran 12 tests" in r.stderr and r.stderr.strip().endswith(b"OK"))

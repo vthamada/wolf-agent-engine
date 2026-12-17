@@ -11,18 +11,18 @@ from ensaios.empacotar import incluir, MODULOS
 from ensaios.empacotar_estudio import ESTUDIO
 
 EXTRAS = (
-    "LICENSE", "NOTICE", "MARCA.md", "SECURITY.md", "TERCEIROS.md", "requirements-linux.txt",
+    "tests/__init__.py", "LICENSE", "NOTICE", "MARCA.md", "SECURITY.md", "TERCEIROS.md", "requirements-linux.txt",
     "docs/instalacao-desktop.md", "docs/linux.md", "docs/modelos-http.md",
     "wolf_run.py", "ensaios/empacotar.py", "ensaios/empacotar_estudio.py",
     "ensaios/desktop/gerenciar.py", "ensaios/desktop/empacotar.py",
-    "ensaios/desktop/empacotar_linux.py", "test_wolf_engine.py", "test_linux051.py",
-    "test_ambientes051.py", "test_aplicativo051.py", "test_sessao051.py", "test_computador051.py",
-    "ensaios/desktop/empacotar_fontes.py", "test_controle052.py", "test_estacao052.py",
-    "test_convidado053.py", "test_pesquisa053.py", "test_desktop053.py",
+    "ensaios/desktop/empacotar_linux.py", "tests/test_wolf_engine.py", "tests/test_linux051.py",
+    "tests/test_ambientes051.py", "tests/test_aplicativo051.py", "tests/test_sessao051.py", "tests/test_computador051.py",
+    "ensaios/desktop/empacotar_fontes.py", "tests/test_controle052.py", "tests/test_estacao052.py",
+    "tests/test_convidado053.py", "tests/test_pesquisa053.py", "tests/test_desktop053.py",
     "ensaios/desktop/provar_vm052.py", "ensaios/desktop/preparar_linux053.py",
     "ensaios/desktop/instalar_vm053.py", "ensaios/desktop/provar_retomada053.py",
     "docs/pesquisa/linux053.md", "docs/pesquisa/vm052.md",
-    "test_roteiro052.py", "ensaios/desktop/provar_roteiro.py", "ensaios/desktop/provar_sessao.py",
+    "tests/test_roteiro052.py", "ensaios/desktop/provar_roteiro.py", "ensaios/desktop/provar_sessao.py",
 )
 RESERVADOS = {"estudio/wolf.png", "estudio/wolf-minimalista-horizontal.png"}
 LEIA = """# WOLF Agent Engine · fontes do núcleo e Desktop
@@ -34,7 +34,7 @@ A licença do código não cobre a marca nem a arte. Substitua esses ativos e
 adote identidade própria quando distribuir um produto derivado. Não inclui histórico Git, ambientes
 virtuais, modelos, clientes de IA nem os estudos internos.
 
-Com Python 3.12 ou superior, rode `python -B -S -m unittest test_wolf_engine`.
+Com Python 3.12 ou superior, rode `python -B -S -m unittest tests.test_wolf_engine`.
 No Windows, abra com `python -I -B -S estudio.py --desktop`.
 Para gerar o pacote Linux, execute
 `python -I -B -S ensaios/desktop/empacotar_linux.py desktop.zip`.

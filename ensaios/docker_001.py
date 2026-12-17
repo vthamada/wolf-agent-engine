@@ -61,8 +61,11 @@ def prove():
     print("Imagem local", image_id, flush=True)
     with TemporaryDirectory(prefix="wolf-001-") as folder:
         stage = Path(folder)
-        for src in [Path(__file__), root / "wolf_engine.py", root / "wolf_run.py", root / "test_wolf_engine.py"]:
+        for src in [Path(__file__), root / "wolf_engine.py", root / "wolf_run.py"]:
             shutil.copyfile(src, stage / src.name)
+        (stage / "tests").mkdir()
+        for nome in ("tests/__init__.py", "tests/test_wolf_engine.py"):
+            shutil.copyfile(root / nome, stage / nome)
         (stage / "fixtures").mkdir()
         shutil.copyfile(root / "fixtures/estudo-001.json", stage / "fixtures/estudo-001.json")
         base = [*docker, "run", "--rm", "--pull=never", "--network=none", "--read-only", "--init",
@@ -73,7 +76,8 @@ def prove():
                         "-E", "-s", "-B", "-S", "-m", "unittest", "-v"], check=True, timeout=120)
         # Só o verificador da suíte acessa a fixture com os campos esperados.
         (stage / "fixtures/estudo-001.json").unlink()
-        (stage / "test_wolf_engine.py").unlink()
+        (stage / "tests/test_wolf_engine.py").unlink()
+        (stage / "tests/__init__.py").unlink()
         cmd = [*base, "-i", "--mount", f"type=volume,source={volume},target=/tmp", image_id,
                "python", "-I", "-B", "-S", "/app/docker_001.py", "--worker"]
 

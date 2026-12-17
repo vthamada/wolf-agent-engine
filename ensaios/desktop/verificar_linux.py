@@ -41,7 +41,7 @@ os.umask(0o077)
 unittest.main(module=None, argv=['test','test_desktop053','test_pesquisa053','test_convidado053'])
 """)
             for nome in ("test_desktop053.py", "test_convidado053.py", "test_pesquisa053.py"):
-                z.write(ROOT / nome, nome)
+                z.write(ROOT / "tests" / nome, nome)
         elif sys.argv[2:]:
             raise SystemExit("Use o ZIP Linux e a opção --vm para incluir os testes do controlador.")
         if len(sys.argv) >= 2:
@@ -53,7 +53,7 @@ unittest.main(module=None, argv=['test','test_desktop053','test_pesquisa053','te
         else:
             z.writestr("WOLF-Estudio.pyz", montar())
             z.write(ROOT / "requirements-linux.txt", "requirements-linux.txt")
-        z.write(ROOT / "test_linux051.py", "prova.py")
+        z.write(ROOT / "tests/test_linux051.py", "prova.py")
         for item in (ROOT / ".private/wheels051").glob("*.whl"):
             z.write(item, item.name)
     subprocess.run(["docker", "run", "--rm", "-i", "--pull=never", "--network=none", "--read-only",

@@ -1,0 +1,20 @@
+# Testes automatizados
+
+Execute os comandos na raiz do checkout com Python 3.12. Para o Linux, use o interpretador do [ambiente virtual](../docs/linux.md) e omita `-S` nas suítes que usam as dependências instaladas.
+
+| Escopo | Comando |
+| --- | --- |
+| [Issue #1](../docs/estudo-001.md) · 12 testes com dados sintéticos | `python -B -S -m unittest -v tests.test_wolf_engine` |
+| Apenas um caso | `python -B -S -m unittest tests.test_wolf_engine.WolfEngineTest.test_cli_resume_and_replay` |
+| Painel e controlador Linux sem exigir Docker | `python -B -S -m unittest tests.test_computador051 tests.test_desktop053 tests.test_convidado053 tests.test_pesquisa053` |
+| Descoberta completa | `python -B -S -m unittest discover -s tests -t .` |
+
+A suíte completa inclui testes específicos de plataforma. Alguns iniciam processos locais, servidores de teste em loopback e janelas temporárias. Confira os casos ignorados. As provas de Docker e de Tk são optativas. Os pré-requisitos e comandos constam na [decisão 053](../docs/decisoes/053-linux.md#reprodução).
+
+## Convenções
+
+- Crie módulos `tests/test_<assunto>.py`. Importe auxiliares com o prefixo `tests.` para que o comando por módulo e a descoberta carreguem o mesmo código.
+- Calcule o caminho do projeto com `Path(__file__).resolve().parents[1]`. Um processo filho pode começar em uma pasta temporária.
+- Use [fixtures](../fixtures/) sintéticas, perfis temporários e provedores simulados. Mantenha procedimentos com contas reais em [ensaios](../ensaios/README.md), fora da descoberta automática.
+- A regressão independente do [Evolution](../wolf_local/pesquisa.py) confere o SHA-256 das entradas antes de executá-las. Alterar o executor, a fixture ou a suíte da Issue #1 requer revisar o novo conteúdo e a soma fixada.
+- Para reproduzir comandos de revisões anteriores, troque `unittest test_wolf_engine` por `unittest tests.test_wolf_engine` no checkout atual.

@@ -4,9 +4,9 @@ from secrets import token_urlsafe
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from test_despacho import DespachoTeste
-from test_empresa_ui import EmpresaUI
-from test_implantacao import Implantacao
+from tests.test_despacho import DespachoTeste
+from tests.test_empresa_ui import EmpresaUI
+from tests.test_implantacao import Implantacao
 from wolf_local import custodia, implantacao
 from wolf_local.fila import Fila
 
