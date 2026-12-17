@@ -5,6 +5,7 @@ from time import monotonic, sleep
 from wolf_engine import WorkerBusy
 from .ambientes051 import Ambientes
 from .estacao052 import Estacoes
+from .desktop053 import Maquinas
 from .grupos_ui import _id
 
 
@@ -18,6 +19,7 @@ class Computador:
         self.app = self.web = None
         self.ambientes = Ambientes()
         self.estacoes = Estacoes()
+        self.maquinas = Maquinas()
         self.leitor = self.roteiro = None
         if sys.platform == "win32":
             from .aplicativo051 import Aplicativo
@@ -75,10 +77,13 @@ class Computador:
             return {"navegador": bool(self.web), "rascunho": bool(self.app),
                     "leitor": self.leitor.executar(pedido, agente) if self.leitor else None,
                     "estacao": self.estacoes.executar(pedido, agente),
+                    "vm": self.maquinas.executar(pedido, agente),
                     "roteiro": self.roteiro.executar(pedido, agente) if self.roteiro else None,
                     "ambiente": self.ambientes.executar(dict(pedido, agente=agente), agente),
                     "editor": self._editor(pedido, agente) if self.app else None,
                     "janela": self._janela(pedido, agente) if self.web else None}
+        if alvo == "vm":
+            return self.maquinas.executar(pedido, agente)
         if alvo == "estacao":
             return self.estacoes.executar(pedido, agente)
         if alvo == "leitor" and self.leitor:
@@ -99,6 +104,7 @@ class Computador:
         return next((j for j in todas if j["agente"] == agente), None)
 
     def parar(self):
+        self.maquinas.parar()
         if self.roteiro:
             self.roteiro.parar()
         self.estacoes.parar()
@@ -111,6 +117,7 @@ class Computador:
             self.web.parar()
 
     def fechar(self):
+        self.maquinas.fechar()
         self.estacoes.fechar()
         self.ambientes.fechar()
         if self.leitor:

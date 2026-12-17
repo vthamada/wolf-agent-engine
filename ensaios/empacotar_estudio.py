@@ -10,7 +10,8 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ensaios.empacotar import ROOT, aplicativo, incluir
 
-ESTUDIO = ("wolf_local/controle052.py", "wolf_local/estacao052.py", "wolf_local/roteiro052.py",
+ESTUDIO = ("wolf_local/desktop053.py", "wolf_local/maquina053.py", "wolf_local/convidado053.py",
+           "wolf_local/pesquisa053.py", "wolf_local/controle052.py", "wolf_local/estacao052.py", "wolf_local/roteiro052.py",
            "wolf_local/roteiro052.cjs", "wolf_local/linux051.py", "estudio.py", "estudio/index.html", "estudio/estilo.css", "estudio/app.js", "estudio/serra.svg",
            "wolf_local/missao_mcp.py", "ensaios/mcp_001/__init__.py",
            "wolf_local/conhecimento.py", "wolf_local/laboratorio.py", "wolf_local/evolution.py",

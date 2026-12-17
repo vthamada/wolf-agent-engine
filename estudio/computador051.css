@@ -16,3 +16,40 @@
 #pcStatus{color:var(--accent);margin-bottom:10px}
 .pcEmpty{display:grid;justify-items:center;gap:10px;padding:48px 12px;text-align:center}
 @media(max-width:550px){#computerPage .pcBlock{display:block}#computerPage .pcIcon{margin-bottom:10px}}
+
+#pcVM{container-type:inline-size;min-width:0}
+#pcVM .vmPanel{border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:24px;box-shadow:var(--shadow);background:var(--bg)}
+#pcVM .vmBar,#pcVM h2,#pcVM .vmStatus{display:flex;align-items:center;gap:10px}
+#pcVM .vmBar{flex-wrap:wrap;margin-bottom:16px}
+#pcVM h2{margin:0 auto 0 0}
+#pcVM h2 svg{color:var(--teal)}
+#pcVM .vmStatus{font-size:13px;color:var(--muted);gap:7px}
+#pcVM .vmStatus::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#pcVM .vmStatus.ready{color:var(--green)}
+#pcVM .vmPanel p{color:var(--muted);line-height:1.55;margin:0 0 14px}
+#pcVM .vmDisplay{overflow:hidden;display:grid;place-items:center;aspect-ratio:5/3;background:#122338;color:#dce8ec;border-radius:12px;margin:0 auto 16px;max-width:800px}
+#pcVM .vmDisplay img{width:100%;height:auto}
+#pcVM .vmDisplay img:not([hidden])+span{display:none}
+#pcVM .vmApps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--soft);border-radius:12px}
+#pcVM .vmApps button{min-height:42px;font-weight:550;font-size:14px}
+#pcVM .vmApps [aria-pressed=true]{background:var(--bg);color:var(--teal);box-shadow:0 1px 4px #10182417}
+#pcVM .vmReview,#pcVM .vmResult{padding:16px;background:var(--soft);border-radius:12px}
+#pcVM .vmReview{background:var(--warm)}
+#pcVM .vmReview p{color:var(--body);margin-top:6px}
+#pcVM .vmResult{margin-top:16px}
+#pcVM .vmResult p{margin:0;color:var(--body);white-space:pre-wrap;max-height:240px;overflow:auto}
+#pcVM form{margin-top:18px;grid-template-columns:minmax(0,1fr)}
+#pcVM form small{margin-bottom:4px}
+#pcVM output{font-size:16px;margin-top:6px}
+#pcVM output strong{font-size:19px;color:var(--teal)}
+@container (max-width:520px){
+ #pcVM .vmPanel{padding:14px}
+ #pcVM h2{width:100%}
+ #pcVM .vmStatus{margin-right:auto}
+ #pcVM .vmApps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pcVM form button,#pcVM .vmReview button{width:100%}
+}
+#pcVM .vmRevision{text-align:right;margin:-9px 0 12px;font-size:12px;font-variant-numeric:tabular-nums}
+#pcVM[aria-busy] button:not([data-computer=vm-stop]){cursor:progress;opacity:.6}
+#pcVM .vmDisplay{grid-template-columns:minmax(0,1fr)}
+#pcVM .vmDisplay img{min-width:0}
