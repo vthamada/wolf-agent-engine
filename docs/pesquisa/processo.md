@@ -19,10 +19,10 @@ As mensagens passam por entrada e saída padrão, com limite de 2 MiB por direç
 
 ## Reprodução e medições
 
-Em uma cópia descartável da raiz, com perfil temporário sem credenciais, execute os [oito testes](../../test_processo.py).
+Em uma cópia descartável da raiz, com perfil temporário sem credenciais, execute os [oito testes](../../tests/test_processo.py).
 
 ```powershell
-python -E -s -S -B -m unittest -v test_processo
+python -E -s -S -B -m unittest -v tests.test_processo
 ```
 
 Windows, Python 3.12.10. Os oito testes passaram em 6,953 s. Incluíram os quatro modelos nos dois provedores, execução em zipapp mínimo com `python.exe` e `pythonw.exe`, 10.000 achados, rejeição da linha adicional, encerramento de um filho real com prazo de 150 ms, ambiente reduzido e descarte de respostas anômalas.

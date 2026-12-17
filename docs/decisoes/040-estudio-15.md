@@ -55,7 +55,7 @@ Para aprovar, aplicar, recusar e conferir, envie o campo `acao` e exatamente os 
 {"acao":"aprovar","codigo":"lote-a","campo":"estoque","anterior":12,"novo":0,"revisao":0,"versao":3}
 ```
 
-Na perda de conexão, consulte `estado` antes de prosseguir. A simulação representa uma única entidade fictícia por projeto. Não reenvie efeito incerto. [Os testes](../../test_piloto15.py) verificam divergência de valores, chamada direta sem autorização, revogação, expiração, suspensão, recibo, reversão e outra organização. Não há autorização para escrever na Olist ou no Mercado Livre. Suspender este exercício não encerra agendas ou conversas independentes. Para interromper o trabalhador use o [procedimento da fila](../pesquisa/continuidade15.md). A equipe de operação guarda o recibo, o auditor reconcilia e o supervisor autoriza eventual retomada.
+Na perda de conexão, consulte `estado` antes de prosseguir. A simulação representa uma única entidade fictícia por projeto. Não reenvie efeito incerto. [Os testes](../../tests/test_piloto15.py) verificam divergência de valores, chamada direta sem autorização, revogação, expiração, suspensão, recibo, reversão e outra organização. Não há autorização para escrever na Olist ou no Mercado Livre. Suspender este exercício não encerra agendas ou conversas independentes. Para interromper o trabalhador use o [procedimento da fila](../pesquisa/continuidade15.md). A equipe de operação guarda o recibo, o auditor reconcilia e o supervisor autoriza eventual retomada.
 
 ## Distribuição e evidências
 

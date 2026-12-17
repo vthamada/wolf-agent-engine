@@ -35,10 +35,10 @@ As duas rodadas consumiram quatro reservas. Foram três envios ao transporte sin
 
 ## Reprodução e limites
 
-Na raiz do projeto, com Python 3.12 e Tk instalados, os comandos abaixo executam os [testes da mesa](../../test_mesa.py), das [rotas](../../test_painel_rotas.py), dos demais painéis relacionados e a prova em janela oculta. Passaram os 61 testes da seleção e as duas rodadas do ensaio.
+Na raiz do projeto, com Python 3.12 e Tk instalados, os comandos abaixo executam os [testes da mesa](../../tests/test_mesa.py), das [rotas](../../tests/test_painel_rotas.py), dos demais painéis relacionados e a prova em janela oculta. Passaram os 61 testes da seleção e as duas rodadas do ensaio.
 
 ```powershell
-python -B -S -m unittest test_mesa test_painel_rotas test_painel_times test_painel_rodadas test_painel_cobertura test_painel_conferencia test_painel_consultas
+python -B -S -m unittest tests.test_mesa tests.test_painel_rotas tests.test_painel_times tests.test_painel_rodadas tests.test_painel_cobertura tests.test_painel_conferencia tests.test_painel_consultas
 python -I -B -S ensaios/verificar_preparo.py
 ```
 

@@ -262,7 +262,7 @@ O prazo padrão da missão é sete dias. Ajuste-o com `--duracao` em segundos. O
 
 ### Avançar as missões escolhidas
 
-Os comandos abaixo usam o ZIP avulso. No [pacote portátil](../README.md#abrir-no-windows), execute na raiz e substitua `WOLF.pyzw --pasta dados` por `programa/WOLF.pyzw --pasta lote/dados`.
+Os comandos abaixo usam o ZIP avulso. No [pacote portátil](historico.md#abrir-no-windows), execute na raiz e substitua `WOLF.pyzw --pasta dados` por `programa/WOLF.pyzw --pasta lote/dados`.
 
 Na pasta extraída da [demonstração de lote](pesquisa/demonstracao-lote.md), feche a janela e consulte a fila. Em projeto protegido, informe `--usuario` com a conta do operador antes de cada subcomando.
 
@@ -549,4 +549,4 @@ Para encerrar uma etapa pronta, use `equipe lote concluir ETAPA --pedido PEDIDO`
 
 O código 0 indica sucesso do comando, inclusive se a missão ainda aguarda uma ação. O terminal emite um valor JSON por chamada bem-sucedida. As falhas usam a saída de erro sem reproduzir argumentos ou caminhos. O código 2 indica comando ou dados inválidos, 3 uma recusa e 4 arquivo já existente, indisponibilidade ou inconsistência local.
 
-Os [testes do terminal](../test_cli_local.py) e de [autorização](../test_governanca.py) chamam a API sem carregar a janela. Execute `python -E -s -B -S -m unittest -v test_cli_local test_governanca` na cópia descartável. O teste de senhas simula o prompt interativo. A identificação de revisão protege contra pedidos desatualizados. O controle de acesso à pasta continua necessário em ambos os modos.
+Os [testes do terminal](../tests/test_cli_local.py) e de [autorização](../tests/test_governanca.py) chamam a API sem carregar a janela. Execute `python -E -s -B -S -m unittest -v tests.test_cli_local tests.test_governanca` na cópia descartável. O teste de senhas simula o prompt interativo. A identificação de revisão protege contra pedidos desatualizados. O controle de acesso à pasta continua necessário em ambos os modos.

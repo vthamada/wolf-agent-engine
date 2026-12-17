@@ -26,10 +26,10 @@ O [fluxo da missão](../../ensaios/missao/fluxo.py) guarda um recibo da última 
 
 ## Reprodução
 
-Na raiz do repositório, com Python 3.12 e Tk no Windows, execute os [testes de apresentação](../../test_painel_coleta.py) e o [ensaio da janela](../../ensaios/verificar_recuperacao.py).
+Na raiz do repositório, com Python 3.12 e Tk no Windows, execute os [testes de apresentação](../../tests/test_painel_coleta.py) e o [ensaio da janela](../../ensaios/verificar_recuperacao.py).
 
 ```powershell
-python -B -S -m unittest test_painel_coleta
+python -B -S -m unittest tests.test_painel_coleta
 python -I -B -S ensaios/verificar_recuperacao.py
 ```
 

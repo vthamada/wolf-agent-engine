@@ -61,14 +61,14 @@ Na [segunda prova, durante a revisão](../pesquisa/retomada-assinaturas.md#corte
 
 ```powershell
 python -I -B -S ensaios/validar_retomada.py
-python -E -s -B -S -m unittest test_memoria_livre test_protecao_local test_coordenacao test_misto test_claude test_antigravity test_livre test_conversas_ui test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_memoria_livre tests.test_protecao_local tests.test_coordenacao tests.test_misto tests.test_claude tests.test_antigravity tests.test_livre tests.test_conversas_ui tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py
 python -I -B -S ensaios/validar_estudio.py --conversas
 python -I -B -S ensaios/validar_estudio.py --livre
 python -I -B -S ensaios/validar_estudio.py --misto
 ```
 
-No pacote final, passaram 171 testes Python em 231,130 segundos, incluindo os 12 testes do executor mínimo. A suíte usou uma cópia temporária dos fontes e variáveis de ambiente filtradas. Os [testes de memória](../../test_memoria_livre.py) verificam os canais individual e de grupo, a retomada sequencial, a autorização, mudanças de perfil, os limites e a exclusão. Os [testes de proteção](../../test_protecao_local.py) cobrem alteração do conteúdo e do contexto, texto Unicode, bytes nulos e indisponibilidade da proteção.
+No pacote final, passaram 171 testes Python em 231,130 segundos, incluindo os 12 testes do executor mínimo. A suíte usou uma cópia temporária dos fontes e variáveis de ambiente filtradas. Os [testes de memória](../../tests/test_memoria_livre.py) verificam os canais individual e de grupo, a retomada sequencial, a autorização, mudanças de perfil, os limites e a exclusão. Os [testes de proteção](../../tests/test_protecao_local.py) cobrem alteração do conteúdo e do contexto, texto Unicode, bytes nulos e indisponibilidade da proteção.
 
 O teste de rejeição de cabeçalhos inválidos encontrou um encerramento intermitente da conexão no Windows (10053). Reproduzimos uma falha em dez execuções adicionais. O [servidor local](../../estudio.py) agora responde com o erro e descarta o corpo curto com tamanho declarado, sem interpretá-lo, antes de fechar a conexão. Não alteramos as verificações de sessão e origem. Depois do ajuste, 25 repetições de cada um dos dois testes de isolamento HTTP passaram.
 

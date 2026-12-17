@@ -45,12 +45,12 @@ Não encontramos nas interfaces verificadas uma prova automática suficiente de 
 Windows com Python 3.12.10 e SQLite 3.49.1. Foram usadas cópias temporárias, ambiente de testes sem credenciais e Python sem pacotes de terceiros.
 
 ```powershell
-python -E -s -B -S -m unittest test_dupla_ia test_ia test_assinaturas test_painel_ia test_contratos_ia
-python -E -s -B -S -m unittest test_wolf_engine
+python -E -s -B -S -m unittest tests.test_dupla_ia tests.test_ia tests.test_assinaturas tests.test_painel_ia tests.test_contratos_ia
+python -E -s -B -S -m unittest tests.test_wolf_engine
 python -I -B -S ensaios/cortes_ia.py
 python -I -B -S ensaios/empacotar_provedores.py WOLF-Provedores-03.zip
 ```
 
-Passaram 54 testes do piloto e 12 do executor mínimo. A [suíte da dupla](../../test_dupla_ia.py) inclui recusa por papel, troca de revisão, isolamento por equipe e projeto, ausência de resposta e separação dos saldos. Em janela Tk oculta, executamos as duas etapas, saímos e voltamos à tela entre elas e conferimos o histórico. Repetir ambas pelo terminal preservou dois recibos e zero consumo externo.
+Passaram 54 testes do piloto e 12 do executor mínimo. A [suíte da dupla](../../tests/test_dupla_ia.py) inclui recusa por papel, troca de revisão, isolamento por equipe e projeto, ausência de resposta e separação dos saldos. Em janela Tk oculta, executamos as duas etapas, saímos e voltamos à tela entre elas e conferimos o histórico. Repetir ambas pelo terminal preservou dois recibos e zero consumo externo.
 
 Numa cópia descartável do piloto 02, publicamos a revisão 4 com Integridade em Claude Code e Variação em Antigravity. A migração ao formato 3 preservou os três recibos anteriores, a política externa zerada e os arquivos de origem. A conferência de integridade do SQLite e das chaves estrangeiras passou. A pasta local entregue deixa os dois turnos simulados disponíveis para demonstração. O ZIP usa um projeto novo, sem histórico.

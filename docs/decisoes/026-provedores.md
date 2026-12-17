@@ -55,7 +55,7 @@ A reserva foi calculada para as entradas fictícias. Não limita tokens enviados
 Na raiz dos fontes, em ambiente descartável sem credenciais, execute os comandos abaixo. Nenhum inicia um modelo real.
 
 ```powershell
-python -E -s -B -S -m unittest test_ia test_assinaturas test_painel_ia test_contratos_ia
+python -E -s -B -S -m unittest tests.test_ia tests.test_assinaturas tests.test_painel_ia tests.test_contratos_ia
 python -I -B -S ensaios/cortes_ia.py
 python -I -B -S ensaios/empacotar_provedores.py WOLF-Provedores-01.zip
 ```

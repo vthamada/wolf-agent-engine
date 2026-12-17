@@ -23,7 +23,7 @@ O processamento ocorre no executor local da janela. Uma fila em memória guarda 
 
 ## Verificação
 
-Em Windows com Python 3.12.10 e Tk 8.6.15, o [roteiro de janela](../../ensaios/verificar_lote.py) usou Tk oculto, pasta descartável e relógio controlado. O roteiro simulou as respostas à confirmação. Os [seis testes de apresentação](../../test_painel_lote.py) também passaram.
+Em Windows com Python 3.12.10 e Tk 8.6.15, o [roteiro de janela](../../ensaios/verificar_lote.py) usou Tk oculto, pasta descartável e relógio controlado. O roteiro simulou as respostas à confirmação. Os [seis testes de apresentação](../../tests/test_painel_lote.py) também passaram.
 
 | Situação | Resultado observado |
 | --- | --- |
@@ -39,6 +39,6 @@ A prova de parada após o primeiro item usa uma barreira no observador de progre
 Para repetir em uma cópia descartável, a partir da raiz do projeto e sem contas ou credenciais externas, execute os dois comandos.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_painel_lote
+python -E -s -B -S -m unittest -v tests.test_painel_lote
 python -I -B -S ensaios/verificar_lote.py
 ```

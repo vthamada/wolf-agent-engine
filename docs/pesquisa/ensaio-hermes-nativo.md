@@ -55,10 +55,10 @@ Nos resumos, `despachos`, `locais` e `classificacoes` contam operações da fase
 
 ## Evidência e reprodução
 
-No Windows, em cópia descartável com Python 3.12.10 e SQLite 3.49.1, passaram os sete [testes do controlador](../../test_prova_hermes.py) e os onze [testes do cliente](../../test_cliente_hermes.py). Incluem uma rodada inteira com canal em memória, reabertura sem canal e verificação das marcas e recibos. Esses testes não iniciam o Docker.
+No Windows, em cópia descartável com Python 3.12.10 e SQLite 3.49.1, passaram os sete [testes do controlador](../../tests/test_prova_hermes.py) e os onze [testes do cliente](../../tests/test_cliente_hermes.py). Incluem uma rodada inteira com canal em memória, reabertura sem canal e verificação das marcas e recibos. Esses testes não iniciam o Docker.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_prova_hermes test_cliente_hermes
+python -E -s -B -S -m unittest -v tests.test_prova_hermes tests.test_cliente_hermes
 ```
 
 Para o ensaio em contêineres, siga a [preparação e as condições de licença](../decisoes/009-hermes-acp.md#reprodução) em ambiente descartável. Use o Hermes Agent v1.0.2 na revisão `750c82d8c6ea29fe0d431cd71d4baef86692eb64`, SDK Python ACP 0.9.0. A variável `$arquivo` deve apontar para o arquivo de distribuição com SHA-256 `59492b2b1db24563ed8597791d257ff09f4eb88da4789284d1061c919efed119`. O preparo pode obter dependências públicas.

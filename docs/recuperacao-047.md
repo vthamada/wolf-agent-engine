@@ -25,6 +25,6 @@ O destino recebe uma nova conta de gestão por projeto. Credenciais antigas, aut
 
 ## Regressão
 
-Execute `python -B -S -m unittest -v test_custodia test_custodia_org` no Windows. A regressão isolada usa perfis temporários, sem dados comerciais nem chamadas de IA. Cobre administração e dois projetos, seis bases, livro único, dois lançamentos preservados, permissões descartadas, nova avaliação, escopo incompleto, sessão ausente, destino ocupado, resumo divergente, reserva, envio, incerteza e retenção do recibo de liberação após suspensão. Os [testes de projeto único](../test_custodia.py) mantêm a referência anterior. Consulte também os [testes organizacionais](../test_custodia_org.py).
+Execute `python -B -S -m unittest -v tests.test_custodia tests.test_custodia_org` no Windows. A regressão isolada usa perfis temporários, sem dados comerciais nem chamadas de IA. Cobre administração e dois projetos, seis bases, livro único, dois lançamentos preservados, permissões descartadas, nova avaliação, escopo incompleto, sessão ausente, destino ocupado, resumo divergente, reserva, envio, incerteza e retenção do recibo de liberação após suspensão. Os [testes de projeto único](../tests/test_custodia.py) mantêm a referência anterior. Consulte também os [testes organizacionais](../tests/test_custodia_org.py).
 
 A restauração em outro computador autorizado, a comparação com as metas reais da empresa e o aceite operacional permanecem em aberto no [roadmap](roadmap.md). Este ensaio não autoriza substituição de uma raiz de produção.

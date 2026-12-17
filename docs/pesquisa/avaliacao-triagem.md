@@ -60,10 +60,10 @@ Windows, Python 3.12.10, biblioteca padrão, execução em pasta temporária com
 
 ```powershell
 python -I -B -S ensaios/avaliar_triagem.py
-python -E -s -B -S -m unittest -v test_avaliar_triagem
+python -E -s -B -S -m unittest -v tests.test_avaliar_triagem
 ```
 
-Os [oito testes](../../test_avaliar_triagem.py) passaram. Incluem a recusa de duplicação, omissão, referência alheia, troca de classes que conserva os totais e um classificador que usa o identificador. A saída do primeiro comando é um JSON agregado com os resultados por combinação, os erros por posição sintética, as quatro ordens e o controle complementar. Para reproduzir o resumo da saída, use os bytes originais com uma quebra de linha LF no fim.
+Os [oito testes](../../tests/test_avaliar_triagem.py) passaram. Incluem a recusa de duplicação, omissão, referência alheia, troca de classes que conserva os totais e um classificador que usa o identificador. A saída do primeiro comando é um JSON agregado com os resultados por combinação, os erros por posição sintética, as quatro ordens e o controle complementar. Para reproduzir o resumo da saída, use os bytes originais com uma quebra de linha LF no fim.
 
 | Evidência | SHA-256 |
 | --- | --- |

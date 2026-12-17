@@ -66,7 +66,7 @@ O [kit](../../ensaios/empacotar.py) foi gerado duas vezes com bytes idênticos. 
 | WOLF.pyzw | 121412 | `f53f88e44468a0c5e923bd2f686d5644b60af112784acf2f45487947d9286628` |
 | WOLF-0.9.0.zip | 127898 | `4b029508a899cfb614cbc3d20fb368dc02aeb0e02995272f2bbc76229610a250` |
 
-A [suíte](../../ensaios/validar.py) registrou 336 testes. No Linux com Python 3.12.12 e SQLite 3.46.1 passaram 326. Os dez específicos da criptografia do Windows passaram entre os 38 testes selecionados no Windows, Python 3.12.10 e SQLite 3.49.1. A comparação adicional da missão integrada executou 18 combinações. A prova de [conferência](../../test_conferencia.py) inclui aprovação recusada após desmarcar tudo, erro de um item no lote, alteração de prioridade sem o selo correspondente, expiração da sessão e retomada sem catálogo. As [provas do avaliador](../../test_avaliacao.py) incluem 144 comparações com referência independente e 15 consultas depois de reabrir cinco rodadas.
+A [suíte](../../ensaios/validar.py) registrou 336 testes. No Linux com Python 3.12.12 e SQLite 3.46.1 passaram 326. Os dez específicos da criptografia do Windows passaram entre os 38 testes selecionados no Windows, Python 3.12.10 e SQLite 3.49.1. A comparação adicional da missão integrada executou 18 combinações. A prova de [conferência](../../tests/test_conferencia.py) inclui aprovação recusada após desmarcar tudo, erro de um item no lote, alteração de prioridade sem o selo correspondente, expiração da sessão e retomada sem catálogo. As [provas do avaliador](../../tests/test_avaliacao.py) incluem 144 comparações com referência independente e 15 consultas depois de reabrir cinco rodadas.
 
 Na raiz de uma cópia descartável sem credenciais, com as imagens fixadas nos roteiros presentes no Docker local, executar os ensaios sem rede.
 
@@ -81,7 +81,7 @@ python -I -B -S ensaios/cortes_encadeados.py
 No Windows, indicar os caminhos dos aplicativos originais nas provas de migração. Os testes de Tk usam janelas ocultas. O painel foi verificado em três páginas com 204 linhas simuladas. A demonstração empacotada recalculou o topo de dois para um e retomou a segunda rodada numa cópia. A pasta de treino original permaneceu intacta.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_conferencia test_avaliacao test_painel_conferencia test_cifra test_cofre
+python -E -s -B -S -m unittest -v tests.test_conferencia tests.test_avaliacao tests.test_painel_conferencia tests.test_cifra tests.test_cofre
 python -I -B -S ensaios/migracao_times.py WOLF-0.4.0.pyzw
 python -I -B -S ensaios/migracao_consultas.py WOLF-0.5.0.pyzw
 python -I -B -S ensaios/migracao_execucao.py WOLF-0.6.0.pyzw

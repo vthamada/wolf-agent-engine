@@ -21,12 +21,12 @@ O controle distingue a escolha da supervisão de uma alternativa usada após ten
 No Windows com Python 3.12.10, execute na raiz do repositório.
 
 ```powershell
-python -B -S -m unittest test_painel_rotas test_mesa test_painel_times test_painel_rodadas test_painel_cobertura test_painel_conferencia test_painel_consultas
+python -B -S -m unittest tests.test_painel_rotas tests.test_mesa tests.test_painel_times tests.test_painel_rodadas tests.test_painel_cobertura tests.test_painel_conferencia tests.test_painel_consultas
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_rotas.py
 ```
 
-Os [seis testes de rotas](../../test_painel_rotas.py) e os 53 testes relacionados passaram. O [roteiro anterior de equipes](../../ensaios/verificar_times.py) também passou. O [novo roteiro](../../ensaios/verificar_rotas.py) passou novamente com a versão final do `WOLF.pyzw` de SHA-256 `11b41c63410c3f326984c6d3e97a568995a0c63dc1d72964a4d95b70818af42d`. A interface Tk foi aberta oculta em outro processo com perfil temporário.
+Os [seis testes de rotas](../../tests/test_painel_rotas.py) e os 53 testes relacionados passaram. O [roteiro anterior de equipes](../../ensaios/verificar_times.py) também passou. O [novo roteiro](../../ensaios/verificar_rotas.py) passou novamente com a versão final do `WOLF.pyzw` de SHA-256 `11b41c63410c3f326984c6d3e97a568995a0c63dc1d72964a4d95b70818af42d`. A interface Tk foi aberta oculta em outro processo com perfil temporário.
 
 A preparação criou três relatórios sintéticos aprovados e uma equipe com teto de duas tentativas. Um canal de teste permitiu publicar o perfil inicial com Hermes e criar a rodada. A janela abriu sem esse canal. O auditor e o operador não tinham o botão de troca. A recusa da confirmação e o vencimento da sessão durante outra confirmação preservaram o pedido de origem. Ao expirar a sessão, a tela fechou e a central ficou sem dados visíveis.
 

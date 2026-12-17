@@ -27,7 +27,7 @@ O [painel](../../wolf_local/painel_conferencia.py) apresenta os valores e encami
 Em uma cópia descartável no Windows com Python 3.12 e Tk, sem credenciais e com dados sintéticos, use os comandos abaixo.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_mesa test_painel_consultas test_painel_conferencia
+python -E -s -B -S -m unittest -v tests.test_mesa tests.test_painel_consultas tests.test_painel_conferencia
 python -I -B -S ensaios/verificar_consultas.py
 python -I -B -S ensaios/verificar_janela.py
 python -I -B -S ensaios/verificar_times.py
@@ -35,6 +35,6 @@ $treino = Join-Path ([IO.Path]::GetTempPath()) ("wolf-conferencia-" + [guid]::Ne
 python -I -B -S ensaios/preparar_demonstracao.py $treino --verificar-janela
 ```
 
-Passaram os 23 testes de [mesa](../../test_mesa.py), [consultas](../../test_painel_consultas.py) e [conferência](../../test_painel_conferencia.py). Os roteiros de janela, equipes e [consultas com Tk oculto](../../ensaios/verificar_consultas.py) verificaram o fluxo antigo sem conferência e o novo fluxo com seleção manual, recusa de ativação e de lote, interrupção, correção e aprovação. O teste de conferência verificou a preservação das tentativas dos especialistas.
+Passaram os 23 testes de [mesa](../../tests/test_mesa.py), [consultas](../../tests/test_painel_consultas.py) e [conferência](../../tests/test_painel_conferencia.py). Os roteiros de janela, equipes e [consultas com Tk oculto](../../ensaios/verificar_consultas.py) verificaram o fluxo antigo sem conferência e o novo fluxo com seleção manual, recusa de ativação e de lote, interrupção, correção e aprovação. O teste de conferência verificou a preservação das tentativas dos especialistas.
 
 Em um teste separado de navegação, 204 linhas sintéticas ocuparam três páginas. A busca saiu da primeira página, chegou à última e voltou à primeira. Essa prova usou a tabela e um receptor de comandos de teste. O lote real da mesa tinha quatro achados, incluindo um manual. Na demonstração empacotada, a avaliação da primeira rodada exibiu as 38 linhas e recalculou o topo de dois para um sem modificar a rodada. A retomada da segunda rodada produziu cinco achados, uma tentativa de saldo e nenhum reenvio. O roteiro preservou a pasta inicial de treino. Os testes de Tk usaram janelas ocultas e não mediram o tempo de trabalho de um supervisor.

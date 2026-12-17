@@ -87,7 +87,7 @@ $anterior = '.\WOLF-0.18.0.pyzw'
 $portatil = '.\WOLF-0.19.0-portatil.zip'
 $laboratorio = '.\WOLF-0.19.0-laboratorio.zip'
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_recuperar_leitura test_painel_coleta test_coleta test_cifra test_cofre test_copia
+python -E -s -B -S -m unittest -v tests.test_recuperar_leitura tests.test_painel_coleta tests.test_coleta tests.test_cifra tests.test_cofre tests.test_copia
 python -I -B -S ensaios/cortes_leitura.py
 python -I -B -S ensaios/disputa_leitura.py
 python -I -B -S ensaios/avaliar_recuperacao.py $anterior --sha256 $candidata

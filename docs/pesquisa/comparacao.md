@@ -30,7 +30,7 @@ Se a consulta passar de ausência para falha, os dois valores serão nulos e o t
 
 ## Evidência e custo
 
-Sete [testes](../../test_comparacao.py) passaram em uma cópia descartável, com Python 3.12.10 e SQLite 3.49.1. Para repetir, use `python -E -s -B -S -m unittest -v test_comparacao` na raiz do projeto, sem credenciais.
+Sete [testes](../../tests/test_comparacao.py) passaram em uma cópia descartável, com Python 3.12.10 e SQLite 3.49.1. Para repetir, use `python -E -s -B -S -m unittest -v tests.test_comparacao` na raiz do projeto, sem credenciais.
 
 O conjunto controlado preservou os dez IDs e inverteu a ordem das linhas do segundo lote. A conferência de IDs encontrou zero omissões. A comparação detectou as seis mudanças previstas e conservou os quatro itens iguais, inclusive um zero, um valor numérico representado como decimal, uma ausência e uma falha.
 

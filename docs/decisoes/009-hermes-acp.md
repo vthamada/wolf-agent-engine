@@ -106,7 +106,7 @@ Na execução registrada, separamos as fases `verificar`, `baixar` e `instalar` 
 
 A série de quinze rodadas e a sondagem foram executadas em duas chamadas do controlador com o mesmo volume de dependências. O comando acima reúne as duas. O volume do runtime e os volumes de estado foram descartados. O SHA-256 do aplicativo WOLF testado é `70970ca262a623d0067e54d761ac97d2b2bdd70e42cadc3980f6f49686536c78`. O [teste do ZIP no Windows](../../ensaios/verificar_kit.py) restaurou a cópia cifrada com uma consulta pendente e exportou os cinco achados.
 
-A suíte de 257 casos teve 247 aprovações no Linux e dez casos específicos de CNG ignorados nessa plataforma. Os dez passaram no Windows nas suítes de [cifra](../../test_cifra.py) e [cópia protegida](../../test_cofre.py). Os [11 testes do cliente](../../test_cliente_hermes.py) e os [três testes do controlador](../../test_prova_hermes.py) passaram nos dois sistemas. São contagens sobrepostas. Os testes unitários usam mensagens em memória. A série de 16 rodadas em Docker é adicional.
+A suíte de 257 casos teve 247 aprovações no Linux e dez casos específicos de CNG ignorados nessa plataforma. Os dez passaram no Windows nas suítes de [cifra](../../tests/test_cifra.py) e [cópia protegida](../../tests/test_cofre.py). Os [11 testes do cliente](../../tests/test_cliente_hermes.py) e os [três testes do controlador](../../tests/test_prova_hermes.py) passaram nos dois sistemas. São contagens sobrepostas. Os testes unitários usam mensagens em memória. A série de 16 rodadas em Docker é adicional.
 
 ## Condições para rever a proposta
 

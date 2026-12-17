@@ -47,7 +47,7 @@ As medições são os tokens informados pelos clientes, com cache conforme o ada
 
 Em uma verificação posterior sem inferências, o ensaio reconheceu o pedido sintético, validou os recibos e aplicou os dois pareceres, a correção e a consolidação de cada rodada em um projeto autenticado descartável. Simulou auditoria e aceite, repetiu os eventos de retorno e de decisão e reabriu a sessão. Cada conversa manteve os mesmos três identificadores e textos. O transporte do catálogo do ensaio ao projeto é exclusivo da prova. A aplicação não importa conversas pessoais automaticamente e não enviou dados empresariais a provedores.
 
-Os [testes de entrega](../../test_entregas.py) encerraram processos antes e depois do commit. Antes, nem a mensagem nem a confirmação ficaram visíveis. Reaplicar o resultado conhecido permitiu confirmar a tentativa existente. Depois, a mensagem já estava disponível e reaplicar o mesmo evento não a duplicou. Um resultado desconhecido exige conciliação. Dois leitores concorrentes obtiveram o mesmo recibo após a liberação da trava. Outros casos cobriram suspensão, geração obsoleta, textos idênticos, troca de responsável, escopo e papéis.
+Os [testes de entrega](../../tests/test_entregas.py) encerraram processos antes e depois do commit. Antes, nem a mensagem nem a confirmação ficaram visíveis. Reaplicar o resultado conhecido permitiu confirmar a tentativa existente. Depois, a mensagem já estava disponível e reaplicar o mesmo evento não a duplicou. Um resultado desconhecido exige conciliação. Dois leitores concorrentes obtiveram o mesmo recibo após a liberação da trava. Outros casos cobriram suspensão, geração obsoleta, textos idênticos, troca de responsável, escopo e papéis.
 
 As duas baterias passaram em 52 e 33 testes, com 78 casos distintos. Os seis critérios da [Issue 1](../estudo-001.md) permanecem na regressão e a [decisão 001](001-executor.md) continua proposta. No Edge, o [ensaio do pacote](../../ensaios/validar_estudio.py) passou em 49 verificações da interface empresarial, incluindo dois perfis temporários de navegador, uma missão autenticada sintética, nova leitura, texto escapado, reinício e largura de 320 pixels. SHA-256 do aplicativo testado `7e00cb6f721b2ee12a5b5f44a5aa94010ec2105803da852fb5dd205c087dae66`.
 
@@ -56,8 +56,8 @@ As duas baterias passaram em 52 e 33 testes, com 78 casos distintos. Os seis cri
 Na raiz do repositório, as seguintes provas são locais e independem de assinaturas.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_entregas test_equipes test_empresa test_empresa_ui test_custodia test_wolf_engine
-python -E -s -B -S -m unittest -v test_entregas test_coordenacao test_memoria_livre
+python -E -s -B -S -m unittest -v tests.test_entregas tests.test_equipes tests.test_empresa tests.test_empresa_ui tests.test_custodia tests.test_wolf_engine
+python -E -s -B -S -m unittest -v tests.test_entregas tests.test_coordenacao tests.test_memoria_livre
 python -I -B -S ensaios/validar_estudio.py --empresa
 python -I -B -S ensaios/homologar_assincrona.py --simulado
 python -I -B -S ensaios/homologar_assincrona.py --simulado --sincronizar

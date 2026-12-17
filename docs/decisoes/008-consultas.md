@@ -59,13 +59,13 @@ O [teste do ZIP](../../ensaios/verificar_kit.py) recuperou uma cópia cifrada co
 
 | Verificação | Resultado |
 | --- | --- |
-| Windows | 242 aprovações em 243 testes na suíte. O [teste de vínculo físico](../../test_copia.py) foi omitido por restrição do ambiente. A repetição individual em diretório temporário com suporte a vínculos passou. |
+| Windows | 242 aprovações em 243 testes na suíte. O [teste de vínculo físico](../../tests/test_copia.py) foi omitido por restrição do ambiente. A repetição individual em diretório temporário com suporte a vínculos passou. |
 | Linux | 233 aprovações em 243 testes. Os dez casos de cifra e cofre exclusivos do Windows ficaram de fora. |
 | [Revisões sem catálogo de equipes](../../ensaios/cortes_analise.py) | Oito cortes no projeto aberto e oito no protegido. As etapas confirmadas não foram repetidas e as 16 rodadas conservaram os quatro achados. |
 | [Central](../../ensaios/cortes_central.py) | Seis cortes. Antes do commit houve uma leitura adicional para o item sem confirmação. Após o commit foram dez leituras para dez itens. A falha permanente encerrou com três tentativas e resultado parcial. |
 | [Missão integrada](../../ensaios/cortes_missao.py) | Dez cortes. As duas interrupções antes do recibo de revisão mantiveram o estado incerto. As oito demais terminaram com uma consolidação. |
 
-Somados aos 20 cortes de equipes e aos dez encadeados, foram **62 interrupções forçadas**. A contagem inclui os desfechos incertos previstos no contrato. As [verificações de consultas](../../test_consultas.py) cobrem também recusa de bases indevidas, cancelamento, resposta omitida, troca por prazo, preservação do zero, restauração e rejeição de um recibo de outra rodada. O guia e os três arquivos de exemplo foram conferidos no pacote. Duas gerações consecutivas produziram bytes idênticos.
+Somados aos 20 cortes de equipes e aos dez encadeados, foram **62 interrupções forçadas**. A contagem inclui os desfechos incertos previstos no contrato. As [verificações de consultas](../../tests/test_consultas.py) cobrem também recusa de bases indevidas, cancelamento, resposta omitida, troca por prazo, preservação do zero, restauração e rejeição de um recibo de outra rodada. O guia e os três arquivos de exemplo foram conferidos no pacote. Duas gerações consecutivas produziram bytes idênticos.
 
 ## Reprodução
 

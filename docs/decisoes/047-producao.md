@@ -38,9 +38,9 @@ python -I -B -S ensaios/homologar_misto.py .private/guia-misto-047 --guia --conf
 Regressões isoladas executadas em lotes, com sobreposição entre as suítes. Os guias acima incluem os comandos de continuidade, custódia e implantação. Uma alteração concorrente da impressão de instalação bloqueou o avanço no primeiro lote de implantação. Com o código estável os nove testes de implantação passaram.
 
 ```powershell
-python -B -S -m unittest test_desktop test_antigravity test_misto test_livre test_memoria_livre test_coordenacao test_grupos_ui test_wolf_engine
-python -B -S -m unittest test_desktop test_consumo test_contas_ui
-python -B -S -m unittest test_desktop.Desktop.test_reposicao_local_unica_sem_despacho
+python -B -S -m unittest tests.test_desktop tests.test_antigravity tests.test_misto tests.test_livre tests.test_memoria_livre tests.test_coordenacao tests.test_grupos_ui tests.test_wolf_engine
+python -B -S -m unittest tests.test_desktop tests.test_consumo tests.test_contas_ui
+python -B -S -m unittest tests.test_desktop.Desktop.test_reposicao_local_unica_sem_despacho
 python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop-047.zip
 python -I -B -S ensaios/desktop/verificar.py WOLF-Desktop.zip WOLF-Desktop-047.zip
 ```

@@ -1,6 +1,6 @@
 # Despacho de assinaturas por agente
 
-14/12/2026 · base `4e09d36` com alterações locais · [Roadmap](../roadmap.md) · [Contas](contas15.md) · [Despacho](../../wolf_local/despacho.py) · [Livro](../../wolf_local/consumo.py) · [Testes](../../test_despacho.py)
+14/12/2026 · base `4e09d36` com alterações locais · [Roadmap](../roadmap.md) · [Contas](contas15.md) · [Despacho](../../wolf_local/despacho.py) · [Livro](../../wolf_local/consumo.py) · [Testes](../../tests/test_despacho.py)
 
 ## Escopo e uso
 
@@ -49,10 +49,10 @@ A conciliação exige a revisão do envio original e um recibo confirmado ou inc
 ## Verificação e limites
 
 ```powershell
-python -E -s -B -S -m unittest test_despacho test_contas test_consumo test_custodia
+python -E -s -B -S -m unittest tests.test_despacho tests.test_contas tests.test_consumo tests.test_custodia
 ```
 
-No Windows com Python 3.12.10, passaram os 20 testes de contas, consumo e custódia. A primeira disputa no mesmo projeto foi interrompida pela trava exclusiva do projeto antes de alcançar o livro. Corrigimos o ensaio para usar dois projetos da mesma organização e rodamos novamente `python -E -s -B -S -m unittest -v test_despacho`. Passaram os oito testes em 54,388 s. Só um dos dois turnos concorrentes alcançou um cliente. A troca de titular bloqueou o envio após a reserva. A consulta após confirmação retornou a mesma resposta sem sonda. A perda da resposta antes do commit deixou a tentativa incerta sem novo envio.
+No Windows com Python 3.12.10, passaram os 20 testes de contas, consumo e custódia. A primeira disputa no mesmo projeto foi interrompida pela trava exclusiva do projeto antes de alcançar o livro. Corrigimos o ensaio para usar dois projetos da mesma organização e rodamos novamente `python -E -s -B -S -m unittest -v tests.test_despacho`. Passaram os oito testes em 54,388 s. Só um dos dois turnos concorrentes alcançou um cliente. A troca de titular bloqueou o envio após a reserva. A consulta após confirmação retornou a mesma resposta sem sonda. A perda da resposta antes do commit deixou a tentativa incerta sem novo envio.
 
 Depois dessa primeira bateria, acrescentamos a sonda final de transporte, a conferência por auditor e a repetição dos mesmos identificadores em duas organizações. Os cenários usam projetos temporários, credenciais aleatórias e clientes simulados com criação de subprocessos proibida. As interrupções são injetadas por exceção e nova sessão no mesmo livro. As provas físicas e a disputa entre dois computadores em rede permanecem pendentes.
 

@@ -40,13 +40,13 @@ Na reabertura, os três débitos estavam registrados com medição e sem pendên
 Em cópias temporárias dos fontes com ambiente filtrado, sem solicitar inferência, usamos os seguintes comandos.
 
 ```powershell
-python -E -s -B -S -m unittest test_misto test_claude test_antigravity test_livre test_conversas_ui test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_misto tests.test_claude tests.test_antigravity tests.test_livre tests.test_conversas_ui tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py
 python -I -B -S ensaios/validar_estudio.py --conversas
 python -I -B -S ensaios/validar_estudio.py --livre
 python -I -B -S ensaios/validar_estudio.py --misto
 ```
 
-Passaram 141 testes Python em 121,914 segundos, incluindo os [testes de integração](../../test_misto.py), os contratos do [Claude Code](../../test_claude.py) e do [Antigravity](../../test_antigravity.py). No Edge 159.0.4402.55 com Node.js 25.9.0, passaram 92 verificações do fluxo completo, 22 do exemplo simulado, 17 da conversa livre e 14 do grupo misto. Os percursos se sobrepõem. O [validador](../../ensaios/validar_estudio.py) substitui todos os clientes. As capturas são do ensaio de interface, sem a transcrição da prova real.
+Passaram 141 testes Python em 121,914 segundos, incluindo os [testes de integração](../../tests/test_misto.py), os contratos do [Claude Code](../../tests/test_claude.py) e do [Antigravity](../../tests/test_antigravity.py). No Edge 159.0.4402.55 com Node.js 25.9.0, passaram 92 verificações do fluxo completo, 22 do exemplo simulado, 17 da conversa livre e 14 do grupo misto. Os percursos se sobrepõem. O [validador](../../ensaios/validar_estudio.py) substitui todos os clientes. As capturas são do ensaio de interface, sem a transcrição da prova real.
 
 Uma migração adicional usou o pacote 07 para gerar uma tentativa Codex e o pacote 08 para editar o agente e executar uma tentativa Claude. A reabertura preservou dois débitos para o mesmo perfil e as medições separadas. SHA-256 do aplicativo verificado no navegador e distribuído em 08 · `fbf69fa33f2ae022ea694b81e25b44561b4b13a5c4c102dbadf0a4076be74143`.

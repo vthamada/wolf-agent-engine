@@ -51,9 +51,9 @@ Na raiz de uma cópia descartável com Python 3.12 e sem credenciais, execute os
 
 ```powershell
 python -I -B -S ensaios/avaliar_consultas.py
-python -E -s -B -S -m unittest -v test_avaliar_consultas
+python -E -s -B -S -m unittest -v tests.test_avaliar_consultas
 ```
 
-Os três [testes](../../test_avaliar_consultas.py) passaram. Um deles impede chamadas ao conector durante a comparação e confere os quatro quadros de erros. Os demais verificam os CSV e a recusa de identificadores repetidos ou externos. Não houve chamadas a serviços ou modelos.
+Os três [testes](../../tests/test_avaliar_consultas.py) passaram. Um deles impede chamadas ao conector durante a comparação e confere os quatro quadros de erros. Os demais verificam os CSV e a recusa de identificadores repetidos ou externos. Não houve chamadas a serviços ou modelos.
 
 Esta amostra pequena usa rótulos deliberados e muitos valores recuperados. Os CSV representam ausência, saída e número conhecido. Não simulam falha de rede. A comparação avalia Cadastro e Limiar, sem o modelo Robusto, com os três lotes em ordem conhecida e unidades comparáveis. Não há medida de produtividade humana nem de qualidade em clientes reais. Antes de ampliar o uso, vale medir a importância de cada omissão e o esforço de revisar alertas indevidos, sobretudo se a base for antiga ou a população tiver mudado.

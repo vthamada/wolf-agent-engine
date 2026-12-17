@@ -1,6 +1,6 @@
 # Operação local de equipes, fila e orçamento
 
-**Ensaio de 14/12/2026** · [Roadmap](../roadmap.md) · [Código da fila](../../wolf_local/operacao.py) · [Testes](../../test_operacao.py)
+**Ensaio de 14/12/2026** · [Roadmap](../roadmap.md) · [Código da fila](../../wolf_local/operacao.py) · [Testes](../../tests/test_operacao.py)
 
 ## Objetivo e fronteira
 
@@ -13,8 +13,8 @@ A [coordenação das conversas](../decisoes/035-coordenacao-paralela.md) e o [li
 Em Windows com Python 3.12.10, na raiz do repositório, executar em ambiente descartável.
 
 ```powershell
-python -E -s -B -S -m unittest test_operacao
-python -E -s -B -S -c "from test_operacao import comparar; comparar()"
+python -E -s -B -S -m unittest tests.test_operacao
+python -E -s -B -S -c "from tests.test_operacao import comparar; comparar()"
 ```
 
 O [módulo de operação](../../wolf_local/operacao.py) recebe uma pasta pelo controlador. Em Python, `Operacao(pasta).executar(d)` aceita os seguintes pedidos locais.

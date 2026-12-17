@@ -18,6 +18,6 @@ Um projeto com apenas um operador continua com limite zero no piloto. Não crie 
 
 ## Verificação e limites
 
-Execute `python -B -S -m unittest -v test_implantacao test_despacho test_homologacao16 test_diario_ui` na raiz do projeto. As regressões usam bancos temporários, assinaturas simuladas e relógio controlado. Incluem a tentativa de ir de 50% para 100% sem seleção, sem atividade, sem tempo suficiente, após incidente, com instalação alterada e com entrega incerta. O percurso positivo exige um recibo novo e nova liberação antes do segundo despacho.
+Execute `python -B -S -m unittest -v tests.test_implantacao tests.test_despacho tests.test_homologacao16 tests.test_diario_ui` na raiz do projeto. As regressões usam bancos temporários, assinaturas simuladas e relógio controlado. Incluem a tentativa de ir de 50% para 100% sem seleção, sem atividade, sem tempo suficiente, após incidente, com instalação alterada e com entrega incerta. O percurso positivo exige um recibo novo e nova liberação antes do segundo despacho.
 
 O controle usa os registros locais do controlador e o relógio do projeto. Não atesta a identidade física de uma pessoa nem a autenticidade do distribuidor do programa. A janela auditada é uma declaração aprovada, sem medição contínua de disponibilidade. A validação operacional com pessoas, a assinatura de distribuição e o aceite de produção permanecem em aberto. Nenhum aceite empresarial foi gerado por essas regressões.

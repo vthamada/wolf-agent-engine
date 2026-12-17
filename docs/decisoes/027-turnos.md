@@ -29,15 +29,15 @@ O [leitor](../../wolf_local/assinaturas.py) exigia `success` em minúsculas. O [
 Windows, Python 3.12.10, SQLite 3.49.1. Em cópias temporárias com ambiente isolado, sem clientes externos nos testes, executamos os seguintes comandos a partir dos fontes.
 
 ```powershell
-python -E -s -B -S -m unittest test_ia test_assinaturas test_painel_ia test_contratos_ia
-python -E -s -B -S -m unittest test_wolf_engine
+python -E -s -B -S -m unittest tests.test_ia tests.test_assinaturas tests.test_painel_ia tests.test_contratos_ia
+python -E -s -B -S -m unittest tests.test_wolf_engine
 python -I -B -S ensaios/cortes_ia.py
 python -I -B -S ensaios/empacotar_provedores.py WOLF-Provedores-02.zip
 ```
 
-- Passaram 44 testes do piloto e 12 do [executor mínimo](../../test_wolf_engine.py), incluindo retomada, confirmação e perda da resposta 429. Não repetimos a comparação com Hermes em contêiner.
+- Passaram 44 testes do piloto e 12 do [executor mínimo](../../tests/test_wolf_engine.py), incluindo retomada, confirmação e perda da resposta 429. Não repetimos a comparação com Hermes em contêiner.
 - Nos [três cortes de processo](../../ensaios/cortes_ia.py), a simulação de API preservou a reserva de 116 milionésimos de dólar ou o débito confirmado de 5, conforme o ponto da interrupção. Na terceira prova, duas equipes tinham acesso ao último turno local. O processo que reservou foi encerrado durante a resposta simulada. A concorrente não usou o turno antes da queda, na reabertura nem após a conciliação. O livro ficou com um único débito.
-- A [migração sintética](../../test_ia.py) usou 105 registros. Uma reserva incerta anterior a 104 outros registros permaneceu visível. Uma escrita recusada preservou o formato 1. Após a atualização válida, as 105 linhas permaneceram e a conciliação completou quatro débitos sem renovar saldo.
+- A [migração sintética](../../tests/test_ia.py) usou 105 registros. Uma reserva incerta anterior a 104 outros registros permaneceu visível. Uma escrita recusada preservou o formato 1. Após a atualização válida, as 105 linhas permaneceram e a conciliação completou quatro débitos sem renovar saldo.
 - Repetimos a migração sobre uma cópia do histórico do piloto 01, com tetos reais explicitamente zerados. Os três recibos foram preservados, com uma confirmação de 9.876 tokens de entrada e 5 de saída e duas conciliações sem medição. O formato 2 recusou o leitor anterior. As verificações de integridade e chaves estrangeiras passaram. Os hashes dos arquivos de origem permaneceram iguais. A atualização de formato ocorre na primeira gravação bem-sucedida. Faça uma cópia integral antes de atualizar.
 - Em janela Tk oculta no pacote limpo, testamos a navegação entre as telas, o salvamento de uma política zerada, a atualização de versão e o histórico de duas simulações repetidas. A distribuição não contém contas ou bancos.
 

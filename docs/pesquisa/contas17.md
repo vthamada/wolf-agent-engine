@@ -1,6 +1,6 @@
 # Contas e consumo no WOLF Estúdio
 
-14/12/2026 · Base local `d6ea8c4` · [Roadmap](../roadmap.md) · [Interface](../../estudio/contas.js) · [Adaptador](../../wolf_local/contas_ui.py) · [Sessão empresarial](../../wolf_local/empresa_ui.py) · [Testes](../../test_contas_ui.py)
+14/12/2026 · Base local `d6ea8c4` · [Roadmap](../roadmap.md) · [Interface](../../estudio/contas.js) · [Adaptador](../../wolf_local/contas_ui.py) · [Sessão empresarial](../../wolf_local/empresa_ui.py) · [Testes](../../tests/test_contas_ui.py)
 
 Em **Empresa**, entre no projeto protegido e abra **Contas e consumo**. O painel só consulta um cliente de IA após uma ação explícita. A abertura da tela, a leitura do vínculo e a consulta de recibos são locais. O [despacho empresarial](despacho16.md) e as conversas individuais têm controles distintos.
 
@@ -30,12 +30,12 @@ Windows, Python 3.12.10, Node 25.9.0, Edge 159.0.4402.55. Projetos temporários,
 
 ```powershell
 node --check estudio/contas.js
-python -E -s -B -S -m unittest -v test_contas_ui
-python -E -s -B -S test_contas_ui.py
+python -E -s -B -S -m unittest -v tests.test_contas_ui
+python -E -s -B -S -m tests.test_contas_ui
 ```
 
 Passaram a verificação de sintaxe e cinco testes de integração. As provas cobriram parâmetros injetados, recusa antes da sonda, permissões, limite comum e por agente, custo desconhecido e zero comprovado, recibo oculto, troca de conteúdo com a mesma chave, revogação e conciliação sem reenvio.
 
 O último comando reutiliza a abertura do navegador do [ensaio do Estúdio](../../ensaios/estudio.cjs). Passaram 19 verificações no Edge com o servidor local e sessões de operador, supervisor e auditor. Houve uma chamada simulada após clique duplo. A leitura posterior não gerou outra chamada. A resposta com marcação HTML apareceu como texto e foi removida ao trocar de agente. A prova conferiu largura de 320 e 1.440 pixels, estados por papel, aprovação, conciliação e revogação. O roteiro de navegador requer Node e Edge ou Chrome. É separado da suíte de cinco testes.
 
-A quinta verificação e o teste de janelas em [assinaturas](../../test_assinaturas.py) foram acrescentados em 15/12/2026. Para os itens 18.1, 18.2 e 20.3, a prova demonstra a integração local dos controles à interface. A homologação empresarial ainda requer plano e titular autorizados, extratos reais, validação entre estações com livro comum. O escopo de 20.3 está detalhado na [decisão 042](../decisoes/042-estudio-17.md). O percurso automatizado não conta como observação de operadores para 19.3.
+A quinta verificação e o teste de janelas em [assinaturas](../../tests/test_assinaturas.py) foram acrescentados em 15/12/2026. Para os itens 18.1, 18.2 e 20.3, a prova demonstra a integração local dos controles à interface. A homologação empresarial ainda requer plano e titular autorizados, extratos reais, validação entre estações com livro comum. O escopo de 20.3 está detalhado na [decisão 042](../decisoes/042-estudio-17.md). O percurso automatizado não conta como observação de operadores para 19.3.

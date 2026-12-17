@@ -34,11 +34,11 @@ Windows, Python 3.12.10. SHA-256 do aplicativo empacotado e usado na prova real 
 ```powershell
 python -I -B -S ensaios/validar_auxiliar.py
 python -I -B -S ensaios/validar_retomada.py
-python -E -s -B -S -m unittest test_memoria_livre
+python -E -s -B -S -m unittest tests.test_memoria_livre
 python -I -B -S ensaios/validar_estudio.py --misto
 ```
 
 - O [ensaio do auxiliar](../../ensaios/validar_auxiliar.py) usou processos separados e clientes sintéticos, sem credenciais. Encerrou o Estúdio durante a revisão, reabriu enquanto o auxiliar aguardava, verificou que tanto retomar quanto baixar o turno ativo eram recusados e liberou a resposta. O histórico recuperou a revisão. A contagem de chamadas nas quatro execuções foi 4, 4, 6 e 6, com 102 tokens sintéticos de entrada e 30 de saída ao final.
 - Nos [dez cortes](../../ensaios/validar_retomada.py) os clientes e o transporte foram substituídos dentro do processo que sofre o corte. Assim também se verifica a perda do executor antes de confirmar, inclusive dentro da transação. Nenhum reenvio ocorreu.
-- A suíte de 17 módulos da [decisão 036](036-memoria-e-retomada.md) passou com 171 testes em cópia temporária. Os [11 testes de memória](../../test_memoria_livre.py) passaram em nova execução, incluindo três casos acrescentados depois da suíte. Eles cobrem adulteração e reutilização do pacote, saída da janela e disputa local na confirmação. Há sobreposição entre as execuções.
+- A suíte de 17 módulos da [decisão 036](036-memoria-e-retomada.md) passou com 171 testes em cópia temporária. Os [11 testes de memória](../../tests/test_memoria_livre.py) passaram em nova execução, incluindo três casos acrescentados depois da suíte. Eles cobrem adulteração e reutilização do pacote, saída da janela e disputa local na confirmação. Há sobreposição entre as execuções.
 - O [percurso misto do Estúdio](../../ensaios/validar_estudio.py) passou por 40 verificações em navegador com clientes substituídos. A prova com assinaturas usou o controlador do pacote, sem automação de contas pela interface.

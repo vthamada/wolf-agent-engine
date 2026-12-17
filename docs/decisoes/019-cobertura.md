@@ -112,7 +112,7 @@ Base `c7f533f` com alterações locais. Use arquivos novos em pastas temporária
 
 ```powershell
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_cobertura test_painel_cobertura test_rodadas test_painel_rodadas test_lote test_coleta test_cifra test_cofre test_copia
+python -E -s -B -S -m unittest -v tests.test_cobertura tests.test_painel_cobertura tests.test_rodadas tests.test_painel_rodadas tests.test_lote tests.test_coleta tests.test_cifra tests.test_cofre tests.test_copia
 python -I -B -S ensaios/avaliar_cobertura.py --sha256 83d87bb2d974eb1eef389b7d1ec1a08e99f98ffb898301b29c87a3ebd086966c
 python -I -B -S ensaios/verificar_cobertura.py
 python -I -B -S ensaios/cortes_cobertura.py
@@ -132,4 +132,4 @@ python -I -B -S ensaios/verificar_laboratorio.py WOLF-0.16.0-laboratorio.zip --a
 python -I -B -S ensaios/verificar_portatil.py $portatil
 ```
 
-O [guia](../../README.md#abrir-no-windows) descreve a geração do portátil. O ensaio local não habilita cobrança, serviços permanentes, acesso a clientes ou implantação.
+O [guia](../historico.md#abrir-no-windows) descreve a geração do portátil. O ensaio local não habilita cobrança, serviços permanentes, acesso a clientes ou implantação.

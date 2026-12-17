@@ -1,7 +1,7 @@
 # Continuidade do trabalhador e recuperação de recibos
 
 **14/12/2026 · Base 94a411d · Windows e Python 3.12.10**
-[Roadmap](../roadmap.md#versão-17) · [Operação inicial](servico.md) · [Serviço](../../wolf_local/servico.py) · [Fila](../../wolf_local/operacao.py) · [Testes](../../test_continuidade.py)
+[Roadmap](../roadmap.md#versão-17) · [Operação inicial](servico.md) · [Serviço](../../wolf_local/servico.py) · [Fila](../../wolf_local/operacao.py) · [Testes](../../tests/test_continuidade.py)
 
 ## Alcance da revisão
 
@@ -38,7 +38,7 @@ No aplicativo, troque `wolf_servico.py` por `WOLF-Estudio.pyz servico`. O monito
 ## Prova local
 
 ```powershell
-python -E -s -B -S -m unittest test_continuidade test_operacao test_servico
+python -E -s -B -S -m unittest tests.test_continuidade tests.test_operacao tests.test_servico
 ```
 
 Os 31 testes passaram em 48,037 s. Um processo concorrente reenviou o mesmo evento e tentou assumir o trabalho enquanto o primeiro ainda tinha a concessão. Nenhuma tarefa extra foi criada. Uma prova encerrou o processo com código 74 logo após o commit em um SQLite independente. Outra encerrou o envio de um socket local sem devolver os dados persistidos. As duas recuperaram a primeira entrega com uma única chamada de execução à fonte. A prova completa registrou nove chamadas, oito etapas confirmadas e uma falha redistribuída. A síntese com 14 livros exigiu aprovação. O monitor registrou conciliação, recuperação, falha, aprovação e conclusão. Também foram recusados recibo de outra referência, reuso de versão antiga, revogação durante a consulta e retomada após cancelamento. Não houve inferência, uso de assinaturas ou rede externa.
@@ -48,13 +48,13 @@ Os 31 testes passaram em 48,037 s. Um processo concorrente reenviou o mesmo even
 Em uma máquina Windows descartável autorizada, escolha uma pasta absoluta nova, local, fora do repositório e de pastas sincronizadas. Execute a primeira fase. Preserve o caminho e a cópia da fonte.
 
 ```powershell
-python -I -B -S test_continuidade.py preparar $pastaNova
+python -I -B -S tests/test_continuidade.py preparar $pastaNova
 ```
 
 Depois de o operador reiniciar a estação, reabra o mesmo checkout e use a mesma pasta. Aguarde ao menos 61 segundos desde o preparo e complete em até 24 horas. Mantenha a hora do sistema correta.
 
 ```powershell
-python -I -B -S test_continuidade.py verificar $pastaNova
+python -I -B -S tests/test_continuidade.py verificar $pastaNova
 ```
 
 O verificador compara o tempo de atividade do Windows com o intervalo decorrido desde o corte. Essa indicação depende do relógio e deve ser acompanhada pela comprovação do operador. A verificação exige que o reenvio do evento não crie outra tarefa e que a recuperação resulte em nove chamadas, oito entregas e saldo 14. Uma segunda verificação concluída não repete etapas. O roteiro não reinicia a máquina e não configura agendamento.

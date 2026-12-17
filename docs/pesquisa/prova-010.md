@@ -16,7 +16,7 @@ O zero permanece conhecido. A prova não atribui unidade comercial a ele. Outros
 
 ## Evidência e limites
 
-Quatro [testes](../../test_catalogo.py) passaram em cópia descartável com Python 3.12.10 e SQLite 3.49.1, somente biblioteca padrão. Para reproduzir na raiz de uma cópia descartável, sem credenciais, execute `python -E -s -B -S -m unittest -v test_catalogo`.
+Quatro [testes](../../tests/test_catalogo.py) passaram em cópia descartável com Python 3.12.10 e SQLite 3.49.1, somente biblioteca padrão. Para reproduzir na raiz de uma cópia descartável, sem credenciais, execute `python -E -s -B -S -m unittest -v tests.test_catalogo`.
 
 - O cenário permanente da [fixture v1](../../fixtures/estudo-001.json) gerou dez registros após 12 consultas. As duas políticas selecionaram quatro revisões. Em qualidade, i06 veio primeiro. Em disponibilidade, i02 e i08 tiveram prioridade 1. As evidências permaneceram idênticas e o reenvio manteve as 12 consultas.
 - Para testar colisões, um caso adicional substituiu em memória a lista de beta por i02 ausente e i06 zero. Alpha manteve i02 zero e i06 ausente. No mesmo SQLite, as filas tiveram três e duas revisões, respectivamente. Reabrir alpha após beta preservou a fila de alpha. A fixture no repositório permaneceu intacta.

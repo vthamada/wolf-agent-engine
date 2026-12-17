@@ -1,6 +1,6 @@
 # Pesquisa e engenharia supervisionadas
 
-**14/12/2026 · Versões [23](../roadmap.md#versão-23) e [24](../roadmap.md#versão-24)** · [Código](../../wolf_local/pesquisa.py) · [Testes](../../test_pesquisa.py) · [Ensaio de origem](evolution-engenharia.md)
+**14/12/2026 · Versões [23](../roadmap.md#versão-23) e [24](../roadmap.md#versão-24)** · [Código](../../wolf_local/pesquisa.py) · [Testes](../../tests/test_pesquisa.py) · [Ensaio de origem](evolution-engenharia.md)
 
 ## Escopo
 
@@ -24,4 +24,4 @@ O teste de configuração e a regressão do executor são evidências separadas.
 
 ## Evidência
 
-Na raiz dos fontes, em Windows com Python 3.12.10, executar `python -E -s -B -S -m unittest -v test_pesquisa`. Os seis testes usam cópias temporárias e nenhuma conta externa. A revisão concorrente criou uma investigação. As provas recusaram texto executável, autor repetido, habilitação de escrita, regressão e aprovação sem termos. A candidata de 10 unidades passou de 6 para 9 acertos em 9 casos, com oito comparações por versão. A orientação humana foi vinculada ao terceiro parecer. A regressão interna passou nos 12 testes da [Issue #1](../../test_wolf_engine.py). Nenhuma mudança foi aplicada à instalação ativa.
+Na raiz dos fontes, em Windows com Python 3.12.10, executar `python -E -s -B -S -m unittest -v tests.test_pesquisa`. Os seis testes usam cópias temporárias e nenhuma conta externa. A revisão concorrente criou uma investigação. As provas recusaram texto executável, autor repetido, habilitação de escrita, regressão e aprovação sem termos. A candidata de 10 unidades passou de 6 para 9 acertos em 9 casos, com oito comparações por versão. A orientação humana foi vinculada ao terceiro parecer. A regressão interna passou nos 12 testes da [Issue #1](../../tests/test_wolf_engine.py). Nenhuma mudança foi aplicada à instalação ativa.

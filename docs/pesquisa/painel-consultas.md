@@ -25,14 +25,14 @@ As [consultas](../../wolf_local/consultas.py) são estruturadas. Integridade sol
 
 ## Evidências e limites
 
-Na cópia temporária no Windows com Python 3.12.10, SQLite 3.49.1 e Tk 8.6, passaram os cinco [testes novos do painel](../../test_painel_consultas.py), os seis [testes anteriores da mesa](../../test_mesa.py) e o [roteiro em janela oculta](../../ensaios/verificar_consultas.py). O roteiro gerou três CSVs sintéticos próprios e usou Integridade no aplicativo e Variação por ACP simulado. Recusar a confirmação preservou o par sem rodada. Após confirmar, o roteiro fechou e reabriu a mesa. Os cinco pedidos permaneceram iguais. Três receberam resposta, dois ficaram sem referência. As consultas acrescentaram dois alertas ao único alerta da comparação direta. O teste proibiu novas leituras no conector durante a revisão.
+Na cópia temporária no Windows com Python 3.12.10, SQLite 3.49.1 e Tk 8.6, passaram os cinco [testes novos do painel](../../tests/test_painel_consultas.py), os seis [testes anteriores da mesa](../../tests/test_mesa.py) e o [roteiro em janela oculta](../../ensaios/verificar_consultas.py). O roteiro gerou três CSVs sintéticos próprios e usou Integridade no aplicativo e Variação por ACP simulado. Recusar a confirmação preservou o par sem rodada. Após confirmar, o roteiro fechou e reabriu a mesa. Os cinco pedidos permaneceram iguais. Três receberam resposta, dois ficaram sem referência. As consultas acrescentaram dois alertas ao único alerta da comparação direta. O teste proibiu novas leituras no conector durante a revisão.
 
 O mesmo roteiro aprovou a primeira rodada, cancelou a segunda com três pedidos pendentes e criou uma terceira sem base. O histórico da primeira ficou intacto. A lista mostrou 3/5, 0/5 e traços nas respectivas rodadas. O [cadastro de equipes](../../ensaios/verificar_times.py) e a [janela geral](../../ensaios/verificar_janela.py) passaram em processos separados.
 
 Uma tentativa experimental de chamar esses dois últimos roteiros no mesmo interpretador, recriando a raiz Tk, encerrou com `Tcl_AsyncDelete`. A repetição com `gc.collect()` na thread principal após cada roteiro passou. Outra verificação manteve a mesma janela principal e executou 12 ciclos de abrir, atualizar e fechar a revisão, forçando a coleta no executor a cada ciclo. Os 12 passaram. A causa exata da primeira falha segue em aberto. Para reproduzir a execução validada, rode cada comando em seu próprio processo na raiz de uma cópia descartável sem credenciais.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_mesa test_painel_consultas
+python -E -s -B -S -m unittest -v tests.test_mesa tests.test_painel_consultas
 python -I -B -S ensaios/verificar_consultas.py
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_janela.py

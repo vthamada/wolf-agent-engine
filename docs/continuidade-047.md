@@ -1,6 +1,6 @@
 # Continuidade do Desktop após reinicialização do Windows
 
-16/12/2026 · Base `0f8ee6a` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Diagnóstico](../wolf_local/continuidade_desktop.py) · [Regressões](../test_continuidade_desktop.py)
+16/12/2026 · Base `0f8ee6a` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Diagnóstico](../wolf_local/continuidade_desktop.py) · [Regressões](../tests/test_continuidade_desktop.py)
 
 ## Objetivo
 
@@ -44,8 +44,8 @@ No pacote que contém o módulo, pode-se usar o Python incluído a partir da pas
 Em Windows com Python 3.12.10, o evento 12 real e o tempo ligado foram coerentes. Dois subprocessos do CLI marcaram e conferiram um catálogo temporário com DPAPI real na mesma inicialização. A soma do arquivo SQLite permaneceu igual, sem tentativa adicional. A regressão usou clientes substituídos e cobriu mudança de relógio, expiração, alteração do arquivo protegido, troca de estação representada por teste, mudança do recibo, adição de tentativas e chamada incerta.
 
 ```powershell
-python -B -S -m unittest test_continuidade_desktop
-python -B -S -m unittest test_servico
+python -B -S -m unittest tests.test_continuidade_desktop
+python -B -S -m unittest tests.test_servico
 ```
 
 Passaram quatro testes de continuidade e oito do serviço. Nenhuma prova reiniciou o Windows ou acionou contas reais. Os itens 17.3 e 22.3 permanecem abertos.

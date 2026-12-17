@@ -1,6 +1,6 @@
 # Biblioteca de competências declarativas
 
-**14/12/2026 · Versão 15 do [roadmap](../roadmap.md#versão-15)** · [Código](../../wolf_local/biblioteca.py) · [Regressão](../../test_biblioteca.py) · [Estudo de memória e promoção](prova-004.md)
+**14/12/2026 · Versão 15 do [roadmap](../roadmap.md#versão-15)** · [Código](../../wolf_local/biblioteca.py) · [Regressão](../../tests/test_biblioteca.py) · [Estudo de memória e promoção](prova-004.md)
 
 ## Decisão
 
@@ -69,7 +69,7 @@ Ambas as competências disponíveis tratam números inteiros não negativos até
 Windows, Python 3.12.10, base `a766f13` com a biblioteca acrescentada. Na raiz da cópia de trabalho, executar em um perfil de teste.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_biblioteca
+python -E -s -B -S -m unittest -v tests.test_biblioteca
 ```
 
 Passaram nove testes em 3,257 segundos. A mesma competência executou nos projetos Alpha e Beta, com uma aprovação local em cada um. Desativar em Beta preservou Alpha. A organização seguinte não viu o histórico de Alpha. O teste de promoção recusou instalar uma versão com acesso ao indicador sem consentimento. Após aprovação, a nova regra alterou o parecer sobre a mesma amostra. A reversão restaurou o parecer original e retirou o indicador. Na direção contrária, a reversão para uma versão privilegiada exigiu nova confirmação. Duas aprovações concorrentes geraram uma decisão. Uma alteração indevida no manifesto impediu a execução.

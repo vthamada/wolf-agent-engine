@@ -1,6 +1,6 @@
 # Memória e conhecimento do WOLF
 
-**Revisão local sobre a base a766f13 · 14/12/2026.** [Roadmap 14.1 a 14.4](../roadmap.md#versão-14) · [Implementação](../../wolf_local/conhecimento.py) · [Regressão](../../test_conhecimento.py) · [Proteção do perfil](../../wolf_local/protecao_local.py)
+**Revisão local sobre a base a766f13 · 14/12/2026.** [Roadmap 14.1 a 14.4](../roadmap.md#versão-14) · [Implementação](../../wolf_local/conhecimento.py) · [Regressão](../../tests/test_conhecimento.py) · [Proteção do perfil](../../wolf_local/protecao_local.py)
 
 ## Escopo e decisão
 
@@ -35,7 +35,7 @@ O índice contém termos e resumo protegidos e vinculados ao conteúdo cifrado d
 Windows, Python 3.12.10, biblioteca padrão e DPAPI. Executar na raiz do projeto com diretórios temporários e dados fictícios.
 
 ```powershell
-python -E -s -B -S -m unittest test_conhecimento test_laboratorio.ConhecimentoTest
+python -E -s -B -S -m unittest tests.test_conhecimento tests.test_laboratorio.ConhecimentoTest
 ```
 
 Passaram 13 testes em 1,547 segundo. Uma conversa com 241 linhas preservou a referência a um fato bem anterior às quatro trocas mais recentes. A consulta por conceito encontrou o trecho sob o teto de 250 bytes. Casos adicionais verificaram a correção seguida de nova revisão, a negação de aprovação antiga e pelo próprio proponente, a recusa de outra empresa e de outro canal antes da decifragem, a detecção de alteração do escopo no banco, a reconstrução após corromper o índice, a leitura da nota legada e a ausência de texto e índice após exclusão ou vencimento. Não houve chamadas de modelos, ferramentas externas ou testes de dados empresariais.

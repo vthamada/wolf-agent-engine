@@ -24,7 +24,7 @@ O diário de homologação fica ao lado dos projetos. A lista de arquivos de cus
 
 ### 2. O percentual pode avançar sem a etapa menor ter sido liberada
 
-**Impacto crítico para 22.4.** No [cenário de implantação](../test_implantacao.py), dois operadores ativos e uma decisão aceita de 50% produziram alcance zero. Sem selecionar ninguém nessa etapa, preparei e concluí outra avaliação a 100%, com os papéis exigidos e uma nova data de avaliação. O supervisor conseguiu liberar os dois operadores. Foram feitas zero chamadas ao cliente. O teste respeitou as aprovações. A lacuna está na ausência de evidência de uso da etapa anterior.
+**Impacto crítico para 22.4.** No [cenário de implantação](../tests/test_implantacao.py), dois operadores ativos e uma decisão aceita de 50% produziram alcance zero. Sem selecionar ninguém nessa etapa, preparei e concluí outra avaliação a 100%, com os papéis exigidos e uma nova data de avaliação. O supervisor conseguiu liberar os dois operadores. Foram feitas zero chamadas ao cliente. O teste respeitou as aprovações. A lacuna está na ausência de evidência de uso da etapa anterior.
 
 O [diário](../wolf_local/homologacao.py), linhas 79–89 e 239–251, exige percentual crescente após o aceite. A [liberação](../wolf_local/implantacao.py) verifica a seleção da etapa corrente. Os anexos têm resumos criptográficos, mas a aferição de disponibilidade, perda e tempo é declarada. A revisão declarada pelo gestor é comparada com a da solicitação. Esse controle sozinho não identifica o executável em uso.
 
@@ -63,9 +63,9 @@ Windows, Python 3.12, SQLite local, perfis temporários e clientes simulados. A 
 Nesta revisão, 51 testes do primeiro grupo e 74 do segundo passaram. Um teste de vínculo físico do segundo grupo foi ignorado pelo ambiente restrito e passou na repetição isolada no Windows. A [seleção de cenários complementares](../ensaios/avaliar_estudio18.py) reproduz os comportamentos atuais em diretórios descartáveis. Inverter as expectativas desses cenários à medida que os contratos forem corrigidos.
 
 ```powershell
-python -E -s -B -S -m unittest test_wolf_engine test_implantacao test_continuidade test_custodia test_despacho test_servico
-python -E -s -B -S -m unittest test_livre test_coordenacao test_misto test_cifra test_protecao_local test_claude test_antigravity test_copia
-python -E -s -B -S -m unittest test_copia.TestCopia.test_arquivo_estranho_e_vinculo_fisico
+python -E -s -B -S -m unittest tests.test_wolf_engine tests.test_implantacao tests.test_continuidade tests.test_custodia tests.test_despacho tests.test_servico
+python -E -s -B -S -m unittest tests.test_livre tests.test_coordenacao tests.test_misto tests.test_cifra tests.test_protecao_local tests.test_claude tests.test_antigravity tests.test_copia
+python -E -s -B -S -m unittest tests.test_copia.TestCopia.test_arquivo_estranho_e_vinculo_fisico
 python -I -B -S ensaios/avaliar_estudio18.py
 ```
 

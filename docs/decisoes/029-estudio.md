@@ -34,7 +34,7 @@ Na revisão com a marca WOLF e a aba Fluxo passaram 80 testes locais e 45 verifi
 Windows, Python 3.12.10, Edge 159.0.4402.55 e Node 25.9.0. O Node é necessário apenas no ensaio automatizado de navegador. Para reproduzir na raiz, use uma pasta de capturas e um ZIP novos.
 
 ```powershell
-python -E -s -B -S -m unittest test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py --capturas capturas-estudio
 python -I -B -S ensaios/empacotar_estudio.py WOLF-Estudio-04.zip
 ```

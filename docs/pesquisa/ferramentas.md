@@ -1,6 +1,6 @@
 # Ferramentas de missão com fontes autorizadas
 
-**14/12/2026 · Windows, Python 3.12.10 · Base a766f13 com alterações locais** · [Roadmap 13.7 e 13.8](../roadmap.md#versão-13) · [Implementação](../../wolf_local/ferramentas.py) · [Testes](../../test_ferramentas.py)
+**14/12/2026 · Windows, Python 3.12.10 · Base a766f13 com alterações locais** · [Roadmap 13.7 e 13.8](../roadmap.md#versão-13) · [Implementação](../../wolf_local/ferramentas.py) · [Testes](../../tests/test_ferramentas.py)
 
 ## Contrato
 
@@ -43,7 +43,7 @@ Por padrão, cada fonte permite 65.536 bytes, cem linhas tabulares e cinco segun
 Execute na raiz dos fontes.
 
 ```powershell
-python -E -s -B -S -m unittest test_ferramentas -v
+python -E -s -B -S -m unittest tests.test_ferramentas -v
 ```
 
 Sete testes passaram em 9,202 segundos na execução que permitiu criar um hard link de teste entre duas pastas temporárias. O leitor recusou o vínculo. Quando a própria criação é recusada pelo ambiente, o teste usa uma contagem simulada de vínculos nessa etapa. Os testes exercitam recusa por agente, limite de tempo, volume e destino nas sete operações, revogação antes da escrita, preservação de zero e ausência, validação do XML do XLSX, consulta SQLite e HTTP local. Um servidor de loopback confirmou a recusa de redirecionamento e o limite de resposta lenta. Não houve requisição externa, consulta empresarial ou verificação com Excel instalado.

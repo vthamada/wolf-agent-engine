@@ -1,6 +1,6 @@
 # Equipes com entregas dependentes
 
-**14/12/2026 · [Roadmap 16](../roadmap.md#versão-16) · [Controlador](../../wolf_local/equipes.py) · [Roteiro e testes](../../test_equipes.py)**
+**14/12/2026 · [Roadmap 16](../roadmap.md#versão-16) · [Controlador](../../wolf_local/equipes.py) · [Roteiro e testes](../../tests/test_equipes.py)**
 
 ## Decisão de implementação
 
@@ -53,7 +53,7 @@ Após 300 segundos sem recibo, a próxima leitura válida classifica a tentativa
 
 ### Ensaio de interrupção
 
-Windows, Python 3.12.10 e SQLite local descartável. Foram aprovados 16 testes de equipes e cinco do controlador empresarial. Reproduzir na raiz com `python -E -s -B -S -m unittest -v test_equipes test_empresa`.
+Windows, Python 3.12.10 e SQLite local descartável. Foram aprovados 16 testes de equipes e cinco do controlador empresarial. Reproduzir na raiz com `python -E -s -B -S -m unittest -v tests.test_equipes tests.test_empresa`.
 
 O teste `test_corte_processo_no_commit` encerra abruptamente um processo filho com `os._exit` dentro da saída da transação de resposta. O processo principal reabre o mesmo arquivo e repete a reserva original. A contagem independente registra a chamada simulada fora do SQLite. Nos dois cenários o estado final apresentou um turno, uma chamada e um único recibo de resposta.
 
@@ -74,7 +74,7 @@ O exemplo usa somente participantes fictícios e o perfil local do Windows. A fu
 
 ```python
 from tempfile import TemporaryDirectory
-from test_equipes import roteiro
+from tests.test_equipes import roteiro
 
 with TemporaryDirectory() as pasta:
     resultado = roteiro(pasta, solo=False)
@@ -87,8 +87,8 @@ with TemporaryDirectory() as pasta:
 Na raiz do checkout, executar a regressão e a comparação em pastas temporárias.
 
 ```powershell
-python -E -s -B -S -m unittest test_equipes
-python -E -s -B -S -c "from test_equipes import comparar; comparar()"
+python -E -s -B -S -m unittest tests.test_equipes
+python -E -s -B -S -c "from tests.test_equipes import comparar; comparar()"
 ```
 
 ## Evidências e limitações

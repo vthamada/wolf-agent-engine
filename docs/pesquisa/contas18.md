@@ -30,10 +30,10 @@ Windows, Python 3.12.10, Node 25.9.0 e Edge com perfil temporário. Contas, perm
 
 ```powershell
 node --check estudio/contas.js
-python -E -s -B -S -m unittest -v test_contas_ui test_consumo test_contas
-python -E -s -B -S test_contas_ui.py
+python -E -s -B -S -m unittest -v tests.test_contas_ui tests.test_consumo tests.test_contas
+python -E -s -B -S -m tests.test_contas_ui
 ```
 
-Passaram os 23 testes de [interface de contas](../../test_contas_ui.py), [consumo](../../test_consumo.py) e [vínculos](../../test_contas.py). Dois agentes viram o mesmo turno disponível. O envio simulado consumiu o único turno e 13 tokens de uma reserva de 200, deixando 187 disponíveis. Em casos independentes, a troca de titular, a expiração da medição, a revogação, a reativação de um supervisor e a cópia da medição para outro projeto impediram a reutilização do percentual.
+Passaram os 23 testes de [interface de contas](../../tests/test_contas_ui.py), [consumo](../../tests/test_consumo.py) e [vínculos](../../tests/test_contas.py). Dois agentes viram o mesmo turno disponível. O envio simulado consumiu o único turno e 13 tokens de uma reserva de 200, deixando 187 disponíveis. Em casos independentes, a troca de titular, a expiração da medição, a revogação, a reativação de um supervisor e a cópia da medição para outro projeto impediram a reutilização do percentual.
 
 O último comando fez 23 verificações no navegador, incluindo larguras de 320 e 1.440 pixels. A medição do operador apareceu para o auditor após nova sessão. Após o envio, a consulta exibiu zero turnos disponíveis e omitiu a franquia anterior. A revogação removeu o vínculo da lista visível. Um clique duplo no envio resultou em uma chamada ao cliente simulado.

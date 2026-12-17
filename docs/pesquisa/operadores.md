@@ -12,7 +12,7 @@ Ensaio do WOLF 0.4 com contas e projetos sintéticos. A [tela de acessos](../../
 
 ## Verificação em 12/12/2026
 
-Em cópia descartável, sem credenciais, no Windows com Python 3.12.10 e SQLite 3.49.1, os seis [testes de controle](../../test_operadores.py) passaram. Cobrem permissões, limites em UTF-8, confirmação, expiração, administração das contas, erro de entrada sem saída no terminal e seleção dos campos da trilha. Para repetir na raiz da cópia, sem exigir Tk, execute `python -E -s -B -S -m unittest -v test_operadores`.
+Em cópia descartável, sem credenciais, no Windows com Python 3.12.10 e SQLite 3.49.1, os seis [testes de controle](../../tests/test_operadores.py) passaram. Cobrem permissões, limites em UTF-8, confirmação, expiração, administração das contas, erro de entrada sem saída no terminal e seleção dos campos da trilha. Para repetir na raiz da cópia, sem exigir Tk, execute `python -E -s -B -S -m unittest -v tests.test_operadores`.
 
 O [roteiro da janela](../../ensaios/verificar_acessos.py) passou com Tk oculto, pastas temporárias e diálogos de confirmação simulados. Para repetir na mesma cópia, execute `python -I -B -S ensaios/verificar_acessos.py`. O roteiro conferiu três etapas.
 

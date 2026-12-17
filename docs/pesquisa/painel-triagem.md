@@ -29,14 +29,14 @@ Se o classificador falhar ou o prazo restante da etapa acabar, o painel informa 
 
 ## Verificação
 
-Em uma cópia temporária no Windows, passaram 25 testes de [mesa](../../test_mesa.py), [equipes](../../test_painel_times.py) e [consultas](../../test_painel_consultas.py), sem interface gráfica. Os roteiros complementares de Tk verificam a [publicação e a escolha dos modelos](../../ensaios/verificar_times.py) e a [retomada de uma revisão com base](../../ensaios/verificar_consultas.py). O último também confere a inclusão de um achado manual e simula uma perda de prazo da triagem.
+Em uma cópia temporária no Windows, passaram 25 testes de [mesa](../../tests/test_mesa.py), [equipes](../../tests/test_painel_times.py) e [consultas](../../tests/test_painel_consultas.py), sem interface gráfica. Os roteiros complementares de Tk verificam a [publicação e a escolha dos modelos](../../ensaios/verificar_times.py) e a [retomada de uma revisão com base](../../ensaios/verificar_consultas.py). O último também confere a inclusão de um achado manual e simula uma perda de prazo da triagem.
 
 Os dois roteiros passaram no Windows com Tk em janela oculta. Também passaram as verificações de acessos e da janela principal. Em uma cópia da demonstração empacotada, a consulta pendente terminou com cinco achados e uma tentativa disponível. O projeto de treino inicial permaneceu intacto. A [decisão 011](../decisoes/011-triagem.md) identifica a distribuição e as demais provas.
 
 Use uma cópia descartável com Python 3.12 e Tk. O último comando exige uma pasta de treino nova, fora do repositório.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_mesa test_painel_times test_painel_consultas
+python -E -s -B -S -m unittest -v tests.test_mesa tests.test_painel_times tests.test_painel_consultas
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_consultas.py
 $pasta = Join-Path ([IO.Path]::GetTempPath()) ("wolf-treino-" + [guid]::NewGuid().ToString("N"))

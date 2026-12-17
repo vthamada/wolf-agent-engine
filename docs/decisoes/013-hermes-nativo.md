@@ -112,7 +112,7 @@ Em ambiente local descartável, com Docker Linux e as imagens indicadas nos rote
 
 ```powershell
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_hermes_nativo test_ponte_hermes test_prova_hermes test_central_hermes test_kit_laboratorio test_cifra test_cofre
+python -E -s -B -S -m unittest -v tests.test_hermes_nativo tests.test_ponte_hermes tests.test_prova_hermes tests.test_central_hermes tests.test_kit_laboratorio tests.test_cifra tests.test_cofre
 python -I -B -S ensaios/hermes_acp/prova.py --archive $arquivo
 python -I -B -S ensaios/cortes_equipes.py --consultas --triagem
 python -I -B -S ensaios/cortes_conferencia.py

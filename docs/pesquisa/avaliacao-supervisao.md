@@ -31,10 +31,10 @@ A ordem põe combinações com falha no fim. Nos dois grupos, prioriza mais alta
 
 ## Evidência local
 
-Windows com Python 3.12.10 e SQLite 3.49.1, em pasta temporária e ambiente reduzido. Os [dez testes](../../test_avaliacao.py) passaram. Na raiz de uma cópia descartável sem credenciais, use o comando abaixo.
+Windows com Python 3.12.10 e SQLite 3.49.1, em pasta temporária e ambiente reduzido. Os [dez testes](../../tests/test_avaliacao.py) passaram. Na raiz de uma cópia descartável sem credenciais, use o comando abaixo.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_avaliacao
+python -E -s -B -S -m unittest -v tests.test_avaliacao
 ```
 
 - A comparação com o [gabarito sintético](avaliacao-triagem.md) conferiu as 36 duplas nas quatro ordens da mesma amostra de 30 achados. As 144 comparações coincidiram em altas no topo, acertos de altas, falsos positivos e negativos, ausências de classe e altas sem classe. Os classificadores são compartilhados entre as provas. A comparação verifica a reconstrução dos dados e a pontuação.

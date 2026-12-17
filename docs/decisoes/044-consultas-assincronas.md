@@ -26,22 +26,22 @@ Windows, Python 3.12.10, SQLite local e dados sintéticos. Cada cenário usou um
 
 Nos 20 casos, nenhuma chamada repetida e nenhum recibo duplicado. No corte parcial assíncrono, o histórico tinha os recibos 1, 2 e 4. O recibo 3 ainda não havia sido enviado. A retomada executou somente esse especialista e as etapas seguintes. Nos quatro cortes incertos, a rodada ficou bloqueada mesmo após a baixa da pendência. A resposta sem commit não pôde ser recuperada automaticamente.
 
-Na [API de missões](../../test_equipes.py), dois cortes antes e depois do commit produziram uma reserva, uma chamada simulada e uma resposta por caso. Antes do commit, o ensaio avançou o relógio 300 segundos e simulou a conciliação por um responsável com evidência da resposta. Depois do commit, bastou recuperar o estado. Uma queda sem evidência externa pode exigir intervenção permanente.
+Na [API de missões](../../tests/test_equipes.py), dois cortes antes e depois do commit produziram uma reserva, uma chamada simulada e uma resposta por caso. Antes do commit, o ensaio avançou o relógio 300 segundos e simulou a conciliação por um responsável com evidência da resposta. Depois do commit, bastou recuperar o estado. Uma queda sem evidência externa pode exigir intervenção permanente.
 
 ## Reprodução
 
 Na raiz do projeto, em ambiente descartável do Windows, com Node e Edge disponíveis para o ensaio visual.
 
 ```powershell
-python -E -s -B -S -m unittest test_coordenacao test_memoria_livre test_livre test_misto test_antigravity test_wolf_engine test_equipes test_empresa
-python -E -s -B -S -m unittest test_equipes test_empresa test_evolution_pesquisa test_pesquisa test_wolf_engine
+python -E -s -B -S -m unittest tests.test_coordenacao tests.test_memoria_livre tests.test_livre tests.test_misto tests.test_antigravity tests.test_wolf_engine tests.test_equipes tests.test_empresa
+python -E -s -B -S -m unittest tests.test_equipes tests.test_empresa tests.test_evolution_pesquisa tests.test_pesquisa tests.test_wolf_engine
 python -I -B -S ensaios/validar_retomada.py
 python -I -B -S ensaios/validar_estudio.py --misto
 ```
 
 A primeira bateria passou em 88 testes. Após ampliar o ensaio com o executor mínimo e acrescentar a prova com textos idênticos, a segunda passou em 46 testes, incluindo casos comuns à primeira. A fonte sintética teve 11 leituras para dez itens, com uma nova tentativa pelo HTTP 429. Os dois pareceres chegaram em ordem inversa, identificando dois zeros e um ausente. A reabertura depois de cada parecer acrescentou zero leituras.
 
-O [ensaio da interface](../../ensaios/estudio.cjs) passou em 62 verificações. Cobriu limites, consentimento, disposição em tela estreita, histórico e retomada só da correção e consolidação. A [regressão da Issue 1](../../test_wolf_engine.py) foi preservada. A [decisão 001](001-executor.md) continua proposta.
+O [ensaio da interface](../../ensaios/estudio.cjs) passou em 62 verificações. Cobriu limites, consentimento, disposição em tela estreita, histórico e retomada só da correção e consolidação. A [regressão da Issue 1](../../tests/test_wolf_engine.py) foi preservada. A [decisão 001](001-executor.md) continua proposta.
 
 ## Continuidade
 

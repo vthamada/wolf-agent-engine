@@ -92,7 +92,7 @@ Os 108 contêineres da segunda série passaram pelos mesmos casos. Foram cinco c
 
 Nos 13 avanços sem leitura, o modo sob demanda dispensou o filho e as duas trocas de preparação. Em cada sequência de 0, 2, 3 e 9, os 11 acessos à fonte exigiram 19 pedidos no imediato e 15 sob demanda. O cliente não enviou as quatro solicitações recusadas em beta.
 
-Na primeira implementação sob demanda, o cliente só abre o canal em `call`. O [teste de perda na descoberta](../../test_conector_mcp.py) mostrou que a reserva de `i01` já havia consumido uma tentativa, mesmo sem envio de `tools/call`. Veja o [resultado do teste de contrato](conector-mcp.md#quando-abrir-o-canal). Essa janela motivou a abertura após autorizar o passo e antes de reservar a tentativa.
+Na primeira implementação sob demanda, o cliente só abre o canal em `call`. O [teste de perda na descoberta](../../tests/test_conector_mcp.py) mostrou que a reserva de `i01` já havia consumido uma tentativa, mesmo sem envio de `tools/call`. Veja o [resultado do teste de contrato](conector-mcp.md#quando-abrir-o-canal). Essa janela motivou a abertura após autorizar o passo e antes de reservar a tentativa.
 
 ## Terceira série com preparação antes da reserva
 

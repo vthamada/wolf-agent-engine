@@ -25,12 +25,12 @@ Essa cadeia detecta alterações acidentais, lacunas intermediárias e cópia de
 
 ## Evidências e reprodução
 
-Em Windows com Python 3.12.10 e SQLite 3.49.1, os [nove testes do catálogo](../../test_times.py) passaram em uma cópia descartável. O teste de concorrência sincronizou dois editores em conexões SQLite distintas. Só uma das edições foi publicada. Os demais testes cobriram reversão da criação, reenvio, consulta histórica, tipos e limites, todos os pares de provedores e modelos, troca de projeto e alteração de versões antigas numa cópia.
+Em Windows com Python 3.12.10 e SQLite 3.49.1, os [nove testes do catálogo](../../tests/test_times.py) passaram em uma cópia descartável. O teste de concorrência sincronizou dois editores em conexões SQLite distintas. Só uma das edições foi publicada. Os demais testes cobriram reversão da criação, reenvio, consulta histórica, tipos e limites, todos os pares de provedores e modelos, troca de projeto e alteração de versões antigas numa cópia.
 
 A [prova de migração](../../ensaios/migracao_times.py) requer o arquivo `WOLF.pyzw` da distribuição 0.4.0 com SHA-256 `80e776340820428f490eb4714ae3bd4ef541d01a21e98ba8385c22664c372ea3`. Na raiz de uma cópia descartável do código, indique o arquivo anterior no segundo comando.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_times
+python -E -s -B -S -m unittest -v tests.test_times
 python -I -B -S ensaios/migracao_times.py .\WOLF-0.4.0.pyzw
 ```
 

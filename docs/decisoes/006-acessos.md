@@ -20,7 +20,7 @@ Todos leem os relatórios do próprio projeto e podem trocar a própria senha. O
 ## Garantias e limites
 
 - A [autenticação](../pesquisa/acesso.md) vincula a sessão ao processo, ao índice, ao projeto, à revisão e ao sal da conta. Cinco erros consecutivos impõem 60 segundos de espera, inclusive ao reabrir. O vencimento absoluto é de 15 minutos. A conferência ocorre ao iniciar cada operação sob a trava do projeto. Uma operação já autorizada pode concluir. A janela consulta a identidade a cada três segundos quando ociosa e limpa a exibição se a sessão perder a validade. O controle também se aplica ao [terminal](../uso-terminal.md).
-- Foi reproduzida uma falha em que tentar entrar durante a confirmação de um item apagava o usuário da ação em curso. A troca de sessão agora respeita a trava da instância. O [teste de concorrência](../../test_acesso.py) tenta entrar e sair durante a coleta e verifica a autoria e as ações exibidas.
+- Foi reproduzida uma falha em que tentar entrar durante a confirmação de um item apagava o usuário da ação em curso. A troca de sessão agora respeita a trava da instância. O [teste de concorrência](../../tests/test_acesso.py) tenta entrar e sair durante a coleta e verifica a autoria e as ações exibidas.
 - A transição de missão e o evento com a conta que a solicitou compartilham a transação da [missão](../../ensaios/missao/fluxo.py). O histórico da [revisão](../../wolf_local/analise.py) inclui a conta no evento que compõe o pedido. Eventos de versões anteriores conservam sua autoria original, inclusive se desconhecida. A [trilha do projeto](../pesquisa/operadores.md) mostra até 100 eventos recentes. Registra recusas, entradas, operações iniciadas e seus desfechos, sem senhas, valores de itens ou respostas brutas.
 - O índice, os bancos de missão e os arquivos exportados não constituem uma única transação. Se o processo cair depois de confirmar uma etapa e antes de fechar o registro da operação, pode sobrar uma ação iniciada na trilha. Confira o histórico, o pedido atual e o destino existente antes de agir. A trilha local admite alteração por quem controla os arquivos. Não há garantia de execução única de uma ação externa.
 - A [cópia cifrada](../pesquisa/cifra.md) usa Windows CNG, AES-256-GCM e senha independente. O [leitor](../../wolf_local/cofre.py) autentica o conteúdo, limita o tamanho a 64 MiB em claro e aceita apenas nomes de bancos previstos, sem duplicação. A [validação de recuperação](../../wolf_local/copia.py) confere manifesto, escopo, estrutura dos bancos, missões, equipes e revisões em diretório temporário. A publicação exige destino vazio. A restauração não inclui sessões.
@@ -37,7 +37,7 @@ Cada série de cortes usou dados sintéticos, contêiner sem rede, processo sem 
 | HTTP 429 na mesma série | Resposta transitória perdida antes da gravação, novas tentativas em 0 e 4 segundos. Na falha permanente, tentativas em 0, 4 e 7 segundos antes de persistir a resposta ou 0, 3 e 6 depois. Três tentativas, doze leituras no lote e coleta parcial. |
 | [Revisão](../../ensaios/cortes_analise.py) em projeto aberto | Oito cortes, antes e depois de cada parecer, consolidação e aprovação. Quatro achados por rodada, nenhuma releitura de fonte ou CSV. |
 | Mesmos oito cortes com `--protegida` | A reabertura recusou leitura sem login. Só os especialistas sem resultado confirmado voltaram a executar. Ao final havia quatro eventos do operador e uma aprovação do supervisor. Nenhum pedido antigo repetiu a decisão. |
-| [Cópia cifrada](../../test_cofre.py) | No Windows, a recuperação preservou a espera do HTTP 429, quatro resultados, cinco leituras e a cota. Uma nova sessão de operador terminou com dez itens em onze leituras. Um supervisor aprovou. Senha incorreta, alteração do arquivo e escopo divergente foram recusados. |
+| [Cópia cifrada](../../tests/test_cofre.py) | No Windows, a recuperação preservou a espera do HTTP 429, quatro resultados, cinco leituras e a cota. Uma nova sessão de operador terminou com dez itens em onze leituras. Um supervisor aprovou. Senha incorreta, alteração do arquivo e escopo divergente foram recusados. |
 | [Migração 0.2.0](../../ensaios/migracao_local.py) | Abertura direta e restauração da cópia preservaram a primeira decisão e o pedido pendente. O segundo lote foi concluído e a comparação gerou quatro achados. |
 | [Migração 0.3.1](../../ensaios/migracao_acessos.py) | Os 20 resultados e históricos originais foram preservados. A versão antiga recusou leitura e execução depois da ativação. A nova concluiu a rodada executando somente o especialista de variação. Nenhuma chamada à fonte ou ao importador. |
 
@@ -59,7 +59,7 @@ Em ambiente temporário Windows com Python 3.12.10, SQLite 3.49.1 e Tk, use os c
 
 ```powershell
 python -E -s -B -S -m unittest
-python -E -s -B -S -m unittest -v test_acesso test_operadores test_governanca test_cifra test_cofre
+python -E -s -B -S -m unittest -v tests.test_acesso tests.test_operadores tests.test_governanca tests.test_cifra tests.test_cofre
 python -I -B -S ensaios/verificar_acessos.py
 python -I -B -S ensaios/verificar_janela.py
 python -I -B -S ensaios/verificar_kit.py WOLF-0.4.0.zip
@@ -71,7 +71,7 @@ No Windows, a primeira execução completa em ambiente restrito omitiu um teste 
 
 Os dois roteiros gráficos carregaram a distribuição abaixo em pastas descartáveis. A [janela de acessos](../../ensaios/verificar_acessos.py) exigiu novo login após a recuperação e limpou a sessão vencida. A [central](../../ensaios/verificar_janela.py) importou, comparou, reviu, exportou, restaurou e reabriu a fila. Os testes acionaram controles reais, com seleção de arquivos e confirmações simuladas.
 
-A [prova do terminal](../../test_governanca.py) simulou o pedido de senha. O [teste do ZIP](../../ensaios/verificar_kit.py) conferiu o arquivo contra uma segunda compilação local, importou o catálogo e recusou a autoaprovação do operador. O gestor criou a cópia cifrada com uma entrega pendente. Após a restauração, o terminal recusou a listagem anônima. O supervisor aprovou o pedido anterior e o operador exportou os dez registros. A prova não encontrou as senhas efêmeras nas saídas do terminal.
+A [prova do terminal](../../tests/test_governanca.py) simulou o pedido de senha. O [teste do ZIP](../../ensaios/verificar_kit.py) conferiu o arquivo contra uma segunda compilação local, importou o catálogo e recusou a autoaprovação do operador. O gestor criou a cópia cifrada com uma entrega pendente. Após a restauração, o terminal recusou a listagem anônima. O supervisor aprovou o pedido anterior e o operador exportou os dez registros. A prova não encontrou as senhas efêmeras nas saídas do terminal.
 
 O [empacotador](../../ensaios/empacotar.py) gerou dois ZIPs idênticos. A distribuição contém o guia, os dois catálogos, o aplicativo, o iniciador do Windows e uma lista de resumos. Ela exige Python e Tk instalados e não tem assinatura de editor.
 

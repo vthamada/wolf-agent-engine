@@ -1,6 +1,6 @@
 # Homologação por organização e projeto
 
-[Roadmap](../roadmap.md) · [Controle local](../../wolf_local/homologacao.py) · [Testes sintéticos](../../test_homologacao16.py)
+[Roadmap](../roadmap.md) · [Controle local](../../wolf_local/homologacao.py) · [Testes sintéticos](../../tests/test_homologacao16.py)
 
 Base de estudo `4e09d36`. A edição 16 registra o percurso do operador (19.3), a comparação manual (21.4), o ensaio opcional (E21), as metas de serviço e as decisões por etapa (22.3 e 22.4). Só o supervisor registra a decisão. Nenhum comando implanta, interrompe processos ou altera uma regra ativa. O estado `implantado` é sempre falso. O percentual é o alcance declarado do piloto, sem seleção ou habilitação de usuários.
 
@@ -51,6 +51,6 @@ O auditor encerra o incidente com `{"acao":"resolver","versao":7,"perda_s":0}` e
 
 ## Evidência e limites
 
-No Windows com Python 3.12.10, os quatro testes passaram em 32,303 s com `python -E -s -B -S -m unittest -v test_homologacao16`. O comando `python -I -B -S estudio.py homologacao --help` reconheceu o fluxo. Os cenários sintéticos cobrem duas etapas, CLI com senha simulada, soma da evidência, isolamento entre organizações, credenciais suspensas, revisão repetida, sigilo, correções, metas perdidas e incidente.
+No Windows com Python 3.12.10, os quatro testes passaram em 32,303 s com `python -E -s -B -S -m unittest -v tests.test_homologacao16`. O comando `python -I -B -S estudio.py homologacao --help` reconheceu o fluxo. Os cenários sintéticos cobrem duas etapas, CLI com senha simulada, soma da evidência, isolamento entre organizações, credenciais suspensas, revisão repetida, sigilo, correções, metas perdidas e incidente.
 
 Faltam observar pessoas reais, validar custos e tempos, obter referência suficiente para E21 e confirmar suporte, metas e implantação no ambiente empresarial.

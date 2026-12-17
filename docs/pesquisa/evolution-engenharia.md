@@ -1,6 +1,6 @@
 # WOLF Evolution · Pareceres de pesquisa e ensaio de engenharia
 
-**14/12/2026 · Demonstração local das trilhas [23 e 24](../roadmap.md#versão-23)** · [Ferramenta](../../ensaios/evolution_pesquisa.py) · [Seis testes](../../test_evolution_pesquisa.py)
+**14/12/2026 · Demonstração local das trilhas [23 e 24](../roadmap.md#versão-23)** · [Ferramenta](../../ensaios/evolution_pesquisa.py) · [Seis testes](../../tests/test_evolution_pesquisa.py)
 
 ## O que a prova cobre
 
@@ -13,14 +13,14 @@ Nenhum arquivo de terceiros é importado ou executado. A rotina não acessa rede
 A partir da raiz do repositório, com Python 3.12.10 no Windows, escolha duas pastas de saída novas. O comando cria a última pasta do caminho. O diretório acima dela precisa existir. A pasta de destino nunca é sobrescrita.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_evolution_pesquisa
+python -E -s -B -S -m unittest -v tests.test_evolution_pesquisa
 python -I -B -S ensaios/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-01"
 python -I -B -S ensaios/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-02" --anterior "$env:TEMP/wolf-pesquisa-01"
 ```
 
 Na rodada original de 16 referências, nos dois testes da linha de comando, rodados em pastas temporárias e ambiente filtrado, houve 16 pareceres na primeira execução e nenhum novo na segunda. Passaram os seis testes Python. Entre eles, uma cópia modificada da ficha MCP gerou exatamente um novo parecer. Ao voltar ao conteúdo original, a execução seguinte produziu zero novos pareceres. A volta a uma versão já conhecida exige encadear os inventários com `--anterior`.
 
-Em 16/12/2026, o [teste de transição](../../test_evolution_pesquisa.py) partiu de 16 fichas e acrescentou em sequência [agentes.chat](agentes-chat.md) e [Paperclip](paperclip.md). Cada inclusão gerou um único parecer novo e a repetição de cada inventário gerou zero. Integração e distribuição continuaram desativadas. No Windows com Python 3.12.10, passaram os 25 testes de `python -E -s -B -S -m unittest -v test_evolution_pesquisa test_pesquisa test_wolf_engine`. A prova cobre o catálogo local e a regressão do executor. Os projetos externos foram apenas estudados.
+Em 16/12/2026, o [teste de transição](../../tests/test_evolution_pesquisa.py) partiu de 16 fichas e acrescentou em sequência [agentes.chat](agentes-chat.md) e [Paperclip](paperclip.md). Cada inclusão gerou um único parecer novo e a repetição de cada inventário gerou zero. Integração e distribuição continuaram desativadas. No Windows com Python 3.12.10, passaram os 25 testes de `python -E -s -B -S -m unittest -v tests.test_evolution_pesquisa tests.test_pesquisa tests.test_wolf_engine`. A prova cobre o catálogo local e a regressão do executor. Os projetos externos foram apenas estudados.
 
 ## Arquivos de avaliação
 

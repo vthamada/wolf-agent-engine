@@ -1,6 +1,6 @@
 # Atualização lateral do Estúdio 14
 
-**14/12/2026 · [Roadmap 22.2 e E22](../roadmap.md#versão-22) · [Instalador](../../wolf_local/atualizacao.py) · [Seis provas locais](../../test_atualizacao.py)**
+**14/12/2026 · [Roadmap 22.2 e E22](../roadmap.md#versão-22) · [Instalador](../../wolf_local/atualizacao.py) · [Seis provas locais](../../tests/test_atualizacao.py)**
 
 ## Preparar
 
@@ -42,6 +42,6 @@ A restauração recupera programa e diretório no instante da cópia. Se a candi
 
 ## Evidências e limites
 
-Windows, Python 3.12.10, perfil local, dados fictícios, cliente externo bloqueado. Na raiz do checkout execute `python -E -s -B -S -m unittest test_atualizacao`. Passaram seis testes em 26,088 segundos. A candidata preservou nota protegida e uma tentativa confirmada. Após corromper a candidata, uma terceira pasta restaurou a cópia byte a byte e permitiu reler a nota e o recibo. A origem manteve o inventário dos dados. Os testes rejeitaram soma divergente, entrada extra no ZIP, formato futuro, sessão aberta, sobreposição de pastas e diário pendente. Uma falha antes da promoção bloqueou a candidata.
+Windows, Python 3.12.10, perfil local, dados fictícios, cliente externo bloqueado. Na raiz do checkout execute `python -E -s -B -S -m unittest tests.test_atualizacao`. Passaram seis testes em 26,088 segundos. A candidata preservou nota protegida e uma tentativa confirmada. Após corromper a candidata, uma terceira pasta restaurou a cópia byte a byte e permitiu reler a nota e o recibo. A origem manteve o inventário dos dados. Os testes rejeitaram soma divergente, entrada extra no ZIP, formato futuro, sessão aberta, sobreposição de pastas e diário pendente. Uma falha antes da promoção bloqueou a candidata.
 
 O caso 13 simulou a disposição antiga das pastas e substituiu o hash esperado apenas no teste. Não executou um binário 13 ou uma instalação real. O teste da promoção foi local, sem distribuição a várias organizações. A recuperação em outro perfil, a assinatura da distribuição e alterações após o instante da cópia continuam fora desta prova.

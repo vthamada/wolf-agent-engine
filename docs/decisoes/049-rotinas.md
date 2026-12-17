@@ -28,7 +28,7 @@ O [executor](../../wolf_local/rotinas.py) usa um processo separado e SQLite no p
 
 ## Evidência de 16/12
 
-- Python 3.12.10, 79 testes em 125,342 s. Incluem a Issue #1, [reserva, queda, concorrência, cancelamento, IA e retomada](../../test_rotinas049.py), [leitor](../../test_navegador049.py), [Git](../../test_revisao049.py) e regressões do Estúdio. Nos cortes do novo executor, uma saída de processo antes do commit deixou a ocorrência incerta. Após o commit o recibo foi reaproveitado. A interrupção de inferência foi simulada.
+- Python 3.12.10, 79 testes em 125,342 s. Incluem a Issue #1, [reserva, queda, concorrência, cancelamento, IA e retomada](../../tests/test_rotinas049.py), [leitor](../../tests/test_navegador049.py), [Git](../../tests/test_revisao049.py) e regressões do Estúdio. Nos cortes do novo executor, uma saída de processo antes do commit deixou a ocorrência incerta. Após o commit o recibo foi reaproveitado. A interrupção de inferência foi simulada.
 - No Edge, 13 verificações do painel em tamanhos de 360 e 1280 pixels e cinco verificações anteriores de limites de conexão. A tela foi exercitada em perfil temporário com a rota real. Os formulários de Git e página não acessaram a rede nesse ensaio.
 - Leitura real da revisão do próprio projeto coincidiu com Git no início da implementação. Em perfis descartáveis, duas chamadas ao trabalhador sobre cada rotina de execução única deixaram um aviso por rotina. O leitor encontrou o termo solicitado em [texto público](https://www.python.org/robots.txt) em 5,547 s e em [HTML](https://www.python.org/about/) em 4,562 s. A leitura de [example.com](https://example.com/) falhou na validação do certificado TLS, código 20 nesta estação. O resultado ficou indisponível. A validação foi mantida.
 - O [ensaio com Ollama](../../ensaios/desktop/provar_rotina.py) 0.40.22 usou cópia conferida do Qwen3 4B Instruct, loopback e nuvem desativada. Um lembrete de estudo produziu uma sugestão local em 23,953 s, com 147 tokens de entrada e 35 de saída. Duas inicializações devolveram o mesmo recibo e um aviso. Não foi avaliada a qualidade da recomendação. LM Studio e llama.cpp ainda precisam da mesma prova com os modelos reais.
@@ -39,7 +39,7 @@ O [executor](../../wolf_local/rotinas.py) usa um processo separado e SQLite no p
 Usar um checkout local e perfil de teste Windows. O ensaio de sugestão real exige a [instalação conferida do Ollama e do modelo](../pesquisa/contas15.md#modelo-local). Ele inicia e encerra um servidor temporário. Para o ensaio manual de leitura pública no Desktop, usar uma ocorrência por URL, IA desativada, termo `user-agent` no texto ou `Python` no HTML. Os sites podem mudar.
 
 ```powershell
-python -B -S -m unittest test_rotinas049 test_desktop test_estudio test_servico test_continuidade048 test_wolf_engine test_navegador049 test_revisao049
+python -B -S -m unittest tests.test_rotinas049 tests.test_desktop tests.test_estudio tests.test_servico tests.test_continuidade048 tests.test_wolf_engine tests.test_navegador049 tests.test_revisao049
 python -I -B -S ensaios/desktop/verificar_limites.py --rotinas
 python -I -B -S ensaios/desktop/verificar_limites.py
 python -I -B -S ensaios/desktop/provar_rotina.py

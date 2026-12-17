@@ -34,13 +34,13 @@ Em projetos protegidos, a inclusão exige a conta de supervisor. A rodada precis
 No Windows com Python 3.12.10 e Tk 8.6.15, execute na raiz do projeto.
 
 ```powershell
-python -B -S -m unittest test_painel_cobertura test_painel_rodadas test_mesa test_painel_conferencia test_painel_consultas
+python -B -S -m unittest tests.test_painel_cobertura tests.test_painel_rodadas tests.test_mesa tests.test_painel_conferencia tests.test_painel_consultas
 python -I -B -S ensaios/verificar_cobertura.py
 python -I -B -S ensaios/verificar_rodadas.py
 python -I -B -S ensaios/verificar_treino.py
 ```
 
-Os [sete testes novos](../../test_painel_cobertura.py), os 36 testes relacionados e os roteiros de [comparação](../../ensaios/verificar_rodadas.py) e [treino](../../ensaios/verificar_treino.py) passaram. O [ensaio com Tk oculto](../../ensaios/verificar_cobertura.py) criou duas fontes com 209 leituras ao todo em diretório temporário. Foram 105 itens distintos, um estável e 104 mudanças. Na segunda rodada, 102 mudanças estavam sem alerta, uma apareceu apenas na primeira aprovação e uma foi sinalizada pelo agente.
+Os [sete testes novos](../../tests/test_painel_cobertura.py), os 36 testes relacionados e os roteiros de [comparação](../../ensaios/verificar_rodadas.py) e [treino](../../ensaios/verificar_treino.py) passaram. O [ensaio com Tk oculto](../../ensaios/verificar_cobertura.py) criou duas fontes com 209 leituras ao todo em diretório temporário. Foram 105 itens distintos, um estável e 104 mudanças. Na segunda rodada, 102 mudanças estavam sem alerta, uma apareceu apenas na primeira aprovação e uma foi sinalizada pelo agente.
 
 O auditor consultou as duas páginas e o histórico sem botão de inclusão. O supervisor cancelou a primeira confirmação, incluiu dois itens e depois cem. A reabertura mostrou 102 inclusões manuais sem marca, um achado automático e uma mudança ainda sem alerta. As tentativas e o saldo permaneceram iguais, assim como as fontes e a primeira aprovação. O ensaio bloqueou consultas ao conector e a geração de novos pareceres durante as verificações.
 

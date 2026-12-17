@@ -4,7 +4,7 @@
 
 **O segundo processo só assumiu o lote após o encerramento do primeiro.** No [ensaio de disputa](../../ensaios/disputa_executor.py), dois contêineres Linux usaram o mesmo volume local em cada um dos seis casos. As 12 tentativas concorrentes retornaram `WorkerBusy` antes de consultar a fonte. Nos seis reinícios, o processo que recebeu a recusa conseguiu trabalhar, sem nova leitura de item confirmado, registro duplicado ou quarta tentativa de `i05`.
 
-A prova complementa o [sexto cenário do estudo 001](../estudo-001.md#procedimento-reproduzível) e o [teste do limite do commit](../../test_wolf_engine.py). Mantém a proposta de [usar o executor mínimo para a coleta](../decisoes/001-executor.md). O teste se refere ao método `run_job` em [wolf_engine.py](../../wolf_engine.py). A [decisão 014](../decisoes/014-concorrencia.md) trata das implicações para a central e identifica a revisão do executor na regressão.
+A prova complementa o [sexto cenário do estudo 001](../estudo-001.md#procedimento-reproduzível) e o [teste do limite do commit](../../tests/test_wolf_engine.py). Mantém a proposta de [usar o executor mínimo para a coleta](../decisoes/001-executor.md). O teste se refere ao método `run_job` em [wolf_engine.py](../../wolf_engine.py). A [decisão 014](../decisoes/014-concorrencia.md) trata das implicações para a central e identifica a revisão do executor na regressão.
 
 ## Como foi forçada a disputa
 

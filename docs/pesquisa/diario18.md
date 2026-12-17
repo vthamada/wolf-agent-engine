@@ -37,10 +37,10 @@ Windows, Python 3.12.10, Node 25.9.0 e Edge em perfil temporário.
 
 ```powershell
 node --check estudio/homologacao.js
-python -E -s -B -S -m unittest -v test_homologacao16 test_diario_ui
-python -E -s -B -S test_diario_ui.py
+python -E -s -B -S -m unittest -v tests.test_homologacao16 tests.test_diario_ui
+python -E -s -B -S -m tests.test_diario_ui
 ```
 
-Os [testes do controlador](../../test_homologacao16.py) e da [interface](../../test_diario_ui.py) reutilizam 12 linhas sintéticas. O percurso de 20 segundos preservou cinco intervalos de 2, 3, 4, 5 e 6 segundos após novo login. A alteração de custo, conteúdo, versão ou vínculo invalidou a confirmação. Uma candidata com ganho e apenas uma classe no treino teve a recomendação bloqueada. A candidata com as duas classes e quatro acertos no teste foi encaminhada para revisão, sem ativação e sem aceite do piloto.
+Os [testes do controlador](../../tests/test_homologacao16.py) e da [interface](../../tests/test_diario_ui.py) reutilizam 12 linhas sintéticas. O percurso de 20 segundos preservou cinco intervalos de 2, 3, 4, 5 e 6 segundos após novo login. A alteração de custo, conteúdo, versão ou vínculo invalidou a confirmação. Uma candidata com ganho e apenas uma classe no treino teve a recomendação bloqueada. A candidata com as duas classes e quatro acertos no teste foi encaminhada para revisão, sem ativação e sem aceite do piloto.
 
 Passaram os 11 testes em 96,206 s e a verificação de sintaxe. Duas execuções do protótipo no Edge excederam o tempo de execução antes do login. A versão final do roteiro carrega os anexos sintéticos em pasta temporária, dispensa a entrada padrão e falha se a conexão for encerrada antes de abrir. Passaram 12 verificações de retomada, ausência de aceite implícito, prévia com custo desconhecido, invalidação ao mudar para zero, critérios do Evolution e layout em 320 e 1.440 pixels. Não foram usados arquivos empresariais, credenciais reais, chamadas a modelos ou escrita em canais.

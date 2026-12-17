@@ -31,10 +31,10 @@ A [coordenação](../../wolf_local/analise.py) registra os dois pareceres antes 
 
 ## Verificação
 
-Em cópia temporária sem credenciais, execute os [seis testes do controlador](../../test_mesa.py) na raiz da cópia. Eles verificam a seleção dos perfis, o limite da decisão humana, a aprovação vencida, a recusa de pedido antigo, a vinculação da exportação à rodada, os valores desconhecidos e a entrega assíncrona. Não precisam de monitor.
+Em cópia temporária sem credenciais, execute os [seis testes do controlador](../../tests/test_mesa.py) na raiz da cópia. Eles verificam a seleção dos perfis, o limite da decisão humana, a aprovação vencida, a recusa de pedido antigo, a vinculação da exportação à rodada, os valores desconhecidos e a entrega assíncrona. Não precisam de monitor.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_mesa
+python -E -s -B -S -m unittest -v tests.test_mesa
 ```
 
 Os seis testes passaram no Windows com Python 3.12.10. Uma verificação adicional usou Tk 8.6.15 com janela oculta e dois relatórios sintéticos. Na primeira rodada, um especialista executou no aplicativo e outro em processo separado. A confirmação recusada deixou a revisão pendente. Após avanço de 300 segundos no relógio de teste, foi preciso renovar antes de aprovar e exportar o CSV. A segunda rodada foi cancelada. As respostas aos diálogos e a escolha do arquivo foram simuladas. Esta prova não mede a qualidade das regras em dados empresariais ou a acessibilidade visual da janela.

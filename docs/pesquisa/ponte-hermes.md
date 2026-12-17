@@ -31,10 +31,10 @@ A ponte não solicita cancelamento interativo. Os ensaios de cancelamento do [cl
 
 ## Evidência e reprodução
 
-Em uma cópia descartável no Windows com Python 3.12, passaram os 11 [testes de ponte](../../test_ponte_hermes.py) com processos simulados. A bateria conjunta somou 29 testes, incluindo o [cliente](../../test_cliente_hermes.py) e o [controlador](../../test_prova_hermes.py). A prova isolou o ambiente, verificou montagens e simulou troca do rótulo, prazo nas quatro leituras do protocolo, falha no encerramento, identificador incompleto, conteúdo excedente, omissão e auditoria adulterada. Esses casos não executam o Docker.
+Em uma cópia descartável no Windows com Python 3.12, passaram os 11 [testes de ponte](../../tests/test_ponte_hermes.py) com processos simulados. A bateria conjunta somou 29 testes, incluindo o [cliente](../../tests/test_cliente_hermes.py) e o [controlador](../../tests/test_prova_hermes.py). A prova isolou o ambiente, verificou montagens e simulou troca do rótulo, prazo nas quatro leituras do protocolo, falha no encerramento, identificador incompleto, conteúdo excedente, omissão e auditoria adulterada. Esses casos não executam o Docker.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_ponte_hermes test_cliente_hermes test_prova_hermes
+python -E -s -B -S -m unittest -v tests.test_ponte_hermes tests.test_cliente_hermes tests.test_prova_hermes
 ```
 
 Na execução integrada do laboratório com servidor em contêiner, os dois turnos de verificação passaram com prazo de 60 segundos cada. Integridade, com a regra Cobertura, identificou uma ausência em 18,16 s. Variação, com a regra Robusto e uma consulta de 8 para 2, identificou uma queda em 15,70 s. Foi uma observação por etapa com cargas diferentes. Os números verificam apenas a viabilidade destes dois turnos dentro do prazo. Não permitem comparar desempenho entre agentes.

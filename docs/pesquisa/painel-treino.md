@@ -38,7 +38,7 @@ Usamos Windows e Python 3.12.10 com Tk oculto em uma cópia descartável. O [rot
 python -I -B -S ensaios/verificar_treino.py
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_consultas.py
-python -E -s -B -S -m unittest test_mesa test_painel_times test_painel_consultas test_painel_conferencia test_avaliacao
+python -E -s -B -S -m unittest tests.test_mesa tests.test_painel_times tests.test_painel_consultas tests.test_painel_conferencia tests.test_avaliacao
 ```
 
 O teste confirmou a recusa da primeira confirmação, a escolha de Bayes para Integridade e três vizinhos para Variação, a rejeição de cinco vizinhos com três exemplos e a preservação das escolhas ao reabrir o formulário. Impediu selecionar o par de origem ou incluir um relatório de treino como base histórica. A revisão do outro par terminou com cinco sugestões, dois recibos e zero novas leituras da fonte. A conta de auditor consultou o consumo e a avaliação sem poder criar treino. Os roteiros anteriores de equipes e consultas e os testes do painel continuam independentes da medição de qualidade.

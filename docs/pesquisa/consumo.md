@@ -1,6 +1,6 @@
 # Consumo, escolha de rota e conciliação
 
-**14/12/2026 · Itens 18.2, 18.3, 18.5 e E18 do [roadmap](../roadmap.md#versão-18)** · [Código](../../wolf_local/consumo.py) · [Testes](../../test_consumo.py)
+**14/12/2026 · Itens 18.2, 18.3, 18.5 e E18 do [roadmap](../roadmap.md#versão-18)** · [Código](../../wolf_local/consumo.py) · [Testes](../../tests/test_consumo.py)
 
 ## Fronteira do controlador
 
@@ -47,7 +47,7 @@ O cache é opcional. Exige `ttl` positivo de até um dia, `reutilizar=True` e um
 
 ## Evidência
 
-Windows, Python 3.12.10, base `a766f13` com o módulo acrescentado. Na raiz do repositório, executar `python -E -s -B -S -m unittest -v test_consumo`. Passaram oito testes em 1,457 segundo. Foram usados horários controlados, diretórios temporários e valores sintéticos, sem autenticação externa.
+Windows, Python 3.12.10, base `a766f13` com o módulo acrescentado. Na raiz do repositório, executar `python -E -s -B -S -m unittest -v tests.test_consumo`. Passaram oito testes em 1,457 segundo. Foram usados horários controlados, diretórios temporários e valores sintéticos, sem autenticação externa.
 
 - Duas equipes disputaram o último turno por conexões independentes. Uma reserva foi aceita. O segundo despacho do mesmo recibo foi recusado.
 - O teste rejeitou rotas mais baratas sem capacidade, qualidade, permissão ou disponibilidade suficientes. A alternativa autorizada de 20 unidades consumiu a sua franquia. O pedido seguinte usou a de 30. Restaram cinco das 55 unidades previstas e o terceiro pedido foi recusado.

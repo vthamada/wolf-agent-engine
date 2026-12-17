@@ -41,7 +41,7 @@ No [laboratório Hermes](../guia-laboratorio.md), preparar a sessão antes de re
 
 **Auditoria.** A auditoria geral de uma operação de processamento pode ainda mostrar apenas `iniciada` após a queda no retorno do commit. O recibo da rodada e o estado de cada tentativa permitem conferir se o especialista concluiu. No corte depois do segundo parecer bastou consolidar. O aviso da fase de abertura é transitório. Não há histórico durável de todas as negociações sem reserva.
 
-**Regressão encontrada e corrigida.** A primeira implementação tentava abrir uma trava inválida até ao consultar uma rodada pronta. O [teste de regressão](../../test_turnos.py) exigia preservar a consulta e recusar as mutações. A leitura da rodada sem reserva volta a mostrar o estado persistido. A fila continua recusando alterações e cópias com a trava inválida.
+**Regressão encontrada e corrigida.** A primeira implementação tentava abrir uma trava inválida até ao consultar uma rodada pronta. O [teste de regressão](../../tests/test_turnos.py) exigia preservar a consulta e recusar as mutações. A leitura da rodada sem reserva volta a mostrar o estado persistido. A fila continua recusando alterações e cópias com a trava inválida.
 
 ### Laboratório com o servidor ACP do Hermes
 
@@ -55,7 +55,7 @@ Na repetição completa o Hermes assumiu o papel de Variação e, em outra rodad
 
 ### Testes de regressão
 
-A [suíte local](../../ensaios/validar.py) descobriu 570 casos. Em Linux com Python 3.12.12 e SQLite 3.46.1 passaram 560 em 500,589 segundos. Os dez casos reservados ao Windows CNG passaram no Windows com Python 3.12.10 e SQLite 3.49.1. A seleção do Windows aprovou 87 testes em 534,163 segundos, incluindo o [arquivo de trava inválido](../../test_turnos.py), o [modelo incorreto antes da autorização](../../test_ponte_hermes.py) e os [controles de revogação, prazo e confirmação](../../test_hermes_nativo.py). Os 570 casos distintos passaram em pelo menos um ambiente.
+A [suíte local](../../ensaios/validar.py) descobriu 570 casos. Em Linux com Python 3.12.12 e SQLite 3.46.1 passaram 560 em 500,589 segundos. Os dez casos reservados ao Windows CNG passaram no Windows com Python 3.12.10 e SQLite 3.49.1. A seleção do Windows aprovou 87 testes em 534,163 segundos, incluindo o [arquivo de trava inválido](../../tests/test_turnos.py), o [modelo incorreto antes da autorização](../../tests/test_ponte_hermes.py) e os [controles de revogação, prazo e confirmação](../../tests/test_hermes_nativo.py). Os 570 casos distintos passaram em pelo menos um ambiente.
 
 As [18 execuções integradas](../../ensaios/sistema.py) mantiveram onze consultas cada, mesmo nas rodadas que repetiram onze entregas de eventos. As [144 revisões de triagem](../../ensaios/verificar_triagem_integrada.py) exercitaram 36 combinações e quatro ordens, sem reenvio nem nova inferência na retomada. Na [disputa de um turno já reservado](../../ensaios/disputa_revisoes.py), uma segunda instância conseguiu conduzir outro par durante o parecer, tanto no retorno normal quanto no corte.
 
@@ -79,7 +79,7 @@ $anterior = '.\WOLF-0.20.0.pyzw'
 $portatil = '.\WOLF-0.21.0-portatil.zip'
 $laboratorio = '.\WOLF-0.21.0-laboratorio.zip'
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_cifra test_cofre test_turnos test_mesa test_painel_rotas test_hermes_nativo test_central_hermes test_ponte_hermes
+python -E -s -B -S -m unittest -v tests.test_cifra tests.test_cofre tests.test_turnos tests.test_mesa tests.test_painel_rotas tests.test_hermes_nativo tests.test_central_hermes tests.test_ponte_hermes
 python -I -B -S ensaios/avaliar_preparo.py $anterior --sha256 $candidata
 python -I -B -S ensaios/disputa_preparo.py
 python -I -B -S ensaios/verificar_preparo.py

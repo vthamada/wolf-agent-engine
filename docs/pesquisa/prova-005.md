@@ -17,7 +17,7 @@ O [módulo de ensaio](../../ensaios/missao/revisao.py) recebe apenas tuplas de I
 | `direto` | Objeto com a lista exata de omissões | Lista nula exige revisão |
 | `eventos` | Omissões acumuladas e fim confirmado | Erro final descarta todo o progresso |
 
-Os [testes](../../test_revisao.py) repetem as trocas nas duas direções. Uma chamada corresponde a uma unidade sintética de orçamento, inclusive quando expira. Não há serviço remoto, preço, estimativa de tokens ou cobrança de API.
+Os [testes](../../tests/test_revisao.py) repetem as trocas nas duas direções. Uma chamada corresponde a uma unidade sintética de orçamento, inclusive quando expira. Não há serviço remoto, preço, estimativa de tokens ou cobrança de API.
 
 | Situação | Chamadas | Resultado observado |
 | --- | ---: | --- |
@@ -44,6 +44,6 @@ Cada medição cobre 1.024 combinações sem falha, variando a ordem dos três c
 Em uma cópia descartável sem credenciais, executar na raiz do projeto.
 
 ```powershell
-python -E -s -S -B -m unittest -v test_revisao
-python -E -s -S -B -c "from test_revisao import medir; medir()"
+python -E -s -S -B -m unittest -v tests.test_revisao
+python -E -s -S -B -c "from tests.test_revisao import medir; medir()"
 ```

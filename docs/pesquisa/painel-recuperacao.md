@@ -23,10 +23,10 @@ Sem leitura registrada, uma cota pendente segue o fluxo [Reconciliar cota](paine
 
 ## Prova no Windows
 
-Na raiz do repositório, com Python 3.12 e Tk instalados, execute os [testes do painel](../../test_painel_coleta.py) e o [roteiro de janela](../../ensaios/verificar_recuperacao.py).
+Na raiz do repositório, com Python 3.12 e Tk instalados, execute os [testes do painel](../../tests/test_painel_coleta.py) e o [roteiro de janela](../../ensaios/verificar_recuperacao.py).
 
 ```powershell
-python -B -S -m unittest test_painel_coleta
+python -B -S -m unittest tests.test_painel_coleta
 python -I -B -S ensaios/verificar_recuperacao.py
 ```
 

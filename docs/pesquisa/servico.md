@@ -1,6 +1,6 @@
 # Operação contínua da fila local
 
-**14/12/2026 · Base a766f13 com alterações locais · Windows, Python 3.12.10** · [Roadmap 17](../roadmap.md#versão-17) · [Trabalhador](../../wolf_local/servico.py) · [Fila](../../wolf_local/operacao.py) · [Testes](../../test_servico.py)
+**14/12/2026 · Base a766f13 com alterações locais · Windows, Python 3.12.10** · [Roadmap 17](../roadmap.md#versão-17) · [Trabalhador](../../wolf_local/servico.py) · [Fila](../../wolf_local/operacao.py) · [Testes](../../tests/test_servico.py)
 
 ## O que pode ser executado
 
@@ -40,7 +40,7 @@ Use `missao ACAO ID VERSAO` com a revisão exibida por `fila` para pausar, retom
 ## Evidências e limites
 
 ```powershell
-python -E -s -B -S -m unittest test_servico test_operacao test_evolution
+python -E -s -B -S -m unittest tests.test_servico tests.test_operacao tests.test_evolution
 ```
 
 Passaram 35 testes em 14,934 segundos. Uma primeira rodada detectou disputa ao verificar o arquivo transitório de journal. A correção usa uma só leitura dos atributos em vez de verificações de existência e tipo separadas. Os testes cobrem quatro entregas concorrentes de um evento com uma única criação, dois trabalhadores disputando a mesma execução, revogação, vencimento, reserva sem envio, tentativa incerta, interrupção entre dois commits de avaliação e retomada após morte do processo filho. O ensaio adicional com o aplicativo empacotado executou uma agenda automática em pasta temporária, obteve 14 livros em nove turnos locais, parou para aprovação e foi encerrado por comando.

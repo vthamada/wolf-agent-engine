@@ -39,7 +39,7 @@ Os seis projetos terminaram com 21 reservas, 20 consultas únicas, duas aprovaç
 
 ## Recuperação do prazo já gravado
 
-O [teste de reabertura](../../test_coleta.py) revelou outro intervalo entre commits. Com o primeiro HTTP 429 já gravado pelo executor, uma queda antes de salvar o fluxo deixava a fila em `pronta` e o resumo sem prazo. A tentativa já exigia esperar. Processar antes da hora apenas atualizava o fluxo e mantinha as cinco leituras.
+O [teste de reabertura](../../tests/test_coleta.py) revelou outro intervalo entre commits. Com o primeiro HTTP 429 já gravado pelo executor, uma queda antes de salvar o fluxo deixava a fila em `pronta` e o resumo sem prazo. A tentativa já exigia esperar. Processar antes da hora apenas atualizava o fluxo e mantinha as cinco leituras.
 
 A [consulta da missão](../../ensaios/missao/fluxo.py) passou a ler o prazo da última tentativa limitada quando há saldo e o fluxo ainda não registrou esse prazo. A projeção mantém o pedido, o responsável e a revisão persistidos. Uma pausa continua valendo. A fila retira a ação de avançar enquanto o prazo está no futuro. Só a execução autorizada altera o fluxo.
 
@@ -51,7 +51,7 @@ Selecione uma missão e abra [Coleta](../pesquisa/painel-coleta.md) ou use [o te
 
 O [gerador da demonstração](../../ensaios/preparar_coleta.py) cria uma fila descartável com três missões. Na missão `retomada`, a decisão de reconciliação já foi registrada. O usuário termina a operação, mantém a espera original e prossegue. Em `em-fila`, pode observar a liberação da outra missão. Em `historico`, o filtro de HTTP 429 mostra uma resposta registrada antes da confirmação de i05.
 
-Os [testes de coleta](../../test_coleta.py) verificam também a cópia entre os commits, o prazo alterado, a retirada de uma leitura da trilha, o isolamento de projeto, o acesso do auditor e a ausência de valores do arquivo na resposta do terminal. O verificador de [cópia e restauração](../../wolf_local/copia.py) consulta a mesma projeção em uma área descartável. As verificações detectam inconsistências. Não oferecem autenticidade contra quem pode reescrever todos os arquivos locais.
+Os [testes de coleta](../../tests/test_coleta.py) verificam também a cópia entre os commits, o prazo alterado, a retirada de uma leitura da trilha, o isolamento de projeto, o acesso do auditor e a ausência de valores do arquivo na resposta do terminal. O verificador de [cópia e restauração](../../wolf_local/copia.py) consulta a mesma projeção em uma área descartável. As verificações detectam inconsistências. Não oferecem autenticidade contra quem pode reescrever todos os arquivos locais.
 
 ## Regressão da Issue 1
 
@@ -134,7 +134,7 @@ python -I -B -S ensaios/cortes_equipes.py --consultas --triagem
 python -I -B -S ensaios/cortes_conferencia.py
 python -I -B -S ensaios/cortes_encadeados.py
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_coleta test_painel_coleta test_cifra test_cofre test_copia
+python -E -s -B -S -m unittest -v tests.test_coleta tests.test_painel_coleta tests.test_cifra tests.test_cofre tests.test_copia
 python -I -B -S ensaios/verificar_coleta.py
 python -I -B -S ensaios/verificar_janela.py
 python -I -B -S ensaios/verificar_acessos.py

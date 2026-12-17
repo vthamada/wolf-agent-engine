@@ -25,10 +25,10 @@ O cliente confere campos, tipos, IDs, ordem da interação, modelo, resumo, refe
 
 ## Evidências e reprodução
 
-Em uma cópia descartável do projeto, sem ambiente pessoal nem credenciais, execute os [testes](../../test_acp.py) a partir da raiz.
+Em uma cópia descartável do projeto, sem ambiente pessoal nem credenciais, execute os [testes](../../tests/test_acp.py) a partir da raiz.
 
 ```powershell
-python -E -s -S -B -m unittest -v test_acp
+python -E -s -S -B -m unittest -v tests.test_acp
 ```
 
 Em Windows x64, Python 3.12.10, os nove testes passaram em 11,179 s. A suíte incluiu os quatro modelos, lote vazio, lote máximo, nova sessão e novo pedido para a mesma entrada e uma distribuição mínima em `WOLF.pyzw` executada com `python.exe` e `pythonw.exe`. O teste de prazo interrompeu um processo real que esperaria 30 s, com limite de 0,2 s, e verificou seu encerramento.

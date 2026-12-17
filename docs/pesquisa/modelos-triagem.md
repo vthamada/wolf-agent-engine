@@ -36,10 +36,10 @@ O treinamento da extensão está identificado pelo SHA-256 `3898aafd1bf5e45b826d
 
 ## Verificação
 
-Os [11 testes específicos](../../test_triagem.py) passaram em Python 3.12.10 no Windows em uma cópia temporária sem perfil pessoal. Incluem o limite de 70% e valores adjacentes, pares negativos, zeros, ponto flutuante extremo, empate entre vizinhos, alteração de identificador, recusa de entradas indevidas, respostas históricas e o limite de dez mil itens. Para repetir em uma cópia descartável do repositório com o ambiente isolado, execute o comando abaixo.
+Os [11 testes específicos](../../tests/test_triagem.py) passaram em Python 3.12.10 no Windows em uma cópia temporária sem perfil pessoal. Incluem o limite de 70% e valores adjacentes, pares negativos, zeros, ponto flutuante extremo, empate entre vizinhos, alteração de identificador, recusa de entradas indevidas, respostas históricas e o limite de dez mil itens. Para repetir em uma cópia descartável do repositório com o ambiente isolado, execute o comando abaixo.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_triagem
+python -E -s -B -S -m unittest -v tests.test_triagem
 ```
 
 Os testes verificam o cálculo e o contrato. Os dados fictícios e o pequeno espaço de atributos não demonstram generalização para catálogos reais. Antes de sugerir uma política de operação, será necessário avaliar incidentes rotulados fora do treino, custo da revisão, falsos negativos e estabilidade por projeto.

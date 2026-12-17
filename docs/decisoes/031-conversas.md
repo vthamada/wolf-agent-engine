@@ -31,14 +31,14 @@ Dois envios com a mesma versão não confirmam duas análises. Se a conexão cai
 
 Windows, Python 3.12.10, Node.js 25.9.0 e Edge 159.0.4402.55. Somente dados sintéticos, diretórios e perfis temporários. O aplicativo testado teve SHA-256 `c70f729d557ad8aadd1d8e48ae78c60a72d037aa378901aa0c9b397e0c344843`.
 
-- Passaram 101 testes em Python, incluindo 12 do executor e 10 [específicos de conversas](../../test_conversas_ui.py). Cobriram falha antes do commit, concorrência, revogação de permissões, recusa de texto livre, isolamento, ramificações, duplicidade, saldo e limite de exibição.
+- Passaram 101 testes em Python, incluindo 12 do executor e 10 [específicos de conversas](../../tests/test_conversas_ui.py). Cobriram falha antes do commit, concorrência, revogação de permissões, recusa de texto livre, isolamento, ramificações, duplicidade, saldo e limite de exibição.
 - Em uma prova adicional com o pacote 05, criamos um grupo sintético e concluímos o primeiro passo. Na cópia aberta pelo 06, enviamos um pedido no grupo e retomamos a segunda etapa da sequência. O recibo inicial manteve o instante original, a retomada dispensou nova coleta e os consumos finais foram dois e um.
 - O [ensaio no Edge](../../ensaios/estudio.cjs) passou nas 92 verificações do fluxo completo, incluindo 28 de layout. Com catálogo vazio, passaram 22 verificações, seis de layout. Os percursos têm cobertura em comum. Atlas recebeu a primeira análise, Iris respondeu à comparação e Orion recebeu a última delegação. Abrir a conversa direta com Atlas não exibiu recibos do grupo. Após o pedido individual, os gastos do exemplo foram dois, um e um.
 
 Para reproduzir em uma cópia descartável do código sem dados de uso, execute na raiz com ambiente isolado e sem credenciais.
 
 ```powershell
-python -E -s -B -S -m unittest test_conversas_ui test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_conversas_ui tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py
 python -I -B -S ensaios/validar_estudio.py --conversas
 ```

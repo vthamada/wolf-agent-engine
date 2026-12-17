@@ -12,10 +12,10 @@ O [servidor local](../../estudio.py) confere origem, chave da janela, sessão de
 
 | Fronteira | Evidência verificável |
 | --- | --- |
-| API local e terminal | [Pedidos HTTP](../../test_empresa_ui.py) com origem inválida, sessão trocada, papel forjado, senha alterada, saída durante resposta e suspensão. [Governança](../../test_governanca.py) cobre chamadas diretas e credenciais no terminal. |
-| Ferramentas e domínio | [Núcleo e conector](../../test_protecao_missao.py) recusam mudança de pedido, acesso entre projetos e gravação direta. [Ferramentas](../../test_ferramentas.py) exercitam escopo e revogação. |
-| Provedor e consumo | [Despacho](../../test_despacho.py) separa organizações com os mesmos identificadores. [Contas](../../test_contas_ui.py) verifica papéis, limites e recibo sem reenvio. [Custódia](../../test_custodia.py) cobre restauração local e revogação. |
-| Alterações de risco | [Aprovações](../../estudio/aprovacoes.js) usa a [mesma política do terminal](../../wolf_local/governanca.py). O [ensaio por campo](../../test_piloto15.py) verifica autorização, validade e reversão de estoque, preço e publicação na cópia sintética. A tentativa direta de autoaprovação falha. Suspender e reativar o aprovador não recupera uma autorização anterior. |
+| API local e terminal | [Pedidos HTTP](../../tests/test_empresa_ui.py) com origem inválida, sessão trocada, papel forjado, senha alterada, saída durante resposta e suspensão. [Governança](../../tests/test_governanca.py) cobre chamadas diretas e credenciais no terminal. |
+| Ferramentas e domínio | [Núcleo e conector](../../tests/test_protecao_missao.py) recusam mudança de pedido, acesso entre projetos e gravação direta. [Ferramentas](../../tests/test_ferramentas.py) exercitam escopo e revogação. |
+| Provedor e consumo | [Despacho](../../tests/test_despacho.py) separa organizações com os mesmos identificadores. [Contas](../../tests/test_contas_ui.py) verifica papéis, limites e recibo sem reenvio. [Custódia](../../tests/test_custodia.py) cobre restauração local e revogação. |
+| Alterações de risco | [Aprovações](../../estudio/aprovacoes.js) usa a [mesma política do terminal](../../wolf_local/governanca.py). O [ensaio por campo](../../tests/test_piloto15.py) verifica autorização, validade e reversão de estoque, preço e publicação na cópia sintética. A tentativa direta de autoaprovação falha. Suspender e reativar o aprovador não recupera uma autorização anterior. |
 
 O operador solicita, o supervisor aprova o conteúdo e a revisão exatos, o autor aplica em até cinco minutos e o auditor confere. A reversão passa por outra aprovação. A auditoria identifica operações e desfechos. Mensagens e credenciais não pertencem à trilha. Os recibos e as provas de homologação ficam na área protegida. Não há escrita nos canais comerciais.
 
@@ -39,8 +39,8 @@ O operador solicita, o supervisor aprova o conteúdo e a revisão exatos, o auto
 Windows, Python 3.12.10, Node 25.9.0, Edge em perfil descartável e PowerShell 7.7. Os testes desta edição usam dados sintéticos e clientes substituídos. Os anexos operacionais não fazem parte do pacote.
 
 ```powershell
-python -E -s -B -S -m unittest test_empresa_ui test_contas_ui test_diario_ui test_recuperacao_ui test_assinaturas
-python -E -s -B -S test_contas_ui.py
+python -E -s -B -S -m unittest tests.test_empresa_ui tests.test_contas_ui tests.test_diario_ui tests.test_recuperacao_ui tests.test_assinaturas
+python -E -s -B -S -m tests.test_contas_ui
 python -I -B -S ensaios/validar_estudio.py --empresa
 python -I -B -S ensaios/validar_candidato.py $zipOriginal
 ./ensaios/distribuir_homologacao.ps1 -Destino $pastaNova

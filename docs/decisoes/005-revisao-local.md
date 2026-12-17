@@ -45,7 +45,7 @@ python -I -B -S ensaios/cortes_central.py
 python -I -B -S ensaios/cortes_analise.py
 ```
 
-A suíte de 145 testes passou em 80,542 s no contêiner com SQLite 3.46.1. As 18 rodadas da comparação da missão original mantiveram 11 leituras e duas intervenções por execução. Os [testes da revisão](../../test_analise.py) cobriram prazo, mudança do pedido, inclusão manual, interrupções antes e depois do commit de inclusão, adulteração de resultados, acesso entre projetos e recuperação sem repetir o cálculo.
+A suíte de 145 testes passou em 80,542 s no contêiner com SQLite 3.46.1. As 18 rodadas da comparação da missão original mantiveram 11 leituras e duas intervenções por execução. Os [testes da revisão](../../tests/test_analise.py) cobriram prazo, mudança do pedido, inclusão manual, interrupções antes e depois do commit de inclusão, adulteração de resultados, acesso entre projetos e recuperação sem repetir o cálculo.
 
 Na versão 0.3.1, repetimos os [dez cortes de missão](../../ensaios/cortes_missao.py) e os [seis cortes da central](../../ensaios/cortes_central.py). A contagem de leituras permaneceu em 11 no corte antes do commit de valor e 10 após o commit. No caso do 429 permanente na central, houve 12 consultas no total e três tentativas do item. A interrupção antes do recibo da revisão simulada deixou o estado incerto nas duas rotas, conforme previsto.
 

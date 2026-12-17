@@ -15,10 +15,10 @@ O disjuntor abre por uma janela após dois erros consecutivos. Um sucesso normal
 
 ## Resultados e reprodução
 
-Oito [testes](../../test_cotas.py) passaram em Windows, Python 3.12.10 e SQLite 3.49.1, com biblioteca padrão e ambiente reduzido sem credenciais. Para repetir, copiar apenas o teste e o módulo, preservando os caminhos relativos em uma pasta descartável. A partir da raiz da cópia, executar o comando abaixo.
+Oito [testes](../../tests/test_cotas.py) passaram em Windows, Python 3.12.10 e SQLite 3.49.1, com biblioteca padrão e ambiente reduzido sem credenciais. Para repetir, copiar apenas o teste e o módulo, preservando os caminhos relativos em uma pasta descartável. A partir da raiz da cópia, executar o comando abaixo.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_cotas
+python -E -s -B -S -m unittest -v tests.test_cotas
 ```
 
 | Caso | Evidência observada |

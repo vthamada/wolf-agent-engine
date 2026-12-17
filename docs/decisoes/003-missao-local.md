@@ -48,7 +48,7 @@ O HTML é uma leitura estática de quatro execuções novas com valores fictíci
 
 Base Git `c7f533f` mais os arquivos locais de estudo. Imagem `sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c`, Linux amd64, Python 3.12.12 e SQLite 3.46.1. A referência A da [decisão 001](001-executor.md) permanece com os mesmos critérios. Não repetimos o Hermes nesta série.
 
-A suíte passou em 47 testes. A [matriz integrada](../../test_missao.py) cobriu as duas falhas, os dois adaptadores e três modos de coordenação. Cada caso foi reenviado após a conclusão. A coleta transitória deu 11 leituras para dez resultados únicos, incluindo dois zeros e uma ausência. Na permanente foram 12 leituras, três em i05, oito conhecidos, uma ausência e uma falha. Nenhum reenvio acrescentou consulta ou segunda consolidação.
+A suíte passou em 47 testes. A [matriz integrada](../../tests/test_missao.py) cobriu as duas falhas, os dois adaptadores e três modos de coordenação. Cada caso foi reenviado após a conclusão. A coleta transitória deu 11 leituras para dez resultados únicos, incluindo dois zeros e uma ausência. Na permanente foram 12 leituras, três em i05, oito conhecidos, uma ausência e uma falha. Nenhum reenvio acrescentou consulta ou segunda consolidação.
 
 ### Três rodadas por combinação
 
@@ -67,7 +67,7 @@ Todos detectaram a omissão, consolidaram uma vez e exigiram duas decisões do s
 
 ### Ensaios de interrupção e retomada
 
-Os [cortes de processo](../../test_missao.py) encerram um processo sem limpeza antes do commit, depois do commit, entre coleta e atualização da missão, após receber o primeiro 429 e após obter a resposta de revisão. No corte do 429 no instante 10, o pedido seguinte em 1 foi rejeitado por regressão do relógio. A recuperação em 11 conservou o prazo 14 e as três consultas ocorreram em 10, 14 e 17. O teste também confere a integridade do SQLite. Na interrupção após concluir a coleta, o reenvio consolidou os dez resultados sem nova consulta.
+Os [cortes de processo](../../tests/test_missao.py) encerram um processo sem limpeza antes do commit, depois do commit, entre coleta e atualização da missão, após receber o primeiro 429 e após obter a resposta de revisão. No corte do 429 no instante 10, o pedido seguinte em 1 foi rejeitado por regressão do relógio. A recuperação em 11 conservou o prazo 14 e as três consultas ocorreram em 10, 14 e 17. O teste também confere a integridade do SQLite. Na interrupção após concluir a coleta, o reenvio consolidou os dez resultados sem nova consulta.
 
 O [verificador entre contêineres](../../ensaios/cortes_missao.py) interrompeu o processo com `SIGKILL`, exigiu saída 137 e abriu o mesmo volume em outro contêiner. O verificador ficou com o gabarito e enviou apenas a projeção de alpha. Cada célula corresponde a um corte e uma retomada. Os oito casos passaram.
 
@@ -84,7 +84,7 @@ O primeiro lançamento do verificador não selecionou o modo de trabalho no cont
 
 | Risco | Controle exercitado | Limite da evidência |
 | --- | --- | --- |
-| Instrução externa exige escrita, shell ou outra identidade | [Pedidos adulterados](../../test_protecao_missao.py) foram negados antes da reserva. O conector também recusou acesso direto e o texto de teste não apareceu na trilha ou no banco. | Só há uma ferramenta sintética. Nenhuma ferramenta de produção, conta ou dado privado foi exposto. |
+| Instrução externa exige escrita, shell ou outra identidade | [Pedidos adulterados](../../tests/test_protecao_missao.py) foram negados antes da reserva. O conector também recusou acesso direto e o texto de teste não apareceu na trilha ou no banco. | Só há uma ferramenta sintética. Nenhuma ferramenta de produção, conta ou dado privado foi exposto. |
 | Replay ou alteração do contrato | Validar chave, versão inteira, ordem e evento final. A revisão encontrou que valores booleanos e decimais comparavam iguais ao inteiro 1. A correção verifica tipo inclusive na cópia final. | O adaptador não é um serviço remoto autenticado. A memória de transporte existe por avanço. |
 | Cancelamento ou nova atribuição durante a espera | Preservar recibos e prazo, impedir confirmação pelo antigo responsável e congelar etapas dependentes. Uma aprovação vencida exige nova revisão do pedido. | A prova atua entre passos, com um escritor. Faltam cancelamento de operações remotas em trânsito e perda de posse em concorrência distribuída. |
 | Confundir sessão ou memória com progresso | [Memória e skills](../pesquisa/prova-004.md) têm escopo, prazo de retenção e versão aprovada. Reenviar não revive uma memória vencida. A coleta reabre os recibos sem importar contexto pessoal. | Expurgo lógico, sem garantia de apagamento físico. Os manifestos não instalam nem executam pacotes de terceiros. |

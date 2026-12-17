@@ -41,13 +41,13 @@ Para repetir, siga o [guia](../guia-estudio.md#reunir-três-provedores-no-grupo-
 O ambiente de testes Python usou cópias temporárias e variáveis filtradas. O [validador de interface](../../ensaios/validar_estudio.py) substituiu os clientes. As capturas representam essa simulação.
 
 ```powershell
-python -E -s -B -S -m unittest test_misto test_claude test_antigravity test_livre test_conversas_ui test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_misto tests.test_claude tests.test_antigravity tests.test_livre tests.test_conversas_ui tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py
 python -I -B -S ensaios/validar_estudio.py --conversas
 python -I -B -S ensaios/validar_estudio.py --livre
 python -I -B -S ensaios/validar_estudio.py --misto
 ```
 
-Passaram 147 testes Python em 219,103 segundos, incluindo [validação do cliente](../../test_antigravity.py), [início automático, delegação e revogação de permissão](../../test_misto.py). No Edge 159.0.4402.55 e Node.js 25.9.0 passaram 92 verificações do percurso completo, 22 do exemplo, 17 da conversa livre e 17 do grupo misto. Há sobreposição entre percursos.
+Passaram 147 testes Python em 219,103 segundos, incluindo [validação do cliente](../../tests/test_antigravity.py), [início automático, delegação e revogação de permissão](../../tests/test_misto.py). No Edge 159.0.4402.55 e Node.js 25.9.0 passaram 92 verificações do percurso completo, 22 do exemplo, 17 da conversa livre e 17 do grupo misto. Há sobreposição entre percursos.
 
 Na prova de continuidade, o pacote 08 criou um Conselho e três recibos simulados. O pacote 09 reabriu o mesmo catálogo e preservou as permissões restritas. Após editar as instruções e permissões de Nina e habilitar o recebimento de Lia, a nova cadeia começou por Nina. A reabertura mostrou seis tentativas e nenhuma pendência. SHA-256 do aplicativo 09 testado no navegador · `391d6b62796cdd049ea5bf50f30bebfc81c01149ee15fd9a16de49bfbe0f862e`.

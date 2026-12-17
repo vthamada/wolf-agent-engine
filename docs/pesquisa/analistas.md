@@ -21,7 +21,7 @@ O modelo robusto exige uma variação de pelo menos 10% em magnitude e uma dist�
 
 ## Avaliação com gabarito separado
 
-O [verificador](../../test_analistas.py) criou três conjuntos de 27 referências. Em cada um, 15 movimentos foram definidos como habituais, quatro mudanças foram inseridas para revisão e oito casos cobriram zeros, sinal, entrada, saída, ausência e falha. Entre os oito casos, só o zero estável ficou fora da lista de revisão. As referências foram atribuídas após embaralhar as observações com semente fixa. Os modelos receberam apenas suas projeções. A triagem original recebeu somente os itens presentes na versão atual. O verificador reteve os rótulos para pontuar as respostas.
+O [verificador](../../tests/test_analistas.py) criou três conjuntos de 27 referências. Em cada um, 15 movimentos foram definidos como habituais, quatro mudanças foram inseridas para revisão e oito casos cobriram zeros, sinal, entrada, saída, ausência e falha. Entre os oito casos, só o zero estável ficou fora da lista de revisão. As referências foram atribuídas após embaralhar as observações com semente fixa. Os modelos receberam apenas suas projeções. A triagem original recebeu somente os itens presentes na versão atual. O verificador reteve os rótulos para pontuar as respostas.
 
 | Cenário | Variações habituais, repetidas três vezes | Quatro variações inseridas para revisão |
 | --- | --- | --- |
@@ -50,6 +50,6 @@ Cada acerto significa que um ID esperado foi apontado uma vez. O gabarito tinha 
 Sete testes passaram em cópia temporária com Python 3.12.10, somente biblioteca padrão. Cada combinação usa duas funções puras, sem consultas à fonte, arquivos, rede ou modelo externo. O verificador em memória não mede o custo de abrir os relatórios persistidos ou iniciar um processo. Para reproduzir na raiz de uma cópia descartável sem credenciais, execute os comandos abaixo. Cada tupla mostra acertos, falsos positivos e omissões, nessa ordem.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_analistas
-python -E -s -B -S -c "from test_analistas import avaliar; print(avaliar())"
+python -E -s -B -S -m unittest -v tests.test_analistas
+python -E -s -B -S -c "from tests.test_analistas import avaliar; print(avaliar())"
 ```

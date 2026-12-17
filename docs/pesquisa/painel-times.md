@@ -25,10 +25,10 @@ O [controle da rodada](../../wolf_local/roteamento.py) preserva saldo para o pr�
 
 ## Verificação em 12/12/2026
 
-Em cópia temporária no Windows, com Python 3.12.10, SQLite 3.49.1 e contas sintéticas, os seis [testes sem Tk](../../test_painel_times.py) passaram. Eles verificam escolhas, limites, permissões, projeto, criação e atualização concorrente. O [roteiro com Tk oculto](../../ensaios/verificar_times.py) também passou. Para repetir na raiz da cópia, sem credenciais, execute os dois comandos.
+Em cópia temporária no Windows, com Python 3.12.10, SQLite 3.49.1 e contas sintéticas, os seis [testes sem Tk](../../tests/test_painel_times.py) passaram. Eles verificam escolhas, limites, permissões, projeto, criação e atualização concorrente. O [roteiro com Tk oculto](../../ensaios/verificar_times.py) também passou. Para repetir na raiz da cópia, sem credenciais, execute os dois comandos.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_painel_times
+python -E -s -B -S -m unittest -v tests.test_painel_times
 python -I -B -S ensaios/verificar_times.py
 ```
 

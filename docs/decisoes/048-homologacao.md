@@ -43,13 +43,13 @@ As primeiras tentativas com o Hermes revelaram uma dependência do PATH no ambie
 Os lotes abaixo têm sobreposição. Passaram 20 testes de continuidade, 30 de homologação e recuperação durante o desenvolvimento, 72 de implantação e regressão e 82 do Desktop, clientes e grupos na última passagem. Três testes adicionais de custódia passaram em lote próprio. Os testes isolados usam dados descartáveis. As validações reais de clientes e do modelo local estão identificadas acima.
 
 ```powershell
-python -B -S -m unittest test_continuidade048 test_servico test_continuidade
-python -B -S -m unittest test_homologacao16 test_empresa.ConferenciaTeste test_triagem15 test_diario_ui test_implantacao test_custodia_org
-python -B -S -m unittest test_implantacao test_wolf_engine test_antigravity test_livre test_misto test_consumo test_contratos_ia
-python -B -S -m unittest test_desktop test_livre test_coordenacao test_misto test_memoria_livre test_grupos_ui test_antigravity
+python -B -S -m unittest tests.test_continuidade048 tests.test_servico tests.test_continuidade
+python -B -S -m unittest tests.test_homologacao16 tests.test_empresa.ConferenciaTeste tests.test_triagem15 tests.test_diario_ui tests.test_implantacao tests.test_custodia_org
+python -B -S -m unittest tests.test_implantacao tests.test_wolf_engine tests.test_antigravity tests.test_livre tests.test_misto tests.test_consumo tests.test_contratos_ia
+python -B -S -m unittest tests.test_desktop tests.test_livre tests.test_coordenacao tests.test_misto tests.test_memoria_livre tests.test_grupos_ui tests.test_antigravity
 python -I -B -S ensaios/disputa_api048.py
 python -I -B -S ensaios/desktop/verificar_limites.py
-python -B -S test_implantacao.py
+python -B -S -m tests.test_implantacao
 python -I -B -S ensaios/validar_estudio.py --empresa
 ```
 

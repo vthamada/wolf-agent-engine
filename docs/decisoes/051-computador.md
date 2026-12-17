@@ -38,11 +38,11 @@ Uma cópia limpa dos 168 itens do ZIP de fontes reproduziu byte a byte o ZIP de 
 Em Windows com Python 3.12, navegador, imagem local e requisitos do [guia Windows](../instalacao-desktop.md), use destinos novos. No ensaio Linux, o verificador também exige a imagem local de teste fixada em [verificar_linux.py](../../ensaios/desktop/verificar_linux.py) e as dependências binárias em `.private/wheels051`. O comando de obtenção baixa apenas as dependências de desenvolvimento e exige acesso ao PyPI.
 
 ```powershell
-python -B -S -m unittest test_wolf_engine test_computador051 test_sessao051 test_aplicativo051 test_ambientes051
+python -B -S -m unittest tests.test_wolf_engine tests.test_computador051 tests.test_sessao051 tests.test_aplicativo051 tests.test_ambientes051
 python -I -B -S ensaios/desktop/provar_sessao.py
 python -I -B -S ensaios/desktop/verificar_limites.py --computador
 $env:WOLF_TESTE_DOCKER_LOCAL='1'
-python -B -S -m unittest test_ambientes051 test_sessao051 test_aplicativo051
+python -B -S -m unittest tests.test_ambientes051 tests.test_sessao051 tests.test_aplicativo051
 Remove-Item Env:WOLF_TESTE_DOCKER_LOCAL
 python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop-051.1.zip
 python -I -B -S ensaios/desktop/verificar.py WOLF-Desktop-050.1.zip WOLF-Desktop-051.1.zip

@@ -44,7 +44,7 @@ Depois de [preparar a imagem](../pesquisa/linux053.md), use o checkout e diretó
 ```powershell
 $env:WOLF_TESTAR_TK="1"
 $env:WOLF_TESTE_DOCKER_LOCAL="1"
-python -BS -m unittest test_desktop053 test_convidado053 test_pesquisa053 test_computador051 test_roteiro052 test_controle052 test_estacao052 test_navegacao050 test_ambientes051 test_aplicativo051 test_sessao051 test_wolf_engine test_desktop test_estudio
+python -BS -m unittest tests.test_desktop053 tests.test_convidado053 tests.test_pesquisa053 tests.test_computador051 tests.test_roteiro052 tests.test_controle052 tests.test_estacao052 tests.test_navegacao050 tests.test_ambientes051 tests.test_aplicativo051 tests.test_sessao051 tests.test_wolf_engine tests.test_desktop tests.test_estudio
 python -IBS ensaios/desktop/provar_retomada053.py
 python -IBS ensaios/desktop/verificar_limites.py --vm
 python -IBS ensaios/desktop/verificar_limites.py --computador

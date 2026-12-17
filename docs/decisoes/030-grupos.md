@@ -35,9 +35,9 @@ No Edge, passaram 72 verificações, incluindo 23 de largura. A primeira tentati
 Em uma cópia descartável no Windows com Python 3.12, Edge e Node com WebSocket nativo, use nomes de destino novos.
 
 ```powershell
-python -E -s -B -S -m unittest test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py --capturas capturas-grupos
 python -I -B -S ensaios/empacotar_estudio.py WOLF-Estudio-05.zip
 ```
 
-Os [testes do catálogo](../../test_grupos_ui.py) cobrem autorização por chamada direta, mudança de perfil, gasto em dois grupos, concorrência, reabertura e uma exceção injetada antes do commit. O [roteiro do navegador](../../ensaios/estudio.cjs) exercita o pacote em uma janela temporária. A falha injetada não simula perda de energia. O ensaio não mede o custo de uma inferência real.
+Os [testes do catálogo](../../tests/test_grupos_ui.py) cobrem autorização por chamada direta, mudança de perfil, gasto em dois grupos, concorrência, reabertura e uma exceção injetada antes do commit. O [roteiro do navegador](../../ensaios/estudio.cjs) exercita o pacote em uma janela temporária. A falha injetada não simula perda de energia. O ensaio não mede o custo de uma inferência real.

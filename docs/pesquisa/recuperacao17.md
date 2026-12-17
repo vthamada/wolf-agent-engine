@@ -28,10 +28,10 @@ O adaptador empacota os dois arquivos cifrados do exercício do terminal em um e
 
 ```powershell
 node --check estudio/recuperacao.js
-python -E -s -B -S -m unittest -v test_recuperacao_ui
+python -E -s -B -S -m unittest -v tests.test_recuperacao_ui
 ```
 
-Em Windows com Python 3.12.10, passaram os três [testes dirigidos](../../test_recuperacao_ui.py) em 34,651 s. O corte de processo, os arquivos de treino, SQLite, DPAPI e CNG foram reais. Os testes simularam o novo ciclo do Windows, a passagem do tempo e a separação das instalações e dos perfis para os casos positivos. Foram recusados, entre outros, o usuário suspenso, uma versão antiga, dados fora do escopo, uma senha errada, o mesmo computador e o reuso de uma restauração confirmada. A sintaxe foi verificada com Node.js 25.9.0.
+Em Windows com Python 3.12.10, passaram os três [testes dirigidos](../../tests/test_recuperacao_ui.py) em 34,651 s. O corte de processo, os arquivos de treino, SQLite, DPAPI e CNG foram reais. Os testes simularam o novo ciclo do Windows, a passagem do tempo e a separação das instalações e dos perfis para os casos positivos. Foram recusados, entre outros, o usuário suspenso, uma versão antiga, dados fora do escopo, uma senha errada, o mesmo computador e o reuso de uma restauração confirmada. A sintaxe foi verificada com Node.js 25.9.0.
 
 No Edge sem janela, com perfil temporário e projeto sintético via HTTP local, o módulo montado diretamente na página preparou o corte, mostrou uma resposta preservada, recusou a retomada antes de reiniciar e limpou os campos de senha. O arquivo baixado teve o mesmo SHA-256 apresentado. Ao selecionar esse arquivo na mesma estação, a restauração foi recusada e a senha foi limpa. Este ensaio com o módulo montado diretamente não percorreu a navegação do menu.
 

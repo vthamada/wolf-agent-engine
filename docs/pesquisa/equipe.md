@@ -17,7 +17,7 @@ O provedor direto retorna a lista completa. O outro emite referências e um even
 
 ## Comandos e dependências
 
-Na raiz de uma cópia descartável sem credenciais, execute `python -E -s -B -S -m unittest -v test_equipe`. Exemplo de integração com um estado aprovado da [missão sintética](../../ensaios/missao/fluxo.py), usando o diretório descartável fornecido pelo controlador.
+Na raiz de uma cópia descartável sem credenciais, execute `python -E -s -B -S -m unittest -v tests.test_equipe`. Exemplo de integração com um estado aprovado da [missão sintética](../../ensaios/missao/fluxo.py), usando o diretório descartável fornecido pelo controlador.
 
 ```python
 from ensaios.missao.equipe import Equipe
@@ -41,7 +41,7 @@ O controlador pode usar `agir("concluir", etapa, dono, pedido, referencias=ids)`
 
 ## Comparação com a conferência determinística
 
-Os nove [testes da equipe](../../test_equipe.py) passaram em uma cópia descartável com Python 3.12.10 e SQLite 3.49.1. O lote do teste contém um valor zero e três referências para revisão. A conferência direta agrupa os identificadores por qualidade. A equipe consolida as respostas e compara os dois conjuntos com essa referência. A tabela mede somente a revisão posterior à coleta.
+Os nove [testes da equipe](../../tests/test_equipe.py) passaram em uma cópia descartável com Python 3.12.10 e SQLite 3.49.1. O lote do teste contém um valor zero e três referências para revisão. A conferência direta agrupa os identificadores por qualidade. A equipe consolida as respostas e compara os dois conjuntos com essa referência. A tabela mede somente a revisão posterior à coleta.
 
 | Configuração | Falhas | Ausências | Consultas adicionais | Mensagens | Chamadas simuladas | Unidades fictícias |
 | --- | --- | --- | ---: | ---: | ---: | ---: |

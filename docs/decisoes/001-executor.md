@@ -210,7 +210,7 @@ Em uma cópia descartável com Docker Linux, selecionar o contexto autorizado qu
 python -I -B -S ensaios/docker_001.py
 ```
 
-O [verificador](../../test_wolf_engine.py) separa os campos esperados dos dados entregues ao conector. O [CLI](../../wolf_run.py) também pode ser testado pelos [comandos locais](../../README.md#executar-a-prova-local). A auditoria sintética correlaciona projeto, tarefa, snapshot, item, tentativa, ferramenta, versão, instante e desfecho. As recusas são observadas pelo coletor do ensaio. A CLI não oferece armazenamento durável de recusas. Sem capturar texto externo, segredos ou respostas reais.
+O [verificador](../../tests/test_wolf_engine.py) separa os campos esperados dos dados entregues ao conector. O [CLI](../../wolf_run.py) também pode ser testado pelos [comandos locais](../historico.md#executar-a-prova-local). A auditoria sintética correlaciona projeto, tarefa, snapshot, item, tentativa, ferramenta, versão, instante e desfecho. As recusas são observadas pelo coletor do ensaio. A CLI não oferece armazenamento durável de recusas. Sem capturar texto externo, segredos ou respostas reais.
 
 **Rodada anterior de A** com 12 testes aprovados em 6,141 s e cortes adicionais em contêineres. Imagem `sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c`, Docker Engine 29.8.1, Linux, Python 3.12.12, SQLite 3.46.1, 1 CPU e 128 MiB de limite, usuário sem privilégios. Três lotes transitórios em bancos novos, mesma imagem e relógio lógico. Valores em cada célula seguem os instantes 0 / 2 / 3. O reenvio em 9 fica fora do tempo do lote.
 

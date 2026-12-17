@@ -82,7 +82,7 @@ python -I -B -S ensaios/migracao_acessos.py WOLF-0.3.1.pyzw
 python -I -B -S ensaios/migracao_times.py WOLF-0.4.0.pyzw
 ```
 
-O [teste de roteamento](../../test_roteamento.py) inclui a interrupção de um subprocesso com prazo real de um segundo, a retomada de um projeto com sessão vencida, consumo após troca de versão e bloqueio por resposta inválida. Os [testes do ACP](../../test_acp.py) cobrem os quatro modelos, o pacote, o vínculo da sessão, alterações de mensagens, omissões e encerramento do agente. A suíte Linux registrou 215 testes, com 205 aprovados e dez específicos do Windows omitidos.
+O [teste de roteamento](../../tests/test_roteamento.py) inclui a interrupção de um subprocesso com prazo real de um segundo, a retomada de um projeto com sessão vencida, consumo após troca de versão e bloqueio por resposta inválida. Os [testes do ACP](../../tests/test_acp.py) cobrem os quatro modelos, o pacote, o vínculo da sessão, alterações de mensagens, omissões e encerramento do agente. A suíte Linux registrou 215 testes, com 205 aprovados e dez específicos do Windows omitidos.
 
 No Windows com Python 3.12.10 e SQLite 3.49.1, passaram os 215 testes em ambiente temporário. A validação gráfica com Tk incluiu a [janela](../../ensaios/verificar_janela.py), os [acessos](../../ensaios/verificar_acessos.py) e as [equipes](../../ensaios/verificar_times.py). O último roteiro conferiu a seleção da versão 3, a publicação concorrente da versão 4, as duas tentativas na versão original e o painel de consumo. O [teste de recuperação do ZIP](../../ensaios/verificar_kit.py) cifrou uma segunda cópia com um parecer confirmado, recuperou o mesmo pedido e equipe, terminou o segundo parecer e entregou quatro achados com uma tentativa de saldo.
 

@@ -17,11 +17,11 @@ O [livro](../../wolf_local/contas.py) verifica a permissão na reserva e no desp
 | 17.3 | [Nove cortes reais do processo](../pesquisa/recuperacao18.md) com relógio e inicialização simulados. Oito entregas, uma falha explícita, saldo 14. A última retomada não chamou a fonte. | Reiniciar o Windows no prazo de uma preparação nova e conferir o mesmo marco protegido. A preparação antiga expirou. |
 | 18.1 | [Contas](../pesquisa/contas18.md) vinculadas por agente. Dois diagnósticos por provedor confirmaram modalidade e identidade consistente em cada cliente. Codex informou nove modelos e uma janela de uso. Claude Code disponibilizou três opções locais sem percentual de franquia. | Confirmar elegibilidade e autorização empresarial de uso pelo titular e validar o vínculo na organização. Antigravity permanece fora do despacho protegido. |
 | 18.2 | Até 32 observações protegidas por projeto. Percentuais ficam ocultos após cinco minutos ou indício de novo uso. Limites locais compartilhados pelo livro. | Confrontar extratos e disputar o mesmo limite em estações distintas. |
-| 18.4 | Comparação abaixo e [contratos simulados](../../test_contratos_ia.py). | Prova comercial depende de autorização e teto próprios. A opção atual é usar assinaturas. |
+| 18.4 | Comparação abaixo e [contratos simulados](../../tests/test_contratos_ia.py). | Prova comercial depende de autorização e teto próprios. A opção atual é usar assinaturas. |
 | 19.3 | [Percurso do operador](../pesquisa/diario18.md) retoma cinco etapas após novo login e registra tempo, erros e dificuldades. | Observar o percurso realizado por uma pessoa. |
 | 20.4 | A [restauração](../pesquisa/recuperacao18.md) verifica histórico, acessos, nota e recibo antes de publicar o destino. Rejeitou a mesma estação. | Medir restauração em outra estação Windows autorizada, ainda indisponível. |
 | 21.4 | Prévia da avaliação vinculada ao relatório do piloto. A [Olist](040-estudio-15.md) continua como referência. Custo ausente e zero produzem confirmações distintas. | Conferência humana, métricas de erro e tempo, custo e decisão do responsável. |
-| 22.3 | [Testes](../../test_implantacao.py) de bloqueio, mudança de equipe e incidentes, com metas locais. | Definir plantão e validar alertas, disponibilidade, carga, perdas e tempo de recuperação no ambiente operacional. |
+| 22.3 | [Testes](../../tests/test_implantacao.py) de bloqueio, mudança de equipe e incidentes, com metas locais. | Definir plantão e validar alertas, disponibilidade, carga, perdas e tempo de recuperação no ambiente operacional. |
 | 22.4 | Etapas sintéticas de 50% e 100%. O aceite sozinho não permite despachar. | Treinamento real, suporte, autorização, acompanhamento e aceite operacional por etapa. |
 | E21 | A triagem sintética rejeitou treino com uma única classe. A candidata com diversidade e ganho foi encaminhada à revisão sem ativação. | Referência humana autorizada com classes suficientes, ganho confirmado e avaliação independente. |
 
@@ -49,8 +49,8 @@ Na [soma via ferramenta](../../ensaios/hermes_001/soma.py), Hermes concluiu 3/3 
 Windows, Python 3.12.10, Node 25.9.0, Edge com perfil temporário e PowerShell 7.7. Clientes simulados nas suítes. Para o Hermes, siga o preparo da edição 16. A prova local exige [origem e licença do modelo](../pesquisa/contas15.md#modelo-local) e cópia isolada.
 
 ```powershell
-python -E -s -B -S -m unittest test_wolf_engine test_continuidade test_protecao_missao
-python -E -s -B -S -m unittest test_implantacao test_contratos_ia
+python -E -s -B -S -m unittest tests.test_wolf_engine tests.test_continuidade tests.test_protecao_missao
+python -E -s -B -S -m unittest tests.test_implantacao tests.test_contratos_ia
 python -I -B -S ensaios/hermes_001/comparar.py --archive $arquivo --modes A BR
 python -I -B -S ensaios/hermes_001/comparar.py --archive $arquivo --modes A BR --loss-only
 python -I -B -S ensaios/hermes_001/soma.py $arquivo

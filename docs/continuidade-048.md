@@ -1,6 +1,6 @@
 # Retomada do trabalhador local quando o último sinal ainda vale
 
-16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Serviço](../wolf_local/servico.py) · [Testes](../test_continuidade048.py)
+16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Serviço](../wolf_local/servico.py) · [Testes](../tests/test_continuidade048.py)
 
 ## Janela de risco
 
@@ -22,7 +22,7 @@ Em um catálogo configurado, acompanhe `idade_sinal_s`, `validade_sinal_s`, `par
 ## Evidência
 
 ```powershell
-python -B -S -m unittest -v test_continuidade048 test_servico test_continuidade
+python -B -S -m unittest -v tests.test_continuidade048 tests.test_servico tests.test_continuidade
 ```
 
 Windows x64 e Python 3.12.10. Três subprocessos encerrados abruptamente com código 77, cada um em um catálogo temporário próprio. Em cada caso o teste chamou a retomada automática uma vez, antes do vencimento do sinal. A duração mede o intervalo da detecção do término até a observação do estado terminal do ensaio, com relógio real. O prazo interno usa segundos inteiros, o que permite observar uma fração a menos no relógio monotônico após a queda. A fila de treino usa o cálculo determinístico interno, sem dados da empresa, contas ou clientes de IA.

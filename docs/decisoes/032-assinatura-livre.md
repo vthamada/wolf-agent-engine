@@ -37,7 +37,7 @@ Windows, Python 3.12.10, Edge 159.0.4402.55 e Node.js 25.9.0. Aplicativo testado
 **Ensaios locais separados.** Em cópia descartável dos fontes, com ambiente filtrado, clientes substituídos e sem contas pessoais, execute os comandos abaixo.
 
 ```powershell
-python -E -s -B -S -m unittest test_livre test_conversas_ui test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_livre tests.test_conversas_ui tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py
 python -I -B -S ensaios/validar_estudio.py --conversas
 python -I -B -S ensaios/validar_estudio.py --livre
@@ -47,4 +47,4 @@ O [ensaio de navegador](../../ensaios/validar_estudio.py) substitui o cliente pe
 
 No pacote 06 criamos a equipe sintética e um recibo individual. No 07 abrimos esse mesmo catálogo, fizemos um envio com transporte substituído e reabrimos. O recibo anterior, o débito simulado e a nova tentativa de assinatura continuaram presentes separadamente. Não houve nova execução de contêineres ou do Hermes.
 
-Passaram 120 testes Python em 200,506 segundos, incluindo os 12 do executor mínimo, os [testes de conversa](../../test_livre.py), a [fronteira HTTP](../../test_estudio.py) e o [contrato do cliente](../../test_assinaturas.py). Entre os cenários cobertos estão a mudança de perfil durante a consulta de franquia, perda de acesso entre turnos, ciclos, autorização revogada, isolamento por canal, contexto efêmero, interrupção e reabertura de uma tentativa incerta.
+Passaram 120 testes Python em 200,506 segundos, incluindo os 12 do executor mínimo, os [testes de conversa](../../tests/test_livre.py), a [fronteira HTTP](../../tests/test_estudio.py) e o [contrato do cliente](../../tests/test_assinaturas.py). Entre os cenários cobertos estão a mudança de perfil durante a consulta de franquia, perda de acesso entre turnos, ciclos, autorização revogada, isolamento por canal, contexto efêmero, interrupção e reabertura de uma tentativa incerta.

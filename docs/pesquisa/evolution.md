@@ -1,6 +1,6 @@
 # WOLF Evolution · Ciclo de melhoria de uma competência local
 
-**14/12/2026 · Prova sintética** · [Implementação](../../wolf_local/evolution.py) · [Testes](../../test_evolution.py) · [Roadmap](../roadmap.md)
+**14/12/2026 · Prova sintética** · [Implementação](../../wolf_local/evolution.py) · [Testes](../../tests/test_evolution.py) · [Roadmap](../roadmap.md)
 
 ## Pergunta e alcance
 
@@ -28,7 +28,7 @@ Uma redução no teto herdado invalida a autorização automática anterior, mes
 No Windows com Python 3.12, a partir da raiz do repositório, executar o teste com armazenamento temporário.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_evolution
+python -E -s -B -S -m unittest -v tests.test_evolution
 ```
 
 Para exercitar o módulo pela interface Python, fornecer uma pasta existente reservada ao laboratório. Usar somente amostras sintéticas.

@@ -86,7 +86,7 @@ python -I -B -S ensaios/verificar_triagem_integrada.py --sha256 319365dde61df74b
 No Windows, use os aplicativos originais anteriores nos argumentos dos testes de migração. Os roteiros verificam os respectivos resumos. A geração abaixo conserva a pasta de treino para uso manual.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_processo.ProcessoTest.test_worker_em_zipapp_sem_checkout test_acp.AgenteACPTest.test_zipapp_isolado_sem_checkout test_prioridades test_cifra test_cofre
+python -E -s -B -S -m unittest -v tests.test_processo.ProcessoTest.test_worker_em_zipapp_sem_checkout tests.test_acp.AgenteACPTest.test_zipapp_isolado_sem_checkout tests.test_prioridades tests.test_cifra tests.test_cofre
 python -I -B -S ensaios/migracao_times.py WOLF-0.4.0.pyzw
 python -I -B -S ensaios/migracao_consultas.py WOLF-0.5.0.pyzw
 python -I -B -S ensaios/migracao_execucao.py WOLF-0.6.0.pyzw

@@ -34,10 +34,10 @@ Guarde uma [cópia](../recuperacao.md) antes da primeira reserva de equipe com o
 
 ## Evidência e limites
 
-Windows, Python 3.12.10, SQLite 3.49.1 e Tk 8.6. Cópia temporária da revisão `c7f533f` com as alterações locais do WOLF 0.11.0. Os 35 [testes de interface e terminal](../../test_mesa.py) da seleção abaixo e os dois roteiros de janela oculta passaram.
+Windows, Python 3.12.10, SQLite 3.49.1 e Tk 8.6. Cópia temporária da revisão `c7f533f` com as alterações locais do WOLF 0.11.0. Os 35 [testes de interface e terminal](../../tests/test_mesa.py) da seleção abaixo e os dois roteiros de janela oculta passaram.
 
 ```powershell
-python -E -s -B -S -m unittest test_mesa test_cli_local test_painel_times test_painel_consultas
+python -E -s -B -S -m unittest tests.test_mesa tests.test_cli_local tests.test_painel_times tests.test_painel_consultas
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_consultas.py
 ```

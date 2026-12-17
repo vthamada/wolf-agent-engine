@@ -1,6 +1,6 @@
 # Custódia do projeto empresarial
 
-**14/12/2026 · Base 94a411d · Windows e Python 3.12.10** · [Roadmap 20](../roadmap.md#versão-20) · [Implementação](../../wolf_local/custodia.py) · [Testes](../../test_custodia.py)
+**14/12/2026 · Base 94a411d · Windows e Python 3.12.10** · [Roadmap 20](../roadmap.md#versão-20) · [Implementação](../../wolf_local/custodia.py) · [Testes](../../tests/test_custodia.py)
 
 ## Operação por referência
 
@@ -52,6 +52,6 @@ python -I -B -S WOLF-Estudio.pyz custodia .\projetos empresa alpha gestor exclui
 
 ## Evidência e limites
 
-`python -E -s -B -S -m unittest -v test_custodia` passou em seis testes em 19,976 s. A prova sintética usou DPAPI e Windows CNG reais no mesmo perfil. Exercitou primeira gravação, rotação, expiração e revogação, suspensão, cópia indevida, retenção, alteração de arquivo, exclusão com confirmação, outro escopo e recuperação em nova pasta. O destino reabriu a missão de equipe e a anotação de conversa protegida, manteve uma tarefa e o mesmo recibo de consumo de uma soma zero. A credencial anterior do gestor e a do operador foram recusadas. Uma nova soma sem autorização também foi recusada. Nenhum modelo, fonte comercial ou serviço externo foi acionado.
+`python -E -s -B -S -m unittest -v tests.test_custodia` passou em seis testes em 19,976 s. A prova sintética usou DPAPI e Windows CNG reais no mesmo perfil. Exercitou primeira gravação, rotação, expiração e revogação, suspensão, cópia indevida, retenção, alteração de arquivo, exclusão com confirmação, outro escopo e recuperação em nova pasta. O destino reabriu a missão de equipe e a anotação de conversa protegida, manteve uma tarefa e o mesmo recibo de consumo de uma soma zero. A credencial anterior do gestor e a do operador foram recusadas. Uma nova soma sem autorização também foi recusada. Nenhum modelo, fonte comercial ou serviço externo foi acionado.
 
 Para validar em outro computador autorizado, instale a mesma revisão, confira a assinatura de distribuição, transporte o arquivo cifrado e a soma por canais independentes e restaure com gestor novo. Verifique a leitura da conversa e da missão no perfil de destino e a recusa pelo perfil anterior sobre os arquivos restaurados. Compare todos os recibos, tente um acesso suspenso, confirme a ausência de vínculos ativos e só então decida se troca a instalação. Esse ensaio físico permanece pendente. O cofre não cobre cópias históricas externas ou acesso direto aos bancos pelo administrador do sistema.

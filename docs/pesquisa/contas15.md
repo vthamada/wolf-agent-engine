@@ -1,6 +1,6 @@
 # Contas, limites e prova local de modelo
 
-**14/12/2026** · Base `94a411d` e alterações desta entrega · [Roadmap 18](../roadmap.md#versão-18) · [Vínculos](../../wolf_local/contas.py) · [Livro](../../wolf_local/consumo.py) · [Testes](../../test_contas.py)
+**14/12/2026** · Base `94a411d` e alterações desta entrega · [Roadmap 18](../roadmap.md#versão-18) · [Vínculos](../../wolf_local/contas.py) · [Livro](../../wolf_local/consumo.py) · [Testes](../../tests/test_contas.py)
 
 ## Acesso por agente
 
@@ -50,7 +50,7 @@ Um controlador confiável por organização mantém o livro na raiz dos projetos
 
 A consulta é uma fotografia transacional dos três períodos em UTC. Cada saldo usa o consumo de todo o escopo da regra, inclusive outras equipes e dispositivos. O saldo efetivo leva o menor valor entre as regras cujos filtros estão contidos na consulta. Inclua todas as dimensões para ver todas as restrições relevantes. Apenas a reserva e a revalidação no despacho decidem se uma chamada cabe nos limites. A franquia externa permanece desconhecida. O custo medido, a estimativa, o número de tentativas sem medição e os valores desconhecidos são distintos. Não disponibilize o SQLite em pasta sincronizada ou compartilhada entre máquinas.
 
-No Windows com Python 3.12, `python -E -s -B -S -m unittest test_contas test_consumo` executou 13 testes em 11,720 s. Cada um dos três períodos permitiu uma única reserva na disputa entre dois grupos com identificadores de dispositivo diferentes no mesmo host. Foram conferidos os sete filtros, a virada dos períodos, a perda de autorização entre reserva e despacho e a recusa de conta, modelo, identidade ou modalidade incompatíveis. A confirmação entre dois dispositivos físicos requer uma instância central acessível a ambos.
+No Windows com Python 3.12, `python -E -s -B -S -m unittest tests.test_contas tests.test_consumo` executou 13 testes em 11,720 s. Cada um dos três períodos permitiu uma única reserva na disputa entre dois grupos com identificadores de dispositivo diferentes no mesmo host. Foram conferidos os sete filtros, a virada dos períodos, a perda de autorização entre reserva e despacho e a recusa de conta, modelo, identidade ou modalidade incompatíveis. A confirmação entre dois dispositivos físicos requer uma instância central acessível a ambos.
 
 ## Modelo local
 

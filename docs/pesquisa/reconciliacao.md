@@ -26,18 +26,18 @@ A cota de leitura da fonte permanece separada do custo do revisor. Esta extensã
 Em uma cópia temporária com ambiente mínimo e biblioteca padrão, execute a partir da raiz.
 
 ```powershell
-python -E -s -S -B -m unittest -v test_missao test_revisao test_reconciliacao
+python -E -s -S -B -m unittest -v tests.test_missao tests.test_revisao tests.test_reconciliacao
 ```
 
 Em Windows com Python 3.12.10 e SQLite 3.49.1, os 25 testes dos três módulos passaram em 39,499 s, incluindo nove testes novos de reconciliação e limites.
 
-A [prova integrada](../../test_missao.py) termina o processo por `os._exit(73)` nos dois pontos abaixo e abre novamente a mesma partição. Usa o projeto alpha da [fixture original](../../fixtures/estudo-001.json), sem 429, adaptador por eventos e revisão delegada. A reconciliação acontece no instante 11 após o corte em 10.
+A [prova integrada](../../tests/test_missao.py) termina o processo por `os._exit(73)` nos dois pontos abaixo e abre novamente a mesma partição. Usa o projeto alpha da [fixture original](../../fixtures/estudo-001.json), sem 429, adaptador por eventos e revisão delegada. A reconciliação acontece no instante 11 após o corte em 10.
 
 | Ponto de interrupção | Resultado depois da consulta do supervisor |
 | --- | --- |
 | `antes_recibo_revisao`, após a emissão e antes de inserir o recibo | Dez leituras confirmadas. Estado incerto, recibo ausente, chamadas e unidades desconhecidas, sem repetição. |
 | `apos_revisao`, após o commit do provedor e antes da confirmação da missão | Dez leituras preservadas, uma chamada de revisão, duas unidades e uma consolidação após o avanço seguinte. |
 
-Os [testes de reconciliação](../../test_reconciliacao.py) cobrem ainda o timeout seguido de alternativa, com duas chamadas e três unidades. Com teto de duas unidades ocorre apenas a primeira chamada de `eventos`. Recibos adulterados ou de outro escopo, evidências alteradas, papel indevido, entrega repetida e relógio regressivo não liberam o relatório. A trilha registra a recusa sem copiar entradas externas. O [verificador Docker](../../ensaios/cortes_missao.py) contém os mesmos dois cortes com `SIGKILL` para cada adaptador.
+Os [testes de reconciliação](../../tests/test_reconciliacao.py) cobrem ainda o timeout seguido de alternativa, com duas chamadas e três unidades. Com teto de duas unidades ocorre apenas a primeira chamada de `eventos`. Recibos adulterados ou de outro escopo, evidências alteradas, papel indevido, entrega repetida e relógio regressivo não liberam o relatório. A trilha registra a recusa sem copiar entradas externas. O [verificador Docker](../../ensaios/cortes_missao.py) contém os mesmos dois cortes com `SIGKILL` para cada adaptador.
 
 **Limites.** O papel vem do controlador local. Os hashes detectam divergências entre os dois registros e pressupõem integridade do banco da missão. Uma pessoa com acesso de escrita aos dois arquivos poderia alterá-los em conjunto. Não há autenticação remota, assinatura do provedor, estimativa de preço nem recuperação demonstrada para perda do disco. Uma integração real exigiria que o próprio serviço reconhecesse a chave e permitisse verificar o consumo.

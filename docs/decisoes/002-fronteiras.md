@@ -62,7 +62,7 @@ A seleção deve partir da capacidade exigida, modalidade de acesso aprovada, de
 | [Ollama](../pesquisa/ollama.md) | Inferência local sujeita a capacidade, licença dos pesos e erros durante o fluxo. | Medir fila, memória, energia, latência e qualidade. Verificar ausência de tráfego externo. |
 | [MCP](../pesquisa/mcp.md) | Descoberta e invocação de ferramentas ou recursos. | Fixar revisão, operação e hash do esquema. Negar catálogo modificado, escrita direta, acesso cruzado e instrução embutida. |
 
-Na trilha 002, os [dois adaptadores simulados](../../ensaios/missao/adaptadores.py) recebem referências de um passo. Um devolve o pedido diretamente, o outro emite início, progresso e fim, repete o último evento e perde a sessão a cada avanço. Os [testes](../../test_missao.py) conferem resultado por item, consultas, prazo e isolamento. O protocolo é interno ao ensaio. A conformidade com MCP, ACP e App Server permanece pendente.
+Na trilha 002, os [dois adaptadores simulados](../../ensaios/missao/adaptadores.py) recebem referências de um passo. Um devolve o pedido diretamente, o outro emite início, progresso e fim, repete o último evento e perde a sessão a cada avanço. Os [testes](../../tests/test_missao.py) conferem resultado por item, consultas, prazo e isolamento. O protocolo é interno ao ensaio. A conformidade com MCP, ACP e App Server permanece pendente.
 
 ### Perfil de execução por agente
 

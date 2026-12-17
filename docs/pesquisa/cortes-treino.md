@@ -32,7 +32,7 @@ Houve 16 interrupções em 20 contêineres por passagem. Cada projeto manteve 26
 
 O ensaio cobre encerramento abrupto de processo em armazenamento local que permanece acessível. Não simula perda de energia no host, dano físico, múltiplos gravadores simultâneos, inferência remota ou implantação. A repetição de uma resposta sem recibo pode ter custo. A decisão de resolver a tentativa é uma ação explícita da supervisão, simulada pelo roteiro.
 
-A passagem final já inclui as correções de validação do histórico e de proteção contra uso de fontes indiretas do treino. Cada projeto desta prova gera apenas um treino. Os cenários de histórico danificado e de reutilização de uma fonte de treino anterior em uma cadeia de treinos têm [testes separados](../../test_treinos.py).
+A passagem final já inclui as correções de validação do histórico e de proteção contra uso de fontes indiretas do treino. Cada projeto desta prova gera apenas um treino. Os cenários de histórico danificado e de reutilização de uma fonte de treino anterior em uma cadeia de treinos têm [testes separados](../../tests/test_treinos.py).
 
 ## Reprodução
 

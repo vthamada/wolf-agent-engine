@@ -35,10 +35,10 @@ Em um projeto protegido, somente um gestor com sessão ativa pode gerar essa có
 
 ## Evidência
 
-Em uma cópia descartável com ambiente reduzido, execute os [testes de cifra](../../test_cifra.py) e os [testes de recuperação](../../test_cofre.py) na raiz do projeto.
+Em uma cópia descartável com ambiente reduzido, execute os [testes de cifra](../../tests/test_cifra.py) e os [testes de recuperação](../../tests/test_cofre.py) na raiz do projeto.
 
 ```powershell
-python -E -s -S -B -m unittest -v test_cifra test_cofre
+python -E -s -S -B -m unittest -v tests.test_cifra tests.test_cofre
 ```
 
 Em Windows x64 com Python 3.12.10, os nove testes de cifra e os seis de recuperação passaram em 27,962 s. Em outras plataformas, sete testes nativos de cifra e três de integração ficam explicitamente pendentes. Os cinco testes portáveis cobrem formato, indisponibilidade da plataforma, permissões e estrutura interna.

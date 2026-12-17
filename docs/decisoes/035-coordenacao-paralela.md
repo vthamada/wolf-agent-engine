@@ -48,13 +48,13 @@ Os totais somam tokens reportados pelos clientes, incluindo cache do Claude. Nã
 Em cópia temporária com ambiente filtrado, execute os testes a partir da raiz. O [validador do navegador](../../ensaios/validar_estudio.py) monta o pacote e substitui os clientes. As imagens são da simulação.
 
 ```powershell
-python -E -s -B -S -m unittest test_coordenacao test_misto test_claude test_antigravity test_livre test_conversas_ui test_grupos_ui test_estudio test_mesa_ui test_wolf_engine test_dupla_ia test_ia test_painel_ia test_contratos_ia test_assinaturas
+python -E -s -B -S -m unittest tests.test_coordenacao tests.test_misto tests.test_claude tests.test_antigravity tests.test_livre tests.test_conversas_ui tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py
 python -I -B -S ensaios/validar_estudio.py --conversas
 python -I -B -S ensaios/validar_estudio.py --livre
 python -I -B -S ensaios/validar_estudio.py --misto
 ```
 
-Passaram 158 testes Python em 210,376 segundos, incluindo os 12 do executor mínimo. Os [11 testes novos](../../test_coordenacao.py) usam uma barreira entre especialistas, verificam aprovações com e sem correção, limites, permissões, destinos inválidos, cancelamento, falha parcial, interrupção após reserva e conciliação de duas pendências. No Edge 159.0.4402.55 com Node.js 25.9.0 passaram 92 verificações gerais, 22 do exemplo, 17 da conversa livre e 30 do grupo misto. Os percursos se sobrepõem.
+Passaram 158 testes Python em 210,376 segundos, incluindo os 12 do executor mínimo. Os [11 testes novos](../../tests/test_coordenacao.py) usam uma barreira entre especialistas, verificam aprovações com e sem correção, limites, permissões, destinos inválidos, cancelamento, falha parcial, interrupção após reserva e conciliação de duas pendências. No Edge 159.0.4402.55 com Node.js 25.9.0 passaram 92 verificações gerais, 22 do exemplo, 17 da conversa livre e 30 do grupo misto. Os percursos se sobrepõem.
 
 O aplicativo 09 gravou três turnos simulados em catálogo novo. O aplicativo 10 reabriu a mesma pasta, executou a coordenação e preservou nove recibos, seis etapas em uma rodada, nenhum débito pendente e a atribuição por provedor. SHA-256 do aplicativo testado no Edge · `390a760d5804900009f41e607baf881185148096373190ad70c2c8e292736931`.

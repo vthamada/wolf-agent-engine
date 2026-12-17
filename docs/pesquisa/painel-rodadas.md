@@ -29,12 +29,12 @@ A prova também conferiu prazo vencido e expiração da sessão durante a compar
 Para repetir em uma cópia temporária com Python 3.12 e Tk, use
 
 ```powershell
-python -E -s -B -S -m unittest test_painel_rodadas test_mesa test_painel_consultas
+python -E -s -B -S -m unittest tests.test_painel_rodadas tests.test_mesa tests.test_painel_consultas
 python -I -B -S ensaios/verificar_rodadas.py
 python -I -B -S ensaios/verificar_treino.py
 ```
 
-Os [seis testes do painel](../../test_painel_rodadas.py), os 24 testes de regressão e o roteiro de treino passaram no Windows. Os testes usaram somente dados sintéticos. O roteiro de comparação passou novamente em uma cópia temporária usando os módulos do `WOLF.pyzw` de SHA-256 `636ba400d67f4133a9140a665487df3630e209778082fe2192d924b7a9371be5`.
+Os [seis testes do painel](../../tests/test_painel_rodadas.py), os 24 testes de regressão e o roteiro de treino passaram no Windows. Os testes usaram somente dados sintéticos. O roteiro de comparação passou novamente em uma cópia temporária usando os módulos do `WOLF.pyzw` de SHA-256 `636ba400d67f4133a9140a665487df3630e209778082fe2192d924b7a9371be5`.
 
 ## Reabertura do exercício portátil 0.15.0
 

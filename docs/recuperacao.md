@@ -136,10 +136,10 @@ python -I -B -S wolf.py --pasta recuperada --organizacao local --projeto alpha l
 
 O [módulo de cópia](../wolf_local/copia.py) mantém a trava do projeto durante a captura com a API de backup do SQLite. Constrói o inventário pelo índice da fila e pelos identificadores das missões. Confere tabelas, relacionamentos e `PRAGMA quick_check`. Reabre os dados em uma pasta temporária com as verificações de identidade da [fila](../wolf_local/fila.py). Na restauração, os caminhos vêm da estrutura local reconhecida. O manifesto serve apenas para comparação. O procedimento não limpa nem sobrescreve o projeto de origem.
 
-Em 12/12/2026, os oito [testes](../test_copia.py) passaram em uma cópia temporária no Windows com Python 3.12.10, SQLite 3.49.1 e ambiente reduzido sem credenciais.
+Em 12/12/2026, os oito [testes](../tests/test_copia.py) passaram em uma cópia temporária no Windows com Python 3.12.10, SQLite 3.49.1 e ambiente reduzido sem credenciais.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_copia
+python -E -s -B -S -m unittest -v tests.test_copia
 ```
 
 | Cenário | Resultado observado |

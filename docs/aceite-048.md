@@ -25,10 +25,10 @@ Pelo terminal, após `iniciar`, envie um pedido por etapa. Informe `acao` igual 
 
 ## Verificação
 
-Em Windows com Python 3.12.10, passaram quatro casos de [conferência](../test_empresa.py) e [triagem](../test_triagem15.py) e três novos casos do [diário](../test_homologacao16.py) em ambiente descartável. Os últimos cobriram a recusa de conclusão agregada empresarial, a data futura na prévia e na gravação e o bloqueio do ensaio por interrupção ou tempo zero. O JavaScript do HTML foi exercitado em Node com controles isolados. O salvamento de aceite foi recusado com tempo zero e com divergência sem previsão. A revisão com tempo medido, uma linha correta e outra inconclusiva pôde ser salva. A meta de cobertura continua sendo aplicada no diário.
+Em Windows com Python 3.12.10, passaram quatro casos de [conferência](../tests/test_empresa.py) e [triagem](../tests/test_triagem15.py) e três novos casos do [diário](../tests/test_homologacao16.py) em ambiente descartável. Os últimos cobriram a recusa de conclusão agregada empresarial, a data futura na prévia e na gravação e o bloqueio do ensaio por interrupção ou tempo zero. O JavaScript do HTML foi exercitado em Node com controles isolados. O salvamento de aceite foi recusado com tempo zero e com divergência sem previsão. A revisão com tempo medido, uma linha correta e outra inconclusiva pôde ser salva. A meta de cobertura continua sendo aplicada no diário.
 
 ```powershell
-python -B -S -m unittest test_empresa.ConferenciaTeste test_triagem15 test_homologacao16 test_diario_ui test_implantacao test_custodia_org
+python -B -S -m unittest tests.test_empresa.ConferenciaTeste tests.test_triagem15 tests.test_homologacao16 tests.test_diario_ui tests.test_implantacao tests.test_custodia_org
 node --check estudio/homologacao.js
 ```
 

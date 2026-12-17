@@ -28,11 +28,11 @@ O critério de expansão foi desenhado para este exercício e o corte de 80% coi
 4. A [revisão](../../wolf_local/analise.py) verifica os códigos e as assinaturas dos relatórios do treino e de seus antecessores, inclusive bases históricas. Um arquivo reordenado, renomeado ou com a mesma quantidade expressa como inteiro ou decimal continua sendo o mesmo relatório. Os vínculos seguem as reservas da revisão de origem, sempre para números de treino anteriores. Cada origem é visitada uma vez por especialista.
 5. A leitura do treino recalcula o resumo do histórico original antes de aceitar os dados. Na [cópia e restauração](../../wolf_local/copia.py), o WOLF também reconstrói os grupos. Os resumos detectam inconsistências acidentais. Quem controla toda a pasta pode reescrever o estado. Relatórios parcialmente sobrepostos, alterações de identificadores de itens e influência humana fora da aplicação exigem verificação adicional.
 
-Os [testes da fila](../../test_treinos.py) reproduzem uma tentativa de voltar à origem depois de treinar em outra rodada, uma base reordenada, três gerações, duas amostras na mesma equipe, restauração e dano nos dados da revisão sem alterar a coluna de resumo. A versão inicial aceitava o retorno indireto e continuava usando a amostra depois desse dano. Agora os dois casos são recusados antes de uma nova reserva.
+Os [testes da fila](../../tests/test_treinos.py) reproduzem uma tentativa de voltar à origem depois de treinar em outra rodada, uma base reordenada, três gerações, duas amostras na mesma equipe, restauração e dano nos dados da revisão sem alterar a coluna de resumo. A versão inicial aceitava o retorno indireto e continuava usando a amostra depois desse dano. Agora os dois casos são recusados antes de uma nova reserva.
 
 ## Execução e recuperação
 
-A triagem ocorre localmente após a validação do parecer. Na prova do [canal simulado](../../test_treinos.py), os argumentos de dados recebidos pelo transporte do Hermes foram idênticos com e sem treino de projeto. O classificador trabalha dentro do prazo restante da tentativa. A perda de uma sugestão deixa a prioridade em aberto. O parecer válido continua disponível. O Hermes real via ACP continua restrito ao [laboratório com inferência simulada](../guia-laboratorio.md).
+A triagem ocorre localmente após a validação do parecer. Na prova do [canal simulado](../../tests/test_treinos.py), os argumentos de dados recebidos pelo transporte do Hermes foram idênticos com e sem treino de projeto. O classificador trabalha dentro do prazo restante da tentativa. A perda de uma sugestão deixa a prioridade em aberto. O parecer válido continua disponível. O Hermes real via ACP continua restrito ao [laboratório com inferência simulada](../guia-laboratorio.md).
 
 Nos [16 cortes em 20 contêineres](../pesquisa/cortes-treino.md), os quatro projetos preservaram 104 observações, quatro treinos e oito pareceres confirmados. Os cortes aconteceram antes e depois dos commits do treino e do primeiro recibo. Antes do commit do recibo, uma tentativa reservada sem confirmação exigiu resolução explícita e consumiu saldo. Depois dele, o WOLF preservou a confirmação. Não houve releitura de observações nem repetição de parecer confirmado.
 
@@ -89,7 +89,7 @@ python -I -B -S ensaios/hermes_001/comparar.py --modes A
 python -I -B -S ensaios/hermes_001/comparar.py --modes A --loss-only
 python -I -B -S ensaios/hermes_001/perdas_seguidas.py
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_treinos test_treino_modelos test_cifra test_cofre test_copia test_distribuicao test_kit_laboratorio
+python -E -s -B -S -m unittest -v tests.test_treinos tests.test_treino_modelos tests.test_cifra tests.test_cofre tests.test_copia tests.test_distribuicao tests.test_kit_laboratorio
 python -I -B -S ensaios/cortes_treino.py
 python -I -B -S ensaios/cortes_equipes.py --consultas --triagem
 python -I -B -S ensaios/cortes_conferencia.py

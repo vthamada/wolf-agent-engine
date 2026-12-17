@@ -18,12 +18,12 @@ Os três papéis usam regras determinísticas. Esta entrega não liga conversas 
 
 ## Como reproduzir
 
-Na raiz do repositório, com dados temporários e sem credenciais, executar os comandos abaixo. O [verificador](../../test_missao_mcp.py) é separado do controlador.
+Na raiz do repositório, com dados temporários e sem credenciais, executar os comandos abaixo. O [verificador](../../tests/test_missao_mcp.py) é separado do controlador.
 
 ```powershell
-python -I -B -S test_missao_mcp.py -v
-python -I -B -S test_missao_mcp.py comparar
-python -E -B -s -S -m unittest test_wolf_engine test_conector_mcp
+python -I -B -S tests/test_missao_mcp.py -v
+python -I -B -S tests/test_missao_mcp.py comparar
+python -E -B -s -S -m unittest tests.test_wolf_engine tests.test_conector_mcp
 ```
 
 Passaram oito testes da nova missão e 31 testes do executor e do transporte. Não repetimos a comparação com Hermes ou os contêineres. Também montamos o pacote em pasta temporária, importamos o controlador e o cliente a partir do arquivo pyz e executamos os dois projetos até a aprovação. A nova leitura da conclusão não alterou o resultado.

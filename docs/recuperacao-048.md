@@ -1,6 +1,6 @@
 # Restauração assistida da organização · revisão 048
 
-16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 20.4, 22.3 e 22.4 · [Implementação](../wolf_local/custodia.py) · [Regressões](../test_custodia_org.py)
+16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 20.4, 22.3 e 22.4 · [Implementação](../wolf_local/custodia.py) · [Regressões](../tests/test_custodia_org.py)
 
 ## Prova sem publicação
 
@@ -24,6 +24,6 @@ O controle compara as linhas de recibos e limites, os registros de fila e o hist
 
 ## Evidência
 
-Em Windows x64 e Python 3.12.10, rode `python -B -S -m unittest -v test_custodia_org` em perfil descartável. A suíte exercita o Windows local com criptografia real, bancos temporários e falhas injetadas. A falta de espaço é simulada por escrita parcial seguida de `ENOSPC`. A prova não esgota o disco da estação.
+Em Windows x64 e Python 3.12.10, rode `python -B -S -m unittest -v tests.test_custodia_org` em perfil descartável. A suíte exercita o Windows local com criptografia real, bancos temporários e falhas injetadas. A falta de espaço é simulada por escrita parcial seguida de `ENOSPC`. A prova não esgota o disco da estação.
 
 A prova sem publicação e a recusa da estação de origem passaram. A recuperação entre duas instalações ainda depende de uma segunda estação autorizada. A liberação operacional, as metas acordadas e o aceite da organização continuam pendentes.

@@ -110,7 +110,7 @@ O [programa](../../wolf_local/__init__.py) passou a 0.15.0. O executor dos parec
 
 O [gerador](../../ensaios/empacotar_portatil.py) reúne a central vazia e cinco exercícios. A edição verificada tinha 107 entradas, incluindo 75 arquivos SQLite. Conferimos o manifesto, o programa, a integridade e as chaves estrangeiras de cada banco. Os seis atalhos abriram as filas esperadas em cópia temporária com janelas ocultas, inclusive em caminho com espaços, `&` e `!`. A pasta padrão permaneceu intocada. A execução usou um controlador de teste e o aplicativo original. O duplo clique manual não foi avaliado.
 
-Na [extração pelo Python](../../README.md#abrir-no-windows) todos os arquivos coincidiram byte a byte. O caminho relativo mais longo tinha 249 caracteres. O suporte do Explorador depende da instalação. Executamos também os dois blocos de PowerShell do [exercício](../uso-terminal.md#comparar-rodadas-gravadas) em outra cópia extraída. A inclusão de i03 reduziu as altas ausentes de duas para uma e conservou o saldo de uma tentativa.
+Na [extração pelo Python](../historico.md#abrir-no-windows) todos os arquivos coincidiram byte a byte. O caminho relativo mais longo tinha 249 caracteres. O suporte do Explorador depende da instalação. Executamos também os dois blocos de PowerShell do [exercício](../uso-terminal.md#comparar-rodadas-gravadas) em outra cópia extraída. A inclusão de i03 reduziu as altas ausentes de duas para uma e conservou o saldo de uma tentativa.
 
 A [prova com duas instâncias sucessivas do Tk](../pesquisa/painel-rodadas.md#reabertura-do-exercício-portátil-0150) repetiu a inclusão e reabriu a mesma pasta. A segunda instância encontrou sete achados na candidata e somente i04 no filtro de altas ausentes. A inclusão de i03 continuou manual, sem prioridade copiada. A diferença de origem explica por que o painel ainda mostra seis divergências.
 
@@ -132,7 +132,7 @@ Base `c7f533f` com alterações locais. Na raiz do checkout, use pastas temporá
 
 ```powershell
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_rodadas test_painel_rodadas test_lote test_coleta test_cifra test_cofre test_copia
+python -E -s -B -S -m unittest -v tests.test_rodadas tests.test_painel_rodadas tests.test_lote tests.test_coleta tests.test_cifra tests.test_cofre tests.test_copia
 python -I -B -S ensaios/avaliar_rodadas.py --sha256 636ba400d67f4133a9140a665487df3630e209778082fe2192d924b7a9371be5
 python -I -B -S ensaios/verificar_rodadas.py
 python -I -B -S ensaios/verificar_portatil.py WOLF-0.15.0-portatil.zip

@@ -28,7 +28,7 @@ A proteção vale para operações da aplicação. Quem controla a pasta, o proc
 
 ## Evidências
 
-Em Windows, Python 3.12.10 e SQLite 3.49.1, os [dez testes](../../test_acesso.py) passaram em cópia temporária com ambiente mínimo, senhas geradas durante a execução e dados sintéticos. O comando a partir da raiz da cópia é `python -E -s -B -S -m unittest -v test_acesso`.
+Em Windows, Python 3.12.10 e SQLite 3.49.1, os [dez testes](../../tests/test_acesso.py) passaram em cópia temporária com ambiente mínimo, senhas geradas durante a execução e dados sintéticos. O comando a partir da raiz da cópia é `python -E -s -B -S -m unittest -v tests.test_acesso`.
 
 Nove testes cobrem reversão da ativação, derivação e sal, matriz de permissões, espera persistente após reabrir o banco, expiração, encerramento, objeto de sessão recriado, cópia do índice, alteração de escopo, último gestor, suspensão seguida de reativação, troca de senha por outro processo Python e rejeição de um índice inconsistente.
 

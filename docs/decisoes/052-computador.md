@@ -45,11 +45,11 @@ O ZIP final 052.1, com 177 itens nas fontes, reproduziu os três pacotes com as 
 Use uma estação de desenvolvimento Windows com Git para Windows e OpenSSL, Edge, Python 3.12 e Node. Consulte os [pré-requisitos e a montagem](../instalacao-desktop.md) antes de usar o Docker ou o Playwright. O ensaio HTTPS usa somente o loopback. A prova Linux requer a imagem e os pacotes locais descritos na [051](051-computador.md).
 
 ```powershell
-python -BS -m unittest test_computador051 test_roteiro052 test_controle052 test_estacao052 test_sessao051 test_ambientes051 test_aplicativo051 test_wolf_engine test_navegacao050 test_protecao_local test_desktop test_estudio
+python -BS -m unittest tests.test_computador051 tests.test_roteiro052 tests.test_controle052 tests.test_estacao052 tests.test_sessao051 tests.test_ambientes051 tests.test_aplicativo051 tests.test_wolf_engine tests.test_navegacao050 tests.test_protecao_local tests.test_desktop tests.test_estudio
 python -IBS ensaios/desktop/provar_roteiro.py
 python -IBS ensaios/desktop/verificar_limites.py --computador
 $env:WOLF_TESTE_DOCKER_LOCAL='1'
-python -BS -m unittest test_estacao052
+python -BS -m unittest tests.test_estacao052
 Remove-Item Env:WOLF_TESTE_DOCKER_LOCAL
 python -IBS ensaios/desktop/empacotar.py WOLF-Desktop-052.1.zip
 python -IBS ensaios/desktop/empacotar_linux.py WOLF-Linux-052.1.zip

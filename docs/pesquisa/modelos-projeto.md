@@ -27,9 +27,9 @@ Os rótulos podem reproduzir erros da supervisão, desbalanceamento de classes e
 
 ## Evidência numérica
 
-No Windows, Python 3.12.10, os [15 testes específicos](../../test_treino_modelos.py) e outros 48 testes de triagem, detecção, avaliação e integração passaram na mesma execução. O ensaio usa exemplos sintéticos. Testamos as seis transições que envolvem zero ou mudança de sinal com os dois sinais, os limites decimais adjacentes a 50%, números negativos, extremos finitos, cobertura histórica e as doze combinações válidas de Integridade. Em um teste funcional separado dos dados de treino, as quatro opções treinadas reproduziram as seis prioridades de uma política artificial que favorece aumentos. A regra de impacto favorecia quedas no conjunto escolhido. Esse contraste verifica que as previsões respondem ao treino. A política foi construída para essa demonstração.
+No Windows, Python 3.12.10, os [15 testes específicos](../../tests/test_treino_modelos.py) e outros 48 testes de triagem, detecção, avaliação e integração passaram na mesma execução. O ensaio usa exemplos sintéticos. Testamos as seis transições que envolvem zero ou mudança de sinal com os dois sinais, os limites decimais adjacentes a 50%, números negativos, extremos finitos, cobertura histórica e as doze combinações válidas de Integridade. Em um teste funcional separado dos dados de treino, as quatro opções treinadas reproduziram as seis prioridades de uma política artificial que favorece aumentos. A regra de impacto favorecia quedas no conjunto escolhido. Esse contraste verifica que as previsões respondem ao treino. A política foi construída para essa demonstração.
 
-Em Variação, o limite estrutural do validador é de 472 grupos. São 102 combinações para alta e queda, 364 para os dois desvios robustos e seis para zero ou sinal. Um único detector pode produzir um subconjunto. O [gerador de carga](../../test_treino_modelos.py) usou duas séries de cinco mil referências com medianas opostas e todas as 370 combinações do robusto. Os 4.744 achados geraram 370 grupos em 9.653 bytes de JSON compacto. O teste contou 370 cálculos de vizinhança. A distância foi calculada contra 370 grupos por previsão distinta, sem expandir as contagens. Outra prova agrupou dez mil achados de Integridade em uma única linha.
+Em Variação, o limite estrutural do validador é de 472 grupos. São 102 combinações para alta e queda, 364 para os dois desvios robustos e seis para zero ou sinal. Um único detector pode produzir um subconjunto. O [gerador de carga](../../tests/test_treino_modelos.py) usou duas séries de cinco mil referências com medianas opostas e todas as 370 combinações do robusto. Os 4.744 achados geraram 370 grupos em 9.653 bytes de JSON compacto. O teste contou 370 cálculos de vizinhança. A distância foi calculada contra 370 grupos por previsão distinta, sem expandir as contagens. Outra prova agrupou dez mil achados de Integridade em uma única linha.
 
 | Operação em 10 mil referências | Mediana de cinco passagens, ms |
 | --- | ---: |
@@ -46,9 +46,9 @@ A medição usou o relógio monotônico do Python, com carga variável na máqui
 Base local `c7f533f` com alterações. SHA-256 da extensão `722357752000d6a82228a2d54a68b2b13f59290c320ec86b4162f6208009cfbc`. Na raiz de uma cópia temporária sem credenciais, com as pastas de perfil e temporários isoladas, use Python 3.12.
 
 ```powershell
-python -E -s -B -S -X utf8 -m unittest -v test_treino_modelos test_triagem test_analistas test_avaliar_triagem test_avaliacao test_prioridades
+python -E -s -B -S -X utf8 -m unittest -v tests.test_treino_modelos tests.test_triagem tests.test_analistas tests.test_avaliar_triagem tests.test_avaliacao tests.test_prioridades
 @'
-from test_treino_modelos import carga, t
+from tests.test_treino_modelos import carga, t
 from time import perf_counter_ns
 from statistics import median
 import json, sys

@@ -29,7 +29,7 @@ O fluxo de homologação usa os formatos privados de relatório e avaliação da
 O [empacotador](../../ensaios/empacotar_estudio.py) inclui os três comandos novos e seus módulos. Use uma pasta nova. Para voltar à edição anterior use a cópia íntegra da origem. O teste de migração cria uma conversa, uma nota, uma tentativa e uma fila sintéticas e verifica a restauração de cada origem. Projetos empresariais ficam em raiz separada.
 
 ```powershell
-python -E -s -B -S -m unittest test_despacho test_homologacao16 test_recuperacao16 test_atualizacao
+python -E -s -B -S -m unittest tests.test_despacho tests.test_homologacao16 tests.test_recuperacao16 tests.test_atualizacao
 python -I -B -S ensaios/validar_candidato.py $zipOriginal
 python -I -B -S ensaios/validar_estudio.py
 ./ensaios/distribuir_homologacao.ps1 -Destino $pastaNova

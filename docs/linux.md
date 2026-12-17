@@ -13,7 +13,7 @@ python3.12 -m venv .venv
 sh abrir-wolf.sh
 ```
 
-Se estiver usando o repositório, crie o ambiente virtual e instale as dependências da mesma forma. Na raiz, execute `.venv/bin/python -I -B estudio.py --desktop` no lugar do lançador. Execute `.venv/bin/python -B -m unittest test_linux051` para validar uma conversa com servidor de teste local e uma rotina em perfil temporário. Não acrescente a opção -S no Linux.
+Se estiver usando o repositório, crie o ambiente virtual e instale as dependências da mesma forma. Na raiz, execute `.venv/bin/python -I -B estudio.py --desktop` no lugar do lançador. Execute `.venv/bin/python -B -m unittest tests.test_linux051` para validar uma conversa com servidor de teste local e uma rotina em perfil temporário. Não acrescente a opção -S no Linux.
 
 ## Começar a usar
 

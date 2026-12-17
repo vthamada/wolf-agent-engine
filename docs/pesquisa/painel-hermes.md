@@ -31,7 +31,7 @@ O canal acompanha apenas a raiz, a organização e o projeto iniciais. A troca d
 Em uma cópia descartável no Windows com Python 3.12.10, diretórios de perfil temporários, sem credenciais, execute na raiz da cópia os seguintes comandos.
 
 ```powershell
-python -E -s -B -S -m unittest test_mesa test_painel_times test_painel_consultas test_painel_conferencia
+python -E -s -B -S -m unittest tests.test_mesa tests.test_painel_times tests.test_painel_consultas tests.test_painel_conferencia
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_consultas.py
 python -I -B -S ensaios/verificar_janela.py

@@ -67,7 +67,7 @@ Os ZIPs com estado inicial contêm prazos próprios. Os hashes identificam a ent
 
 O [gerador](../../ensaios/empacotar_portatil.py) monta um ZIP com um aplicativo e cinco atalhos a partir de dados recém-criados em uma pasta temporária. Antes de publicar o ZIP local, abre uma cópia e confere pelo terminal a fila vazia e as quatro filas com três, três, três e nove missões. A distribuição tem 95 entradas e 66 bancos SQLite. A validação conferiu o manifesto interno, a identidade do aplicativo, a integridade de cada banco e as chaves estrangeiras.
 
-No Windows, executamos os cinco atalhos em uma segunda cópia temporária com espaços, `&` e `!` no caminho. Um controlador de teste carregou o aplicativo original, ocultou a janela e conferiu a organização, o projeto, a raiz resolvida e a contagem das missões antes de encerrar cada janela. O projeto vazio e a demonstração de lote usam os mesmos identificadores `local / alpha`, mas raízes distintas. A pasta padrão do usuário ficou intocada. A inspeção de layout em diferentes escalas e uma abertura manual por duplo clique permanecem fora da prova. O [guia de abertura](../../README.md#abrir-no-windows) inclui uma alternativa para os caminhos de até 249 caracteres relativos no arquivo.
+No Windows, executamos os cinco atalhos em uma segunda cópia temporária com espaços, `&` e `!` no caminho. Um controlador de teste carregou o aplicativo original, ocultou a janela e conferiu a organização, o projeto, a raiz resolvida e a contagem das missões antes de encerrar cada janela. O projeto vazio e a demonstração de lote usam os mesmos identificadores `local / alpha`, mas raízes distintas. A pasta padrão do usuário ficou intocada. A inspeção de layout em diferentes escalas e uma abertura manual por duplo clique permanecem fora da prova. O [guia de abertura](../historico.md#abrir-no-windows) inclui uma alternativa para os caminhos de até 249 caracteres relativos no arquivo.
 
 A extração com `python -I -B -S -m zipfile -e` preservou os 95 arquivos em uma pasta temporária do Windows, com caminho absoluto máximo de 437 caracteres. Nessa cópia a fila central começou vazia e permaneceu vazia depois que a demonstração de lote atingiu dois relatórios pendentes, 21 leituras acumuladas e nenhuma leitura na missão sem autorização. O gerador recusou um ZIP preexistente, uma extensão inválida e um destino no repositório. A prova de extração não garante suporte a caminhos longos em outras instalações do Windows.
 
@@ -126,7 +126,7 @@ Base `c7f533f` com alterações locais, Windows com Python 3.12.10, Tk 8.6 e SQL
 
 ```powershell
 python -I -B -S ensaios/validar.py --comparar
-python -E -s -B -S -m unittest -v test_lote test_painel_lote test_prova_hermes test_coleta test_cifra test_cofre test_copia
+python -E -s -B -S -m unittest -v tests.test_lote tests.test_painel_lote tests.test_prova_hermes tests.test_coleta tests.test_cifra tests.test_cofre tests.test_copia
 python -I -B -S ensaios/cortes_central.py
 python -I -B -S ensaios/cortes_cota.py
 python -I -B -S ensaios/cortes_treino.py

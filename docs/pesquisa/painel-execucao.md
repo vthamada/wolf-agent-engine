@@ -29,9 +29,9 @@ Em **Revisões → Consumo**, selecione uma linha para ver quantas tentativas ti
 
 ## Verificação
 
-Os [testes da mesa](../../test_mesa.py) cobrem a apresentação de registros antigos, a revisão do executor, o aviso de mudança de formato, a distinção entre cancelamentos e a reserva sem recibo. A bateria conjunta com os testes dos painéis de equipes e consultas passou em uma pasta temporária no Windows, com 21 casos sem interface gráfica. O [roteiro Tk](../../ensaios/verificar_consultas.py) passou com a janela oculta. Ele verificou a seleção de cada linha e a distribuição de cinco tentativas entre dois executores. Também passaram os roteiros de equipes, acessos e janela principal. O ensaio de demonstração usa outra base e inicia com uma rodada já concluída.
+Os [testes da mesa](../../tests/test_mesa.py) cobrem a apresentação de registros antigos, a revisão do executor, o aviso de mudança de formato, a distinção entre cancelamentos e a reserva sem recibo. A bateria conjunta com os testes dos painéis de equipes e consultas passou em uma pasta temporária no Windows, com 21 casos sem interface gráfica. O [roteiro Tk](../../ensaios/verificar_consultas.py) passou com a janela oculta. Ele verificou a seleção de cada linha e a distribuição de cinco tentativas entre dois executores. Também passaram os roteiros de equipes, acessos e janela principal. O ensaio de demonstração usa outra base e inicia com uma rodada já concluída.
 
 ```powershell
-python -E -B -S -s -m unittest -v test_mesa test_painel_times test_painel_consultas
+python -E -B -S -s -m unittest -v tests.test_mesa tests.test_painel_times tests.test_painel_consultas
 python -I -B -S ensaios/verificar_consultas.py
 ```

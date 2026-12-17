@@ -17,7 +17,7 @@ A [prova anterior](009-hermes-acp.md) deixou duas perguntas sem resposta dentro 
 
 A reserva e o recibo têm códigos SHA-256 distintos. O primeiro elo inclui organização, projeto e os metadados da revisão, que vinculam o par, a rodada, a equipe e a base histórica quando usada. O cálculo inclui os eventos anteriores à atualização. A partir da primeira reserva identificada, cada evento inclui o resumo do elo anterior no cálculo. O identificador da reserva permanece mesmo se o processo for encerrado antes de enviar o pedido.
 
-O comando [`conferir-tentativa`](../uso-terminal.md#publicar-uma-equipe-de-revisão) exige acesso ao projeto, o par na ordem correta, a rodada e os 64 caracteres do código. A [consulta](../../wolf_local/fila.py) verifica a sequência de rodadas do par e devolve o executor, a regra, o desfecho e a presença do recibo. O mesmo histórico é validado na listagem, na exportação e antes de outro despacho. Os [testes de consistência](../../test_execucao.py) incluem a falta de uma rodada anterior, um evento futuro, a troca de recibos e a edição com recálculo somente do resumo externo. O custo dessa validação cresce com o histórico do par. Não houve teste de escala com filas empresariais.
+O comando [`conferir-tentativa`](../uso-terminal.md#publicar-uma-equipe-de-revisão) exige acesso ao projeto, o par na ordem correta, a rodada e os 64 caracteres do código. A [consulta](../../wolf_local/fila.py) verifica a sequência de rodadas do par e devolve o executor, a regra, o desfecho e a presença do recibo. O mesmo histórico é validado na listagem, na exportação e antes de outro despacho. Os [testes de consistência](../../tests/test_execucao.py) incluem a falta de uma rodada anterior, um evento futuro, a troca de recibos e a edição com recálculo somente do resumo externo. O custo dessa validação cresce com o histórico do par. Não houve teste de escala com filas empresariais.
 
 **Limite de confiança.** A identificação é a declaração do coordenador local. A reserva comprova a decisão de tentar, sem garantir que o agente iniciou. Um recibo de falha confirma o desfecho registrado. Esses códigos são verificações de consistência, sem assinatura digital, atestado remoto ou prova de execução única. Quem controla o armazenamento pode recalcular a cadeia, remover todo um histórico ou repor uma cópia antiga.
 
@@ -45,7 +45,7 @@ Os tempos são medianas de relógio de parede com a máquina compartilhada. A 0.
 | Queda do WOLF após a reserva e antes do commit do recibo | Rodada `incerta`, tentativa `reservada` | Conferir a reserva. O supervisor resolve ou cancela. A tentativa continua debitada e sem recibo. |
 | Recibo confirmado antes da queda | `confirmada` | Retomar a próxima etapa sem reenviar a anterior. |
 
-Nos quatro bloqueios por falha conhecida, o supervisor pode cancelar a rodada. A ação de resolver fica reservada à incerteza. O [vigia do processo](../../wolf_local/processo.py) e o [cliente ACP](../../wolf_local/acp.py) distinguem o prazo sem resposta de um erro já observado. Os ensaios de [processo](../../test_processo.py) e [ACP](../../test_acp.py) cobrem essa distinção.
+Nos quatro bloqueios por falha conhecida, o supervisor pode cancelar a rodada. A ação de resolver fica reservada à incerteza. O [vigia do processo](../../wolf_local/processo.py) e o [cliente ACP](../../wolf_local/acp.py) distinguem o prazo sem resposta de um erro já observado. Os ensaios de [processo](../../tests/test_processo.py) e [ACP](../../tests/test_acp.py) cobrem essa distinção.
 
 ## Regressão da Issue #1
 
@@ -127,7 +127,7 @@ No Windows com Python 3.12 e Tk, executar no checkout isolado. Para o ensaio de 
 $area = Join-Path ([IO.Path]::GetTempPath()) ("wolf-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $area
 $kit = Join-Path $area "WOLF-0.7.0.zip"
-python -E -s -B -S -m unittest -v test_execucao test_cifra test_cofre test_acp test_processo
+python -E -s -B -S -m unittest -v tests.test_execucao tests.test_cifra tests.test_cofre tests.test_acp tests.test_processo
 python -I -B -S ensaios/empacotar.py $kit
 python -I -B -S ensaios/verificar_kit.py $kit
 python -I -B -S ensaios/preparar_demonstracao.py (Join-Path $area "treino") --verificar-janela

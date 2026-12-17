@@ -86,7 +86,7 @@ A exclusão depende de armazenamento local com travas SQLite confiáveis. Uma co
 
 [Faça uma cópia antes de atualizar](../recuperacao.md). A primeira reserva da equipe na 0.11 grava o formato 17 em projeto aberto e 18 em protegido, na mesma transação. A versão anterior deve recusar o projeto daí em diante. Publicar com Hermes pode usar 15 ou 16 sem rodadas. Uma marca humana em relatório antigo consolidado segue a migração da [decisão 012](012-conferencia.md).
 
-A [cópia](../../wolf_local/copia.py) recusa turnos vivos e exclui travas inativas. A primeira execução Linux encontrou dois erros. O arquivo temporário `-journal` podia preceder a trava na listagem e causar um diagnóstico incorreto de corrupção. A cópia agora verifica os controles sob a trava do projeto e só depois lista os dados. Um arquivo órfão desconhecido continua recusado. Os [testes de concorrência](../../test_turnos.py) cobrem a ordem da enumeração, expiração e revogação de acesso, mudança de configuração e interrupções. Os [testes de integridade](../../test_copia.py) rejeitam formatos 17 e 18 com a tabela de revisões ausente ou vazia, mesmo depois de recalcular o manifesto da cópia. Isso detecta a perda integral do histórico. Um resumo local não comprova autoria nem detecta toda reescrita possível.
+A [cópia](../../wolf_local/copia.py) recusa turnos vivos e exclui travas inativas. A primeira execução Linux encontrou dois erros. O arquivo temporário `-journal` podia preceder a trava na listagem e causar um diagnóstico incorreto de corrupção. A cópia agora verifica os controles sob a trava do projeto e só depois lista os dados. Um arquivo órfão desconhecido continua recusado. Os [testes de concorrência](../../tests/test_turnos.py) cobrem a ordem da enumeração, expiração e revogação de acesso, mudança de configuração e interrupções. Os [testes de integridade](../../tests/test_copia.py) rejeitam formatos 17 e 18 com a tabela de revisões ausente ou vazia, mesmo depois de recalcular o manifesto da cópia. Isso detecta a perda integral do histórico. Um resumo local não comprova autoria nem detecta toda reescrita possível.
 
 ## Validação da distribuição
 
@@ -126,7 +126,7 @@ python -I -B -S ensaios/cortes_conferencia.py
 python -I -B -S ensaios/cortes_encadeados.py
 python -I -B -S ensaios/hermes_acp/prova.py --archive $arquivo
 python -I -B -S ensaios/migracao_execucao.py WOLF-0.10.0.pyzw
-python -E -s -B -S -m unittest -v test_cifra test_cofre test_turnos test_copia
+python -E -s -B -S -m unittest -v tests.test_cifra tests.test_cofre tests.test_turnos tests.test_copia
 python -I -B -S ensaios/empacotar.py WOLF-0.11.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.11.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.11.0-laboratorio.zip

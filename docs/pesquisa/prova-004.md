@@ -12,10 +12,10 @@ Uma proposta de skill declara nenhuma ferramenta ou somente `read_item`. O resum
 
 ## Evidência
 
-Em uma cópia descartável contendo só o módulo e [os testes](../../test_politicas.py), com perfil temporário e ambiente sem credenciais, executar a partir da raiz da cópia.
+Em uma cópia descartável contendo só o módulo e [os testes](../../tests/test_politicas.py), com perfil temporário e ambiente sem credenciais, executar a partir da raiz da cópia.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_politicas
+python -E -s -B -S -m unittest -v tests.test_politicas
 ```
 
 Em Windows com Python 3.12.10 e SQLite 3.49.1, os sete testes passaram. Entre os casos verificados estão os seguintes.

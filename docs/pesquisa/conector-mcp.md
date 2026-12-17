@@ -70,10 +70,10 @@ Um diretório vazio e variáveis filtradas não impedem que um processo diferent
 
 ## Reprodução
 
-Os [19 testes](../../test_conector_mcp.py) passaram em Windows com Python 3.12.10 e SQLite 3.49.1. As verificações incluíram troca de versão ou esquema, mensagem truncada, ID incorreto, chaves duplicadas, divergência entre texto e estrutura, tipo inválido, resposta perdida e tentativas de escrita e acesso cruzado. Uma resposta numérica válida no transporte com o valor de alpha no lugar do de beta foi recusada pelo executor. A consulta ao SQLite encontrou uma reserva e nenhum resultado nessa variante.
+Os [19 testes](../../tests/test_conector_mcp.py) passaram em Windows com Python 3.12.10 e SQLite 3.49.1. As verificações incluíram troca de versão ou esquema, mensagem truncada, ID incorreto, chaves duplicadas, divergência entre texto e estrutura, tipo inválido, resposta perdida e tentativas de escrita e acesso cruzado. Uma resposta numérica válida no transporte com o valor de alpha no lugar do de beta foi recusada pelo executor. A consulta ao SQLite encontrou uma reserva e nenhum resultado nessa variante.
 
 Os prefixos SHA-256 dos arquivos medidos, com finais de linha LF, foram `6fcf95cdbc284fde` para o cliente, `824f6e99be3f05d0` para o servidor, `06c795eaeeb3ae73` para o protocolo e `b5f278a9345cdcee` para o executor. Na raiz do repositório, execute o comando abaixo.
 
 ```powershell
-python -E -s -B -S -m unittest -v test_conector_mcp
+python -E -s -B -S -m unittest -v tests.test_conector_mcp
 ```

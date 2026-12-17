@@ -24,10 +24,10 @@ Windows, Python 3.12.10, Node 25.9.0 e Edge 159.0.4402.55. Comandos na raiz dos 
 
 ```powershell
 node --check estudio/homologacao.js
-python -E -s -B -S -m unittest -v test_diario_ui
+python -E -s -B -S -m unittest -v tests.test_diario_ui
 ```
 
-Passaram os [três testes](../../test_diario_ui.py) em 29,443 s. Cobrem uma etapa completa de treino, histórico, proteção dos anexos, separação por função, revogação, concorrência de versões e recuperação acima do prazo. Usamos a [mesma amostra sintética de 12 linhas](../../test_homologacao16.py).
+Passaram os [três testes](../../tests/test_diario_ui.py) em 29,443 s. Cobrem uma etapa completa de treino, histórico, proteção dos anexos, separação por função, revogação, concorrência de versões e recuperação acima do prazo. Usamos a [mesma amostra sintética de 12 linhas](../../tests/test_homologacao16.py).
 
 No Edge com perfil temporário, o roteiro acima foi automatizado sobre a central local em pasta descartável. Foram feitos logins alternados nos quatro papéis, com alcance de 10%, disponibilidade de 99,5%, cobertura de 100%, janela de 1.000 s, indisponibilidade de 5 s, recuperação de 56 s e perda zero. A tela registrou o piloto de treinamento, reabriu o evento 2 em leitura, registrou um incidente de rede e chegou à suspensão após apresentar a recuperação. O teste de navegador foi avulso e usou o mecanismo de automação do [ensaio do Estúdio](../../ensaios/estudio.cjs).
 
