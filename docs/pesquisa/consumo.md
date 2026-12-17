@@ -1,6 +1,6 @@
 # Consumo, escolha de rota e conciliação
 
-**14/12/2026 · Itens 18.2, 18.3, 18.5 e E18 do [roadmap](../roadmap.md#versão-18)** · [Código](../../wolf_local/consumo.py) · [Testes](../../tests/test_consumo.py)
+**14/12/2026 · Itens 18.2, 18.3, 18.5 e E18 do [roadmap](../roadmap.md#versão-18)** · [Código](../../packages/providers/consumo.py) · [Testes](../../tests/test_consumo.py)
 
 ## Fronteira do controlador
 
@@ -12,7 +12,7 @@ O controlador autentica a pessoa, autoriza a finalidade e fornece referências t
 
 ```python
 from tempfile import TemporaryDirectory
-from wolf_local.consumo import Consumo, Rota
+from packages.providers.consumo import Consumo, Rota
 
 with TemporaryDirectory() as pasta:
     livro = Consumo(pasta, "empresa", relogio=lambda: 100)

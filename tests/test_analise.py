@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
-from wolf_local.processo import despachar
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
+from packages.providers.processo import despachar
 
 ROOT = Path(__file__).resolve().parents[1]
 PAR = ("exemplo", "revisao")
@@ -45,7 +45,7 @@ class AnaliseTest(unittest.TestCase):
     def test_mascaras_sem_reconsulta_e_sem_id_na_trilha(self):
         s = self.preparar()
         with patch("wolf_engine.LocalConnector.call", side_effect=AssertionError("releitura")), \
-                patch("wolf_local.analise.despachar", wraps=despachar) as enviar:
+                patch("packages.agents.analise.despachar", wraps=despachar) as enviar:
             s = self.agir("processar", s)
             self.assertEqual(s["estado"], "revisao")
             self.assertEqual((s["pareceres"], s["leituras"], s["chamadas_externas"]), (2, 0, 0))
@@ -118,7 +118,7 @@ class AnaliseTest(unittest.TestCase):
     def test_mudancas_nao_sinalizadas_e_selecao_do_supervisor(self):
         s = self.agir("processar", self.preparar())
         self.assertEqual([r["item"] for r in s["outras_mudancas"]], ["SKU-001", "SKU-006", "SKU-011"])
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError("recalculo")):
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError("recalculo")):
             for item in ("SKU-002", "SKU-003", "outro"):
                 with self.assertRaises(ValueError):
                     self.agir("incluir", s, item=item)
@@ -180,14 +180,14 @@ class AnaliseTest(unittest.TestCase):
     def test_parecer_invalido_ou_timeout_preserva_etapa_confirmada(self):
         s = self.agir("passo", self.preparar())
         self.assertEqual(s["pareceres"], 1)
-        with patch("wolf_local.analise.despachar", side_effect=TimeoutError()), self.assertRaises(TimeoutError):
+        with patch("packages.agents.analise.despachar", side_effect=TimeoutError()), self.assertRaises(TimeoutError):
             self.agir("processar", s)
         for ref in ("r00006", "r09999", "SKU-001"):
-            with patch("wolf_local.analise.despachar", return_value=[dict(ref=ref, motivo="alta")]):
+            with patch("packages.agents.analise.despachar", return_value=[dict(ref=ref, motivo="alta")]):
                 with self.assertRaises(ValueError):
                     self.agir("processar", s)
         self.assertEqual(self.abrir().analise(*PAR), s)
-        with patch("wolf_local.analise.despachar", wraps=despachar) as enviar:
+        with patch("packages.agents.analise.despachar", wraps=despachar) as enviar:
             self.assertEqual(self.agir("processar", s)["estado"], "revisao")
             self.assertEqual(enviar.call_count, 1)
             self.assertEqual(enviar.call_args.args[1], "variacao")
@@ -196,7 +196,7 @@ class AnaliseTest(unittest.TestCase):
         s = self.agir("aprovar", self.agir("processar", self.preparar()))
         outra = self.agir("passo", self.agir("reiniciar", s))
         copia, nova = self.pasta / "copia", self.pasta / "nova"
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError("repetiu parecer")):
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError("repetiu parecer")):
             salvar(self.f, copia)
             restaurar(copia, nova, *self.f.escopo)
             f = self.abrir(origem=nova)

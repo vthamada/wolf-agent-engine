@@ -9,15 +9,15 @@ Manter o [executor mínimo A](001-executor.md) na coleta e o controle da revisã
 A [prova anterior](009-hermes-acp.md) deixou duas perguntas sem resposta dentro do projeto. Quem executou cada turno registrado como `acp`? Uma resposta rejeitada significava omissão, cancelamento ou perda da conexão? Essas diferenças influenciam a decisão de repetir trabalho e interpretar a medição de consumo.
 
 - A [publicação de equipe](007-equipes.md) continua fixando os modos, as regras, as alternativas, os prazos e o teto. O campo histórico `modelo` representa uma regra como Cobertura ou Robusto.
-- O [coordenador](../../wolf_local/analise.py) grava o executor escolhido, sua revisão e `modelo_ia` na reserva. Os executores do kit são `wolf-local`, `wolf-processo` e `wolf-acp`. Aplicam regras determinísticas com modelo de IA nulo. A opção ACP simulado roda um processo local do WOLF.
-- Apenas o [operador do laboratório](../../ensaios/hermes_acp/operador.py) associa `acp` ao servidor direto do Hermes e ao modelo simulado `custom:synthetic`. A [lista de identidades aceitas](../../wolf_local/execucao.py) permite conferir o histórico. Nenhum dado vindo do SQLite ou de um agente seleciona um binário, habilita uma integração ou concede acesso.
-- As tentativas anteriores preservam o conteúdo original. A ausência de identidade fica visível no [painel](../pesquisa/painel-execucao.md). O [consumo](../../wolf_local/roteamento.py) separa identidade, etapa, regra, modo e versão da equipe. Uma duração ausente continua desconhecida. O custo observado é expresso em reservas e tempo, sem estimativa de cobrança comercial.
+- O [coordenador](../../packages/agents/analise.py) grava o executor escolhido, sua revisão e `modelo_ia` na reserva. Os executores do kit são `wolf-local`, `wolf-processo` e `wolf-acp`. Aplicam regras determinísticas com modelo de IA nulo. A opção ACP simulado roda um processo local do WOLF.
+- Apenas o [operador do laboratório](../../ensaios/hermes_acp/operador.py) associa `acp` ao servidor direto do Hermes e ao modelo simulado `custom:synthetic`. A [lista de identidades aceitas](../../packages/core/execucao.py) permite conferir o histórico. Nenhum dado vindo do SQLite ou de um agente seleciona um binário, habilita uma integração ou concede acesso.
+- As tentativas anteriores preservam o conteúdo original. A ausência de identidade fica visível no [painel](../pesquisa/painel-execucao.md). O [consumo](../../packages/agents/roteamento.py) separa identidade, etapa, regra, modo e versão da equipe. Uma duração ausente continua desconhecida. O custo observado é expresso em reservas e tempo, sem estimativa de cobrança comercial.
 
 ## O que uma conferência prova
 
 A reserva e o recibo têm códigos SHA-256 distintos. O primeiro elo inclui organização, projeto e os metadados da revisão, que vinculam o par, a rodada, a equipe e a base histórica quando usada. O cálculo inclui os eventos anteriores à atualização. A partir da primeira reserva identificada, cada evento inclui o resumo do elo anterior no cálculo. O identificador da reserva permanece mesmo se o processo for encerrado antes de enviar o pedido.
 
-O comando [`conferir-tentativa`](../uso-terminal.md#publicar-uma-equipe-de-revisão) exige acesso ao projeto, o par na ordem correta, a rodada e os 64 caracteres do código. A [consulta](../../wolf_local/fila.py) verifica a sequência de rodadas do par e devolve o executor, a regra, o desfecho e a presença do recibo. O mesmo histórico é validado na listagem, na exportação e antes de outro despacho. Os [testes de consistência](../../tests/test_execucao.py) incluem a falta de uma rodada anterior, um evento futuro, a troca de recibos e a edição com recálculo somente do resumo externo. O custo dessa validação cresce com o histórico do par. Não houve teste de escala com filas empresariais.
+O comando [`conferir-tentativa`](../uso-terminal.md#publicar-uma-equipe-de-revisão) exige acesso ao projeto, o par na ordem correta, a rodada e os 64 caracteres do código. A [consulta](../../packages/orchestration/fila.py) verifica a sequência de rodadas do par e devolve o executor, a regra, o desfecho e a presença do recibo. O mesmo histórico é validado na listagem, na exportação e antes de outro despacho. Os [testes de consistência](../../tests/test_execucao.py) incluem a falta de uma rodada anterior, um evento futuro, a troca de recibos e a edição com recálculo somente do resumo externo. O custo dessa validação cresce com o histórico do par. Não houve teste de escala com filas empresariais.
 
 **Limite de confiança.** A identificação é a declaração do coordenador local. A reserva comprova a decisão de tentar, sem garantir que o agente iniciou. Um recibo de falha confirma o desfecho registrado. Esses códigos são verificações de consistência, sem assinatura digital, atestado remoto ou prova de execução única. Quem controla o armazenamento pode recalcular a cadeia, remover todo um histórico ou repor uma cópia antiga.
 
@@ -45,7 +45,7 @@ Os tempos são medianas de relógio de parede com a máquina compartilhada. A 0.
 | Queda do WOLF após a reserva e antes do commit do recibo | Rodada `incerta`, tentativa `reservada` | Conferir a reserva. O supervisor resolve ou cancela. A tentativa continua debitada e sem recibo. |
 | Recibo confirmado antes da queda | `confirmada` | Retomar a próxima etapa sem reenviar a anterior. |
 
-Nos quatro bloqueios por falha conhecida, o supervisor pode cancelar a rodada. A ação de resolver fica reservada à incerteza. O [vigia do processo](../../wolf_local/processo.py) e o [cliente ACP](../../wolf_local/acp.py) distinguem o prazo sem resposta de um erro já observado. Os ensaios de [processo](../../tests/test_processo.py) e [ACP](../../tests/test_acp.py) cobrem essa distinção.
+Nos quatro bloqueios por falha conhecida, o supervisor pode cancelar a rodada. A ação de resolver fica reservada à incerteza. O [vigia do processo](../../packages/providers/processo.py) e o [cliente ACP](../../packages/providers/acp.py) distinguem o prazo sem resposta de um erro já observado. Os ensaios de [processo](../../tests/test_processo.py) e [ACP](../../tests/test_acp.py) cobrem essa distinção.
 
 ## Regressão da Issue #1
 
@@ -94,7 +94,7 @@ O teste de opção de modelo cobre o servidor direto. A possibilidade de [config
 
 ## Distribuição e atualização
 
-O [empacotador](../../ensaios/empacotar.py) produziu dois ZIPs idênticos na mesma máquina. O manifesto interno foi conferido para os seis arquivos de conteúdo. O programa e o guia correspondem às fontes locais.
+O [empacotador](../../scripts/empacotar.py) produziu dois ZIPs idênticos na mesma máquina. O manifesto interno foi conferido para os seis arquivos de conteúdo. O programa e o guia correspondem às fontes locais.
 
 | Arquivo | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -128,7 +128,7 @@ $area = Join-Path ([IO.Path]::GetTempPath()) ("wolf-" + [guid]::NewGuid().ToStri
 New-Item -ItemType Directory -Path $area
 $kit = Join-Path $area "WOLF-0.7.0.zip"
 python -E -s -B -S -m unittest -v tests.test_execucao tests.test_cifra tests.test_cofre tests.test_acp tests.test_processo
-python -I -B -S ensaios/empacotar.py $kit
+python -I -B -S scripts/empacotar.py $kit
 python -I -B -S ensaios/verificar_kit.py $kit
 python -I -B -S ensaios/preparar_demonstracao.py (Join-Path $area "treino") --verificar-janela
 python -I -B -S ensaios/verificar_consultas.py

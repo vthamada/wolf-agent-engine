@@ -2,13 +2,13 @@
 
 **WOLF 0.16.0 · 12/12/2026 · Base `c7f533f` com alterações locais.**
 
-O [ensaio de carga](../../ensaios/carga_cobertura.py) concluiu o percurso de dois CSV sintéticos até a supervisão de uma rodada, no [limite de 5.000 itens por arquivo](../../wolf_local/arquivos.py). **A cobertura devolveu as 10.000 mudanças sem repetição.** A inclusão conjunta de 100 itens persistiu após reabrir a fila. A tentativa posterior de incluir 101 itens livres foi recusada por inteiro.
+O [ensaio de carga](../../ensaios/carga_cobertura.py) concluiu o percurso de dois CSV sintéticos até a supervisão de uma rodada, no [limite de 5.000 itens por arquivo](../../packages/core/arquivos.py). **A cobertura devolveu as 10.000 mudanças sem repetição.** A inclusão conjunta de 100 itens persistiu após reabrir a fila. A tentativa posterior de incluir 101 itens livres foi recusada por inteiro.
 
 ## Como a fila tratou as mudanças
 
-Os arquivos continham os valores inteiros de 0 a 4.999, com IDs de `a0000` a `a4999` no primeiro e de `b0000` a `b4999` no segundo. Para cada missão, a [fila](../../wolf_local/fila.py) importou o CSV, recebeu autorização, processou o lote e recebeu aprovação simulada. O verificador conferiu cada ID, valor e qualidade, inclusive os dois zeros. Foram 10.000 leituras locais e uma consolidação por missão.
+Os arquivos continham os valores inteiros de 0 a 4.999, com IDs de `a0000` a `a4999` no primeiro e de `b0000` a `b4999` no segundo. Para cada missão, a [fila](../../packages/orchestration/fila.py) importou o CSV, recebeu autorização, processou o lote e recebeu aprovação simulada. O verificador conferiu cada ID, valor e qualidade, inclusive os dois zeros. Foram 10.000 leituras locais e uma consolidação por missão.
 
-Uma equipe com dois especialistas locais e teto de duas tentativas produziu dois pareceres confirmados. A regra [Cobertura](../../ensaios/extensoes/analistas.py) sinalizou as 5.000 saídas. As 5.000 entradas com valor conhecido ficaram sem alerta. Como os arquivos têm IDs disjuntos, Limiar recebeu zero pares de números comparáveis. A [consulta de cobertura](../../wolf_local/cobertura.py) manteve a indicação de item fora de um arquivo e a diferença numérica indefinida em todas as linhas.
+Uma equipe com dois especialistas locais e teto de duas tentativas produziu dois pareceres confirmados. A regra [Cobertura](../../extensions/local/analistas.py) sinalizou as 5.000 saídas. As 5.000 entradas com valor conhecido ficaram sem alerta. Como os arquivos têm IDs disjuntos, Limiar recebeu zero pares de números comparáveis. A [consulta de cobertura](../../packages/orchestration/cobertura.py) manteve a indicação de item fora de um arquivo e a diferença numérica indefinida em todas as linhas.
 
 | Estado conferido | Alertas automáticos | Inclusões manuais | Sem alerta | Disponíveis para inclusão |
 | --- | ---: | ---: | ---: | ---: |
@@ -16,13 +16,13 @@ Uma equipe com dois especialistas locais e teto de duas tentativas produziu dois
 | Após incluir 100 e reabrir | 5.000 | 100 | 4.900 | 4.900 |
 | Após a recusa de 101 e nova abertura | 5.000 | 100 | 4.900 | 4.900 |
 
-A [ação de supervisão](../../wolf_local/analise.py) selecionou 100 entradas distribuídas da primeira até a última. A fila alterou o pedido e manteve os mesmos recibos. Para isolar o limite de tamanho, a tentativa seguinte usou o pedido atualizado e 101 entradas distintas ainda livres. A fila retornou `ValueError`. O ensaio reabriu o projeto duas vezes e conferiu a igualdade do estado da revisão, incluindo o pedido, e da lista de itens disponíveis. A rodada ficou em revisão. As missões aprovadas permaneceram intactas.
+A [ação de supervisão](../../packages/agents/analise.py) selecionou 100 entradas distribuídas da primeira até a última. A fila alterou o pedido e manteve os mesmos recibos. Para isolar o limite de tamanho, a tentativa seguinte usou o pedido atualizado e 101 entradas distintas ainda livres. A fila retornou `ValueError`. O ensaio reabriu o projeto duas vezes e conferiu a igualdade do estado da revisão, incluindo o pedido, e da lista de itens disponíveis. A rodada ficou em revisão. As missões aprovadas permaneceram intactas.
 
 O ensaio bloqueou a abertura de subprocessos e novas leituras do conector após as coletas. Após a consolidação também bloqueou a criação e o despacho de pareceres. A consulta e a supervisão concluíram sem redisparo.
 
 ## Custos observados
 
-Uma execução em contêiner Linux descartável usou Python 3.12.12 e SQLite 3.46.1, com limite de uma CPU, 384 MiB de memória e 128 MiB em `tmpfs`. A imagem local da [suíte](../../ensaios/validar.py) tinha identificador `sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c`. O [aplicativo empacotado](../../ensaios/empacotar.py) tinha SHA-256 `83d87bb2d974eb1eef389b7d1ec1a08e99f98ffb898301b29c87a3ebd086966c`.
+Uma execução em contêiner Linux descartável usou Python 3.12.12 e SQLite 3.46.1, com limite de uma CPU, 384 MiB de memória e 128 MiB em `tmpfs`. A imagem local da [suíte](../../ensaios/validar.py) tinha identificador `sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c`. O [aplicativo empacotado](../../scripts/empacotar.py) tinha SHA-256 `83d87bb2d974eb1eef389b7d1ec1a08e99f98ffb898301b29c87a3ebd086966c`.
 
 O tempo de cada consulta cobre a chamada a `Fila.cobertura`. As conferências externas das linhas e a abertura da fila entram no tempo total. Os três tempos por estado são leituras consecutivas do mesmo projeto. No segundo estado, a primeira leitura precedeu a recusa e as duas seguintes ocorreram depois dela.
 

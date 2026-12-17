@@ -1,12 +1,12 @@
 # Despacho de assinaturas por agente
 
-14/12/2026 · base `4e09d36` com alterações locais · [Roadmap](../roadmap.md) · [Contas](contas15.md) · [Despacho](../../wolf_local/despacho.py) · [Livro](../../wolf_local/consumo.py) · [Testes](../../tests/test_despacho.py)
+14/12/2026 · base `4e09d36` com alterações locais · [Roadmap](../roadmap.md) · [Contas](contas15.md) · [Despacho](../../packages/orchestration/despacho.py) · [Livro](../../packages/providers/consumo.py) · [Testes](../../tests/test_despacho.py)
 
 ## Escopo e uso
 
 O comando `despacho` conecta o vínculo de uma conta à execução de um turno público. Requer projeto protegido, sessão de operador titular, supervisor independente, referência da conta, vínculo ativo com versão conhecida e limite global configurado conforme [contas e limites](contas15.md). Use o cliente oficial autenticado e confira que créditos extras estão desativados. O WOLF exige confirmação humana desse ponto. A sonda de identidade sozinha não comprova essa configuração.
 
-O [Codex](../../wolf_local/assinaturas.py) e o [Claude Code](../../wolf_local/claude.py) aceitam a modalidade assinatura. O comando recusa API paga, executor, modelo local e Antigravity. A modalidade fica fixada no vínculo. A resposta não dispara outra operação, mesmo que o cliente devolva uma indicação de delegação.
+O [Codex](../../packages/providers/assinaturas.py) e o [Claude Code](../../packages/providers/claude.py) aceitam a modalidade assinatura. O comando recusa API paga, executor, modelo local e Antigravity. A modalidade fica fixada no vínculo. A resposta não dispara outra operação, mesmo que o cliente devolva uma indicação de delegação.
 
 Exemplo de arquivo de envio com identificadores sintéticos, sem texto ou credenciais. Consulte a versão em `contas executar` com a ação `estado`. Enviar pode consumir a assinatura.
 
@@ -15,8 +15,8 @@ Exemplo de arquivo de envio com identificadores sintéticos, sem texto ou creden
 ```
 
 ```powershell
-python -E -s -B -S -m wolf_local.despacho .\projetos empresa alpha leo envio.json
-python -E -s -B -S -m wolf_local.despacho .\projetos empresa alpha leo consulta.json --mostrar
+python -E -s -B -S -m packages.orchestration.despacho .\projetos empresa alpha leo envio.json
+python -E -s -B -S -m packages.orchestration.despacho .\projetos empresa alpha leo consulta.json --mostrar
 ```
 
 O terminal solicita a senha, apresenta a rota e pede o texto sem eco e a confirmação por turno. Só use textos públicos. O operador responde pela classificação do texto. Não há classificação automática. A opção `--mostrar` permite exibir o texto no terminal interativo. Evite terminais gravados. Por padrão sai somente o recibo resumido.

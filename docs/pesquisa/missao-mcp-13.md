@@ -4,7 +4,7 @@
 
 ## Alcance da entrega
 
-A [missão](../../wolf_local/missao_mcp.py) conecta o Estúdio ao [servidor sintético](../../ensaios/mcp_001/servidor.py) pelo [cliente MCP stdio](../../ensaios/mcp_001/conector.py) já estudado. O mesmo servidor é importado do pacote quando o Estúdio roda como arquivo pyz. O executor continua sendo [A](../../wolf_engine.py). O operador da sessão local do Estúdio pode supervisionar os dois projetos fictícios. A política de cada projeto começa em **negar**. O agente fixo Coletor só pode solicitar `read_item`. O Conferente recebe apenas identificadores e qualidade. O Coordenador produz uma proposta sem poder alterar a fonte.
+A [missão](../../integrations/mcp/missao_mcp.py) conecta o Estúdio ao [servidor sintético](../../integrations/mcp/servidor.py) pelo [cliente MCP stdio](../../integrations/mcp/conector.py) já estudado. O mesmo servidor é importado do pacote quando o Estúdio roda como arquivo pyz. O executor continua sendo [A](../../wolf_engine.py). O operador da sessão local do Estúdio pode supervisionar os dois projetos fictícios. A política de cada projeto começa em **negar**. O agente fixo Coletor só pode solicitar `read_item`. O Conferente recebe apenas identificadores e qualidade. O Coordenador produz uma proposta sem poder alterar a fonte.
 
 Os três papéis usam regras determinísticas. Esta entrega não liga conversas por assinatura à ferramenta e não implementa um catálogo de conectores empresariais ou autorização individual de pessoas. É uma etapa das tarefas 13.1 a 13.6. A primeira leitura do Estúdio não libera as expansões 13.7 a 13.9.
 

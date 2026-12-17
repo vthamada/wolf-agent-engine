@@ -13,8 +13,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.mcp_001 import conector as cliente, servidor
-from ensaios.mcp_001.conector import Conector, FalhaMCP
+from integrations.mcp import conector as cliente, servidor
+from integrations.mcp.conector import Conector, FalhaMCP
 from wolf_engine import Job, SyntheticConnector, run_job
 
 
@@ -105,7 +105,7 @@ class Contrato(unittest.TestCase):
             chamar("read_item", args)
 
     def test_erros_de_protocolo_e_ferramenta_sao_distintos(self):
-        from wolf_local.mcp import responder
+        from integrations.mcp.mcp import responder
 
         chamar = servidor.operacao(BETA)
         args = dict(project="alpha", item="i01", attempt=1, now=0)
@@ -141,7 +141,7 @@ class Canal(unittest.TestCase):
             self.assertEqual([e["outcome"] for e in eventos], ["denied"] * 11)
 
     def test_despacho_catalogo_adulterado_nao_reserva_nem_consulta(self):
-        from ensaios.missao.cotas import Cotas
+        from packages.missions.cotas import Cotas
 
         with TemporaryDirectory() as tmp:
             cota = Cotas(Path(tmp), ("teste", "beta"), "leitura", limite=1, janela=3)
@@ -174,7 +174,7 @@ class Canal(unittest.TestCase):
                 self.assertEqual(c.mensagens["tools/call"], 1)
 
     def test_despacho_antes_da_cota_so_abre_o_canal(self):
-        from ensaios.missao.cotas import Cotas
+        from packages.missions.cotas import Cotas
 
         with TemporaryDirectory() as tmp, Conector(BETA, sob_demanda=True) as c:
             caminho = Path(tmp) / "fila.db"

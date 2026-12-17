@@ -10,8 +10,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 from wolf_engine import WorkerBusy
-from wolf_local import VERSAO_EXECUTOR, cli
-from wolf_local.mesa import (_FALHAS, _PADRAO, _PREPARANDO, _SITUACOES, _acoes, _aviso_pronta, _despachar,
+from packages.core import VERSAO_EXECUTOR
+from apps.cli import cli
+from apps.desktop.mesa import (_FALHAS, _PADRAO, _PREPARANDO, _SITUACOES, _acoes, _aviso_pronta, _despachar,
                              _aviso_treino, _detalhe_execucao, _executor, _operar, _pode_treinar, _restricao_treino,
                              _situacao, _triagem, _valor)
 
@@ -168,7 +169,7 @@ class TestMesa(unittest.TestCase):
                 self.assertIn("treino 1" if relatorio in "abc" else "treino 2", aviso)
 
     def test_origem_do_treino_no_recibo_consumo_e_avaliacao(self):
-        from wolf_local.painel_avaliacao import _legenda, _linha
+        from apps.desktop.painel_avaliacao import _legenda, _linha
         t = dict(etapa="variacao", executor="hermes-acp", revisao_executor="v1", modelo_ia="custom:synthetic",
                  triagem="vizinhos:k3", treino=27, classificados=3, altas=2, estado="confirmada")
         for registro in (t, dict(t, desfechos=dict(confirmada=1))):

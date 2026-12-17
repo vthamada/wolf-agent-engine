@@ -12,8 +12,8 @@ from tempfile import TemporaryDirectory
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wolf_local import VERSAO
-from wolf_local.fila import Fila
+from packages.core import VERSAO
+from packages.orchestration.fila import Fila
 
 
 # Nove altas, nove quedas, seis transições de sinal/zero por lote.

@@ -4,7 +4,7 @@ from shutil import which
 import unittest
 from unittest.mock import patch
 
-from wolf_local.modulo import executar
+from packages.evolution.modulo import executar
 
 _BASE = "0061736d01000000 01060160017f017f"
 _FUNCAO = "03020100"
@@ -24,7 +24,7 @@ class ModuloTeste(unittest.TestCase):
     def test_codigo_sem_acesso(self):
         from subprocess import Popen
         with patch.dict(os.environ, {"MARCADOR_PRIVADO":"sintetico"}), patch(
-                "wolf_local.modulo.subprocess.Popen", wraps=Popen) as criar:
+                "packages.evolution.modulo.subprocess.Popen", wraps=Popen) as criar:
             self.assertEqual(self.chamar(_SOMAR)["valor"], 42)
             self.assertEqual(set(criar.call_args.kwargs["env"]), {"SystemRoot"})
         with self.assertRaises(PermissionError):

@@ -2,7 +2,7 @@
 
 **WOLF 0.6.0 · 12/12/2026 · Base `c7f533f` com alterações locais · Trilhas 003, 005 e 008.**
 
-Um item voltou a ter valor depois de uma ausência ou de uma consulta que falhou. O lote imediatamente anterior não permite calcular uma variação. A [coordenação da rodada](../../wolf_local/consultas.py) pode autorizar uma conferência contra um terceiro relatório aprovado. O objetivo é recuperar um sinal útil com as mesmas duas chamadas de especialistas e sem ampliar o acesso de Integridade aos valores.
+Um item voltou a ter valor depois de uma ausência ou de uma consulta que falhou. O lote imediatamente anterior não permite calcular uma variação. A [coordenação da rodada](../../packages/orchestration/consultas.py) pode autorizar uma conferência contra um terceiro relatório aprovado. O objetivo é recuperar um sinal útil com as mesmas duas chamadas de especialistas e sem ampliar o acesso de Integridade aos valores.
 
 ## O que cada especialista recebe
 
@@ -14,12 +14,12 @@ O [teste dos períodos](../../tests/test_dialogo.py) evidencia por que separar o
 
 ## Versão e validação da mensagem
 
-O contrato dos [analistas](../../ensaios/extensoes/analistas.py) mantém o retorno em lista quando o chamador omite `consulta` ou passa `None`. Uma lista explícita ativa a versão 2 do conteúdo interno do WOLF. Em Integridade essa lista precisa estar vazia. Em Variação ela admite até 10.000 referências contando o lote principal, sem repetições ou interseção. Os valores devem ser inteiros de 64 bits com sinal ou números de ponto flutuante finitos. Booleanos são recusados.
+O contrato dos [analistas](../../extensions/local/analistas.py) mantém o retorno em lista quando o chamador omite `consulta` ou passa `None`. Uma lista explícita ativa a versão 2 do conteúdo interno do WOLF. Em Integridade essa lista precisa estar vazia. Em Variação ela admite até 10.000 referências contando o lote principal, sem repetições ou interseção. Os valores devem ser inteiros de 64 bits com sinal ou números de ponto flutuante finitos. Booleanos são recusados.
 
 | Transporte | Confirmação exigida |
 | --- | --- |
-| [Aplicativo e processo local](../../wolf_local/processo.py) | Na versão 2, o resultado contém `achados` e `pedidos` ou `respostas`, conforme a etapa. Quando há processo, a entrega identifica a versão e o SHA-256 do pedido completo, incluindo a consulta. |
-| [ACP local](../../wolf_local/acp.py) | A [sessão ACP v1](acp-local.md) permanece igual. A mensagem de análise v2 fica dentro do bloco de texto de um único turno. O resultado precisa corresponder à sessão, ao pedido, ao modelo e aos dois conjuntos de pares. O cliente e o agente anunciam a versão do aplicativo. |
+| [Aplicativo e processo local](../../packages/providers/processo.py) | Na versão 2, o resultado contém `achados` e `pedidos` ou `respostas`, conforme a etapa. Quando há processo, a entrega identifica a versão e o SHA-256 do pedido completo, incluindo a consulta. |
+| [ACP local](../../packages/providers/acp.py) | A [sessão ACP v1](acp-local.md) permanece igual. A mensagem de análise v2 fica dentro do bloco de texto de um único turno. O resultado precisa corresponder à sessão, ao pedido, ao modelo e aos dois conjuntos de pares. O cliente e o agente anunciam a versão do aplicativo. |
 
 Nos três modos, o verificador repete o cálculo em memória antes de aceitar o resultado v2. Assim detecta referências fora de ordem, omissões, campos extras e até um motivo válido para o modelo, mas incompatível com os dados. O resumo criptográfico por si só não garante a correção do motivo. As regras do verificador são as mesmas usadas pelo agente. Um erro comum pode passar, por isso os testes também usam respostas esperadas independentes. A conferência mede a integridade do turno entre processos de confiança. Ela não autentica código externo.
 

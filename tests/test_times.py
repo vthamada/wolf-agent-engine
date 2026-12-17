@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from threading import Barrier
 import unittest
 
-from wolf_local import times
+from packages.agents import times
 
 
 def perfis():

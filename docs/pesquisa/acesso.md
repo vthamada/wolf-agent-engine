@@ -1,6 +1,6 @@
 # Contas locais por projeto
 
-O [controle de acesso](../../wolf_local/acesso.py) é opcional na [fila local](../../wolf_local/fila.py). A versão 1 mantém o projeto aberto. A ativação cria o primeiro gestor e muda o índice para a versão 2. O aplicativo exige uma sessão nas operações protegidas, inclusive depois de reabrir a pasta. Não há comando para voltar à versão 1.
+O [controle de acesso](../../packages/security/acesso.py) é opcional na [fila local](../../packages/orchestration/fila.py). A versão 1 mantém o projeto aberto. A ativação cria o primeiro gestor e muda o índice para a versão 2. O aplicativo exige uma sessão nas operações protegidas, inclusive depois de reabrir a pasta. Não há comando para voltar à versão 1.
 
 Use um identificador de 1 a 32 caracteres, iniciado por letra minúscula ASCII ou número. Os demais caracteres também podem incluir hífen. Após a ativação, crie contas distintas para execução e supervisão. Mantenha um segundo gestor se precisar de recuperação local. A perda das senhas de todos os gestores impede recuperar a administração pelo aplicativo.
 
@@ -11,7 +11,7 @@ Use um identificador de 1 a 32 caracteres, iniciado por letra minúscula ASCII o
 | Supervisor | Sim | — | Sim | Sim | — | — |
 | Auditor | Sim | — | — | — | — | Sim |
 
-Cada conta tem um papel fixo. O gestor cria, suspende e reativa contas e redefine senhas. O último gestor ativo não pode ser suspenso. Todos podem trocar a própria senha. A autorização para copiar permanece sujeita às restrições do [mecanismo de cópia](../../wolf_local/copia.py).
+Cada conta tem um papel fixo. O gestor cria, suspende e reativa contas e redefine senhas. O último gestor ativo não pode ser suspenso. Todos podem trocar a própria senha. A autorização para copiar permanece sujeita às restrições do [mecanismo de cópia](../../packages/memory/copia.py).
 
 ## Decisões da prova local
 

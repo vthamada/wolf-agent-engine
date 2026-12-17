@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from wolf_local.consumo import Consumo, Rota
+from packages.providers.consumo import Consumo, Rota
 
 
 _P = ("projeto", "grupo", "lia")

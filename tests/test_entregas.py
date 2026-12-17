@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from tests.test_equipes import plano
-from wolf_local.empresa import Empresa
+from packages.enterprise.empresa import Empresa
 
 
 class TestEntregas(TestCase):
@@ -150,14 +150,14 @@ class TestEntregas(TestCase):
     def test_interrupcao_antes_e_depois_do_commit_da_entrega(self):
         import subprocess
         import sys
-        from wolf_local.equipes import Equipes
+        from packages.agents.equipes import Equipes
 
         # O filho recebe somente uma senha aleatória descartável pela entrada padrão.
         fonte = """
 from contextlib import contextmanager
 import json, os, sys
-from wolf_local.empresa import Empresa
-from wolf_local.equipes import Equipes
+from packages.enterprise.empresa import Empresa
+from packages.agents.equipes import Equipes
 
 conta = Empresa(sys.argv[1], "empresa", "alpha")
 senha, pedido, fase = json.load(sys.stdin)

@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.missao import adaptadores
-from ensaios.missao.fluxo import Missao, Plano
+from packages.missions import adaptadores
+from packages.missions.fluxo import Missao, Plano
 from wolf_engine import Job, SyntheticConnector
 
 

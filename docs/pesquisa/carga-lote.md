@@ -2,7 +2,7 @@
 
 **WOLF 0.14.0 · 12/12/2026 · Estudo 001**
 
-O [ensaio de carga](../../ensaios/carga_lote.py) criou e autorizou **101 missões** no mesmo projeto. A [fila](../../wolf_local/lote.py) recusou a seleção das 101 antes de qualquer leitura. O roteiro verificou que as 101 continuavam disponíveis, com os mesmos pedidos. Em seguida, retirou apenas `m100` e chamou `Fila.executar_lote` uma vez, sem espera.
+O [ensaio de carga](../../ensaios/carga_lote.py) criou e autorizou **101 missões** no mesmo projeto. A [fila](../../packages/orchestration/lote.py) recusou a seleção das 101 antes de qualquer leitura. O roteiro verificou que as 101 continuavam disponíveis, com os mesmos pedidos. Em seguida, retirou apenas `m100` e chamou `Fila.executar_lote` uma vez, sem espera.
 
 | Medição | Resultado |
 | --- | ---: |
@@ -19,7 +19,7 @@ Cada missão importou um CSV sintético com um item próprio. O roteiro removeu 
 
 ## Reprodução
 
-Na raiz de uma cópia descartável, com Docker para Linux e a imagem local `python:3.12.12-slim`, execute o comando abaixo. O [empacotador](../../ensaios/empacotar.py) monta o aplicativo da cópia atual em memória. O roteiro envia os bytes pela entrada padrão e informa o SHA-256 ao final.
+Na raiz de uma cópia descartável, com Docker para Linux e a imagem local `python:3.12.12-slim`, execute o comando abaixo. O [empacotador](../../scripts/empacotar.py) monta o aplicativo da cópia atual em memória. O roteiro envia os bytes pela entrada padrão e informa o SHA-256 ao final.
 
 ```powershell
 python -I -B -S ensaios/carga_lote.py

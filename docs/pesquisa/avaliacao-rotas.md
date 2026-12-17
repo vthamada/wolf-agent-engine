@@ -13,7 +13,7 @@ O [ensaio](../../ensaios/avaliar_rotas.py) criou o projeto na versão 0.17.0 com
 | Integridade | Local | Nenhuma | Cobertura | Bayes padrão |
 | Variação | Hermes | Local | Robusto | Três vizinhos |
 
-O ensaio simulou a disponibilidade do canal Hermes apenas para publicar a equipe e iniciar a revisão. A confirmação local de Integridade gerou dois achados e [uma consulta à base](../../wolf_local/consultas.py). Em `SKU-006`, o exemplo tinha valor ausente e a revisão tinha 2. O relatório de base forneceu o valor anterior 8. A consulta aguardava Variação para comparar 8 com 2. O [mecanismo de cópia](../../wolf_local/copia.py) guardou a rodada nesse instante.
+O ensaio simulou a disponibilidade do canal Hermes apenas para publicar a equipe e iniciar a revisão. A confirmação local de Integridade gerou dois achados e [uma consulta à base](../../packages/orchestration/consultas.py). Em `SKU-006`, o exemplo tinha valor ausente e a revisão tinha 2. O relatório de base forneceu o valor anterior 8. A consulta aguardava Variação para comparar 8 com 2. O [mecanismo de cópia](../../packages/memory/copia.py) guardou a rodada nesse instante.
 
 Em cada repetição, as versões restauraram a mesma cópia em diretórios novos, em processos distintos, sem o canal. A conferência comparou a identidade do pedido, a reserva, o recibo, os achados e a consulta pendente. Ambas recusaram avançar uma etapa ou processar tudo sem uma decisão. Essas recusas preservaram a revisão e o saldo. A prova bloqueou a abertura de subprocessos dentro da aplicação, o transporte ACP e novas consultas ao conector depois da coleta. Nenhuma execução utilizou Hermes real, modelo remoto, credenciais ou tráfego de rede.
 
@@ -21,7 +21,7 @@ Em cada repetição, as versões restauraram a mesma cópia em diretórios novos
 
 Na 0.17.0, a equipe disponível dependia de Hermes e a ação de redirecionar ainda não existia. Para concluir sem reativar o canal, a supervisão cancelou a rodada, publicou a versão 2 da equipe com Variação local, reiniciou com a mesma base e processou. O primeiro recibo continuou verificável no histórico cancelado. A segunda rodada solicitou outro parecer de Integridade, refez as duas classificações e gerou novamente a consulta histórica.
 
-Na 0.18.0, a supervisão indicou o número da rodada, o pedido vigente e a etapa `variacao` na [ação de redirecionamento](../../wolf_local/analise.py). A decisão [registrou a troca de Hermes para Local](../../wolf_local/roteamento.py) e mudou o identificador do pedido. A equipe e os perfis, o primeiro parecer e seu recibo, as duas classificações, a consulta pendente e o saldo de duas tentativas permaneceram intactos. A fila reabriu o projeto e processou apenas Variação e a consolidação.
+Na 0.18.0, a supervisão indicou o número da rodada, o pedido vigente e a etapa `variacao` na [ação de redirecionamento](../../packages/agents/analise.py). A decisão [registrou a troca de Hermes para Local](../../packages/agents/roteamento.py) e mudou o identificador do pedido. A equipe e os perfis, o primeiro parecer e seu recibo, as duas classificações, a consulta pendente e o saldo de duas tentativas permaneceram intactos. A fila reabriu o projeto e processou apenas Variação e a consolidação.
 
 | Medida por projeto | 0.17.0 | 0.18.0 |
 | --- | ---: | ---: |
@@ -78,7 +78,7 @@ A recuperação na 0.18.0 foi mais rápida nas três repetições finais e mais 
 
 ## Reprodução
 
-Use a cópia preservada do pacote 0.17.0 e os arquivos desta revisão do [empacotador](../../ensaios/empacotar.py). O roteiro verifica o SHA-256 do pacote anterior `34621f2d86ea29f8727fdf5824de8291a87781e57f42501b5584b95c5f15828b` antes de executá-lo, confere os três CSV e exige o hash da candidata indicado no comando. Somente os projetos temporários criados pela prova recebem alterações.
+Use a cópia preservada do pacote 0.17.0 e os arquivos desta revisão do [empacotador](../../scripts/empacotar.py). O roteiro verifica o SHA-256 do pacote anterior `34621f2d86ea29f8727fdf5824de8291a87781e57f42501b5584b95c5f15828b` antes de executá-lo, confere os três CSV e exige o hash da candidata indicado no comando. Somente os projetos temporários criados pela prova recebem alterações.
 
 ```powershell
 python -I -B -S ensaios/avaliar_rotas.py .\WOLF-0.17.0.pyzw --sha256 11b41c63410c3f326984c6d3e97a568995a0c63dc1d72964a4d95b70818af42d

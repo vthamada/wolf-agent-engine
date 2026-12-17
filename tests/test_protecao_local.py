@@ -4,7 +4,7 @@ import sys
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from wolf_local import protecao_local as protecao
+from packages.security import protecao_local as protecao
 
 
 _CANAL = b"projeto-A/grupo-1/agente-2/etapa-3"

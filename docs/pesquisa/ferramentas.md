@@ -1,6 +1,6 @@
 # Ferramentas de missão com fontes autorizadas
 
-**14/12/2026 · Windows, Python 3.12.10 · Base a766f13 com alterações locais** · [Roadmap 13.7 e 13.8](../roadmap.md#versão-13) · [Implementação](../../wolf_local/ferramentas.py) · [Testes](../../tests/test_ferramentas.py)
+**14/12/2026 · Windows, Python 3.12.10 · Base a766f13 com alterações locais** · [Roadmap 13.7 e 13.8](../roadmap.md#versão-13) · [Implementação](../../packages/agents/ferramentas.py) · [Testes](../../tests/test_ferramentas.py)
 
 ## Contrato
 
@@ -10,7 +10,7 @@ Exemplo reproduzível com um único destino descartável. A pasta do projeto é 
 
 ```python
 from tempfile import TemporaryDirectory
-from wolf_local.ferramentas import Ferramentas, Fonte
+from packages.agents.ferramentas import Ferramentas, Fonte
 
 def permitir(escopo, agente, nome, operacao):
     return (escopo, agente, nome, operacao) == (("empresa", "alpha"), "lia", "relatorio", "planilha")

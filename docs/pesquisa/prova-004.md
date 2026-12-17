@@ -1,6 +1,6 @@
 # Trilha 004 · Expiração de memória e aprovação de versões
 
-**Prova local de 12/12/2026.** A [decisão 002](../decisoes/002-fronteiras.md) separa os recibos de execução do contexto que pode expirar. O [ensaio](../../ensaios/missao/politicas.py) testa essa divisão e a aprovação explícita de uma competência sintética. Não carrega arquivos de terceiros nem executa instruções de skills.
+**Prova local de 12/12/2026.** A [decisão 002](../decisoes/002-fronteiras.md) separa os recibos de execução do contexto que pode expirar. O [ensaio](../../packages/missions/politicas.py) testa essa divisão e a aprovação explícita de uma competência sintética. Não carrega arquivos de terceiros nem executa instruções de skills.
 
 ## O que fica no SQLite
 

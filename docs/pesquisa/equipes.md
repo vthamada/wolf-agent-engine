@@ -1,6 +1,6 @@
 # Equipes com entregas dependentes
 
-**14/12/2026 · [Roadmap 16](../roadmap.md#versão-16) · [Controlador](../../wolf_local/equipes.py) · [Roteiro e testes](../../tests/test_equipes.py)**
+**14/12/2026 · [Roadmap 16](../roadmap.md#versão-16) · [Controlador](../../packages/agents/equipes.py) · [Roteiro e testes](../../tests/test_equipes.py)**
 
 ## Decisão de implementação
 
@@ -43,7 +43,7 @@ A [pesquisa sobre agentes.chat](agentes-chat.md) motivou separar o envio da perg
 | `responder_consulta` | `consulta`, `tentativa`, `desfecho`, `texto` | Só o destinatário pode confirmar a tentativa em curso. `entregue` e `falha` são definitivos. `incerta` retém a vaga. |
 | `conciliar_consulta` | Os mesmos de `responder_consulta` | Só o operador da missão pode registrar um resultado ou uma falha comprovada para a tentativa incerta. |
 
-Na [API empresarial](../../wolf_local/empresa.py), a conta de operador representa o coordenador ou especialista atribuído à missão. O supervisor assume a conciliação. A identidade vem da sessão protegida. É necessário habilitar tanto o canal da pergunta como o da resposta no plano. Uma consulta e seu retorno ocupam juntos um dos 64 espaços de comunicação. O grafo de consultas abertas rejeita ciclos diretos e indiretos e usa o mesmo limite de oito níveis das etapas.
+Na [API empresarial](../../packages/enterprise/empresa.py), a conta de operador representa o coordenador ou especialista atribuído à missão. O supervisor assume a conciliação. A identidade vem da sessão protegida. É necessário habilitar tanto o canal da pergunta como o da resposta no plano. Uma consulta e seu retorno ocupam juntos um dos 64 espaços de comunicação. O grafo de consultas abertas rejeita ciclos diretos e indiretos e usa o mesmo limite de oito níveis das etapas.
 
 Em `estado`, leia `consultas[chave]` e `consultas_pendentes`. Somente remetente e destinatário recebem o conteúdo. O coordenador, o auditor e o operador da missão veem os metadados das demais consultas. Os outros especialistas não recebem esses registros. Uma consulta pendente, em execução ou incerta impede a consolidação. Uma falha comprovada aparece com seu próprio estado e encerra a consulta. O coordenador deve considerar essa limitação na síntese.
 

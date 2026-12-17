@@ -30,8 +30,8 @@ def filho():
     assert os.geteuid() == 65534 and set(os.listdir("/sys/class/net")) == {"lo"}
     sys.path.insert(0, "/app/WOLF.pyzw")
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
 
     assert VERSAO == "0.22.0"
     caso, fonte, alvo, ponto, indice = sys.argv[1:]
@@ -303,7 +303,7 @@ def testar():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from ensaios.cortes_lote import carregar_fixture
     from ensaios.disputa_executor import volume
-    from ensaios.empacotar import ROOT, aplicativo
+    from scripts.empacotar import ROOT, aplicativo
     from ensaios.hermes_acp.ponte import docker, _parar
     from ensaios.validar import IMAGE
 

@@ -4,10 +4,10 @@ from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from wolf_local import conhecimento
-from wolf_local.consumo import Consumo, Rota
-from wolf_local.empresa import Empresa
-from wolf_local.evolution import ErroEvolution, classificar
+from packages.memory import conhecimento
+from packages.providers.consumo import Consumo, Rota
+from packages.enterprise.empresa import Empresa
+from packages.evolution.evolution import ErroEvolution, classificar
 
 
 class PromocaoTeste(TestCase):

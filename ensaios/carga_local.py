@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wolf_local.arquivos import exportar
-from wolf_local.fila import Fila
+from packages.core.arquivos import exportar
+from packages.orchestration.fila import Fila
 
 
 def conferir_coleta(fila, quantidade):

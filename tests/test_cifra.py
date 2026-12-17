@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from wolf_local import cifra
+from packages.security import cifra
 
 
 class FalhaFechadaTest(unittest.TestCase):

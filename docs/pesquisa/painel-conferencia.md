@@ -22,7 +22,7 @@ Em **Revisões**, selecione uma rodada aprovada com prioridades humanas e use **
 
 ## Evidência e reprodução
 
-O [painel](../../wolf_local/painel_conferencia.py) apresenta os valores e encaminha os comandos para a [mesa](../../wolf_local/mesa.py). A [conferência](../../wolf_local/conferencia.py) verifica as referências, as mudanças de prioridade e a completude antes de aprovar. O [avaliador](../../wolf_local/avaliacao.py) usa a rodada aprovada e o [painel de avaliação](../../wolf_local/painel_avaliacao.py) mostra as métricas.
+O [painel](../../apps/desktop/painel_conferencia.py) apresenta os valores e encaminha os comandos para a [mesa](../../apps/desktop/mesa.py). A [conferência](../../packages/orchestration/conferencia.py) verifica as referências, as mudanças de prioridade e a completude antes de aprovar. O [avaliador](../../packages/orchestration/avaliacao.py) usa a rodada aprovada e o [painel de avaliação](../../apps/desktop/painel_avaliacao.py) mostra as métricas.
 
 Em uma cópia descartável no Windows com Python 3.12 e Tk, sem credenciais e com dados sintéticos, use os comandos abaixo.
 

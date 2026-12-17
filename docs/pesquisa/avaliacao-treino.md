@@ -1,6 +1,6 @@
 # Treino por projeto em relatórios inéditos
 
-**Proposta · 12/12/2026 · Ensaios locais do WOLF 0.12.0.** A pergunta é se as escolhas de supervisão em uma revisão ajudam a ordenar achados de outra. O [roteiro](../../ensaios/avaliar_treino.py) usa a [fila](../../wolf_local/fila.py), com equipes publicadas, e o [registro de treinos](../../wolf_local/treinos.py) do aplicativo.
+**Proposta · 12/12/2026 · Ensaios locais do WOLF 0.12.0.** A pergunta é se as escolhas de supervisão em uma revisão ajudam a ordenar achados de outra. O [roteiro](../../ensaios/avaliar_treino.py) usa a [fila](../../packages/orchestration/fila.py), com equipes publicadas, e o [registro de treinos](../../packages/orchestration/treinos.py) do aplicativo.
 
 **Recomendação.** Mantenha o treino opcional e vinculado ao critério da equipe. Nos lotes de confirmação, o Bayes padrão treinado para expansão acertou 84 de 84 prioridades. Quando o critério passou a ser impacto, as mesmas sugestões acertaram 24 de 84. A regra de impacto acertou todas sob esse segundo critério. Se a intenção da supervisão mudar, reavalie a configuração em casos ainda não usados pela equipe antes de publicar outra versão.
 
@@ -50,7 +50,7 @@ Na dupla sem treino, Integridade acertou 12 de 36 e Variação 21 de 48 em expan
 
 Na primeira candidata, sair do zero para um número positivo ou negativo tinha a mesma representação. As duas direções da troca de sinal também coincidiam. Em ambos os pares havia uma prioridade alta e outra normal por lote sob expansão. Dois erros eram inevitáveis por lote para qualquer classificação determinística baseada apenas naqueles atributos. O teto era 80 de 84.
 
-A [revisão dos atributos](../../ensaios/extensoes/triagem.py) passou a distinguir a direção nessas transições para treinos do projeto. O exercício de impacto com os exemplos fornecidos pelo aplicativo continua disponível. Os 672 campos numéricos dos perfis sem treino coincidiram com o controle da versão 0.11.0. Os atributos novos foram avaliados na mesma amostra e em seguida nos lotes C e D.
+A [revisão dos atributos](../../extensions/local/triagem.py) passou a distinguir a direção nessas transições para treinos do projeto. O exercício de impacto com os exemplos fornecidos pelo aplicativo continua disponível. Os 672 campos numéricos dos perfis sem treino coincidiram com o controle da versão 0.11.0. Os atributos novos foram avaliados na mesma amostra e em seguida nos lotes C e D.
 
 | Estimador treinado nos dois especialistas | A e B antes, acertos em expansão | A e B depois, acertos em expansão |
 | --- | ---: | ---: |
@@ -84,7 +84,7 @@ Há 31 altas em expansão e 33 em impacto. Os percentuais foram definidos depois
 
 O limiar fictício de 80% coincide com uma fronteira de faixa do Bayes. Essa escolha facilita o problema. Os cenários repetem categorias do treino e a discretização pode reduzir percentuais diferentes ao mesmo atributo. Um conjunto humano pode apresentar conflitos de avaliação, ruído e critérios ausentes dos atributos. A prova mede generalização dentro de uma família sintética estreita. Não mede decisões humanas reais, ganho financeiro, validade para outros projetos ou vantagem geral sobre outros sistemas.
 
-A [avaliação pela central](../../wolf_local/avaliacao.py) usa conferências aprovadas. Este ensaio mantém os gabaritos de prova externos e mede o que cada equipe realmente sugeriu na fila. Não houve inferência externa, credencial, consulta a empresa ou decisão de negócio. Uma regra conhecida e estável continua sendo o controle mais direto. Um treino só merece ser adotado se aumentar a utilidade da fila em um lote novo sem agravar omissões críticas. Monitorar falsos negativos mesmo quando o topo está completo.
+A [avaliação pela central](../../packages/orchestration/avaliacao.py) usa conferências aprovadas. Este ensaio mantém os gabaritos de prova externos e mede o que cada equipe realmente sugeriu na fila. Não houve inferência externa, credencial, consulta a empresa ou decisão de negócio. Uma regra conhecida e estável continua sendo o controle mais direto. Um treino só merece ser adotado se aumentar a utilidade da fila em um lote novo sem agravar omissões críticas. Monitorar falsos negativos mesmo quando o topo está completo.
 
 ## Reprodução
 
@@ -125,7 +125,7 @@ No JSON, `lotes[0]` e `lotes[1]` correspondem aos dois lotes da série. Some `to
 
 ### Identificação das medições
 
-Base do checkout `c7f533f` com alterações locais. No Windows, Python 3.12.10 e SQLite 3.49.1, o verificador rodou contra o aplicativo empacotado em processo isolado com pasta temporária. No Linux, Python 3.12.12 e SQLite 3.46.1, executamos somente o verificador e os módulos permitidos pelo [gerador de pacote](../../ensaios/empacotar.py), sem rede, em imagem `sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c`. Os 1.344 campos numéricos por série coincidiram entre plataformas, inclusive na confirmação. Cada série completa fornece 2 lotes × 2 gabaritos × 14 configurações × 3 recortes × 8 campos. São comparações de saídas, não observações independentes.
+Base do checkout `c7f533f` com alterações locais. No Windows, Python 3.12.10 e SQLite 3.49.1, o verificador rodou contra o aplicativo empacotado em processo isolado com pasta temporária. No Linux, Python 3.12.12 e SQLite 3.46.1, executamos somente o verificador e os módulos permitidos pelo [gerador de pacote](../../scripts/empacotar.py), sem rede, em imagem `sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c`. Os 1.344 campos numéricos por série coincidiram entre plataformas, inclusive na confirmação. Cada série completa fornece 2 lotes × 2 gabaritos × 14 configurações × 3 recortes × 8 campos. São comparações de saídas, não observações independentes.
 
 **Repetição após conferir o histórico dos treinos.** A última execução usou o mesmo `WOLF.pyzw` nas duas plataformas, com SHA-256 verificado. A e B reproduziram as 1.344 medidas anteriores. C e D reproduziram outras 1.344. O teste de qualidade usa um único treino aprovado em cada série. Para cobrir também as cadeias de origem, executamos no Windows dois [testes adicionais](../../tests/test_treinos.py) com esse aplicativo. A revisão recusou relatórios usados por um treino antecessor, inclusive uma base renomeada e reordenada. A recusa continuou válida após restaurar a cópia. Ao alterar o histórico de uma origem, o sistema recusou a consulta de equipes e treinos e impediu a reserva seguinte.
 

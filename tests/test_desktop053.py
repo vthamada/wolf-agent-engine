@@ -10,7 +10,8 @@ import unittest
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from wolf_local import desktop053 as d, convidado053 as g, maquina053 as m
+from packages.computer import desktop053 as d
+from packages.computer import convidado053 as g, maquina053 as m
 
 A, B = "a"*32, "b"*32
 

@@ -10,8 +10,8 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from wolf_local import processo
-from wolf_local.execucao import RespostaOmitida, TurnoCancelado, TurnoInterrompido
+from packages.providers import processo
+from packages.core.execucao import RespostaOmitida, TurnoCancelado, TurnoInterrompido
 
 
 INTEGRIDADE = [["r00001", "known", None, "missing", None]]
@@ -185,12 +185,12 @@ assert all(os.environ[k] == os.environ['HOME'] for k in ('USERPROFILE','TMP','TE
             pasta = Path(tmp)
             pacote = pasta / "WOLF.pyzw"
             with ZipFile(pacote, "w") as z:
-                for nome in ("ensaios", "ensaios/extensoes"):
+                for nome in ("packages", "packages/providers", "extensions", "extensions/local"):
                     z.writestr(nome + "/__init__.py", "")
-                for nome in ("wolf_local/__init__.py", "wolf_local/execucao.py", "wolf_local/processo.py",
-                             "ensaios/extensoes/analistas.py"):
+                for nome in ("packages/core/__init__.py", "packages/core/execucao.py", "packages/providers/processo.py",
+                             "extensions/local/analistas.py"):
                     z.write(ROOT / nome, nome)
-                z.writestr("__main__.py", """from wolf_local.processo import despachar
+                z.writestr("__main__.py", """from packages.providers.processo import despachar
 resultado = despachar('processo', 'variacao', 'limiar', [['r00002','known',12,'known',0]])
 if resultado != [dict(ref='r00002',motivo='ficou_zero')]:
     raise SystemExit(1)

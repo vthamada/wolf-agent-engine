@@ -1,6 +1,6 @@
 # Restauração assistida da organização · revisão 048
 
-16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 20.4, 22.3 e 22.4 · [Implementação](../wolf_local/custodia.py) · [Regressões](../tests/test_custodia_org.py)
+16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 20.4, 22.3 e 22.4 · [Implementação](../packages/security/custodia.py) · [Regressões](../tests/test_custodia_org.py)
 
 ## Prova sem publicação
 
@@ -10,7 +10,7 @@ Siga o [procedimento de exportação](recuperacao-047.md) na origem parada e obt
 python -I -B -S estudio.py custodia .\destino org administracao novo restaurar-org .\copia.wolforg --incluir azul novoazul --incluir verde novoverde --sha256 $digest --ensaio
 ```
 
-Para a prova em outra instalação Windows, acrescente `--outra-estacao`. A origem grava dentro do envelope cifrado uma impressão do identificador de instalação com sal aleatório e um desafio DPAPI. O [verificador](../wolf_local/recuperacao.py) exige impressão diferente, recusa local do desafio da origem e funcionamento da proteção no destino. Cópias anteriores sem esse desafio continuam recuperáveis pelo fluxo normal. O modo de prova entre estações exige uma exportação nova. O indicador técnico não comprova que o equipamento físico e o operador são os autorizados. Registre essa conferência separadamente.
+Para a prova em outra instalação Windows, acrescente `--outra-estacao`. A origem grava dentro do envelope cifrado uma impressão do identificador de instalação com sal aleatório e um desafio DPAPI. O [verificador](../packages/memory/recuperacao.py) exige impressão diferente, recusa local do desafio da origem e funcionamento da proteção no destino. Cópias anteriores sem esse desafio continuam recuperáveis pelo fluxo normal. O modo de prova entre estações exige uma exportação nova. O indicador técnico não comprova que o equipamento físico e o operador são os autorizados. Registre essa conferência separadamente.
 
 Para publicar a recuperação na pasta nova após autorização, retire `--ensaio`, preserve `--outra-estacao` se exigido e use segredos novos. A publicação mantém as autorizações de consumo removidas e preserva a suspensão dos despachos sujeitos a aceite. Os gestores devem reconciliar efeitos incertos antes de qualquer nova execução. Uma falha abrupta do sistema pode deixar uma área temporária, por isso mantenha o volume protegido e restrito e nunca promova manualmente uma pasta parcial.
 

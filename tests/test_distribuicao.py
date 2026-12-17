@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from ensaios.empacotar import criar
+from scripts.empacotar import criar
 
 
 class DistribuicaoTest(unittest.TestCase):

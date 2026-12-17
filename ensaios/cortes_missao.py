@@ -11,7 +11,7 @@ CORTES_REVISAO = ("antes_recibo_revisao", "apos_revisao")
 
 def worker():
     sys.path.insert(0, "/app")
-    from ensaios.missao.fluxo import Missao, Plano
+    from packages.missions.fluxo import Missao, Plano
     from wolf_engine import Job
 
     entrada = json.load(sys.stdin)
@@ -82,7 +82,7 @@ def verificar():
     with TemporaryDirectory(prefix="wolf-cortes-") as tmp:
         pasta = Path(tmp)
         for nome in (*ARQUIVOS, "ensaios/cortes_missao.py"):
-            if nome != "wolf_engine.py" and not nome.startswith(("ensaios/missao/", "ensaios/cortes_")):
+            if nome != "wolf_engine.py" and not nome.startswith(("packages/missions/", "ensaios/cortes_")):
                 continue
             destino = pasta / nome
             destino.parent.mkdir(parents=True, exist_ok=True)

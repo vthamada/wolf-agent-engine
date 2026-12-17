@@ -13,8 +13,8 @@ PEDIDO = "ab" * 16
 
 
 def atuar(fase):
-    from wolf_local.ia import Homologacao
-    from wolf_local.fila import Fila
+    from packages.providers.ia import Homologacao
+    from packages.orchestration.fila import Fila
     h = Homologacao(Fila("dados", "org", "piloto", existente=True))
 
     def parar(ponto):
@@ -28,8 +28,8 @@ def atuar(fase):
         ponto = "antes_parecer" if fase == "antes_parecer" else "confirmacao"
         h.cooperar("time", 1, 1, agente, corte=lambda p: parar(fase) if p == ponto else None)
     elif fase == "sonda":
-        with (patch("wolf_local.assinaturas.exigir_franquia"),
-              patch("wolf_local.assinaturas._provar", side_effect=lambda _: parar("sonda"))):
+        with (patch("packages.providers.assinaturas.exigir_franquia"),
+              patch("packages.providers.assinaturas._provar", side_effect=lambda _: parar("sonda"))):
             h.provar_codex("time", 1, 1, "integridade", PEDIDO, politica=2)
     else:
         h.simular("time", 1, 1, "integridade", PEDIDO, corte=parar)
@@ -37,14 +37,15 @@ def atuar(fase):
 
 def caso(fase):
     from wolf_engine import WorkerBusy
-    from wolf_local.ia import Homologacao, ErroIA
-    from wolf_local.fila import Fila
+    from packages.providers.ia import Homologacao, ErroIA
+    from packages.orchestration.fila import Fila
     with TemporaryDirectory(prefix="wolf-saldo-") as t:
         pasta = Path(t)
-        for nome in ("wolf_local", "ensaios/extensoes", "ensaios/missao"):
-            for src in (ROOT / nome).glob("*.py"):
-                (pasta / nome).mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(src, pasta / nome / src.name)
+        for nome in ("apps", "packages", "integrations", "extensions"):
+            for src in (ROOT / nome).rglob("*.py"):
+                destino = pasta / src.relative_to(ROOT)
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, destino)
         shutil.copyfile(ROOT / "wolf_engine.py", pasta / "wolf_engine.py")
         (pasta / "fixtures").mkdir()
         shutil.copyfile(ROOT / "fixtures/estudo-001.json", pasta / "fixtures/estudo-001.json")
@@ -102,7 +103,7 @@ def caso(fase):
                 assert p.wait(10) != 0
         nova = Homologacao(Fila(pasta / "dados", "org", "piloto", existente=True))
         if dupla:
-            with patch("wolf_local.dupla_ia.integridade", side_effect=AssertionError):
+            with patch("packages.providers.dupla_ia.integridade", side_effect=AssertionError):
                 estado = nova.cooperar("time", 1, 1, "integridade")
                 if fase == "antes_parecer":
                     antes, = nova.historico("time")
@@ -121,7 +122,7 @@ def caso(fase):
                     if fase == "entre_agentes":
                         assert estado["proximo"] == "variacao"
                         estado = nova.cooperar("time", 1, 1, "variacao")
-                    with patch("wolf_local.dupla_ia.variacao", side_effect=AssertionError):
+                    with patch("packages.providers.dupla_ia.variacao", side_effect=AssertionError):
                         assert estado == nova.cooperar("time", 1, 1, "variacao")
                     assert estado["estado"] == "concluida"
                     assert len(nova.historico("time")) == 2
@@ -170,7 +171,7 @@ if __name__ == "__main__":
         atuar(sys.argv[1])
     else:
         sys.path.insert(0, str(ROOT))
-        with (patch("wolf_local.assinaturas.exigir_franquia", side_effect=AssertionError),
-              patch("wolf_local.assinaturas._provar", side_effect=AssertionError)):
+        with (patch("packages.providers.assinaturas.exigir_franquia", side_effect=AssertionError),
+              patch("packages.providers.assinaturas._provar", side_effect=AssertionError)):
             for ponto in ("reserva", "confirmacao", "sonda", "antes_parecer", "entre_agentes", "dupla_concluida"):
                 caso(ponto)

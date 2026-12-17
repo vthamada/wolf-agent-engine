@@ -7,7 +7,7 @@ import sys
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ensaios.extensoes.analistas import analisar
+from extensions.local.analistas import analisar
 
 
 # Congelados antes de avaliar os classificadores. A posição é usada apenas pelo verificador.
@@ -91,7 +91,7 @@ def pontuar(ordem, rotulos):
 
 
 def _classificar(configuracao, dados):
-    from ensaios.extensoes.triagem import classificar
+    from extensions.local.triagem import classificar
 
     indices, integridade, a, variacao, historico, b = dados
     iniciais = [r["ref"] for r in a["achados"]]
@@ -140,7 +140,7 @@ def controle(*, conferir_regra=False):
 
 
 def comparar():
-    from ensaios.extensoes.triagem import OPCOES
+    from extensions.local.triagem import OPCOES
 
     opcoes = (None, *OPCOES)
     resultado = []

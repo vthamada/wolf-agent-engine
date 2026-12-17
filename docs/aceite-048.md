@@ -29,7 +29,7 @@ Em Windows com Python 3.12.10, passaram quatro casos de [conferência](../tests/
 
 ```powershell
 python -B -S -m unittest tests.test_empresa.ConferenciaTeste tests.test_triagem15 tests.test_homologacao16 tests.test_diario_ui tests.test_implantacao tests.test_custodia_org
-node --check estudio/homologacao.js
+node --check apps/studio/web/homologacao.js
 ```
 
 Não houve acesso ao relatório privado, consulta de estoque, avaliação de operador real, cobrança ou promoção de regra nesta regressão. Os três itens permanecem abertos até existir a evidência correspondente.

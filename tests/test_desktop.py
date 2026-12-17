@@ -11,8 +11,9 @@ import unittest
 from unittest.mock import patch
 
 from estudio import preparar, Estudio
-from wolf_local import config_modelos as config, modelos_http, livre
-from wolf_local.mesa_ui import ErroMesa
+from packages.providers import config_modelos as config, modelos_http
+from packages.agents import livre
+from apps.studio.mesa_ui import ErroMesa
 
 
 class Desktop(unittest.TestCase):
@@ -111,7 +112,7 @@ class Desktop(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "DPAPI")
     def test_reposicao_local_unica_sem_despacho(self):
-        from wolf_local import memoria_livre as memoria
+        from packages.memory import memoria_livre as memoria
         controle = self.mesa.livre
         c = self.mesa.executar(dict(acao="catalogo"))
         rev = controle.executar(dict(acao="conexoes"))["conexoes"]["ollama"]["revisao"]
@@ -141,7 +142,7 @@ class Desktop(unittest.TestCase):
             return dict(acao="repor_local", pendente=n, sem_resposta=True, autorizo=True,
                         versao=self.mesa.executar(dict(acao="catalogo"))["versao"])
 
-        with patch("wolf_local.turno._enviar", side_effect=AssertionError):
+        with patch("packages.orchestration.turno._enviar", side_effect=AssertionError):
             with self.assertRaises(ErroMesa):
                 controle.executar(repor(perdido))
             with controle.catalogo._abrir(True) as db:
@@ -188,14 +189,14 @@ class Desktop(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "DPAPI")
     def test_franquias_sem_expor_identidade_ou_inferir_saldo(self):
-        from wolf_local import antigravity
+        from packages.providers import antigravity
         email = secrets.token_hex(8) + "@example.invalid"
         def preparar_agi(local, *, conferir, medir):
             conferir(email)
             medir.extend([81, 34])
             return None, None, ["gemini"]
-        with patch("wolf_local.assinaturas.modelos_chatgpt", return_value=(email, ["codex"], [67])), \
-             patch("wolf_local.claude._conta", return_value=email), patch("wolf_local.claude._cliente"), \
+        with patch("packages.providers.assinaturas.modelos_chatgpt", return_value=(email, ["codex"], [67])), \
+             patch("packages.providers.claude._conta", return_value=email), patch("packages.providers.claude._cliente"), \
              patch.object(antigravity, "_preparar", side_effect=preparar_agi):
             r = self.mesa.livre.executar(dict(acao="consultar_provedores",
                 provedores=["codex", "claude-code", "antigravity"]))
@@ -215,7 +216,7 @@ class Desktop(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "DPAPI")
     def test_limites_utc_api_na_virada_e_concorrencia(self):
         segunda = 1704067200
-        with patch("wolf_local.config_modelos.time.time", return_value=segunda) as hora:
+        with patch("packages.providers.config_modelos.time.time", return_value=segunda) as hora:
             c = self._api(periodos=dict(dia=1, semana=2, mes=3))
             def reservar(chave):
                 try:
@@ -274,7 +275,7 @@ class Desktop(unittest.TestCase):
                       revisao=atual["revisao"], pago=True)
         d = dict(acao="livre", canal="direto", id=chave, destino=chave, texto="Como usar o WOLF?",
                  perfis={chave: perfil}, autorizo=True, teto=1, maximo=1, versao=c["versao"])
-        with patch("wolf_local.turno._enviar", side_effect=AssertionError), self.assertRaisesRegex(ErroMesa, "API"):
+        with patch("packages.orchestration.turno._enviar", side_effect=AssertionError), self.assertRaisesRegex(ErroMesa, "API"):
             self.mesa.livre.executar(d)
         self.assertEqual(config.configuracao("openai-api")["usados"], 0)
         self.assertEqual(self.mesa.executar(dict(acao="catalogo"))["uso"]["tentativas"], 0)
@@ -296,7 +297,7 @@ class Desktop(unittest.TestCase):
                           confirmado=True, teto=3, pago=True) for k in ids}
         d = dict(acao="coordenar", canal="grupo", id=c["grupos"][0]["id"], texto="Analise os custos.",
                  destino=ids[0], perfis=perfis, teto=6, maximo=6, autorizo=True, versao=c["versao"])
-        with patch("wolf_local.turno._enviar", side_effect=AssertionError), self.assertRaisesRegex(ErroMesa, "6 chamada"):
+        with patch("packages.orchestration.turno._enviar", side_effect=AssertionError), self.assertRaisesRegex(ErroMesa, "6 chamada"):
             self.mesa.livre.executar(d)
         self.assertEqual(config.configuracao("openai-api")["usados"], 0)
         self.assertEqual(self.mesa.executar(dict(acao="catalogo"))["uso"]["tentativas"], 0)

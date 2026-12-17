@@ -6,14 +6,14 @@ Em quinze interrupções no [executor local](../../wolf_engine.py), a supervisã
 
 ## Onde ocorreu a interrupção
 
-O [ensaio](../../ensaios/avaliar_recuperacao.py) abriu quinze projetos sintéticos independentes na 0.18.0, três para cada caso. Todos usaram a projeção de [alpha na Issue #1](../../fixtures/estudo-001.json), tarefa `batch-01`, versão `v1`, com uma missão determinística e o conector local. O [empacotador](../../ensaios/empacotar.py) remove os campos esperados da entrada. Nenhum modelo, credencial ou serviço remoto participou.
+O [ensaio](../../ensaios/avaliar_recuperacao.py) abriu quinze projetos sintéticos independentes na 0.18.0, três para cada caso. Todos usaram a projeção de [alpha na Issue #1](../../fixtures/estudo-001.json), tarefa `batch-01`, versão `v1`, com uma missão determinística e o conector local. O [empacotador](../../scripts/empacotar.py) remove os campos esperados da entrada. Nenhum modelo, credencial ou serviço remoto participou.
 
 O processo filho chamou `Fila.agir` com a ação `avancar`. No ponto `before_commit`, o conector já havia registrado a consulta na trilha e a cota já conhecia o desfecho. A transação da missão ainda não havia confirmado a atualização da tentativa e, quando aplicável, o resultado do item. O ensaio encerrou o processo com `os._exit(81)`, sem finalizadores do Python. A releitura encontrou a tentativa reservada, a cota confirmada e o resultado ausente.
 
 Depois que o processo terminou, o verificador duplicou integralmente o diretório fechado, incluindo os arquivos temporários do SQLite. Cada versão recebeu uma réplica independente. O ensaio comparou um resumo criptográfico das tentativas, cota, resultados, trilha e pedido na reabertura. Os relógios das réplicas marcaram um segundo lógico após a interrupção. A ordem das versões alternou entre casos e repetições.
 
 - **0.18.0** prosseguiu com o processamento normal, preservando a tentativa consumida.
-- **0.19.0** usou o pedido e o comprovante mostrados por [`Fila.coleta`](../../wolf_local/fila.py) para chamar `recuperar_leitura`. A [validação](../../wolf_local/coleta.py) cruzou a tentativa, a projeção imutável da fonte, a trilha e a [cota](../../ensaios/missao/cotas.py). O ensaio verificou o registro da decisão do supervisor, a mudança do pedido, a manutenção da cota e das reservas e a ausência de chamada ao conector durante essa decisão. Depois reabriu a fila e continuou o processamento.
+- **0.19.0** usou o pedido e o comprovante mostrados por [`Fila.coleta`](../../packages/orchestration/fila.py) para chamar `recuperar_leitura`. A [validação](../../packages/orchestration/coleta.py) cruzou a tentativa, a projeção imutável da fonte, a trilha e a [cota](../../packages/missions/cotas.py). O ensaio verificou o registro da decisão do supervisor, a mudança do pedido, a manutenção da cota e das reservas e a ausência de chamada ao conector durante essa decisão. Depois reabriu a fila e continuou o processamento.
 
 ## Leituras e espera
 
@@ -39,7 +39,7 @@ A 0.19 recusou o comprovante incorreto, o pedido incorreto e duas reutilizaçõe
 
 Antes de recuperar ou avançar, cada réplica abriu a missão e consultou a coleta e a cota. Restaram dois arquivos temporários em todas as réplicas, observados como `missao.sqlite-journal` e `missao.sqlite.runner.sqlite-journal` no diagnóstico inicial. A 0.18.0 recusou as **15 cópias** pelo aplicativo nessa janela. A 0.19.0 conseguiu **salvar e restaurar as 15**. O ensaio comparou estado, coleta, comprovante de recuperação e cota da restauração com a réplica que a originou. Não houve leitura do conector nessa etapa. A comparação de processamento prosseguiu nas próprias réplicas.
 
-O [mecanismo de cópia](../../wolf_local/copia.py) da 0.19 permite que o SQLite verifique o banco associado aos arquivos temporários reconhecidos sob trava exclusiva. Só o conteúdo dos bancos entra na cópia. O ensaio não removeu os arquivos temporários para facilitar o teste. A recusa na versão anterior foi observada imediatamente após este corte específico. A missão continuou processável.
+O [mecanismo de cópia](../../packages/memory/copia.py) da 0.19 permite que o SQLite verifique o banco associado aos arquivos temporários reconhecidos sob trava exclusiva. Só o conteúdo dos bancos entra na cópia. O ensaio não removeu os arquivos temporários para facilitar o teste. A recusa na versão anterior foi observada imediatamente após este corte específico. A missão continuou processável.
 
 ## Tempo de processamento até a etapa de aprovação
 

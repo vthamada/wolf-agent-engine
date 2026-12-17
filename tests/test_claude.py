@@ -8,7 +8,7 @@ from threading import Event
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import assinaturas, claude
+from packages.providers import assinaturas, claude
 
 
 class ClaudeTest(TestCase):

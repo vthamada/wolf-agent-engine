@@ -9,10 +9,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local import VERSAO_EXECUTOR, execucao
-from wolf_local.copia import salvar
-from wolf_local.fila import Fila, _chave
-from wolf_local.roteamento import consumo
+from packages.core import VERSAO_EXECUTOR, execucao
+from packages.memory.copia import salvar
+from packages.orchestration.fila import Fila, _chave
+from packages.agents.roteamento import consumo
 
 
 PAR = ("primeiro", "segundo")
@@ -64,7 +64,7 @@ class ExecucaoTest(unittest.TestCase):
         self.assertNotEqual(outra["tentativas"][0]["reserva"], um["reserva"])
         f = self.abrir()
         with patch("wolf_engine.LocalConnector.call", side_effect=AssertionError("coleta")), \
-                patch("wolf_local.analise.despachar", side_effect=AssertionError("repetição")):
+                patch("packages.agents.analise.despachar", side_effect=AssertionError("repetição")):
             for campo in ("reserva", "recibo"):
                 codigo = um[campo]
                 self.assertRegex(codigo, "^[0-9a-f]{64}$")
@@ -89,7 +89,7 @@ class ExecucaoTest(unittest.TestCase):
                    (execucao.TurnoInterrompido, "interrompida"), (RuntimeError, "rejeitada"))
         for erro, motivo in motivos:
             s = self.criar(anterior)
-            with self.subTest(motivo=motivo), patch("wolf_local.analise.despachar",
+            with self.subTest(motivo=motivo), patch("packages.agents.analise.despachar",
                                                     side_effect=erro("conteudo-privado")) as enviar:
                 r = self.agir(s)
                 self.assertEqual((r["estado"], r["impedimento"], r["saldo"]), ("bloqueada", motivo, 2))
@@ -134,7 +134,7 @@ class ExecucaoTest(unittest.TestCase):
         codigo = s["tentativas"][0]["recibo"]
         with closing(sqlite3.connect(self.f.indice)) as db, db:
             db.execute("DELETE FROM analises WHERE rodada=1")
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError("envio")):
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError("envio")):
             with self.assertRaises(ValueError):
                 self.f.revisoes()
             with self.assertRaises(ValueError):
@@ -160,8 +160,8 @@ class ExecucaoTest(unittest.TestCase):
     def test_executor_incompativel_nao_consumira_tentativa(self):
         s = self.criar()
         falso = dict(execucao.identidade("local"), modelo_ia="desconhecido")
-        with patch("wolf_local.execucao.identidade", return_value=falso), \
-                patch("wolf_local.analise.despachar", side_effect=AssertionError("envio")), self.assertRaises(ValueError):
+        with patch("packages.core.execucao.identidade", return_value=falso), \
+                patch("packages.agents.analise.despachar", side_effect=AssertionError("envio")), self.assertRaises(ValueError):
             self.agir(s)
         self.assertEqual(self.abrir().analise(*PAR), s)
         with closing(sqlite3.connect(self.f.indice)) as db:

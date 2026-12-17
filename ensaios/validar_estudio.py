@@ -20,7 +20,7 @@ AQUI = Path(__file__).resolve().parent
 
 def entregar_missao(raiz, senha):
     """Exercita os mesmos controles do projeto que o navegador acabou de criar."""
-    from wolf_local.empresa import Empresa
+    from packages.enterprise.empresa import Empresa
     contas = {}
     for nome in ("gestor", "operador", "lia", "auditor", "supervisor"):
         conta = Empresa(raiz, "demonstracao", "operacao")
@@ -56,7 +56,9 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
     if not node:
         raise RuntimeError("Instale Node.js com WebSocket nativo para o ensaio de navegador.")
     kit = pasta / "estudio.zip"
-    runpy.run_path(str(AQUI / "empacotar_estudio.py"))["criar"](kit)
+    sys.path.insert(0, str(AQUI.parent))
+    from scripts.empacotar_estudio import criar
+    criar(kit)
     with ZipFile(kit) as pacote:
         for linha in pacote.read("SHA256SUMS.txt").decode().splitlines():
             soma, nome = linha.split("  ")
@@ -119,15 +121,15 @@ def validar(pasta, saida, conversas=False, livre=False, misto=False, evolution=F
         return "Revisão concluída. O saldo final é de 16 livros.", 0, None, None
 
     # O ensaio de navegador nunca acessa credenciais, mesmo se um teste sair do fluxo previsto.
-    from wolf_local import turno
+    from packages.orchestration import turno
     with (patch.object(turno, "_enviar", turno.processar),
-          patch("wolf_local.assinaturas._cliente", side_effect=AssertionError),
-          patch("wolf_local.assinaturas.modelos_chatgpt", return_value=["modelo-a", "modelo-b"]),
-          patch("wolf_local.assinaturas.responder_chatgpt", side_effect=responder),
-          patch("wolf_local.claude.modelos", return_value=["sonnet", "haiku"]),
-          patch("wolf_local.claude.responder", side_effect=claude),
-          patch("wolf_local.antigravity.modelos", return_value=["gemini-4-hydrogen-low"]),
-          patch("wolf_local.antigravity.responder", side_effect=antigravity),
+          patch("packages.providers.assinaturas._cliente", side_effect=AssertionError),
+          patch("packages.providers.assinaturas.modelos_chatgpt", return_value=["modelo-a", "modelo-b"]),
+          patch("packages.providers.assinaturas.responder_chatgpt", side_effect=responder),
+          patch("packages.providers.claude.modelos", return_value=["sonnet", "haiku"]),
+          patch("packages.providers.claude.responder", side_effect=claude),
+          patch("packages.providers.antigravity.modelos", return_value=["gemini-4-hydrogen-low"]),
+          patch("packages.providers.antigravity.responder", side_effect=antigravity),
           estudio.Estudio(estudio.preparar(pasta / "dados")) as servidor):
         thread = Thread(target=servidor.atender)
         thread.start()

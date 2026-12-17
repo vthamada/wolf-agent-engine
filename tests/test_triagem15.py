@@ -2,8 +2,8 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from ensaios.triagem_olist import conferir, ensaiar
-from wolf_local.conferencia_estoque import relatorio
+from integrations.olist.triagem_olist import conferir, ensaiar
+from integrations.olist.conferencia_estoque import relatorio
 
 
 class TriagemTeste(TestCase):

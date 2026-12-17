@@ -40,9 +40,9 @@ def cenario(fase, fonte, alvo, numero):
     pacote = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(pacote))
     import wolf_engine
-    from wolf_local import VERSAO
-    from wolf_local.copia import restaurar, salvar
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.memory.copia import restaurar, salvar
+    from packages.orchestration.fila import Fila
 
     novo = fase == "recuperar"
     assert VERSAO == ("0.22.0" if novo else "0.18.0")
@@ -233,7 +233,8 @@ def conferir(dados, caso, novo, antes, r):
 
 def verificar(arquivo, esperado):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo, conteudo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo, conteudo
 
     if (PureWindowsPath(arquivo).drive.startswith("\\\\") or arquivo.is_symlink()
             or not arquivo.is_file() or arquivo.stat().st_size > 1024 * 1024):

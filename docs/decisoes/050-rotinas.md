@@ -4,9 +4,9 @@
 
 ## Decisão e limites da autorização
 
-Uma pessoa pode acompanhar uma inscrição, um prazo ou uma revisão do seu projeto sem cadastrar uma empresa. A [rotina](../../wolf_local/rotinas.py) conserva o próprio consentimento. Quem quer análise autoriza também o destino e o objetivo. A entrega usa uma referência ao recibo da ocorrência, gravada na mesma transação SQLite. Essa escolha evita criar um turno de chat que poderia chamar um provedor ou incluir o aviso em uma conversa futura. O painel exibe até 50 avisos e a conversa até 20. A operação é restrita à edição Desktop e ao perfil Windows atual.
+Uma pessoa pode acompanhar uma inscrição, um prazo ou uma revisão do seu projeto sem cadastrar uma empresa. A [rotina](../../packages/orchestration/rotinas.py) conserva o próprio consentimento. Quem quer análise autoriza também o destino e o objetivo. A entrega usa uma referência ao recibo da ocorrência, gravada na mesma transação SQLite. Essa escolha evita criar um turno de chat que poderia chamar um provedor ou incluir o aviso em uma conversa futura. O painel exibe até 50 avisos e a conversa até 20. A operação é restrita à edição Desktop e ao perfil Windows atual.
 
-- O [vínculo](../../wolf_local/vinculos050.py) identifica o agente ou o grupo, a ordem e os perfis. Alterações de identidade, instruções, modelo ou permissões invalidam a referência. O contador de uso do chat fica fora dela. A projeção para a conversa verifica a referência e a permissão de recebimento. Mudar o cadastro pode ocultar avisos anteriores. O painel continua sendo o registro para conferência.
+- O [vínculo](../../packages/browser/vinculos050.py) identifica o agente ou o grupo, a ordem e os perfis. Alterações de identidade, instruções, modelo ou permissões invalidam a referência. O contador de uso do chat fica fora dela. A projeção para a conversa verifica a referência e a permissão de recebimento. Mudar o cadastro pode ocultar avisos anteriores. O painel continua sendo o registro para conferência.
 - Só avisos aceita qualquer provedor. A análise automática exige todos os modelos locais, perfis com Receber e Enviar em quem repassa um parecer. O cadastro da conexão é revalidado. Cada participante usa as próprias instruções. Recebe o objetivo, o tipo e o resumo da ocorrência e os pareceres já confirmados. Não encaminhamos o texto da página, URL, termo de busca, referência Git, caminho ou histórico do chat. O objetivo e as instruções são informados pelo usuário e também precisam ser apropriados para o servidor escolhido.
 - O último agente consolida. Não há ferramentas, assinaturas, APIs pagas ou delegação adicional neste fluxo. O limite é de 20 chamadas por rotina e até 384 tokens de saída por geração, respeitando o menor limite configurado. Uma falha de leitura pode emitir aviso, sem inferência. A medição é separada do chat. A confiança no operador do servidor local ainda é necessária.
 - Um programa do mesmo usuário pode disparar uma rotina explicitamente configurada para **Evento local**. A CLI aceita apenas dois UUIDs v4, sem conteúdo ou comando arbitrário. Um único evento por rotina, com prazo de 24 horas da criação. A transação grava a impressão digital do evento sob a proteção local antes de despertar o executor. Repetir a mesma chave confirma o aceite anterior e outra chave é recusada. Um disparo novo é recusado em pausa, revogação ou expiração. Não existe porta de webhook, autenticação de emissor entre processos dessa mesma conta ou garantia de disponibilidade externa.
@@ -14,7 +14,7 @@ Uma pessoa pode acompanhar uma inscrição, um prazo ou uma revisão do seu proj
 
 ## Continuidade e interrupção
 
-O [supervisor](../../wolf_local/supervisao050.py) usa trava própria e acompanha um único processo filho. O executor sinaliza progresso pelo canal privado do processo ao percorrer a fila e ao avançar entre participantes. O supervisor encerra o próprio filho se passar 240 s sem sinal. Se ainda houver trabalho elegível, tenta reiniciar com intervalos de 1, 2 e 4 segundos. O instalador verifica as travas da sessão, do supervisor e do executor. A configuração de início no login continua optativa.
+O [supervisor](../../packages/browser/supervisao050.py) usa trava própria e acompanha um único processo filho. O executor sinaliza progresso pelo canal privado do processo ao percorrer a fila e ao avançar entre participantes. O supervisor encerra o próprio filho se passar 240 s sem sinal. Se ainda houver trabalho elegível, tenta reiniciar com intervalos de 1, 2 e 4 segundos. O instalador verifica as travas da sessão, do supervisor e do executor. A configuração de início no login continua optativa.
 
 | Momento da interrupção | Comportamento |
 | --- | --- |
@@ -23,7 +23,7 @@ O [supervisor](../../wolf_local/supervisao050.py) usa trava própria e acompanha
 | Leitura ou parecer confirmado, antes da próxima reserva do grupo | Revalida o cadastro e continua da etapa seguinte. Mudança de permissão bloqueia o avanço. |
 | Recibo e destino confirmados | Reabrir consulta o mesmo recibo. Não há novo envio para o modelo. |
 
-A [navegação](../../wolf_local/navegacao050.py) usa uma sessão em memória por janela, de dez minutos, com até 12 consultas e 32 links por documento. Cada aprovação de URL vale por 60 segundos e está ligada à versão da sessão. Só são elegíveis páginas públicas HTTPS e links da mesma origem. O [leitor](../../wolf_local/navegador049.py) filtra o documento e renderiza uma cópia em perfil temporário. Buscar, voltar e revisitar usam a memória da sessão. Assumir controle bloqueia novas consultas e invalida autorizações pendentes. O rascunho de rotina reaproveita endereço e termo, sem reutilizar a autorização. A primeira leitura da rotina é independente.
+A [navegação](../../packages/browser/navegacao050.py) usa uma sessão em memória por janela, de dez minutos, com até 12 consultas e 32 links por documento. Cada aprovação de URL vale por 60 segundos e está ligada à versão da sessão. Só são elegíveis páginas públicas HTTPS e links da mesma origem. O [leitor](../../packages/browser/navegador049.py) filtra o documento e renderiza uma cópia em perfil temporário. Buscar, voltar e revisitar usam a memória da sessão. Assumir controle bloqueia novas consultas e invalida autorizações pendentes. O rascunho de rotina reaproveita endereço e termo, sem reutilizar a autorização. A primeira leitura da rotina é independente.
 
 ## Evidências e reprodução
 
@@ -42,7 +42,7 @@ python -I -B -S ensaios/desktop/verificar_limites.py --rotinas
 python -I -B -S ensaios/desktop/verificar_limites.py
 python -I -B -S ensaios/desktop/verificar_navegacao.py
 python -I -B -S ensaios/desktop/provar_rotina.py --grupo
-python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop-050.1.zip
+python -I -B -S scripts/desktop/empacotar.py WOLF-Desktop-050.1.zip
 python -I -B -S ensaios/desktop/verificar.py WOLF-Desktop-049.zip WOLF-Desktop-050.1.zip
 ```
 

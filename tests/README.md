@@ -16,5 +16,5 @@ A suíte completa inclui testes específicos de plataforma. Alguns iniciam proce
 - Crie módulos `tests/test_<assunto>.py`. Importe auxiliares com o prefixo `tests.` para que o comando por módulo e a descoberta carreguem o mesmo código.
 - Calcule o caminho do projeto com `Path(__file__).resolve().parents[1]`. Um processo filho pode começar em uma pasta temporária.
 - Use [fixtures](../fixtures/) sintéticas, perfis temporários e provedores simulados. Mantenha procedimentos com contas reais em [ensaios](../ensaios/README.md), fora da descoberta automática.
-- A regressão independente do [Evolution](../wolf_local/pesquisa.py) confere o SHA-256 das entradas antes de executá-las. Alterar o executor, a fixture ou a suíte da Issue #1 requer revisar o novo conteúdo e a soma fixada.
+- A regressão independente do [Evolution](../packages/evolution/pesquisa.py) confere o SHA-256 das entradas antes de executá-las. Alterar o executor, a fixture ou a suíte da Issue #1 requer revisar o novo conteúdo e a soma fixada.
 - Para reproduzir comandos de revisões anteriores, troque `unittest test_wolf_engine` por `unittest tests.test_wolf_engine` no checkout atual.

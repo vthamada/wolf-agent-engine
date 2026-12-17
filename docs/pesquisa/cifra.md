@@ -1,6 +1,6 @@
 # Proteção opcional da cópia local
 
-**WOLF 0.4 · Formato v1 · 12/12/2026.** O [módulo de cifra](../../wolf_local/cifra.py) recebe e devolve bytes. A proteção é aplicada à cópia escolhida. Ela não se estende ao projeto aberto, ao banco de trabalho, aos arquivos de origem, a exportações ou a outras cópias.
+**WOLF 0.4 · Formato v1 · 12/12/2026.** O [módulo de cifra](../../packages/security/cifra.py) recebe e devolve bytes. A proteção é aplicada à cópia escolhida. Ela não se estende ao projeto aberto, ao banco de trabalho, aos arquivos de origem, a exportações ou a outras cópias.
 
 ## Política e implementação
 
@@ -27,7 +27,7 @@ A entrada pode ter de zero a 64 MiB. O envelope acrescenta 60 bytes. Versão, cu
 
 ## Recuperação de projetos
 
-O [cofre local](../../wolf_local/cofre.py) reúne o manifesto e os bancos SQLite do projeto em um único arquivo `.wolf`. O limite de 64 MiB inclui o manifesto, os bancos, os nomes e os comprimentos de cada entrada. Após autenticar todo o conjunto, o leitor confere a estrutura interna. O [validador da cópia](../../wolf_local/copia.py) confere escopo, resumos e consistência dos bancos antes de publicar o projeto em uma raiz nova ou vazia.
+O [cofre local](../../packages/security/cofre.py) reúne o manifesto e os bancos SQLite do projeto em um único arquivo `.wolf`. O limite de 64 MiB inclui o manifesto, os bancos, os nomes e os comprimentos de cada entrada. Após autenticar todo o conjunto, o leitor confere a estrutura interna. O [validador da cópia](../../packages/memory/copia.py) confere escopo, resumos e consistência dos bancos antes de publicar o projeto em uma raiz nova ou vazia.
 
 Em um projeto protegido, somente um gestor com sessão ativa pode gerar essa cópia. A cópia comum fica bloqueada. A senha da cópia é escolhida em separado e deve ser diferente das senhas de acesso. A restauração recupera operadores e permissões da data da cópia, inclusive permissões que podem ter sido revogadas posteriormente. A aplicação reabre o projeto sem sessão. A posse do arquivo e da senha da cópia permite recuperar os bancos em claro, por isso ambos devem ser protegidos mesmo quando o projeto exige login.
 

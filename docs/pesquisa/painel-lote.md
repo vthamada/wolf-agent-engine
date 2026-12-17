@@ -2,7 +2,7 @@
 
 **WOLF 0.14.0 · 12/12/2026 · Ensaio local com dados sintéticos**
 
-Na [central](../../wolf_local/janela.py), **Rodar fila** avança uma etapa das missões prontas. **Processar** leva uma missão até a próxima espera ou decisão. **Processar seleção** permite restringir o trabalho a um conjunto de missões e definir quanto tempo o operador aceita esperar por elas. Em um projeto protegido, o comando exige conta de operador. A seleção não concede permissão para autorizar leituras, aprovar relatórios ou resolver tentativas incertas.
+Na [central](../../apps/desktop/janela.py), **Rodar fila** avança uma etapa das missões prontas. **Processar** leva uma missão até a próxima espera ou decisão. **Processar seleção** permite restringir o trabalho a um conjunto de missões e definir quanto tempo o operador aceita esperar por elas. Em um projeto protegido, o comando exige conta de operador. A seleção não concede permissão para autorizar leituras, aprovar relatórios ou resolver tentativas incertas.
 
 ## Roteiro no Windows
 
@@ -17,7 +17,7 @@ Na [demonstração portátil](../../ensaios/preparar_lote.py), escolha `batch-01
 
 ## O que persiste
 
-O [painel](../../wolf_local/painel_lote.py) envia à [fila](../../wolf_local/lote.py) os pedidos que o operador viu na seleção. Uma seleção desatualizada antes do início é recusada inteira. Se uma revisão mudar durante a execução, confira novamente a fila. As etapas já confirmadas permanecem nos bancos de cada missão. Uma interrupção do aplicativo encerra a execução em primeiro plano. Para continuar, reabra o projeto, confira as pendências e selecione novamente as missões disponíveis.
+O [painel](../../apps/desktop/painel_lote.py) envia à [fila](../../packages/orchestration/lote.py) os pedidos que o operador viu na seleção. Uma seleção desatualizada antes do início é recusada inteira. Se uma revisão mudar durante a execução, confira novamente a fila. As etapas já confirmadas permanecem nos bancos de cada missão. Uma interrupção do aplicativo encerra a execução em primeiro plano. Para continuar, reabra o projeto, confira as pendências e selecione novamente as missões disponíveis.
 
 O processamento ocorre no executor local da janela. Uma fila em memória guarda só o último aviso de progresso para exibição pelo Tk. A atualização do painel não registra dados de catálogo, conteúdo de relatórios ou credenciais. A identidade é conferida antes e depois da operação. O controle de cada etapa continua na fila.
 

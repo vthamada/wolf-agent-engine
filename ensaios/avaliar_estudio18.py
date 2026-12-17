@@ -7,8 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tests.test_despacho import DespachoTeste
 from tests.test_empresa_ui import EmpresaUI
 from tests.test_implantacao import Implantacao
-from wolf_local import custodia, implantacao
-from wolf_local.fila import Fila
+from packages.security import custodia
+from packages.enterprise import implantacao
+from packages.orchestration.fila import Fila
 
 
 def copia(caso):

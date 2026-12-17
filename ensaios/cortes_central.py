@@ -20,8 +20,8 @@ def executar(indice, cortar):
     if os.geteuid() == 0 or set(os.listdir("/sys/class/net")) != {"lo"}:
         raise RuntimeError("Condições de isolamento inválidas.")
     sys.path.insert(0, "/app/WOLF.pyzw")
-    from wolf_local.fila import Fila
-    from ensaios.missao.cenarios import carregar
+    from packages.orchestration.fila import Fila
+    from packages.missions.cenarios import carregar
 
     fase, fonte, confirmados, total, esperado = CASOS[indice]
     t = 0 if cortar else 1
@@ -88,7 +88,8 @@ def testar():
     from tempfile import TemporaryDirectory
     from uuid import uuid4
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
     from validar import IMAGE
 
     with TemporaryDirectory(prefix="wolf-kit-") as tmp:

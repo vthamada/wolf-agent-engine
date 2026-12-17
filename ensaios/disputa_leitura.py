@@ -20,7 +20,7 @@ COMANDO = [sys.executable, "-I", "-B", "-S", "disputa.py"]
 
 
 def abrir():
-    from wolf_local.fila import Fila
+    from packages.orchestration.fila import Fila
     return Fila(Path("dados"), "sintetico", "alpha", relogio=lambda: 100)
 
 
@@ -142,7 +142,8 @@ def main():
             observar(sys.argv[2], sys.argv[1] == "corte")
         return
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
     programa = aplicativo()
     print(sha256(programa).hexdigest(), sys.version.split()[0], sqlite3.sqlite_version, flush=True)
     for fase in ("antes_commit", "apos_commit"):

@@ -14,8 +14,8 @@ A [decisão 001](001-executor.md) continua em vigor. A coleta permanece sequenci
 
 - Sem catálogo, permanecem disponíveis as revisões com perfis definidos a cada rodada. A publicação da primeira equipe exige a versão 0.5 ou posterior para reabrir o projeto. Em projeto protegido, só o gestor publica. Em projeto aberto, o acesso depende das permissões da pasta.
 - O [cadastro de equipes](../pesquisa/painel-times.md) publica Integridade e Variação em conjunto, com provedor, modelo, alternativa opcional, prazo e limite da rodada. A operação exige a versão observada ao iniciar a edição. Uma edição concorrente divergente não sobrescreve a mais recente.
-- A [fila](../../wolf_local/fila.py) só permite iniciar outra rodada com uma publicação vigente. A [revisão](../../wolf_local/analise.py) já iniciada continua associada ao nome, versão e resumo anteriores. Progresso, versão e pedido são verificados na retomada e na recuperação de uma cópia. A implantação de uma atualização no software das regras ainda exige compatibilidade com os modelos históricos. Fixar uma versão de equipe não arquiva o código do programa.
-- Antes de chamar o especialista, a [política de execução](../../wolf_local/roteamento.py) reserva uma tentativa em SQLite. O parecer e a baixa da reserva são confirmados juntos na segunda transação. A vez do próximo agente só começa depois dessa confirmação. A permissão de operação é verificada novamente antes das próximas etapas.
+- A [fila](../../packages/orchestration/fila.py) só permite iniciar outra rodada com uma publicação vigente. A [revisão](../../packages/agents/analise.py) já iniciada continua associada ao nome, versão e resumo anteriores. Progresso, versão e pedido são verificados na retomada e na recuperação de uma cópia. A implantação de uma atualização no software das regras ainda exige compatibilidade com os modelos históricos. Fixar uma versão de equipe não arquiva o código do programa.
+- Antes de chamar o especialista, a [política de execução](../../packages/agents/roteamento.py) reserva uma tentativa em SQLite. O parecer e a baixa da reserva são confirmados juntos na segunda transação. A vez do próximo agente só começa depois dessa confirmação. A permissão de operação é verificada novamente antes das próximas etapas.
 - **Revisões → Consumo** e o comando `consumo` contam reservas, recibos, falhas e incertezas para cada equipe, versão, especialista, forma de execução e regra. O tempo soma apenas tentativas com duração conhecida. O total de reservas é um limite conservador. Uma interrupção pode impedir que uma reserva chegue ao processo. Os indicadores não representam custo monetário, tokens ou chamadas faturadas.
 
 ## Regras de falha
@@ -75,7 +75,7 @@ python -E -s -B -S -m unittest -v
 python -I -B -S ensaios/verificar_janela.py
 python -I -B -S ensaios/verificar_acessos.py
 python -I -B -S ensaios/verificar_times.py
-python -I -B -S ensaios/empacotar.py WOLF-0.5.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.5.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.5.0.zip
 python -I -B -S ensaios/migracao_local.py WOLF-0.2.0.pyzw
 python -I -B -S ensaios/migracao_acessos.py WOLF-0.3.1.pyzw

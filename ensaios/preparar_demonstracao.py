@@ -38,8 +38,8 @@ Esta pasta guarda seu progresso em claro. Use somente dados sintéticos.
 
 def _preparar():
     sys.path.insert(0, str(Path("WOLF.pyzw").resolve()))
-    from wolf_local import VERSAO
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
 
     def abrir():
         return Fila("dados", "local", "demonstracao")
@@ -110,7 +110,8 @@ verificar(Path('dados'), demonstracao=True)
 
 def gerar(destino, *, verificar_janela=False):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, criar
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, criar
 
     if (PureWindowsPath(destino).drive.startswith("\\\\") or destino.resolve().is_relative_to(ROOT)
             or any(p.is_symlink() or p.is_junction() for p in (destino, *destino.absolute().parents))):

@@ -2,7 +2,7 @@
 
 import unittest
 
-from wolf_local import painel_rodadas as painel
+from apps.desktop import painel_rodadas as painel
 
 
 class TestPainelRodadas(unittest.TestCase):

@@ -8,7 +8,7 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from wolf_local import navegador049 as nav
+from packages.browser import navegador049 as nav
 
 
 def _resposta(conteudo=b"<p>hello</p>", status=200, tipo="text/html", **extras):

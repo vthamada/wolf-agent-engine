@@ -38,7 +38,7 @@ def interromper(senhas):
 def tela(gestor, legado):
     import tkinter as tk
     from tkinter import ttk
-    from wolf_local import operadores
+    from apps.desktop import operadores
 
     raiz = tk.Tk()
     raiz.withdraw()
@@ -103,7 +103,10 @@ def main():
     if len(sys.argv) == 5 and sys.argv[1] in ("corte", "retomar"):
         _, fase, arquivo, origem, janela = sys.argv
         sys.path[:0] = [str(Path(arquivo).resolve()), str(Path.cwd())]
-        from wolf_local import VERSAO
+        if fase == "corte" and origem == "0.21.0":
+            from wolf_local import VERSAO
+        else:
+            from packages.core import VERSAO
         assert VERSAO == (origem if fase == "corte" else "0.22.0")
         senhas = json.load(sys.stdin)
         if fase == "corte":
@@ -119,7 +122,7 @@ def main():
     antigo = args.anterior.read_bytes()
     assert sha256(antigo).hexdigest() == ANTERIOR
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from ensaios.empacotar import ROOT, aplicativo
+    from scripts.empacotar import ROOT, aplicativo
     from ensaios.disputa_preparo import FONTES
     atual = aplicativo()
     for versao, programa in (("0.21.0", antigo), ("0.22.0", atual)):

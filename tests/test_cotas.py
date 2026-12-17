@@ -13,7 +13,7 @@ import unittest
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ensaios.missao.cotas import Cotas
+from packages.missions.cotas import Cotas
 
 
 ESCOPO = ("org-a", "alpha")

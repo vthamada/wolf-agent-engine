@@ -4,11 +4,11 @@
 
 **WOLF 0.19.0 · 12/12/2026 · Ensaio local com dados sintéticos**
 
-Quando a fonte simulada responde e a missão é interrompida antes de gravar o resultado, a [janela](../../wolf_local/janela.py) avisa que avançar pode reler a fonte. No exemplo com `i02`, recuperar o zero observado permitiu concluir a coleta com dez leituras. Ao aceitar o reprocessamento sem recuperar, foram onze. A segunda leitura atingiu somente `i02`.
+Quando a fonte simulada responde e a missão é interrompida antes de gravar o resultado, a [janela](../../apps/desktop/janela.py) avisa que avançar pode reler a fonte. No exemplo com `i02`, recuperar o zero observado permitiu concluir a coleta com dez leituras. Ao aceitar o reprocessamento sem recuperar, foram onze. A segunda leitura atingiu somente `i02`.
 
 ## Como decidir
 
-1. Abra **Coleta** na missão sinalizada. O [painel](../../wolf_local/painel_coleta.py) seleciona a tentativa indicada pela fila. Use **Limpar** se algum filtro a ocultar.
+1. Abra **Coleta** na missão sinalizada. O [painel](../../apps/desktop/painel_coleta.py) seleciona a tentativa indicada pela fila. Use **Limpar** se algum filtro a ocultar.
 2. Confira o item, a tentativa, a leitura e a cota. Em um projeto protegido, só a supervisão pode usar **Recuperar leitura**. O botão também fica disponível em projeto aberto. Selecionar outra tentativa remove a ação.
 3. Confira a pergunta. **Não** é a resposta padrão. Para HTTP 429, verifique o horário original da espera e se o limite foi atingido. **Sim** registra a decisão na tentativa existente. A recuperação dispensa nova consulta e mantém o orçamento consumido. A aprovação do relatório é separada.
 4. Confira a linha atualizada, feche o painel e retome a missão quando ela permitir. Se a tela avisar que não conseguiu confirmar a recuperação, clique em **Atualizar coleta** antes de decidir novamente. Uma segunda janela pode já ter resolvido a pendência.
@@ -17,7 +17,7 @@ Quando a fonte simulada responde e a missão é interrompida antes de gravar o r
 
 ## Qual registro é suficiente
 
-A [fila](../../wolf_local/fila.py) consulta a [inspeção da coleta](../../wolf_local/coleta.py). Uma linha **Incerta** isolada não basta. É preciso que a última tentativa de um exemplo sintético esteja no prazo e coincida com o evento da leitura, a resposta validada pela cota e os resultados anteriores. A interface envia o pedido e o comprovante associados à tentativa exibida. Esses dois identificadores ficam fora do texto da tela. A fila confere o estado novamente ao aplicar a decisão.
+A [fila](../../packages/orchestration/fila.py) consulta a [inspeção da coleta](../../packages/orchestration/coleta.py). Uma linha **Incerta** isolada não basta. É preciso que a última tentativa de um exemplo sintético esteja no prazo e coincida com o evento da leitura, a resposta validada pela cota e os resultados anteriores. A interface envia o pedido e o comprovante associados à tentativa exibida. Esses dois identificadores ficam fora do texto da tela. A fila confere o estado novamente ao aplicar a decisão.
 
 Sem leitura registrada, uma cota pendente segue o fluxo [Reconciliar cota](painel-coleta.md). Uma missão vencida, um CSV e uma tentativa com resultado já gravado também ficam sem a ação de recuperação.
 
@@ -30,7 +30,7 @@ python -B -S -m unittest tests.test_painel_coleta
 python -I -B -S ensaios/verificar_recuperacao.py
 ```
 
-O roteiro gera o [aplicativo](../../ensaios/empacotar.py) em pasta temporária, carrega a janela da cópia empacotada em outro processo com perfil vazio e usa os [itens do estudo 001](../../fixtures/estudo-001.json). O relógio é controlado. As interrupções usam exceções nos pontos de controle. Durante a recuperação, o teste faz qualquer chamada ao conector falhar e verifica que não houve chamada. A conclusão da coleta usa outra instância da fila na mesma pasta.
+O roteiro gera o [aplicativo](../../scripts/empacotar.py) em pasta temporária, carrega a janela da cópia empacotada em outro processo com perfil vazio e usa os [itens do estudo 001](../../fixtures/estudo-001.json). O relógio é controlado. As interrupções usam exceções nos pontos de controle. Durante a recuperação, o teste faz qualquer chamada ao conector falhar e verifica que não houve chamada. A conclusão da coleta usa outra instância da fila na mesma pasta.
 
 | Leitura interrompida antes do commit | Depois da decisão e da retomada | Leituras e reservas finais |
 | --- | --- | ---: |

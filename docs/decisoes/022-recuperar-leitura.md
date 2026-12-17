@@ -4,7 +4,7 @@
 
 ## Decisão proposta
 
-Manter o [executor mínimo](../../wolf_engine.py) para a coleta e oferecer uma decisão explícita em **Coleta → Recuperar leitura**. Se o processo cair depois de validar a resposta e antes de confirmar a tentativa, a [central](../../wolf_local/fila.py) pode verificar o desfecho já gravado pela cota e pela trilha. A fonte sintética imutável permite recuperar o valor. Na [comparação com a 0.18](../pesquisa/avaliacao-recuperacao.md), a intervenção evitou nove consultas em quinze reaberturas. O operador continua responsável por processar o restante e a aprovação do relatório segue separada.
+Manter o [executor mínimo](../../wolf_engine.py) para a coleta e oferecer uma decisão explícita em **Coleta → Recuperar leitura**. Se o processo cair depois de validar a resposta e antes de confirmar a tentativa, a [central](../../packages/orchestration/fila.py) pode verificar o desfecho já gravado pela cota e pela trilha. A fonte sintética imutável permite recuperar o valor. Na [comparação com a 0.18](../pesquisa/avaliacao-recuperacao.md), a intervenção evitou nove consultas em quinze reaberturas. O operador continua responsável por processar o restante e a aprovação do relatório segue separada.
 
 | O que persistiu na interrupção | Como proceder |
 | --- | --- |
@@ -17,15 +17,15 @@ A recuperação é opcional. [Processar e Um passo](../pesquisa/painel-recuperac
 
 ## Validação e persistência
 
-A [inspeção](../../wolf_local/coleta.py) confere o resumo da fonte, a ordem dos resultados anteriores, a validade da missão e a correspondência entre tentativa, evento e [cota](../../ensaios/missao/cotas.py). O comprovante vincula a observação àquela revisão do pedido. A fila refaz as verificações sob trava, exige a política de consulta ativa e recusa pedidos vencidos, cancelados, consumidos ou de outra partição. O resumo SHA-256 não autentica usuários nem protege contra alguém que controle toda a pasta.
+A [inspeção](../../packages/orchestration/coleta.py) confere o resumo da fonte, a ordem dos resultados anteriores, a validade da missão e a correspondência entre tentativa, evento e [cota](../../packages/missions/cotas.py). O comprovante vincula a observação àquela revisão do pedido. A fila refaz as verificações sob trava, exige a política de consulta ativa e recusa pedidos vencidos, cancelados, consumidos ou de outra partição. O resumo SHA-256 não autentica usuários nem protege contra alguém que controle toda a pasta.
 
 - Um resultado `known` conserva o valor da projeção, inclusive zero. Um `missing` permanece sem valor. A gravação usa a mesma tentativa.
 - Um 429 preserva o horário original de nova tentativa. No terceiro, o item termina com `failed` e valor nulo. A cota continua bloqueando a consulta seguinte até o prazo da fonte.
-- A [trilha](../../ensaios/missao/fluxo.py) registra a decisão, o item, a tentativa, o desfecho e a espera. O comprovante e o valor ficam fora desse evento. O débito na cota já existe e permanece intacto.
+- A [trilha](../../packages/missions/fluxo.py) registra a decisão, o item, a tentativa, o desfecho e a espera. O comprovante e o valor ficam fora desse evento. O débito na cota já existe e permanece intacto.
 
 Para um projeto protegido, o início da ação fica na auditoria antes da decisão. O SQLite anexa o índice à conexão da missão. Uma transação `BEGIN IMMEDIATE` atualiza a tentativa e grava o resultado quando aplicável, a decisão e a conclusão da auditoria. Os bancos locais usam `synchronous=FULL` e a operação exige `journal_mode=DELETE`. A documentação de [ATTACH](https://www.sqlite.org/lang_attach.html) descreve as condições para confirmação conjunta e a de [commit em múltiplos arquivos](https://www.sqlite.org/atomiccommit.html) descreve os diários envolvidos. A cota é lida sob o controle do projeto e fica fora dessa gravação. Não houve migração de esquema.
 
-**Cópias após término abrupto.** A 0.18 rejeitou as quinze tentativas de cópia imediatamente após o corte. O [procedimento de cópia](../../wolf_local/copia.py) agora reconhece os diários residuais da missão e de suas travas apenas nos locais previstos. Deixa o SQLite conferir o banco associado sob trava exclusiva. A cópia inclui os bancos e exclui esses arquivos auxiliares. Arquivos estranhos continuam impedindo a cópia. As quinze restaurações na 0.19 preservaram a coleta, o comprovante e a cota. Veja [como atualizar](../recuperacao.md#atualizar-da-018-para-a-019).
+**Cópias após término abrupto.** A 0.18 rejeitou as quinze tentativas de cópia imediatamente após o corte. O [procedimento de cópia](../../packages/memory/copia.py) agora reconhece os diários residuais da missão e de suas travas apenas nos locais previstos. Deixa o SQLite conferir o banco associado sob trava exclusiva. A cópia inclui os bancos e exclui esses arquivos auxiliares. Arquivos estranhos continuam impedindo a cópia. As quinze restaurações na 0.19 preservaram a coleta, o comprovante e a cota. Veja [como atualizar](../recuperacao.md#atualizar-da-018-para-a-019).
 
 ## Regressão da Issue 1
 

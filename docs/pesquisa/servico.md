@@ -1,6 +1,6 @@
 # Operação contínua da fila local
 
-**14/12/2026 · Base a766f13 com alterações locais · Windows, Python 3.12.10** · [Roadmap 17](../roadmap.md#versão-17) · [Trabalhador](../../wolf_local/servico.py) · [Fila](../../wolf_local/operacao.py) · [Testes](../../tests/test_servico.py)
+**14/12/2026 · Base a766f13 com alterações locais · Windows, Python 3.12.10** · [Roadmap 17](../roadmap.md#versão-17) · [Trabalhador](../../packages/orchestration/servico.py) · [Fila](../../packages/enterprise/operacao.py) · [Testes](../../tests/test_servico.py)
 
 ## O que pode ser executado
 

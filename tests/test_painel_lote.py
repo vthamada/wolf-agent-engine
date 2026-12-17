@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import Mock
 
-from wolf_local import painel_lote as painel
+from apps.desktop import painel_lote as painel
 
 
 class TestPainelLote(unittest.TestCase):

@@ -7,13 +7,13 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from estudio import preparar
-from wolf_local import antigravity
-from wolf_local.mesa_ui import ErroMesa
+from packages.providers import antigravity
+from apps.studio.mesa_ui import ErroMesa
 
 
 class CoordenacaoTest(TestCase):
     def setUp(self):
-        from wolf_local import turno
+        from packages.orchestration import turno
         self.enterContext(patch.object(turno, "_enviar", turno.processar))
         self.pasta = Path(self.enterContext(TemporaryDirectory())) / "dados"
         self.mesa = preparar(self.pasta)
@@ -21,7 +21,7 @@ class CoordenacaoTest(TestCase):
         self.grupo = c["grupos"][0]["id"]
         self.ids = c["grupos"][0]["membros"]
         self.perfis = {}
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
         self.clientes = []
         self.escolha = 1
         self.plano = "1|TarefaA\n2|TarefaB"
@@ -32,8 +32,8 @@ class CoordenacaoTest(TestCase):
                                    ("sonnet", "gpt-teste", "gemini-4-hydrogen-low")):
             self.perfis[a["id"]] = dict(provedor=a["provedor"], modelo=modelo, teto=3, confirmado=True)
             suf = "_chatgpt" if nome == "assinaturas" else ""
-            self.enterContext(patch(f"wolf_local.{nome}.modelos{suf}", return_value=[modelo]))
-            self.clientes.append(self.enterContext(patch(f"wolf_local.{nome}.responder{suf}", side_effect=self.responder)))
+            self.enterContext(patch(f"packages.providers.{nome}.modelos{suf}", return_value=[modelo]))
+            self.clientes.append(self.enterContext(patch(f"packages.providers.{nome}.responder{suf}", side_effect=self.responder)))
 
     def responder(self, prompt, modelo, cancelar):
         d = json.loads(prompt.split("\n")[-1])
@@ -165,7 +165,7 @@ class CoordenacaoTest(TestCase):
 
     def test_duas_pendencias_apos_queda(self):
         from concurrent.futures import ThreadPoolExecutor
-        with patch("wolf_local.coordenacao.ThreadPoolExecutor", side_effect=[ThreadPoolExecutor(1), KeyboardInterrupt]):
+        with patch("packages.agents.coordenacao.ThreadPoolExecutor", side_effect=[ThreadPoolExecutor(1), KeyboardInterrupt]):
             with self.assertRaises(KeyboardInterrupt):
                 self.enviar()
         self.mesa = preparar(self.pasta)

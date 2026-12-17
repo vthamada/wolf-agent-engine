@@ -9,10 +9,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local import cifra
-from wolf_local.cofre import restaurar_cifrada, salvar_cifrada
-from wolf_local.copia import salvar
-from wolf_local.fila import Fila
+from packages.security import cifra
+from packages.security.cofre import restaurar_cifrada, salvar_cifrada
+from packages.memory.copia import salvar
+from packages.orchestration.fila import Fila
 
 
 class TestCofre(unittest.TestCase):

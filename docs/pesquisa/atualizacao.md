@@ -1,6 +1,6 @@
 # Atualização lateral do Estúdio 14
 
-**14/12/2026 · [Roadmap 22.2 e E22](../roadmap.md#versão-22) · [Instalador](../../wolf_local/atualizacao.py) · [Seis provas locais](../../tests/test_atualizacao.py)**
+**14/12/2026 · [Roadmap 22.2 e E22](../roadmap.md#versão-22) · [Instalador](../../apps/desktop/atualizacao.py) · [Seis provas locais](../../tests/test_atualizacao.py)**
 
 ## Preparar
 
@@ -9,7 +9,7 @@ Use Windows com Python 3.12 e o mesmo perfil autorizado a ler os dados protegido
 Para instalar pela primeira vez, no checkout verificado, substitua os nomes de exemplo e a variável pela soma esperada. A pasta de destino deve ser nova.
 
 ```powershell
-python -I -B -S wolf_local/atualizacao.py instalar pacote.zip piloto --sha256 $soma
+python -I -B -S apps/desktop/atualizacao.py instalar pacote.zip piloto --sha256 $soma
 ```
 
 ## Atualizar por etapas

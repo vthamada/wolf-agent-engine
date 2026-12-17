@@ -26,7 +26,10 @@ CORTES = {"antes_commit": 73, "apos_commit": 74}
 
 
 def _abrir(agora, senhas=None, papel="supervisor"):
-    from wolf_local.fila import Fila
+    if "wolf_local" in sys.modules:
+        from wolf_local.fila import Fila
+    else:
+        from packages.orchestration.fila import Fila
 
     fila = Fila("estado", "local", "alpha", relogio=lambda: agora)
     if senhas:
@@ -139,7 +142,13 @@ def _executar():
     programa = Path("antigo.pyzw" if antigo else "novo.pyzw").resolve()
     assert sha256(programa.read_bytes()).hexdigest() == (ANTERIOR if antigo else dados["novo"])
     sys.path.insert(0, str(programa))
-    import wolf_local
+    from zipfile import ZipFile
+    with ZipFile(programa) as app:
+        legado = "wolf_local/__init__.py" in app.namelist()
+    if legado:
+        import wolf_local
+    else:
+        import packages.core as wolf_local
 
     assert Path(wolf_local.__file__).is_relative_to(programa)
     assert wolf_local.VERSAO == ("0.8.0" if antigo else "0.22.0")
@@ -147,9 +156,9 @@ def _executar():
         return _preparar(dados["senhas"])
     with ExitStack() as stack:
         proibidos = [stack.enter_context(patch(alvo, side_effect=AssertionError("Nova consulta ou análise")))
-                     for alvo in ("wolf_engine.LocalConnector.call", "wolf_local.fila.importar",
-                                  "wolf_local.analise.despachar", "wolf_local.acp.despachar",
-                                  "ensaios.extensoes.triagem.classificar")]
+                     for alvo in ("wolf_engine.LocalConnector.call", "wolf_local.fila.importar" if legado else "packages.orchestration.fila.importar",
+                                  "wolf_local.analise.despachar" if legado else "packages.agents.analise.despachar", "wolf_local.acp.despachar" if legado else "packages.providers.acp.despachar",
+                                  "ensaios.extensoes.triagem.classificar" if legado else "extensions.local.triagem.classificar")]
 
         def conferir_chamadas():
             for funcao in proibidos:
@@ -183,7 +192,8 @@ def _executar():
 
 def verificar(antigo):
     from cortes_analise import CSV
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     anterior = antigo.read_bytes()
     if sha256(anterior).hexdigest() != ANTERIOR:

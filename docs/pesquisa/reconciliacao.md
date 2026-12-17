@@ -4,8 +4,8 @@
 
 ## Operação
 
-1. O [fluxo da missão](../../ensaios/missao/fluxo.py) vincula a reserva ao plano, organização, projeto, tarefa, versão da fonte, responsável, revisão corrente, instante e resumo dos resultados. Persiste `incerta` antes da saída. Nesse ponto tanto chamadas quanto unidades ficam nulas.
-2. O [provedor simulado](../../ensaios/missao/recibos.py) usa outro arquivo SQLite na mesma partição. Uma transação de escrita verifica a chave antes de emitir a revisão. Uma entrega já registrada recusa novo disparo. O fluxo guarda o SHA-256 do recibo esperado. Só o banco do provedor guarda o recibo entregue, com a saída estruturada e a série de tentativas.
+1. O [fluxo da missão](../../packages/missions/fluxo.py) vincula a reserva ao plano, organização, projeto, tarefa, versão da fonte, responsável, revisão corrente, instante e resumo dos resultados. Persiste `incerta` antes da saída. Nesse ponto tanto chamadas quanto unidades ficam nulas.
+2. O [provedor simulado](../../packages/missions/recibos.py) usa outro arquivo SQLite na mesma partição. Uma transação de escrita verifica a chave antes de emitir a revisão. Uma entrega já registrada recusa novo disparo. O fluxo guarda o SHA-256 do recibo esperado. Só o banco do provedor guarda o recibo entregue, com a saída estruturada e a série de tentativas.
 3. Na execução normal, o commit do provedor precede a confirmação do fluxo. Se o processo cair, a missão permanece `incerta`. O modo automático para. Somente o supervisor pode solicitar `reconciliar` ou `cancelar`, com o pedido da revisão atual. O relógio não pode regredir.
 4. A consulta abre o registro do provedor para leitura. Confere escopo, reserva, resumo dos dados coletados e integridade do recibo. O registro válido recupera tentativas, consumo e omissões. Uma resposta bem formada passa a `conferida` e ainda exige consolidação e aprovação. Um recibo de revisão malsucedida contabiliza consumo e vai para `revisao`, sem liberar a conclusão.
 5. A falta de recibo ou divergência preserva `incerta` e consumo desconhecido. É possível consultar novamente com o pedido atualizado. O operador pode cancelar. Um pedido antigo, uma missão já cancelada ou um prazo vencido não autorizam nova entrega.
@@ -16,7 +16,7 @@
 | --- | --- |
 | Chamadas | `Plano.limite` aceita de 0 a 2. Existe no máximo uma alternativa previamente definida. |
 | Unidades sintéticas | `Plano.teto_unidades` aceita de 0 a 3. Cada disparo de `direto` custa 1 e de `eventos` custa 2, inclusive em timeout. A verificação determinística custa zero. |
-| Ordem | [O cálculo](../../ensaios/missao/revisao.py) permite só as tentativas consecutivas que cabem nos dois limites. Se o titular excede o orçamento, não se despacha outro perfil em seu lugar. |
+| Ordem | [O cálculo](../../packages/missions/revisao.py) permite só as tentativas consecutivas que cabem nos dois limites. Se o titular excede o orçamento, não se despacha outro perfil em seu lugar. |
 | Prazo | O instante e o prazo aceitam segundos inteiros até 2⁴⁰. A validade da aprovação vai de 1 a 3.600 segundos e nunca ultrapassa o prazo da missão. Os padrões de 3 unidades e 5 segundos preservam o resumo do plano v1. |
 
 A cota de leitura da fonte permanece separada do custo do revisor. Esta extensão substitui a contagem de chamadas como única medida de orçamento usada na [prova anterior](prova-005.md). As unidades só representam os pesos do experimento.

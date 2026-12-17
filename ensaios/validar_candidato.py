@@ -8,9 +8,9 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ensaios.empacotar_estudio import criar
+from scripts.empacotar_estudio import criar
 from ensaios.validar_distribuicao import _PROVA
-from wolf_local.atualizacao import atualizar, restaurar, instalar
+from apps.desktop.atualizacao import atualizar, restaurar, instalar
 
 _ORIGEM = "528442a9e69894b70c644c171d9553fcdf311ff8121c233889271fcb632f837f"
 

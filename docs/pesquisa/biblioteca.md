@@ -1,6 +1,6 @@
 # Biblioteca de competências declarativas
 
-**14/12/2026 · Versão 15 do [roadmap](../roadmap.md#versão-15)** · [Código](../../wolf_local/biblioteca.py) · [Regressão](../../tests/test_biblioteca.py) · [Estudo de memória e promoção](prova-004.md)
+**14/12/2026 · Versão 15 do [roadmap](../roadmap.md#versão-15)** · [Código](../../packages/memory/biblioteca.py) · [Regressão](../../tests/test_biblioteca.py) · [Estudo de memória e promoção](prova-004.md)
 
 ## Decisão
 

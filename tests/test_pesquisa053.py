@@ -4,7 +4,8 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from wolf_local import navegador049 as leitor, pesquisa053 as busca
+from packages.browser import navegador049 as leitor
+from packages.evolution import pesquisa053 as busca
 
 _SITE = "https://portal.example/"
 

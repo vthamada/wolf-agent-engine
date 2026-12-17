@@ -9,8 +9,8 @@ from threading import Barrier
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import operacao
-from wolf_local.operacao import Operacao
+from packages.enterprise import operacao
+from packages.enterprise.operacao import Operacao
 
 
 class OperacaoTest(TestCase):
@@ -253,7 +253,7 @@ class OperacaoTest(TestCase):
             operacao._passo(plano, "filho", "Lia", ["nao-existe"])
 
     def test_cortes_de_processo(self):
-        filho = """from wolf_local.operacao import Operacao
+        filho = """from packages.enterprise.operacao import Operacao
 import sys, os
 op = Operacao(sys.argv[1], relogio=lambda: 100)
 op.executar(dict(acao='criar', evento='corte', grupo='alpha', prioridade=5))

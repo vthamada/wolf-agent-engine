@@ -6,7 +6,7 @@ A [recuperação da 0.19](avaliacao-recuperacao.md) exigia a confirmação da co
 
 ## Como a prova foi feita
 
-O [verificador](../../ensaios/avaliar_recibo.py) gerou um CSV com cabeçalho `item;valor` e os dez itens de `project_a` da [Issue #1](../../fixtures/estudo-001.json). O campo de `i06` ficou vazio e o de `i02` recebeu o número zero. O [importador](../../wolf_local/arquivos.py) validou os identificadores e valores. A [fila](../../wolf_local/fila.py) usou referências internas posicionais, respectivamente `i00006` e `i00002`. Apenas o verificador calculou as saídas esperadas.
+O [verificador](../../ensaios/avaliar_recibo.py) gerou um CSV com cabeçalho `item;valor` e os dez itens de `project_a` da [Issue #1](../../fixtures/estudo-001.json). O campo de `i06` ficou vazio e o de `i02` recebeu o número zero. O [importador](../../packages/core/arquivos.py) validou os identificadores e valores. A [fila](../../packages/orchestration/fila.py) usou referências internas posicionais, respectivamente `i00006` e `i00002`. Apenas o verificador calculou as saídas esperadas.
 
 Cada versão abriu um **projeto novo** por execução. Não houve migração de uma missão interrompida da 0.19 para a 0.20. O recibo da 0.20 exige uma resposta validada durante a própria coleta. O ensaio criou três pares independentes para cada alvo e alternou a ordem das versões. Um segundo projeto, chamado `controle`, recebeu o mesmo CSV, código de missão `a` e ponto de corte para testar o isolamento. As consultas de preparação desse controle auxiliar ficam fora das contagens e dos tempos da missão principal.
 
@@ -30,7 +30,7 @@ Em cada um dos seis pares houve uma releitura a menos. As chamadas totais, inclu
 
 ## Custo observado
 
-O [executor](../../wolf_engine.py) valida a resposta antes de emitir um recibo. O [fluxo da missão](../../ensaios/missao/fluxo.py) registra em SQLite o resumo da resposta validada e substitui essa evidência ao iniciar outra observação. Na 0.20, a prova contou a gravação após cada consulta validada até o corte. Na retomada, a [verificação da coleta](../../wolf_local/coleta.py) confere a origem importada, o histórico, o pedido e o recibo. O pedido também depende do recibo enquanto ele existe. A confirmação elimina o campo temporário.
+O [executor](../../wolf_engine.py) valida a resposta antes de emitir um recibo. O [fluxo da missão](../../packages/missions/fluxo.py) registra em SQLite o resumo da resposta validada e substitui essa evidência ao iniciar outra observação. Na 0.20, a prova contou a gravação após cada consulta validada até o corte. Na retomada, a [verificação da coleta](../../packages/orchestration/coleta.py) confere a origem importada, o histórico, o pedido e o recibo. O pedido também depende do recibo enquanto ele existe. A confirmação elimina o campo temporário.
 
 A coluna `fluxo.dados` no corte passou de 357 para 403 bytes nas duas situações. O campo de recibo tinha 64 caracteres hexadecimais. O acréscimo líquido de 46 bytes também reflete a mudança na serialização do JSON. A trilha final serializada como JSON compacto passou de 2732 para 2783 bytes no caso zero e de 2734 para 2785 no ausente. Essas medidas são comprimentos lógicos. Não medem o tamanho dos bancos ou o volume de gravações físicas.
 
@@ -49,7 +49,7 @@ Houve carga concorrente variável na máquina. Três repetições por caso não 
 
 ## Reprodução e limites
 
-Em Windows com Python 3.12.10 e SQLite 3.49.1, indique o caminho da cópia preservada do pacote 0.19.0. O verificador compara o SHA-256 da versão anterior com `8b91182e838f633299364db1530cb01c66dc90ca5eb76576d397a71d680e2553`. Também confere o pacote candidato gerado em memória pelo [empacotador](../../ensaios/empacotar.py). O CSV sintético gerado tinha SHA-256 `1015df408cd7f8b69e33b271c071e505c707841a2c730b0fa0fe1e8ab357fccb`.
+Em Windows com Python 3.12.10 e SQLite 3.49.1, indique o caminho da cópia preservada do pacote 0.19.0. O verificador compara o SHA-256 da versão anterior com `8b91182e838f633299364db1530cb01c66dc90ca5eb76576d397a71d680e2553`. Também confere o pacote candidato gerado em memória pelo [empacotador](../../scripts/empacotar.py). O CSV sintético gerado tinha SHA-256 `1015df408cd7f8b69e33b271c071e505c707841a2c730b0fa0fe1e8ab357fccb`.
 
 ```powershell
 python -I -B -S ensaios/avaliar_recibo.py .\WOLF-0.19.0.pyzw --sha256 9d3bcd64432d9ea63d10e104b9fb894489e678ef70259d926b44e57d4ab80a73

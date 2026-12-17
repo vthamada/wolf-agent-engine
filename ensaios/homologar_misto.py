@@ -43,7 +43,7 @@ def emitir(**d):
 
 
 def observar(fase):
-    from wolf_local import livre
+    from packages.agents import livre
     original = livre._cliente
 
     def cliente(provedor):
@@ -94,7 +94,8 @@ def auditar(mesa, n):
 def executar(fase, modelos, guia=False):
     pedido_publico = GUIA if guia else PEDIDO
     from estudio import preparar
-    from wolf_local import livre, turno, coordenacao
+    from packages.agents import livre, coordenacao
+    from packages.orchestration import turno
     if fase == "conferir":
         def proibido(*args, **kwargs):
             raise AssertionError("Consulta inesperada.")
@@ -165,7 +166,7 @@ def executar(fase, modelos, guia=False):
 
 
 def main():
-    from wolf_local.assinaturas import _ambiente
+    from packages.providers.assinaturas import _ambiente
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("pasta", type=Path)
     cli.add_argument("--confirmo-assinaturas", action="store_true", required=True)

@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 from tests.test_coleta import Corte, interromper
 from wolf_engine import LocalConnector
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
-from wolf_local.painel_lote import _pedidos
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
+from apps.desktop.painel_lote import _pedidos
 
 
 class ReciboLeitura(unittest.TestCase):
@@ -114,7 +114,7 @@ class ReciboLeitura(unittest.TestCase):
             salvar(self.f, self.raiz / "copia")
 
     def test_cota_ainda_pendente_sem_reconciliacao_generica(self):
-        with patch("ensaios.missao.cotas.Cotas.confirmar", side_effect=Corte):
+        with patch("packages.missions.cotas.Cotas.confirmar", side_effect=Corte):
             c = self.cortar()
         self.assertEqual(c["recuperavel"]["origem"], "antes_cota")
         self.assertEqual(self.f.ver("a")["acoes"], [])

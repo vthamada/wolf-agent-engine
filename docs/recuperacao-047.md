@@ -1,6 +1,6 @@
 # Recuperação conjunta da organização · entrega 20.4
 
-Revisão de partida `0f8ee6a`. A [avaliação crítica](avaliacao-critica-estudio-18.md) mostrou que uma raiz criada pela interface ultrapassava o formato de projeto único ao cadastrar o segundo projeto. A [custódia](../wolf_local/custodia.py) preserva a API anterior e introduz o formato separado `.wolforg`. Ele exige a marca de instalação da Central, administração, lista completa de projetos protegidos, uma sessão de gestor em cada projeto e um livro de consumo já inicializado. A cópia individual `.wolf15` continua exclusiva de um projeto.
+Revisão de partida `0f8ee6a`. A [avaliação crítica](avaliacao-critica-estudio-18.md) mostrou que uma raiz criada pela interface ultrapassava o formato de projeto único ao cadastrar o segundo projeto. A [custódia](../packages/security/custodia.py) preserva a API anterior e introduz o formato separado `.wolforg`. Ele exige a marca de instalação da Central, administração, lista completa de projetos protegidos, uma sessão de gestor em cada projeto e um livro de consumo já inicializado. A cópia individual `.wolf15` continua exclusiva de um projeto.
 
 ## Operação assistida
 
@@ -19,7 +19,7 @@ Para excluir somente a cópia confirmada, use `excluir-org` na raiz autorizada c
 
 ## Propriedades verificáveis e limites
 
-A operação retém as travas de projeto e de escrita dos bancos, revalida o inventário e cifra o conjunto em memória. O envelope usa o mecanismo autenticado de [cifra](../wolf_local/cifra.py). O arquivo reúne índices, filas e artefatos suportados de cada projeto, diários, liberações, governança local e um livro compartilhado. O diário precisa concordar com o marco do índice e cada seleção vinculada à instalação deve ter o recibo correspondente. A restauração verifica a fila de cada projeto em área temporária antes de publicar a pasta inteira.
+A operação retém as travas de projeto e de escrita dos bancos, revalida o inventário e cifra o conjunto em memória. O envelope usa o mecanismo autenticado de [cifra](../packages/security/cifra.py). O arquivo reúne índices, filas e artefatos suportados de cada projeto, diários, liberações, governança local e um livro compartilhado. O diário precisa concordar com o marco do índice e cada seleção vinculada à instalação deve ter o recibo correspondente. A restauração verifica a fila de cada projeto em área temporária antes de publicar a pasta inteira.
 
 O destino recebe uma nova conta de gestão por projeto. Credenciais antigas, autorizações de consumo, cache de resultados do livro e segredos dos conectores ficam desativados ou de fora. O histórico de uma liberação permanece consultável. Uma avaliação em andamento ou aceita passa a suspensa e os incidentes abertos continuam pendentes. Permanecem fora da cópia os ensaios de continuidade vinculados à máquina, arquivos externos de evidência, conexões pessoais e conversas do Desktop individual. A raiz deve ser de uso exclusivo da Central, sem servidores ou bancos de outras aplicações. A implementação limita a organização a 64 projetos incluindo administração, 256 bases e envelope de até 64 MiB em claro.
 

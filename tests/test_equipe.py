@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.missao.equipe import Equipe
+from packages.missions.equipe import Equipe
 
 
 class EquipeTest(unittest.TestCase):
@@ -121,7 +121,7 @@ class EquipeTest(unittest.TestCase):
         inicio = e.ver()
         for eventos in ([("item", "i05")], [("fim", None), ("item", "i05")],
                         [("item", "i06"), ("fim", None)], [("erro", None)]):
-            with patch("ensaios.missao.equipe._eventos", return_value=eventos), self.assertRaises(ValueError):
+            with patch("packages.missions.equipe._eventos", return_value=eventos), self.assertRaises(ValueError):
                 e.executar()
             self.assertEqual(self.abrir().ver(), inicio)
         self.assertEqual(self.abrir().executar()["achados"]["falhas"], ["i05"])

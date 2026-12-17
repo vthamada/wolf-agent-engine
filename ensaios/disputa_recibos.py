@@ -83,7 +83,7 @@ def disputar(codigo, ponto, primeiro):
     conferir(programa.read_bytes(), ATUAL)
     sys.path.insert(0, str(programa))
     from wolf_engine import LocalConnector, WorkerBusy
-    from wolf_local.fila import Fila
+    from packages.orchestration.fila import Fila
 
     # Os dois supervisores trabalham no instante do corte da amostra.
     indice, = Path("recibos/dados").glob("projeto-*/indice.sqlite")

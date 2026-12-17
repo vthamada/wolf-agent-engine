@@ -1,6 +1,6 @@
 # Analistas locais em processo separado
 
-**WOLF 0.3 · 12/12/2026 · Ensaio sintético.** O [despachante](../../wolf_local/processo.py) executa uma etapa por vez com os [mesmos analistas](../../ensaios/extensoes/analistas.py). Os dois provedores usam regras locais e estatística descritiva. Nenhum acessa um serviço de IA.
+**WOLF 0.3 · 12/12/2026 · Ensaio sintético.** O [despachante](../../packages/providers/processo.py) executa uma etapa por vez com os [mesmos analistas](../../extensions/local/analistas.py). Os dois provedores usam regras locais e estatística descritiva. Nenhum acessa um serviço de IA.
 
 | Provedor | Quando escolher | Comportamento na expiração |
 | --- | --- | --- |

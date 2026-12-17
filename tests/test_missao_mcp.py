@@ -13,13 +13,13 @@ from unittest.mock import patch
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wolf_local import missao_mcp as m
+from integrations.mcp import missao_mcp as m
 
 
 class MissaoMCP(unittest.TestCase):
     def setUp(self):
         self.raiz = Path(self.enterContext(TemporaryDirectory()))
-        self.agora = self.enterContext(patch("wolf_local.missao_mcp.time.time", return_value=100))
+        self.agora = self.enterContext(patch("integrations.mcp.missao_mcp.time.time", return_value=100))
 
     def acao(self, nome="estado", projeto="alpha", **dados):
         if nome != "estado":

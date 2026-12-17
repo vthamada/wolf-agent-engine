@@ -27,10 +27,11 @@ def filho():
 
     assert os.geteuid() == 65534 and set(os.listdir("/sys/class/net")) == {"lo"}
     sys.path.insert(0, "/app/WOLF.pyzw")
-    from ensaios.missao import fluxo
+    from packages.missions import fluxo
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, lote
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration import lote
+    from packages.orchestration.fila import Fila
 
     def emitir(**dados):
         print(json.dumps(dados), flush=True)
@@ -254,7 +255,7 @@ def carregar_fixture(bruto):
 def testar():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from ensaios.disputa_executor import volume
-    from ensaios.empacotar import ROOT, aplicativo
+    from scripts.empacotar import ROOT, aplicativo
     from ensaios.hermes_acp.ponte import docker, _parar
     from ensaios.validar import IMAGE
 

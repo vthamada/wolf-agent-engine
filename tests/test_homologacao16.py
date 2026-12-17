@@ -10,9 +10,9 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local.fila import Fila
-from wolf_local.conferencia_estoque import relatorio
-from wolf_local.homologacao import executar, main
+from packages.orchestration.fila import Fila
+from integrations.olist.conferencia_estoque import relatorio
+from packages.enterprise.homologacao import executar, main
 
 
 class HomologacaoTeste(TestCase):
@@ -206,7 +206,7 @@ class HomologacaoTeste(TestCase):
             with self.subTest(d=d):
                 self.percorrer()
                 self.revisao.update(**d)
-                with patch("wolf_local.homologacao.ensaiar", side_effect=AssertionError):
+                with patch("packages.enterprise.homologacao.ensaiar", side_effect=AssertionError):
                     self.assertNotIn("ensaio", self.conferir()["conferencia"])
                 self.acao("auditor", "auditar", **self.auditar)
                 self.acao("supervisor", "decidir", decisao="corrigir", confirmar=True)
@@ -218,7 +218,7 @@ class HomologacaoTeste(TestCase):
         self.revisao.update(decisao="pendente", segundos=0)
         self.revisao["avaliacoes"][0] = ""
         self.revisao["metricas"].update(acertos=11, pendentes=1)
-        with patch("wolf_local.homologacao.ensaiar", side_effect=AssertionError):
+        with patch("packages.enterprise.homologacao.ensaiar", side_effect=AssertionError):
             resumo = self.conferir()["conferencia"]
         self.assertNotIn("ensaio", resumo)
         self.assertEqual(resumo["cobertura_bp"], 9166)

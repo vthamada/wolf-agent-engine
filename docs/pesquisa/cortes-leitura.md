@@ -30,15 +30,15 @@ Os instantes abaixo são segundos de relógio lógico. Para cada 429, o supervis
 | Permanente, 2 | 3 | 4 | 5 | i05 em 6 |
 | Permanente, 3 | 6 | 7 | 8 | i06 em 9 |
 
-A terceira resposta 429 encerrou i05 com falha. Não houve quarta tentativa. O bloqueio da [cota compartilhada](../../ensaios/missao/cotas.py) continuou valendo para o item seguinte até 9. Nos três casos sem 429, a leitura recuperada entrou no relatório e o operador avançou para o item seguinte no instante 2.
+A terceira resposta 429 encerrou i05 com falha. Não houve quarta tentativa. O bloqueio da [cota compartilhada](../../packages/missions/cotas.py) continuou valendo para o item seguinte até 9. Nos três casos sem 429, a leitura recuperada entrou no relatório e o operador avançou para o item seguinte no instante 2.
 
 ## Evidência por transação
 
-1. No ponto `before_commit` do [executor](../../wolf_engine.py), outra conexão SQLite viu a tentativa como `reserved`, sem prazo nem resultado para aquele item. A [trilha da missão](../../ensaios/missao/fluxo.py) já continha o desfecho da consulta e a cota já tinha o recibo `ok` ou `429`.
-2. No ponto `antes_commit` da [recuperação](../../wolf_local/coleta.py), a auditoria do índice mostrava o início do envio. A tentativa continuava reservada. A decisão da supervisão ainda não aparecia na missão.
+1. No ponto `before_commit` do [executor](../../wolf_engine.py), outra conexão SQLite viu a tentativa como `reserved`, sem prazo nem resultado para aquele item. A [trilha da missão](../../packages/missions/fluxo.py) já continha o desfecho da consulta e a cota já tinha o recibo `ok` ou `429`.
+2. No ponto `antes_commit` da [recuperação](../../packages/orchestration/coleta.py), a auditoria do índice mostrava o início do envio. A tentativa continuava reservada. A decisão da supervisão ainda não aparecia na missão.
 3. No ponto `apos_commit`, a missão tinha um único evento `recuperar_leitura` para aquela tentativa e o índice tinha uma única conclusão correspondente. A tentativa guardava o desfecho e o prazo, quando aplicável. Um 429 com nova tentativa disponível continuou sem resultado final.
 
-A [fila](../../wolf_local/fila.py) verifica o papel do usuário. A rotina de recuperação abre a transação no banco da missão e anexa o índice protegido com `ATTACH DATABASE` para registrar a conclusão. O banco da cota já tinha a resposta e permaneceu separado dessa transação. O verificador leu os três bancos em conexões independentes. Após cada interrupção, comparou o resumo SHA-256 do fluxo, trilha, auditoria de recuperação, reservas, tentativas e resultados com o observado no ponto de corte. Conferiu também a integridade e as chaves estrangeiras.
+A [fila](../../packages/orchestration/fila.py) verifica o papel do usuário. A rotina de recuperação abre a transação no banco da missão e anexa o índice protegido com `ATTACH DATABASE` para registrar a conclusão. O banco da cota já tinha a resposta e permaneceu separado dessa transação. O verificador leu os três bancos em conexões independentes. Após cada interrupção, comparou o resumo SHA-256 do fluxo, trilha, auditoria de recuperação, reservas, tentativas e resultados com o observado no ponto de corte. Conferiu também a integridade e as chaves estrangeiras.
 
 A conta de operador foi recusada nas sete recuperações. A conta de supervisor recebeu recusas para comprovante alterado, pedido já utilizado e reaproveitamento de comprovante com o pedido atualizado. Nas tentativas 2 e 3 do 429 permanente, uma nova leitura já podia ser recuperada. O teste cruzou o pedido anterior com o comprovante atual e o pedido atual com o comprovante anterior. Ambas as combinações foram recusadas.
 
@@ -52,7 +52,7 @@ Na raiz do repositório, com Python e a imagem Linux da [suíte local](../../ens
 python -I -B -S ensaios/cortes_leitura.py
 ```
 
-O controlador verifica os [dados sintéticos](../../fixtures/estudo-001.json), gera o [aplicativo](../../ensaios/empacotar.py) em pasta temporária e mantém o gabarito fora dos contêineres. Os 28 contêineres usam o mesmo volume descartável, usuário sem privilégios, entradas somente para leitura e nenhuma rede externa. As contas são locais, com senhas aleatórias exclusivas do ensaio. Houve 22 saídas 137 após `SIGKILL` e seis saídas zero nas verificações finais. O controlador conferiu a remoção do volume.
+O controlador verifica os [dados sintéticos](../../fixtures/estudo-001.json), gera o [aplicativo](../../scripts/empacotar.py) em pasta temporária e mantém o gabarito fora dos contêineres. Os 28 contêineres usam o mesmo volume descartável, usuário sem privilégios, entradas somente para leitura e nenhuma rede externa. As contas são locais, com senhas aleatórias exclusivas do ensaio. Houve 22 saídas 137 após `SIGKILL` e seis saídas zero nas verificações finais. O controlador conferiu a remoção do volume.
 
 | Identificação | Valor |
 | --- | --- |

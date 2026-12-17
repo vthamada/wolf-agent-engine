@@ -21,15 +21,15 @@ Os números abaixo são cumulativos. Cada linha corresponde a um processo encerr
 
 Em cada corte anterior ao commit, o pedido permaneceu válido e a auditoria daquele envio registrou apenas `iniciada`. O ensaio reenviou explicitamente o pedido. Após o commit, o novo envio já aparecia como concluído e o pedido antigo foi recusado tanto para repetir a decisão quanto para avançar um passo. A mesma decisão também foi recusada com o pedido atualizado. Nenhuma retomada disparou um especialista por conta própria.
 
-A [fila](../../wolf_local/fila.py) registra a abertura da ação separadamente. A [revisão](../../wolf_local/analise.py) grava o evento e a conclusão na mesma transação. Na primeira troca, também gravou a mudança de formato do índice protegido de 10 para 30. O formato inicial decorre da [publicação da equipe com triagem](../../wolf_local/times.py). O ensaio verificou a integridade do índice e suas chaves estrangeiras em cada leitura independente.
+A [fila](../../packages/orchestration/fila.py) registra a abertura da ação separadamente. A [revisão](../../packages/agents/analise.py) grava o evento e a conclusão na mesma transação. Na primeira troca, também gravou a mudança de formato do índice protegido de 10 para 30. O formato inicial decorre da [publicação da equipe com triagem](../../packages/agents/times.py). O ensaio verificou a integridade do índice e suas chaves estrangeiras em cada leitura independente.
 
 ## O que persistiu
 
 A preparação aprovou os três catálogos sintéticos [anterior](../../fixtures/catalogo-exemplo.csv), [atual](../../fixtures/catalogo-revisao.csv) e [histórico](../../fixtures/catalogo-base.csv). Foram dez leituras e uma consolidação por relatório. As verificações seguintes monitoraram o importador de CSV e o conector de leitura. Nenhum dos dois recebeu outra chamada. O ensaio comparou um resumo SHA-256 dos pedidos e resultados das três fontes, da equipe publicada, das tentativas, dos achados e das consultas. Esse resumo permaneceu igual em todas as comparações entre o corte e a respectiva retomada.
 
-A rodada usou a versão 1 da equipe, com triagem Bayes para Integridade e Vizinhos para Variação. Antes da primeira decisão, o gestor publicou uma versão 2 sem alternativas e com limite de quatro tentativas. A rodada conservou os perfis, o limite e as alternativas da versão 1. O [controle das tentativas](../../wolf_local/roteamento.py) atribuiu uma reserva confirmada a cada provedor escolhido, sem falhas ou registros sem recibo.
+A rodada usou a versão 1 da equipe, com triagem Bayes para Integridade e Vizinhos para Variação. Antes da primeira decisão, o gestor publicou uma versão 2 sem alternativas e com limite de quatro tentativas. A rodada conservou os perfis, o limite e as alternativas da versão 1. O [controle das tentativas](../../packages/agents/roteamento.py) atribuiu uma reserva confirmada a cada provedor escolhido, sem falhas ou registros sem recibo.
 
-O monitor observou um despacho para o processo local de Integridade e um para o adaptador ACP simulado de Variação, com uma classificação por especialista. A [consulta histórica](../../wolf_local/consultas.py) de `SKU-006` preservou a distinção entre o dado ausente no relatório anterior e o valor 8 na base. Variação recebeu a referência interna e o par de valores 8 e 2, respondeu com o motivo `queda` e a revisão terminou com cinco achados. As duas reservas e os dois recibos puderam ser conferidos individualmente após a aprovação.
+O monitor observou um despacho para o processo local de Integridade e um para o adaptador ACP simulado de Variação, com uma classificação por especialista. A [consulta histórica](../../packages/orchestration/consultas.py) de `SKU-006` preservou a distinção entre o dado ausente no relatório anterior e o valor 8 na base. Variação recebeu a referência interna e o par de valores 8 e 2, respondeu com o motivo `queda` e a revisão terminou com cinco achados. As duas reservas e os dois recibos puderam ser conferidos individualmente após a aprovação.
 
 A cada reabertura, o ensaio verificou a recusa do acesso sem autenticação. Gestor e operador tentaram as seis ações reservadas ao supervisor. As doze recusas constaram na auditoria. O supervisor também teve pedidos negados ao selecionar uma rodada inexistente, dirigir a troca ao outro especialista ou tentar redirecionar após a aprovação.
 
@@ -41,7 +41,7 @@ Na raiz do repositório, com Python e a imagem Linux da [suíte local](../../ens
 python -I -B -S ensaios/cortes_rotas.py
 ```
 
-O comando confere os hashes dos CSV, gera o [aplicativo](../../ensaios/empacotar.py) em pasta temporária e monta as entradas somente para leitura. Os sete contêineres usam o mesmo volume descartável, sem rede externa, com usuário sem privilégios, limite de uma CPU, 128 MiB e até 32 processos. As três senhas aleatórias são exclusivas do ensaio e entram pela entrada padrão. O último contêiner saiu com código zero e o controlador conferiu a remoção do volume.
+O comando confere os hashes dos CSV, gera o [aplicativo](../../scripts/empacotar.py) em pasta temporária e monta as entradas somente para leitura. Os sete contêineres usam o mesmo volume descartável, sem rede externa, com usuário sem privilégios, limite de uma CPU, 128 MiB e até 32 processos. As três senhas aleatórias são exclusivas do ensaio e entram pela entrada padrão. O último contêiner saiu com código zero e o controlador conferiu a remoção do volume.
 
 | Identificação | Valor |
 | --- | --- |

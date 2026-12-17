@@ -14,11 +14,11 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from ensaios.extensoes.analistas import analisar
-from wolf_local import VERSAO_EXECUTOR
-from wolf_local import mesa
-from wolf_local.fila import Fila
-from wolf_local.janela import Janela
+from extensions.local.analistas import analisar
+from packages.core import VERSAO_EXECUTOR
+from apps.desktop import mesa
+from packages.orchestration.fila import Fila
+from apps.desktop.janela import Janela
 
 
 class Oculta(tk.Toplevel):

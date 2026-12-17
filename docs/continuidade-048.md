@@ -1,6 +1,6 @@
 # Retomada do trabalhador local quando o último sinal ainda vale
 
-16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Serviço](../wolf_local/servico.py) · [Testes](../tests/test_continuidade048.py)
+16/12/2026 · Base `9b846dc` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Serviço](../packages/orchestration/servico.py) · [Testes](../tests/test_continuidade048.py)
 
 ## Janela de risco
 

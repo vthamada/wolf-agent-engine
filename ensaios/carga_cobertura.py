@@ -36,8 +36,9 @@ def medir(n, esperado):
         arquivo.write(programa)
     sys.path.insert(0, str(app))
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, analise
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
 
     assert Path(analise.__file__).is_relative_to(app)
     raiz = Path("/tmp/dados")
@@ -152,7 +153,7 @@ def medir(n, esperado):
 
 def executar(n):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from ensaios.empacotar import aplicativo
+    from scripts.empacotar import aplicativo
     from ensaios.hermes_acp.ponte import docker, _parar
     from ensaios.validar import IMAGE
 

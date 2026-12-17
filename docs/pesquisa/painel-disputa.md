@@ -2,7 +2,7 @@
 
 **WOLF 0.11.0 · 12/12/2026 · Ensaio local com dados sintéticos**
 
-Quando um especialista demora a responder, como saber se é seguro resolver uma reserva sem recibo? A [fila](../../wolf_local/fila.py) verifica se o executor ainda detém o [controle do par de relatórios](../../wolf_local/turnos.py). A [janela](../../wolf_local/mesa.py) permite acompanhar o trabalho de outra instância no mesmo projeto.
+Quando um especialista demora a responder, como saber se é seguro resolver uma reserva sem recibo? A [fila](../../packages/orchestration/fila.py) verifica se o executor ainda detém o [controle do par de relatórios](../../packages/orchestration/turnos.py). A [janela](../../apps/desktop/mesa.py) permite acompanhar o trabalho de outra instância no mesmo projeto.
 
 ## Consultar antes de intervir
 
@@ -17,7 +17,7 @@ Quando um especialista demora a responder, como saber se é seguro resolver uma 
 | `pronta` após resolver | Incerta | O custo anterior permanece. Se houver saldo e tentativa disponível, confira o próximo executor antes de processar. |
 | `revisao` após confirmar e consolidar | Confirmada | Confira os pareceres e as pendências antes de aprovar. |
 
-O [terminal](../../wolf_local/cli.py) permite consultar a mesma revisão. No exemplo, `$pasta` aponta para a pasta de estado do ensaio, no projeto padrão, e a rodada vigente já tem uma reserva.
+O [terminal](../../apps/cli/cli.py) permite consultar a mesma revisão. No exemplo, `$pasta` aponta para a pasta de estado do ensaio, no projeto padrão, e a rodada vigente já tem uma reserva.
 
 ```powershell
 python -I -B -S wolf.py --pasta $pasta revisoes
@@ -30,7 +30,7 @@ Enquanto faltar o recibo, o desfecho registrado continua `reservada`. Consulte t
 
 ## Compatibilidade
 
-Guarde uma [cópia](../recuperacao.md) antes da primeira reserva de equipe com o WOLF 0.11. A [publicação com Hermes](../../wolf_local/times.py) já exige 0.10 e usa os formatos 15 ou 16 nos projetos anteriores. A [primeira reserva de equipe](../../wolf_local/analise.py) no WOLF 0.11 atualiza esses projetos para 17 ou 18, inclusive quando o próximo passo é local. Para reabri-los, use 0.11 ou posterior.
+Guarde uma [cópia](../recuperacao.md) antes da primeira reserva de equipe com o WOLF 0.11. A [publicação com Hermes](../../packages/agents/times.py) já exige 0.10 e usa os formatos 15 ou 16 nos projetos anteriores. A [primeira reserva de equipe](../../packages/agents/analise.py) no WOLF 0.11 atualiza esses projetos para 17 ou 18, inclusive quando o próximo passo é local. Para reabri-los, use 0.11 ou posterior.
 
 ## Evidência e limites
 

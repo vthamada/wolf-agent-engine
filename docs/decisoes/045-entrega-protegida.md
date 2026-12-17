@@ -8,18 +8,18 @@
 
 O [estudo do Paperclip](../pesquisa/paperclip.md) identifica o [vínculo entre tarefa e conversa](https://github.com/paperclipai/paperclip/blob/e80ea98ba0bb7a4961685902d42ebe611de30303/packages/db/src/schema/chat_completion_deliveries.ts#L8-L34) e a [validação do destino](https://github.com/paperclipai/paperclip/blob/e80ea98ba0bb7a4961685902d42ebe611de30303/server/src/services/chat-completion-delivery.ts#L319-L343) na revisão `e80ea98`. Usamos os conceitos de geração, destinatário e identificação inequívoca da conclusão. Nenhuma dependência ou trecho do projeto foi incorporado.
 
-No WOLF, a conversa protegida e a missão usam o mesmo banco local. O [controlador de equipes](../../wolf_local/equipes.py) grava a transição e a referência da mensagem no mesmo registro cifrado e no mesmo commit. Esse desenho elimina o intervalo entre confirmar um resultado e criar o aviso local. Dispensa um serviço de retransmissão. O texto permanece na consulta ou consolidação de origem. O recibo indica disponibilidade local, sem afirmar que uma pessoa leu a mensagem.
+No WOLF, a conversa protegida e a missão usam o mesmo banco local. O [controlador de equipes](../../packages/agents/equipes.py) grava a transição e a referência da mensagem no mesmo registro cifrado e no mesmo commit. Esse desenho elimina o intervalo entre confirmar um resultado e criar o aviso local. Dispensa um serviço de retransmissão. O texto permanece na consulta ou consolidação de origem. O recibo indica disponibilidade local, sem afirmar que uma pessoa leu a mensagem.
 
 | Evento | Efeito |
 | --- | --- |
-| Criação autenticada em [Empresa](../../wolf_local/empresa.py) | Vincula o resultado futuro ao coordenador, ao projeto, à revisão de sua conta e à geração inicial da conversa. |
+| Criação autenticada em [Empresa](../../packages/enterprise/empresa.py) | Vincula o resultado futuro ao coordenador, ao projeto, à revisão de sua conta e à geração inicial da conversa. |
 | Consulta autorizada | Vincula o parecer ao solicitante da consulta. O especialista só recebe os próprios retornos. |
 | Parecer entregue ou conciliado com prova de sucesso durante missão ativa | Registra uma mensagem. Evento repetido recupera o mesmo estado. Textos iguais de consultas distintas preservam ambos os recibos. |
 | Auditoria favorável e decisão de aprovação | Publica a consolidação para o coordenador. Rejeição, falha ou tentativa incerta não publicam sucesso. |
 | Reinício confirmado da conversa | Avança sua geração sem alterar o contador de execução da missão. A conversa nova começa vazia. As consultas posteriores recebem o vínculo novo. |
 | Suspensão, troca de credencial ou reatribuição | A mudança de conta invalida os vínculos antigos. Reatribuir uma etapa invalida o encaminhamento da consolidação e dos pareceres pendentes. O resultado original permanece na missão. |
 
-A [entrega](../../wolf_local/entregas.py) deriva a identidade da sessão autenticada. A rota local `/empresa/conversas` aceita `listar` e `reiniciar` com missão e geração atuais. A [tela](../../estudio/empresa.js) atualiza a cada 15 segundos enquanto aberta, trata texto como dado e apaga a visualização ao sair. A listagem percorre as missões locais do projeto sob a trava de acesso. Falta medir o custo com muitas missões e avaliar um índice de destinatários sem conteúdo. Missões legadas continuam legíveis pela API sem criar um canal retroativo.
+A [entrega](../../packages/orchestration/entregas.py) deriva a identidade da sessão autenticada. A rota local `/empresa/conversas` aceita `listar` e `reiniciar` com missão e geração atuais. A [tela](../../apps/studio/web/empresa.js) atualiza a cada 15 segundos enquanto aberta, trata texto como dado e apaga a visualização ao sair. A listagem percorre as missões locais do projeto sob a trava de acesso. Falta medir o custo com muitas missões e avaliar um índice de destinatários sem conteúdo. Missões legadas continuam legíveis pela API sem criar um canal retroativo.
 
 ## Provas com assinaturas individuais
 

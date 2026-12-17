@@ -35,7 +35,7 @@ def _emitir(**dados):
 
 
 def _diagnostico():
-    from wolf_local import livre
+    from packages.agents import livre
     ok = True
     for cliente in _CLIENTES:
         try:
@@ -65,7 +65,8 @@ def _simular(fase):
 
 def _auxiliar(real, antes, sincronizar):
     # No auxiliar efetivo do Estúdio. A abertura exclusiva impede despachar a mesma fase duas vezes.
-    from wolf_local import livre, assinaturas
+    from packages.agents import livre
+    from packages.providers import assinaturas
     original, executar = livre._cliente, assinaturas._executar
 
     def cliente(nome):
@@ -129,7 +130,7 @@ def _conferir(mesa, fases, anterior=None):
 def _provar_entrega(respostas):
     """Importa só a rodada sintética conferida, em um projeto novo e descartável."""
     from secrets import token_urlsafe
-    from wolf_local.empresa import Empresa
+    from packages.enterprise.empresa import Empresa
 
     with TemporaryDirectory() as tmp:
         senha = token_urlsafe(24)
@@ -190,7 +191,8 @@ def _provar_entrega(respostas):
 
 def _processo(modo, real, modelos, sincronizar):
     from estudio import preparar
-    from wolf_local import coordenacao, livre, turno
+    from packages.agents import coordenacao, livre
+    from packages.orchestration import turno
     if modo == "reabrir":
         def proibido(*args):
             raise AssertionError
@@ -270,7 +272,7 @@ def _processo(modo, real, modelos, sincronizar):
 
 
 def _executar(pasta, real, modelos, sincronizar=False):
-    from wolf_local import assinaturas
+    from packages.providers import assinaturas
     pasta.mkdir(exist_ok=False, parents=True)
     inicio = ("import sys; sys.path.insert(0, sys.argv[1]); "
               "from ensaios.homologar_assincrona import _processo; "

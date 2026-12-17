@@ -6,9 +6,9 @@
 
 Como permitir que o operador monte equipes sem conceder acesso a um serviço externo ou mudar o contrato da [conferência em dupla](028-cooperacao.md)?
 
-A dupla original exige as duas chaves fixas em [times.py](../../wolf_local/times.py). O Estúdio preserva a configuração e as cotas dessa dupla. Para os grupos personalizados, o [catálogo](../../wolf_local/grupos_ui.py) mantém identidades próprias e permite que o mesmo agente participe de vários grupos do piloto. O limite é individual e acumulado. Um grupo é uma sequência ordenada de dois a oito agentes distintos, sem ciclos. O operador decide quando avançar.
+A dupla original exige as duas chaves fixas em [times.py](../../packages/agents/times.py). O Estúdio preserva a configuração e as cotas dessa dupla. Para os grupos personalizados, o [catálogo](../../packages/agents/catalogo_grupos.py) mantém identidades próprias e permite que o mesmo agente participe de vários grupos do piloto. O limite é individual e acumulado. Um grupo é uma sequência ordenada de dois a oito agentes distintos, sem ciclos. O operador decide quando avançar.
 
-O nome e o visual identificam o agente. O modelo seleciona uma regra em [analistas.py](../../ensaios/extensoes/analistas.py). O provedor seleciona o formato local de resposta em [dupla_ia.py](../../wolf_local/dupla_ia.py). As instruções são texto declarativo e a diretiva `[detalhes]` inclui referências sintéticas no resumo. O controle de execução usa listas explícitas de ferramentas, modelos e permissões. O texto não autoriza operações.
+O nome e o visual identificam o agente. O modelo seleciona uma regra em [analistas.py](../../extensions/local/analistas.py). O provedor seleciona o formato local de resposta em [dupla_ia.py](../../packages/providers/dupla_ia.py). As instruções são texto declarativo e a diretiva `[detalhes]` inclui referências sintéticas no resumo. O controle de execução usa listas explícitas de ferramentas, modelos e permissões. O texto não autoriza operações.
 
 ## Interação e isolamento
 
@@ -16,7 +16,7 @@ O nome e o visual identificam o agente. O modelo seleciona uma regra em [analist
 - Quem envia e quem recebe precisam de autorizações complementares. O catálogo verifica as permissões e os limites das etapas restantes antes de registrar um novo turno. A revogação de envio interrompe a próxima entrega mesmo após o parecer do remetente.
 - Integridade trabalha com qualidades e referências opacas. Ao receber seu pedido, Variação procura o par recuperado e responde usando a base de comparação. O navegador recebe o resumo e a identidade, sem os pares numéricos do grupo.
 - Outras sequências são permitidas. Cada etapa considera o total de achados da anterior. Apenas a passagem de Integridade para Variação resolve pedidos de comparação. Não há negociação livre, comunicação entre grupos nem delegação automática.
-- A [Mesa](../../wolf_local/mesa_ui.py) aceita apenas o piloto sintético. O [cliente](../../estudio/grupos.js) não pode indicar um caminho de banco, credencial, URL ou comando. A autenticação da janela e os limites do transporte continuam no [servidor do Estúdio](../../estudio.py).
+- A [Mesa](../../apps/studio/mesa_ui.py) aceita apenas o piloto sintético. O [cliente](../../apps/studio/web/grupos.js) não pode indicar um caminho de banco, credencial, URL ou comando. A autenticação da janela e os limites do transporte continuam no [servidor do Estúdio](../../estudio.py).
 
 ## Persistência e custos
 
@@ -37,7 +37,7 @@ Em uma cópia descartável no Windows com Python 3.12, Edge e Node com WebSocket
 ```powershell
 python -E -s -B -S -m unittest tests.test_grupos_ui tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py --capturas capturas-grupos
-python -I -B -S ensaios/empacotar_estudio.py WOLF-Estudio-05.zip
+python -I -B -S scripts/empacotar_estudio.py WOLF-Estudio-05.zip
 ```
 
 Os [testes do catálogo](../../tests/test_grupos_ui.py) cobrem autorização por chamada direta, mudança de perfil, gasto em dois grupos, concorrência, reabertura e uma exceção injetada antes do commit. O [roteiro do navegador](../../ensaios/estudio.cjs) exercita o pacote em uma janela temporária. A falha injetada não simula perda de energia. O ensaio não mede o custo de uma inferência real.

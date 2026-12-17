@@ -9,12 +9,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila, _chave
-from wolf_local.mesa import _acoes, _operar
-from wolf_local.processo import despachar
-from wolf_local.roteamento import consumo
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila, _chave
+from apps.desktop.mesa import _acoes, _operar
+from packages.providers.processo import despachar
+from packages.agents.roteamento import consumo
 
 PAR = ("exemplo", "revisao")
 
@@ -59,7 +59,7 @@ class RoteamentoTest(unittest.TestCase):
     def test_auditoria_alternativa_sem_fechamento_prematuro(self):
         s = self.nova()
         gestor = self.proteger_revisao()
-        with patch("wolf_local.acp.despachar", side_effect=TimeoutError()):
+        with patch("packages.providers.acp.despachar", side_effect=TimeoutError()):
             final = self.atuar(s)
         self.assertEqual(final["estado"], "revisao")
         trilha = [e for e in reversed(gestor.auditoria()) if e["usuario"] == "operador" and e["acao"] != "entrar"]
@@ -86,7 +86,7 @@ class RoteamentoTest(unittest.TestCase):
             if fase == "apos_commit" and retorno:
                 raise RuntimeError("corte")
 
-        with patch("wolf_local.acp.despachar", side_effect=TimeoutError()), self.assertRaisesRegex(RuntimeError, "corte"):
+        with patch("packages.providers.acp.despachar", side_effect=TimeoutError()), self.assertRaisesRegex(RuntimeError, "corte"):
             self.atuar(s, corte=interromper)
         self.assertEqual(gestor.analise(*PAR)["estado"], "bloqueada")
         self.assertEqual([(r["acao"], r["resultado"]) for r in gestor.auditoria()[:2]],
@@ -136,7 +136,7 @@ class RoteamentoTest(unittest.TestCase):
             self.assertEqual(self.f.analise(*PAR), antes)
             self.assertEqual(len(self.f.times()), 1)
             self.assertEqual(self.f.times()[0]["versao"], 2)
-            with patch("wolf_local.acp.despachar", side_effect=AssertionError("parecer duplicado")):
+            with patch("packages.providers.acp.despachar", side_effect=AssertionError("parecer duplicado")):
                 final = self.atuar(antes)
         self.assertEqual((len(final["achados"]), final["saldo"], final["leituras"]), (4, 1, 0))
         self.assertEqual([x["estado"] for x in final["tentativas"]], ["confirmada"] * 2)
@@ -160,12 +160,12 @@ class RoteamentoTest(unittest.TestCase):
 
     def test_prazo_antes_da_troca_preserva_regra_e_recibos(self):
         s = self.nova()
-        with patch("wolf_local.acp.despachar", side_effect=TimeoutError()) as acp:
+        with patch("packages.providers.acp.despachar", side_effect=TimeoutError()) as acp:
             s = self.atuar(s, "passo")
         self.assertEqual((s["proximo_provedor"], s["saldo"], s["pareceres"]), ("local", 2, 0))
         self.assertEqual(acp.call_args.kwargs, {"timeout": 15})
         self.f = self.abrir()
-        with patch("wolf_local.analise.despachar", wraps=despachar) as outro:
+        with patch("packages.agents.analise.despachar", wraps=despachar) as outro:
             s = self.atuar(s)
         self.assertEqual([c.args[:3] for c in outro.call_args_list],
                          [("local", "integridade", "cobertura"), ("processo", "variacao", "robusto")])
@@ -175,8 +175,8 @@ class RoteamentoTest(unittest.TestCase):
 
     def test_teto_reserva_uma_vaga_para_o_outro_agente(self):
         s = self.nova(teto=2)
-        with patch("wolf_local.acp.despachar", side_effect=TimeoutError()), \
-                patch("wolf_local.analise.despachar", side_effect=AssertionError("sem vaga")):
+        with patch("packages.providers.acp.despachar", side_effect=TimeoutError()), \
+                patch("packages.agents.analise.despachar", side_effect=AssertionError("sem vaga")):
             s = self.atuar(s)
         self.assertEqual((s["estado"], s["impedimento"], s["saldo"]), ("bloqueada", "teto", 1))
         self.assertEqual(_acoes(s), ("cancelar",))
@@ -189,8 +189,8 @@ class RoteamentoTest(unittest.TestCase):
         p = perfis()
         p["integridade"]["alternativa"] = None
         s = self.nova(escolha=p)
-        with patch("wolf_local.acp.despachar", side_effect=TimeoutError()) as acp, \
-                patch("wolf_local.analise.despachar", side_effect=TimeoutError()) as outro:
+        with patch("packages.providers.acp.despachar", side_effect=TimeoutError()) as acp, \
+                patch("packages.agents.analise.despachar", side_effect=TimeoutError()) as outro:
             s = self.atuar(s)
             self.assertEqual(s["impedimento"], "sem_alternativa")
             s = self.atuar(s, "cancelar")
@@ -202,8 +202,8 @@ class RoteamentoTest(unittest.TestCase):
 
     def test_resposta_fora_do_contrato_nao_libera_reserva(self):
         s = self.nova()
-        with patch("wolf_local.acp.despachar", return_value=[{"ref": "r00001", "motivo": "entrou"}]), \
-                patch("wolf_local.analise.despachar", side_effect=AssertionError("troca indevida")):
+        with patch("packages.providers.acp.despachar", return_value=[{"ref": "r00001", "motivo": "entrou"}]), \
+                patch("packages.agents.analise.despachar", side_effect=AssertionError("troca indevida")):
             s = self.atuar(s)
         self.assertEqual((s["estado"], s["impedimento"], s["saldo"]), ("bloqueada", "rejeitada", 2))
         self.assertEqual(self.abrir().analise(*PAR), s)
@@ -240,7 +240,7 @@ class RoteamentoTest(unittest.TestCase):
         s = sup.analise(*PAR, "resolver", pedido=pendente["pedido"])
         self.assertEqual(s["tentativas"][-1]["estado"], "incerta")
         self.assertEqual(s["proximo_provedor"], "acp")
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError("repetiu processo")):
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError("repetiu processo")):
             s = op.analise(*PAR, "processar", pedido=s["pedido"])
         self.assertEqual([x["provedor"] for x in s["tentativas"]], ["acp", "processo", "acp"])
         self.assertEqual((s["saldo"], s["pareceres"]), (0, 2))
@@ -258,7 +258,7 @@ class RoteamentoTest(unittest.TestCase):
         p = perfis()
         p["integridade"]["timeout"] = 1
         s = self.nova(escolha=p)
-        with patch("wolf_local.acp._INICIO", "import time\ntime.sleep(20)"):
+        with patch("packages.providers.acp._INICIO", "import time\ntime.sleep(20)"):
             s = self.atuar(s)
         self.assertEqual((s["pareceres"], s["saldo"]), (2, 0))
         self.assertEqual([r["estado"] for r in s["tentativas"]], ["tempo", "confirmada", "confirmada"])
@@ -266,7 +266,7 @@ class RoteamentoTest(unittest.TestCase):
         self.f.configurar_time("dupla", perfis(), 4, 1)
         s = self.atuar(s, "reiniciar", equipe="dupla", versao=2)
         s = self.atuar(s)
-        with patch("wolf_local.acp.despachar", side_effect=AssertionError("repetiu análise")):
+        with patch("packages.providers.acp.despachar", side_effect=AssertionError("repetiu análise")):
             uso = consumo(self.abrir().revisoes())
         self.assertEqual({e["versao"] for e in uso}, {1, 2})
         self.assertEqual([sum(g[k] for g in uso) for k in ("reservas", "confirmadas", "falhas", "medidas")],
@@ -288,7 +288,7 @@ class RoteamentoTest(unittest.TestCase):
         self.f.entrar("operador", senha)
         s = self.f.analise(*PAR)
         self.assertEqual((s["estado"], s["pareceres"], s["saldo"]), ("pronta", 1, 2))
-        with patch("wolf_local.acp.despachar", side_effect=AssertionError("repetiu análise")):
+        with patch("packages.providers.acp.despachar", side_effect=AssertionError("repetiu análise")):
             self.assertEqual(self.atuar(s)["pareceres"], 2)
 
     def test_versao_transplantada_ou_provedor_modificado_impede_retomada(self):

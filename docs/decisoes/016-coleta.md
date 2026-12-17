@@ -20,10 +20,10 @@ Na última linha, os outros nove itens tiveram uma leitura cada. O quinto recebe
 
 ## A correção entre dois bancos
 
-A [fila](../../wolf_local/fila.py) serializa as operações de um projeto. A [cota](../../ensaios/missao/cotas.py) é compartilhada por missões da mesma fonte sintética e usa outro arquivo SQLite. Uma queda pode deixar a vaga comprometida sem linha no executor ou deixar a decisão salva na missão sem confirmação da cota.
+A [fila](../../packages/orchestration/fila.py) serializa as operações de um projeto. A [cota](../../packages/missions/cotas.py) é compartilhada por missões da mesma fonte sintética e usa outro arquivo SQLite. Uma queda pode deixar a vaga comprometida sem linha no executor ou deixar a decisão salva na missão sem confirmação da cota.
 
 1. No primeiro acerto, a supervisão conserva a tentativa e grava o prazo, a revisão e a decisão na mesma transação da missão.
-2. Quando encontra um prazo já gravado para a reserva pendente, a fila [confere a decisão](../../wolf_local/coleta.py) pela última ação, função, revisão, instante e intervalo. Uma divergência bloqueia a conclusão.
+2. Quando encontra um prazo já gravado para a reserva pendente, a fila [confere a decisão](../../packages/orchestration/coleta.py) pela última ação, função, revisão, instante e intervalo. Uma divergência bloqueia a conclusão.
 3. O banco da cota recebe o instante da decisão original e o prazo original. O relógio do recurso continua avançando. A vaga permanece ocupada até o commit no segundo banco. Após a confirmação, um novo pedido de reconciliação é recusado.
 4. As demais missões da mesma fonte continuam sujeitas à espera, ao saldo e às próprias autorizações. A decisão não repõe tentativas. O histórico de acesso pode registrar mais de uma solicitação para completar o mesmo acerto.
 
@@ -41,7 +41,7 @@ Os seis projetos terminaram com 21 reservas, 20 consultas únicas, duas aprovaç
 
 O [teste de reabertura](../../tests/test_coleta.py) revelou outro intervalo entre commits. Com o primeiro HTTP 429 já gravado pelo executor, uma queda antes de salvar o fluxo deixava a fila em `pronta` e o resumo sem prazo. A tentativa já exigia esperar. Processar antes da hora apenas atualizava o fluxo e mantinha as cinco leituras.
 
-A [consulta da missão](../../ensaios/missao/fluxo.py) passou a ler o prazo da última tentativa limitada quando há saldo e o fluxo ainda não registrou esse prazo. A projeção mantém o pedido, o responsável e a revisão persistidos. Uma pausa continua valendo. A fila retira a ação de avançar enquanto o prazo está no futuro. Só a execução autorizada altera o fluxo.
+A [consulta da missão](../../packages/missions/fluxo.py) passou a ler o prazo da última tentativa limitada quando há saldo e o fluxo ainda não registrou esse prazo. A projeção mantém o pedido, o responsável e a revisão persistidos. Uma pausa continua valendo. A fila retira a ação de avançar enquanto o prazo está no futuro. Só a execução autorizada altera o fluxo.
 
 Na [prova do aplicativo em contêiner](../../ensaios/cortes_central.py), a primeira consulta de i05 ocorreu em 0. Após o commit do 429 e a interrupção, a fila reaberta em 1 e o painel de coleta já exibiam a espera até 3. As demais tentativas ocorreram em 3 e 6. O último 429 esgotou i05 e a cota protegeu a fonte até 9 para i06. O lote parcial terminou com 12 consultas, dez resultados e uma consolidação. Um teste inicial esperava que i06 fosse lido já em 6 e falhou com sete leituras e cinco resultados. Corrigimos o teste para verificar o bloqueio compartilhado até 9 na fila original e na restaurada. Os seis cortes na fila cobriram também a reserva anterior à consulta, a resposta antes de sua gravação e o commit de um resultado conhecido.
 
@@ -51,7 +51,7 @@ Selecione uma missão e abra [Coleta](../pesquisa/painel-coleta.md) ou use [o te
 
 O [gerador da demonstração](../../ensaios/preparar_coleta.py) cria uma fila descartável com três missões. Na missão `retomada`, a decisão de reconciliação já foi registrada. O usuário termina a operação, mantém a espera original e prossegue. Em `em-fila`, pode observar a liberação da outra missão. Em `historico`, o filtro de HTTP 429 mostra uma resposta registrada antes da confirmação de i05.
 
-Os [testes de coleta](../../tests/test_coleta.py) verificam também a cópia entre os commits, o prazo alterado, a retirada de uma leitura da trilha, o isolamento de projeto, o acesso do auditor e a ausência de valores do arquivo na resposta do terminal. O verificador de [cópia e restauração](../../wolf_local/copia.py) consulta a mesma projeção em uma área descartável. As verificações detectam inconsistências. Não oferecem autenticidade contra quem pode reescrever todos os arquivos locais.
+Os [testes de coleta](../../tests/test_coleta.py) verificam também a cópia entre os commits, o prazo alterado, a retirada de uma leitura da trilha, o isolamento de projeto, o acesso do auditor e a ausência de valores do arquivo na resposta do terminal. O verificador de [cópia e restauração](../../packages/memory/copia.py) consulta a mesma projeção em uma área descartável. As verificações detectam inconsistências. Não oferecem autenticidade contra quem pode reescrever todos os arquivos locais.
 
 ## Regressão da Issue 1
 
@@ -146,7 +146,7 @@ python -I -B -S ensaios/disputa_revisoes.py
 python -I -B -S ensaios/carga_local.py
 python -I -B -S ensaios/migracao_execucao.py $anterior
 python -I -B -S ensaios/migracao_treinos.py $anterior
-python -I -B -S ensaios/empacotar.py WOLF-0.13.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.13.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.13.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.13.0-laboratorio.zip
 ```

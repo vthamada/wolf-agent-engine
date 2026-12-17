@@ -11,9 +11,9 @@ import unittest
 from unittest.mock import patch
 
 from wolf_engine import LocalConnector, chave_cota
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
 
 
 class Corte(Exception):

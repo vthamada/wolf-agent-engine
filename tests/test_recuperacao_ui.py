@@ -9,9 +9,9 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 import sys
 
-from wolf_local.fila import Fila
-from wolf_local import recuperacao as rec
-from wolf_local.recuperacao_ui import executar
+from packages.orchestration.fila import Fila
+from packages.memory import recuperacao as rec
+from apps.studio.recuperacao_ui import executar
 
 
 @skipUnless(sys.platform == "win32", "Requer Windows com DPAPI e CNG.")

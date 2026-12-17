@@ -66,10 +66,10 @@ def conferir_sql(fila, fase, corte, prazo, decisoes, fim):
 def executar(caso, fase, antigo):
     assert os.geteuid() == 65534 and set(os.listdir("/sys/class/net")) == {"lo"}
     sys.path.insert(0, "/app/WOLF.pyzw")
-    from ensaios.missao.cotas import Cotas
+    from packages.missions.cotas import Cotas
     from wolf_engine import LocalConnector, chave_cota
-    from wolf_local import VERSAO
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
 
     assert VERSAO == ("0.12.0" if antigo else "0.22.0")
     corte, fechamento = CASOS[caso]
@@ -216,7 +216,7 @@ def executar(caso, fase, antigo):
 
 def testar(controle):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from ensaios.empacotar import aplicativo
+    from scripts.empacotar import aplicativo
     from ensaios.hermes_acp.ponte import docker
     from ensaios.validar import IMAGE
 

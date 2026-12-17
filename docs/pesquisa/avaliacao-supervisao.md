@@ -2,11 +2,11 @@
 
 **Proposta · WOLF 0.9.0 · 12/12/2026**
 
-Qual combinação de métodos teria colocado mais achados de prioridade alta no início de uma revisão já encerrada? O [avaliador](../../wolf_local/avaliacao.py) usa a marcação final do supervisor como referência **daquela rodada**. Acreditar que uma escolha funcionará melhor em outras missões exige evidência em novas rodadas.
+Qual combinação de métodos teria colocado mais achados de prioridade alta no início de uma revisão já encerrada? O [avaliador](../../packages/orchestration/avaliacao.py) usa a marcação final do supervisor como referência **daquela rodada**. Acreditar que uma escolha funcionará melhor em outras missões exige evidência em novas rodadas.
 
 ## Como consultar
 
-Na [fila](../../wolf_local/fila.py), a operação `avaliar_triagem` exige acesso de leitura, rodada explícita, conferência completa e aprovação. Inclui as escolhas humanas para os achados adicionados manualmente. Uma aprovação sem conferência não gera rótulos retroativos. O exemplo considera um projeto aberto com os dois relatórios e a rodada já conferida e aprovada. Use a mesma pasta da central.
+Na [fila](../../packages/orchestration/fila.py), a operação `avaliar_triagem` exige acesso de leitura, rodada explícita, conferência completa e aprovação. Inclui as escolhas humanas para os achados adicionados manualmente. Uma aprovação sem conferência não gera rótulos retroativos. O exemplo considera um projeto aberto com os dois relatórios e a rodada já conferida e aprovada. Use a mesma pasta da central.
 
 ```powershell
 $r = python -I -B -S wolf.py --pasta $pasta avaliar-triagem exemplo revisao --rodada 2 --limite 3 | ConvertFrom-Json
@@ -15,9 +15,9 @@ $r.registrada
 $r.combinacoes | Format-Table integridade, variacao, altas_no_topo, acertos_altas, falsos_positivos, falsos_negativos, sem_classe, falhas
 ```
 
-A fila valida o histórico e as referências antes de entregar os dados. O avaliador usa os achados já consolidados, duas projeções específicas e a lista de consultas históricas. Uma consulta respondida sem alerta participa como entrada de Variação. Quando faltam números na base, nenhum valor é inventado. As [regras dos especialistas](../../ensaios/extensoes/analistas.py) não são reexecutadas. A operação preserva a aprovação, os recibos e a seleção vigente da equipe.
+A fila valida o histórico e as referências antes de entregar os dados. O avaliador usa os achados já consolidados, duas projeções específicas e a lista de consultas históricas. Uma consulta respondida sem alerta participa como entrada de Variação. Quando faltam números na base, nenhum valor é inventado. As [regras dos especialistas](../../extensions/local/analistas.py) não são reexecutadas. A operação preserva a aprovação, os recibos e a seleção vigente da equipe.
 
-A [triagem](../../wolf_local/prioridades.py) recebe cópias com referências opacas, as evidências permitidas e o motivo de cada achado automático. Identificadores externos, usuário, sugestões anteriores, inclusões manuais e decisões humanas ficam fora dos argumentos dos métodos. A avaliação não treina modelos nem dispara chamadas externas. Ela calcula uma vez cada um dos [cinco métodos](../../ensaios/extensoes/triagem.py) por etapa, totalizando dez chamadas quando todas cabem no prazo. Acrescenta a opção desligada de cada lado e combina as respostas em 36 duplas. Os totais incluem os achados manuais, sempre sem sugestão automática.
+A [triagem](../../packages/orchestration/prioridades.py) recebe cópias com referências opacas, as evidências permitidas e o motivo de cada achado automático. Identificadores externos, usuário, sugestões anteriores, inclusões manuais e decisões humanas ficam fora dos argumentos dos métodos. A avaliação não treina modelos nem dispara chamadas externas. Ela calcula uma vez cada um dos [cinco métodos](../../extensions/local/triagem.py) por etapa, totalizando dez chamadas quando todas cabem no prazo. Acrescenta a opção desligada de cada lado e combina as respostas em 36 duplas. Os totais incluem os achados manuais, sempre sem sugestão automática.
 
 ## Como interpretar
 

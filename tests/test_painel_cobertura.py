@@ -2,7 +2,7 @@
 
 import unittest
 
-from wolf_local import painel_cobertura as painel
+from apps.desktop import painel_cobertura as painel
 
 
 class PainelCoberturaTest(unittest.TestCase):

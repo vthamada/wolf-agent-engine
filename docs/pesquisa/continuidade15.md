@@ -1,7 +1,7 @@
 # Continuidade do trabalhador e recuperação de recibos
 
 **14/12/2026 · Base 94a411d · Windows e Python 3.12.10**
-[Roadmap](../roadmap.md#versão-17) · [Operação inicial](servico.md) · [Serviço](../../wolf_local/servico.py) · [Fila](../../wolf_local/operacao.py) · [Testes](../../tests/test_continuidade.py)
+[Roadmap](../roadmap.md#versão-17) · [Operação inicial](servico.md) · [Serviço](../../packages/orchestration/servico.py) · [Fila](../../packages/enterprise/operacao.py) · [Testes](../../tests/test_continuidade.py)
 
 ## Alcance da revisão
 

@@ -35,9 +35,10 @@ def prova():
 
     programa = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(programa))
-    from wolf_local import VERSAO, mesa
-    from wolf_local.fila import Fila
-    from wolf_local.janela import Janela
+    from packages.core import VERSAO
+    from apps.desktop import mesa
+    from packages.orchestration.fila import Fila
+    from apps.desktop.janela import Janela
 
     assert VERSAO == "0.22.0" and Path(mesa.__file__).is_relative_to(programa)
 
@@ -194,7 +195,8 @@ def verificar():
     if not __debug__:
         raise RuntimeError("Execute com verificações ativas.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     with TemporaryDirectory(prefix="wolf-rotas-") as temp:
         pasta = Path(temp)

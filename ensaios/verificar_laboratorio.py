@@ -34,8 +34,8 @@ def observar(kit, raiz, estado="executando"):
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd()))
-from wolf_local.fila import Fila
-from wolf_local.copia import salvar
+from packages.orchestration.fila import Fila
+from packages.memory.copia import salvar
 from wolf_engine import WorkerBusy
 par = ('exemplo', 'revisao')
 raiz = Path(sys.argv[1])
@@ -71,10 +71,10 @@ assert not destino.exists() and fila.analise(*par) == s
 def cruzar(central, raiz, canal, primeira):
     """Muda os executores de ambos os papéis, preservando as regras e as três fontes."""
     from wolf_engine import LocalConnector
-    from wolf_local import analise
-    from wolf_local.execucao import CanalPreparavel
-    from wolf_local.copia import restaurar, salvar
-    from wolf_local.fila import Fila
+    from packages.agents import analise
+    from packages.core.execucao import CanalPreparavel
+    from packages.memory.copia import restaurar, salvar
+    from packages.orchestration.fila import Fila
 
     par, escopo = central.PAR, central.ESCOPO
     envios = []
@@ -200,9 +200,9 @@ def verificar(pasta, pacote, arquivo, *, preparado=None):
         z.extractall(kit)
     sys.path.insert(0, str(kit))
     from ensaios.hermes_acp import central
-    from wolf_local.janela import Janela
-    from wolf_local.execucao import PreparoIndisponivel
-    from wolf_local.fila import Fila
+    from apps.desktop.janela import Janela
+    from packages.core.execucao import PreparoIndisponivel
+    from packages.orchestration.fila import Fila
 
     for modulo in (central, sys.modules[Janela.__module__], sys.modules[Fila.__module__]):
         assert Path(modulo.__file__).resolve().is_relative_to(kit)

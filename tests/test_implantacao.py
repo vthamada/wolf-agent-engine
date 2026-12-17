@@ -5,11 +5,11 @@ from unittest import TestCase
 from unittest.mock import patch
 from tests import test_homologacao16 as base
 
-from wolf_local import homologacao, implantacao
-from wolf_local.contas import Contas
-from wolf_local.consumo import Consumo, Rota
-from wolf_local.despacho import Despacho
-from wolf_local.fila import Fila
+from packages.enterprise import homologacao, implantacao
+from packages.providers.contas import Contas
+from packages.providers.consumo import Consumo, Rota
+from packages.orchestration.despacho import Despacho
+from packages.orchestration.fila import Fila
 
 
 class Implantacao(TestCase):
@@ -17,9 +17,9 @@ class Implantacao(TestCase):
         # A edição concorrente do checkout não representa troca de pacote neste ensaio.
         self.enterContext(patch.object(implantacao, "instalacao", return_value=implantacao.instalacao()))
         self.enterContext(patch("subprocess.Popen", side_effect=AssertionError))
-        self.sonda = self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt",
+        self.sonda = self.enterContext(patch("packages.providers.assinaturas.modelos_chatgpt",
                                              return_value=("teste@example.invalid", ["modelo-a"])))
-        self.cliente = self.enterContext(patch("wolf_local.assinaturas.responder_chatgpt",
+        self.cliente = self.enterContext(patch("packages.providers.assinaturas.responder_chatgpt",
                                                return_value=("sintetico", 0, 10, 2)))
         self.d = base.HomologacaoTeste()
         self.addCleanup(self.d.doCleanups)

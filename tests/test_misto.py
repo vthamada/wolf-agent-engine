@@ -5,12 +5,12 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from estudio import preparar
-from wolf_local.mesa_ui import ErroMesa
+from apps.studio.mesa_ui import ErroMesa
 
 
 class MistoTest(TestCase):
     def setUp(self):
-        from wolf_local import turno
+        from packages.orchestration import turno
         self.enterContext(patch.object(turno, "_enviar", turno.processar))
         self.pasta = Path(self.enterContext(TemporaryDirectory())) / "dados"
         self.mesa = preparar(self.pasta)
@@ -18,15 +18,15 @@ class MistoTest(TestCase):
         self.grupo = estado["grupos"][0]["id"]
         self.ids = estado["grupos"][0]["membros"]
         self.perfis = {}
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
         self.modelos, self.clientes = [], []
         for a, nome, modelo, saida in zip(estado["agentes"], ("claude", "assinaturas", "antigravity"),
                 ("sonnet", "gpt-teste", "gemini-4-hydrogen-low"),
                 (("PropostaX", 2, 110, 9), ("AnaliseX", 3, 250, 15), ("RevisaoX", 0, None, None))):
             self.perfis[a["id"]] = dict(provedor=a["provedor"], modelo=modelo, teto=1, confirmado=True)
             suf = "_chatgpt" if nome == "assinaturas" else ""
-            self.modelos.append(self.enterContext(patch(f"wolf_local.{nome}.modelos{suf}", return_value=[modelo])))
-            self.clientes.append(self.enterContext(patch(f"wolf_local.{nome}.responder{suf}", return_value=saida)))
+            self.modelos.append(self.enterContext(patch(f"packages.providers.{nome}.modelos{suf}", return_value=[modelo])))
+            self.clientes.append(self.enterContext(patch(f"packages.providers.{nome}.responder{suf}", return_value=saida)))
 
     def consulta(self):
         return self.mesa.executar(dict(acao="catalogo"))

@@ -2,7 +2,7 @@
 
 **Proposta · 12/12/2026 · Trilhas 002, 003 e 006**
 
-**Decisão proposta.** Manter o [cliente local](../../wolf_local/acp.py) estrito e usar um perfil separado para o Hermes. Um turno pode terminar com `end_turn` mesmo quando o executor falha. O WOLF só deve confirmar um parecer depois de conferir o conteúdo e o vínculo com o pedido. A retomada por item, a espera após 429 e o limite de tentativas continuam sob responsabilidade do [executor da Issue #1](../decisoes/001-executor.md).
+**Decisão proposta.** Manter o [cliente local](../../packages/providers/acp.py) estrito e usar um perfil separado para o Hermes. Um turno pode terminar com `end_turn` mesmo quando o executor falha. O WOLF só deve confirmar um parecer depois de conferir o conteúdo e o vínculo com o pedido. A retomada por item, a espera após 429 e o limite de tentativas continuam sob responsabilidade do [executor da Issue #1](../decisoes/001-executor.md).
 
 ## Origem e alcance
 

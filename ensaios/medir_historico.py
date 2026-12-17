@@ -34,8 +34,8 @@ def _medir(consultar, validar):
 
 def executar():
     sys.path.insert(0, str(Path("WOLF.pyzw").resolve()))
-    from wolf_local import VERSAO
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
 
     fila = Fila("dados", "local", "alpha", relogio=lambda: 100)
     for nome in ("base", *PAR):
@@ -74,7 +74,7 @@ def executar():
             with closing(sqlite3.connect(fila.indice)) as db:
                 total, linhas = db.execute("SELECT SUM(length(CAST(dados AS BLOB))),COUNT(*) FROM analises").fetchone()
                 assert linhas == n and db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
-            with patch("wolf_local.analise.despachar", side_effect=AssertionError("reenvio")):
+            with patch("packages.agents.analise.despachar", side_effect=AssertionError("reenvio")):
                 leitura = _medir(lambda: fila.analise(*PAR, rodada=1), lambda r: revisar(1, r))
                 assert fila.analise(*PAR, rodada=1) == primeira
                 codigo = primeira["tentativas"][0].get("recibo")
@@ -86,7 +86,8 @@ def executar():
 
 def comparar(anterior):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo, ROOT
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo, ROOT
     from migracao_execucao import ANTERIOR
 
     antigo = anterior.read_bytes()

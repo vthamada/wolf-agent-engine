@@ -41,7 +41,7 @@ def preparar():
 
 def processar(alvo):
     from wolf_engine import LocalConnector
-    from wolf_local import fila
+    from packages.orchestration import fila
 
     canal = Transporte()
     with vigiar() as local:
@@ -124,9 +124,9 @@ def interromper(alvo, senha, indice, n):
 
 
 def recuperar(gestor, canal):
-    from wolf_local.cofre import restaurar_cifrada, salvar_cifrada
-    from wolf_local.execucao import CanalPreparavel
-    from wolf_local.fila import Fila
+    from packages.security.cofre import restaurar_cifrada, salvar_cifrada
+    from packages.core.execucao import CanalPreparavel
+    from packages.orchestration.fila import Fila
 
     senha = token_urlsafe(24)
     arquivo, raiz = Path("ponto.wolf"), Path("restaurada")
@@ -203,7 +203,8 @@ def main():
     if len(sys.argv) > 1 and not copia:
         app = Path("WOLF.pyzw").resolve()
         sys.path.insert(0, str(app))
-        from wolf_local import VERSAO, analise
+        from packages.core import VERSAO
+        from packages.agents import analise
         assert VERSAO == "0.22.0" and Path(analise.__file__).is_relative_to(app)
         modo, alvo = sys.argv[1:]
         if modo == "montar":
@@ -216,7 +217,7 @@ def main():
         return
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from ensaios.cortes_analise import CSV
-    from ensaios.empacotar import ROOT, aplicativo
+    from scripts.empacotar import ROOT, aplicativo
     app = aplicativo()
     print(sha256(app).hexdigest(), sys.version.split()[0], sqlite3.sqlite_version, flush=True)
     with TemporaryDirectory(prefix="wolf-auditoria-") as tmp:

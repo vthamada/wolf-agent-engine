@@ -10,10 +10,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local import cobertura, conferencia
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila, _chave
+from packages.orchestration import cobertura, conferencia
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila, _chave
 
 
 PAR = ("antes", "depois")
@@ -140,7 +140,7 @@ class CoberturaTest(unittest.TestCase):
             self.ver(s)
         with self.assertRaises((PermissionError, ValueError)):
             self.abrir(projeto="beta").cobertura(*PAR, 1)
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError), \
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError), \
                 patch("wolf_engine.LocalConnector.call", side_effect=AssertionError):
             r = self.ver(t)
             salvar(self.f, self.raiz / "copia")

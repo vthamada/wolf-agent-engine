@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from wolf_local.copia import _local
-from wolf_local.maquina053 import _arquivos, conferir
+from packages.memory.copia import _local
+from packages.computer.maquina053 import _arquivos, conferir
 
 
 def instalar():
@@ -35,7 +35,7 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["--instalar"]:
         raise SystemExit("Use --instalar para habilitar a imagem local neste perfil.")
     if sys.platform == "linux":
-        from wolf_local.linux051 import preparar
+        from packages.platforms.linux051 import preparar
         preparar()
     elif sys.platform != "win32":
         raise SystemExit("Sistema sem suporte.")

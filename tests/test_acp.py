@@ -14,9 +14,9 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from ensaios.extensoes.analistas import analisar
-from wolf_local import acp
-from wolf_local.execucao import RespostaOmitida, TurnoCancelado, TurnoInterrompido
+from extensions.local.analistas import analisar
+from packages.providers import acp
+from packages.core.execucao import RespostaOmitida, TurnoCancelado, TurnoInterrompido
 
 
 INTEGRIDADE = [["r00002", "known", None, "missing", None], ["r00001", "fora", None, "known", None]]
@@ -106,7 +106,7 @@ assert all(os.environ[k] == os.environ['HOME'] for k in ('USERPROFILE','TMP','TE
 
     def test_filhos_reais_cancelamento_corte_e_omissao(self):
         # Cada filho usa o servidor local com uma única alteração na saída.
-        programa = acp._INICIO.replace("sys.exit(_worker())", """from wolf_local import acp
+        programa = acp._INICIO.replace("sys.exit(_worker())", """from packages.providers import acp
 enviar = acp._enviar
 def alterar(canal, mensagem):
     if mensagem.get("id") == 4:
@@ -126,7 +126,7 @@ sys.exit(_worker())
                     _despachar()
                 self.assertIs(type(erro.exception), tipo)
                 self.assertIsNone(erro.exception.__context__)
-        omitir = acp._INICIO.replace("sys.exit(_worker())", """from wolf_local import acp
+        omitir = acp._INICIO.replace("sys.exit(_worker())", """from packages.providers import acp
 acp.analisar = lambda *args, **kwargs: []
 sys.exit(_worker())
 """)
@@ -167,12 +167,12 @@ sys.exit(_worker())
         with TemporaryDirectory(prefix="wolf-zip-acp-") as tmp:
             pacote = Path(tmp) / "WOLF.pyzw"
             with ZipFile(pacote, "w") as z:
-                for nome in ("ensaios", "ensaios/extensoes"):
+                for nome in ("packages", "packages/providers", "extensions", "extensions/local"):
                     z.writestr(nome + "/__init__.py", "")
-                for nome in ("wolf_local/__init__.py", "wolf_local/execucao.py", "wolf_local/acp.py",
-                             "wolf_local/processo.py", "ensaios/extensoes/analistas.py"):
+                for nome in ("packages/core/__init__.py", "packages/core/execucao.py", "packages/providers/acp.py",
+                             "packages/providers/processo.py", "extensions/local/analistas.py"):
                     z.write(raiz / nome, nome)
-                z.writestr("__main__.py", """from wolf_local.acp import despachar
+                z.writestr("__main__.py", """from packages.providers.acp import despachar
 achados = despachar('variacao', 'limiar', [['r00002','known',12,'known',0]])
 if achados != [dict(ref='r00002', motivo='ficou_zero')]:
     raise SystemExit(1)
@@ -283,7 +283,7 @@ class ProtocoloACPTest(unittest.TestCase):
             (self.respostas[:4], TurnoInterrompido),
             (self.respostas, TurnoInterrompido),
         ):
-            with self.subTest(mensagens=len(respostas), tipo=tipo), patch("wolf_local.processo.Timer") as vigia, \
+            with self.subTest(mensagens=len(respostas), tipo=tipo), patch("packages.providers.processo.Timer") as vigia, \
                     patch.object(subprocess, "Popen") as abrir, patch.object(acp, "token_hex", return_value=self.chave):
                 filho = abrir.return_value.__enter__.return_value
                 filho.poll.return_value = None

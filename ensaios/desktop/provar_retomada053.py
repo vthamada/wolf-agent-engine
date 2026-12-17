@@ -16,7 +16,9 @@ if len(sys.argv) == 2:
     if perfil.parent != ROOT / ".private" or not perfil.name.startswith("tmp"):
         raise SystemExit(1)
     sys.path.insert(0, str(perfil / "WOLF-Estudio.pyz"))
-from wolf_local import desktop053 as vm, maquina053 as m, navegador049 as leitor
+from packages.computer import desktop053 as vm
+from packages.computer import maquina053 as m
+from packages.browser import navegador049 as leitor
 
 A, B = "a"*32, "b"*32
 
@@ -100,7 +102,7 @@ def fase(pasta, numero):
 def provar():
     with TemporaryDirectory(dir=ROOT / ".private") as p, patch.dict(os.environ, LOCALAPPDATA=p):
         pasta = Path(p).resolve()
-        from ensaios.empacotar_estudio import montar
+        from scripts.empacotar_estudio import montar
         from ensaios.desktop.instalar_vm053 import instalar
         conferir(instalar() and not instalar())
         (pasta / "WOLF-Estudio.pyz").write_bytes(montar())

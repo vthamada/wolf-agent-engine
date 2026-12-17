@@ -12,9 +12,9 @@ from unittest.mock import patch
 
 from tests.test_coleta import Corte, interromper
 from wolf_engine import LocalConnector, chave_cota
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
 
 
 class RecuperacaoTest(unittest.TestCase):
@@ -210,7 +210,7 @@ class RecuperacaoTest(unittest.TestCase):
         c = self.cortar()
         ref = c["recuperavel"]["comprovante"]
         args = ["--pasta", str(self.raiz), "recuperar-leitura", "a", "--pedido", c["pedido"]]
-        with patch("wolf_local.fila.Fila._agora", return_value=100), redirect_stderr(StringIO()), \
+        with patch("packages.orchestration.fila.Fila._agora", return_value=100), redirect_stderr(StringIO()), \
                 redirect_stdout(StringIO()) as out:
             for extra in ([], ["--comprovante", ref] * 2, ["--comprovante", "x"]):
                 self.assertNotEqual(main(args + extra), 0)

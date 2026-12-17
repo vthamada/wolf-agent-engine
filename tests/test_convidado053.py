@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch, Mock
 import zlib
 
-from wolf_local import convidado053 as g
+from packages.computer import convidado053 as g
 
 
 def estado(**extras):

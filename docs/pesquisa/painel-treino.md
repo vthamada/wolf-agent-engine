@@ -2,7 +2,7 @@
 
 **WOLF 0.12.0 · 12/12/2026 · Dados sintéticos**
 
-Na versão anterior, a conferência humana permitia comparar as sugestões dos classificadores com as prioridades aprovadas. Agora o gestor também pode escolher uma rodada para produzir exemplos locais. A [fila](../../wolf_local/fila.py) mantém a seleção no projeto. Cada especialista usa os exemplos da própria etapa e a versão da equipe define qual treino será usado.
+Na versão anterior, a conferência humana permitia comparar as sugestões dos classificadores com as prioridades aprovadas. Agora o gestor também pode escolher uma rodada para produzir exemplos locais. A [fila](../../packages/orchestration/fila.py) mantém a seleção no projeto. Cada especialista usa os exemplos da própria etapa e a versão da equipe define qual treino será usado.
 
 **Antes da atualização, [guarde uma cópia](../recuperacao.md).** A primeira reserva de equipe feita no WOLF 0.12 ou a criação do primeiro treino exige a versão 0.12 ou posterior para reabrir o projeto.
 
@@ -10,7 +10,7 @@ Na versão anterior, a conferência humana permitia comparar as sugestões dos c
 
 1. [Confira](painel-conferencia.md) todos os achados de uma rodada e aprove a revisão. Ao menos um especialista precisa ter recebido as duas prioridades humanas, alta e normal. As inclusões manuais da supervisão ficam fora dos exemplos.
 2. Em **Revisões**, selecione a rodada aprovada e clique em **Criar treino**. Em projetos protegidos, o controle aparece apenas para o gestor. Em projetos abertos, o usuário local pode criar o treino.
-3. Confira o par de relatórios, a rodada e a eventual base histórica. Recusar a confirmação preserva os dados. Ao confirmar, confira o número do treino e as contagens de exemplos por prioridade. O [registro do treino](../../wolf_local/treinos.py) guarda os exemplos agregados. Repetir a solicitação para a mesma rodada devolve o mesmo treino.
+3. Confira o par de relatórios, a rodada e a eventual base histórica. Recusar a confirmação preserva os dados. Ao confirmar, confira o número do treino e as contagens de exemplos por prioridade. O [registro do treino](../../packages/orchestration/treinos.py) guarda os exemplos agregados. Repetir a solicitação para a mesma rodada devolve o mesmo treino.
 
 ## Escolher os exemplos de cada especialista
 
@@ -22,13 +22,13 @@ Em **Equipes → Nova equipe** ou **Equipes → Editar**, defina a regra e a exe
 | Vizinhos com k=3 ou k=5 | Ambas as prioridades e pelo menos três ou cinco exemplos, respectivamente |
 | Regra de impacto ou desativada | Selecione **Sem treino do projeto** |
 
-Em Bayes e Vizinhos, **Sem treino do projeto** mantém os exemplos sintéticos fornecidos com o WOLF. A [publicação](../../wolf_local/painel_times.py) preserva a escolha separada entre execução do parecer, regra e triagem. Um treino de triagem local não altera o modelo de inferência do Hermes.
+Em Bayes e Vizinhos, **Sem treino do projeto** mantém os exemplos sintéticos fornecidos com o WOLF. A [publicação](../../apps/desktop/painel_times.py) preserva a escolha separada entre execução do parecer, regra e triagem. Um treino de triagem local não altera o modelo de inferência do Hermes.
 
 ## Usar em outra revisão
 
-Escolha relatórios independentes das fontes do treino, inclusive a base histórica. A [mesa de revisão](../../wolf_local/mesa.py) desabilita o início quando reconhece um relatório em comum. O [núcleo](../../wolf_local/analise.py) também verifica o conteúdo ao criar a rodada. Renomear o mesmo relatório não o torna uma amostra independente.
+Escolha relatórios independentes das fontes do treino, inclusive a base histórica. A [mesa de revisão](../../apps/desktop/mesa.py) desabilita o início quando reconhece um relatório em comum. O [núcleo](../../packages/agents/analise.py) também verifica o conteúdo ao criar a rodada. Renomear o mesmo relatório não o torna uma amostra independente.
 
-O identificador do treino aparece na configuração da rodada, no método da aba **Triagem** e nos detalhes de **Tentativas** e **Consumo**. Na [avaliação](../../wolf_local/painel_avaliacao.py), a linha **Gravada** usa os recibos da execução. A indicação **T1**, por exemplo, significa que o especialista usou o treino 1. As 36 combinações numeradas recalculam os métodos padrão sem os exemplos do projeto. A linha **Original** conserva a ordem dos achados. A comparação serve para examinar a rodada avaliada. Ela não comprova melhoria em novos lotes.
+O identificador do treino aparece na configuração da rodada, no método da aba **Triagem** e nos detalhes de **Tentativas** e **Consumo**. Na [avaliação](../../apps/desktop/painel_avaliacao.py), a linha **Gravada** usa os recibos da execução. A indicação **T1**, por exemplo, significa que o especialista usou o treino 1. As 36 combinações numeradas recalculam os métodos padrão sem os exemplos do projeto. A linha **Original** conserva a ordem dos achados. A comparação serve para examinar a rodada avaliada. Ela não comprova melhoria em novos lotes.
 
 ## Verificação
 

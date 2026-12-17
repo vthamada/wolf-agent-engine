@@ -30,9 +30,10 @@ def executar(indice, cortar, consultas, triagem):
         raise RuntimeError("Condições de isolamento inválidas.")
     sys.path.insert(0, "/app/WOLF.pyzw")
     from wolf_engine import LocalConnector
-    from wolf_local import acp, analise
-    from wolf_local.fila import Fila
-    from ensaios.extensoes import triagem as modelos
+    from packages.providers import acp
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
+    from extensions.local import triagem as modelos
 
     senhas = json.load(sys.stdin)
     pasta = Path("/tmp") / f"equipe-{indice}"
@@ -61,7 +62,7 @@ def executar(indice, cortar, consultas, triagem):
     op.entrar("operador", senhas["operador"])
     sup.entrar("supervisor", senhas["supervisor"])
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura da fonte")), \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
             patch.object(modelos, "classificar", wraps=modelos.classificar) as classificar, \
             patch.object(analise, "despachar", wraps=analise.despachar) as locais, \
             patch.object(acp, "despachar", wraps=acp.despachar) as remotos:

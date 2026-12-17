@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local.contas_ui import executar
-from wolf_local.fila import Fila
+from apps.studio.contas_ui import executar
+from packages.orchestration.fila import Fila
 
 
 _PAR = dict(grupo="equipe", agente="lia")
@@ -25,9 +25,9 @@ _PAINEL = dict(acao="franquias")
 class PainelContas(TestCase):
     def setUp(self):
         self.enterContext(patch("subprocess.Popen", side_effect=AssertionError))
-        self.catalogo = self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt",
+        self.catalogo = self.enterContext(patch("packages.providers.assinaturas.modelos_chatgpt",
             side_effect=lambda **kw: ("titular@example.invalid", ["modelo-a"]) if kw else ["modelo-a"]))
-        self.cliente = self.enterContext(patch("wolf_local.assinaturas.responder_chatgpt",
+        self.cliente = self.enterContext(patch("packages.providers.assinaturas.responder_chatgpt",
                                                return_value=("texto-sintetico", 0, 6, 7)))
         self.raiz = Path(self.enterContext(TemporaryDirectory()))
         self.t = 1704067200
@@ -129,7 +129,7 @@ class PainelContas(TestCase):
         cache, = self.raiz.glob("franquias-*.bin")
         self.assertNotIn(b"example.invalid", cache.read_bytes())
         self.assertNotIn(b"equipe", cache.read_bytes())
-        from wolf_local.contas_ui import _arquivo
+        from apps.studio.contas_ui import _arquivo
         _arquivo(self.admin).write_bytes(cache.read_bytes())
         with self.assertRaises(ValueError):
             executar(self.admin, _PAINEL)
@@ -138,8 +138,8 @@ class PainelContas(TestCase):
         self.cliente.assert_not_called()
 
     def test_assinatura_sem_percentual_nem_limite_geral(self):
-        with (patch("wolf_local.claude._conta", return_value="titular@example.invalid"),
-              patch("wolf_local.claude._cliente"), patch("wolf_local.claude._ambiente")):
+        with (patch("packages.providers.claude._conta", return_value="titular@example.invalid"),
+              patch("packages.providers.claude._cliente"), patch("packages.providers.claude._ambiente")):
             executar(self.operador, dict(_PROPOSTA, modelo="sonnet", provedor="claude-code"))
             executar(self.supervisor, _APROVACAO)
             executar(self.operador, _SONDA)
@@ -234,7 +234,7 @@ def navegador():
     import subprocess
     from threading import Thread
     import estudio
-    from wolf_local.consumo import Consumo
+    from packages.providers.consumo import Consumo
 
     if not __debug__:
         raise RuntimeError("Mantenha as verificações Python ativas.")
@@ -324,11 +324,11 @@ def navegador():
             f.operador("criar", papel, papel, senha)
         f.sair()
         Consumo(projetos, "empresa").limitar("dia", 1)
-        with (patch("wolf_local.assinaturas._cliente", side_effect=AssertionError),
-              patch("wolf_local.assinaturas.modelos_chatgpt",
+        with (patch("packages.providers.assinaturas._cliente", side_effect=AssertionError),
+              patch("packages.providers.assinaturas.modelos_chatgpt",
                     side_effect=lambda **kw: (("op@example.invalid", ["modelo-a"], [67]) if kw.get("medir")
                                               else ("op@example.invalid", ["modelo-a"]) if kw else ["modelo-a"])),
-              patch("wolf_local.assinaturas.responder_chatgpt", return_value=("<img src=none>", 0, 7, 6)) as cliente,
+              patch("packages.providers.assinaturas.responder_chatgpt", return_value=("<img src=none>", 0, 7, 6)) as cliente,
               estudio.Estudio(estudio.preparar(pasta / "dados"), projetos=projetos) as servidor):
             th = Thread(target=servidor.atender)
             th.start()

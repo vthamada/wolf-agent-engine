@@ -18,14 +18,21 @@ import sys
 from unittest.mock import patch
 sys.path.insert(0, sys.argv[1])
 from estudio import preparar
-from wolf_local import turno
+from zipfile import ZipFile
+with ZipFile(sys.argv[1]) as arquivo:
+    legado = "wolf_local/__init__.py" in arquivo.namelist()
+if legado:
+    from wolf_local import turno, assinaturas
+else:
+    from packages.orchestration import turno
+    from packages.providers import assinaturas
 def negar(evento, args):
     if evento in ('subprocess.Popen','socket.connect'):
         raise AssertionError
 sys.addaudithook(negar)
-patch('wolf_local.assinaturas._cliente', side_effect=AssertionError).start()
-patch('wolf_local.assinaturas.modelos_chatgpt', return_value=['gpt-a']).start()
-cliente = patch('wolf_local.assinaturas.responder_chatgpt', return_value=('RespostaFicticia',0,7,1)).start()
+patch.object(assinaturas, '_cliente', side_effect=AssertionError).start()
+patch.object(assinaturas, 'modelos_chatgpt', return_value=['gpt-a']).start()
+cliente = patch.object(assinaturas, 'responder_chatgpt', return_value=('RespostaFicticia',0,7,1)).start()
 turno._enviar = turno.processar
 pasta = Path(sys.argv[2])
 mesa = preparar(pasta)
@@ -41,7 +48,10 @@ assert len(h['trocas']) == 1 and h['trocas'][0]['pergunta']=='PerguntaFicticia'
 assert mesa.executar(dict(acao='catalogo'))['uso']['tentativas']==1
 assert cliente.call_count == int(criar)
 if not criar:
-    from wolf_local.laboratorio import executar
+    if legado:
+        from wolf_local.laboratorio import executar
+    else:
+        from packages.evolution.laboratorio import executar
     def chamar(area, **pedido):
         return executar(mesa,dict(area=area,pedido=pedido))
     if sys.argv[3]=='atualizar':
@@ -59,19 +69,19 @@ for f in pasta.rglob('*'):
 
 def validar(anterior=None):
     sys.path.insert(0, str(ROOT))
-    from ensaios.empacotar import MODULOS
-    from ensaios.empacotar_estudio import ESTUDIO, criar
+    from scripts.empacotar import MODULOS
+    from scripts.empacotar_estudio import ESTUDIO, criar
     with TemporaryDirectory() as temp:
         pasta = Path(temp)
         limpo = pasta / "fontes"
-        for nome in (*MODULOS, *ESTUDIO, "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md", "ensaios/empacotar.py", "ensaios/empacotar_estudio.py", "docs/guia-estudio.md"):
+        for nome in (*MODULOS, *ESTUDIO, "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md", "scripts/empacotar.py", "scripts/empacotar_estudio.py", "docs/guia-estudio.md"):
             (limpo / nome).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / nome, limpo / nome)
         base = pasta / "base.zip"
         criar(base)
         programa = [sys.executable, "-I", "-B", "-S"]
         novo = pasta / "novo.zip"
-        subprocess.run([*programa, "ensaios/empacotar_estudio.py", novo], cwd=limpo, check=True, timeout=60)
+        subprocess.run([*programa, "scripts/empacotar_estudio.py", novo], cwd=limpo, check=True, timeout=60)
         if base.read_bytes() != novo.read_bytes():
             raise ValueError("A reconstrução divergiu.")
         with ZipFile(novo) as pacote:

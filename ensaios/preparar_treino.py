@@ -50,8 +50,8 @@ supervisor nesses dois pares foram simuladas. A decisão sobre prova-b está em 
 def preparar(pasta):
     # A prova usa o programa empacotado e um controlador descartável, sem importar o checkout.
     sys.path.insert(0, str((pasta / "WOLF.pyzw").resolve()))
-    from wolf_local import VERSAO
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
     from wolf_engine import LocalConnector
     from unittest.mock import patch
 
@@ -102,7 +102,8 @@ def preparar(pasta):
 
 def _compactar(base, destino):
     """Só recebe a pasta sintética que o próprio gerador acabou de produzir."""
-    from empacotar import incluir
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import incluir
 
     h = "[a-f0-9]{64}"
     controle = rf"(?:controle\.v1|controle\.runner\.sqlite|indice\.sqlite|turno-{h}\.runner\.sqlite)"
@@ -136,7 +137,8 @@ def gerar(destino, *, compactar=False):
     if compactar and destino.suffix.lower() != ".zip":
         raise ValueError("Escolha um novo arquivo ZIP.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     if (PureWindowsPath(destino).drive.startswith("\\\\") or destino.resolve().is_relative_to(ROOT)
             or any(p.is_symlink() or p.is_junction() for p in (destino, *destino.absolute().parents))):

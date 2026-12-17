@@ -14,11 +14,11 @@ from unittest.mock import Mock, patch
 from tests.test_hermes_nativo import PAR, PERFIS, transporte
 from tests import test_treinos
 from tests.test_treinos import modelos, TESTE
-from wolf_local import execucao
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila, _chave
-from wolf_local.roteamento import consumo
+from packages.core import execucao
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila, _chave
+from packages.agents.roteamento import consumo
 
 
 class TestRotas(unittest.TestCase):
@@ -119,14 +119,14 @@ class TestRotas(unittest.TestCase):
 
     def test_decisao_apos_reserva_e_apos_timeout_negadas(self):
         s = self.criar(4)
-        with patch("wolf_local.acp.despachar", side_effect=TimeoutError):
+        with patch("packages.providers.acp.despachar", side_effect=TimeoutError):
             s = self.f.analise(*PAR, "passo", pedido=s["pedido"])
         self.assertIsNone(s["alternativa_disponivel"])
         with self.assertRaises(PermissionError):
             self.trocar(s)
         s = self.f.analise(*PAR, "passo", pedido=s["pedido"])
         r = self.trocar(s, "variacao")
-        with patch("wolf_local.analise.despachar", side_effect=TimeoutError) as chamar:
+        with patch("packages.agents.analise.despachar", side_effect=TimeoutError) as chamar:
             fim = self.f.analise(*PAR, "processar", pedido=r["pedido"])
         chamar.assert_called_once()
         self.assertEqual((fim["estado"], fim["impedimento"], fim["saldo"]), ("bloqueada", "sem_alternativa", 1))
@@ -220,7 +220,7 @@ class TestRotas(unittest.TestCase):
         s = self.criar()
         args = ["--pasta", str(self.pasta), "analise", *PAR, "redirecionar",
                 "--pedido", s["pedido"], "--rodada", "1"]
-        with redirect_stderr(StringIO()), patch("wolf_local.fila.Fila._agora", return_value=100):
+        with redirect_stderr(StringIO()), patch("packages.orchestration.fila.Fila._agora", return_value=100):
             for extras in ([], ["--item", "integridade"], ["--etapa", "acp"],
                            ["--etapa", "integridade", "--rodada", "1"],
                            ["--etapa", "integridade"] * 2):

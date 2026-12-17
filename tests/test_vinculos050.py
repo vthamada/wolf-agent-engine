@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from estudio import preparar
 from tests.test_rotinas049 import pedido
-from wolf_local import rotinas
+from packages.orchestration import rotinas
 
 
 class Vinculos(unittest.TestCase):

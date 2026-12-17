@@ -8,10 +8,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from ensaios.extensoes.analistas import analisar
-from wolf_local import execucao
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
+from extensions.local.analistas import analisar
+from packages.core import execucao
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
 
 
 PAR = ("exemplo", "revisao")
@@ -106,7 +106,7 @@ class HermesTest(unittest.TestCase):
             raise TimeoutError("marcador-privado")
 
         self.f = self.abrir(execucao.CanalPreparavel(negociar))
-        with patch("wolf_local.processo.monotonic", return_value=10**15):
+        with patch("packages.providers.processo.monotonic", return_value=10**15):
             fim = self.agir(self.criar())
         self.assertEqual((fim["estado"], fim["impedimento"], fim["saldo"]), ("bloqueada", "interrompida", 2))
         self.assertIsNone(fim["alternativa_disponivel"])
@@ -248,7 +248,7 @@ class HermesTest(unittest.TestCase):
         perfis["integridade"].update(provedor="local", alternativa="hermes")
         perfis["variacao"]["provedor"] = "local"
         s = self.criar(perfis)
-        with patch("wolf_local.analise.despachar", side_effect=TimeoutError):
+        with patch("packages.agents.analise.despachar", side_effect=TimeoutError):
             s = self.agir(s, "passo")
         self.assertEqual(s["proximo_provedor"], "hermes")
         self.f = self.abrir()
@@ -282,7 +282,7 @@ class HermesTest(unittest.TestCase):
 
     def test_resposta_tardia_nao_autoriza_nova_tentativa(self):
         s = self.criar()
-        with patch("wolf_local.acp.monotonic", side_effect=[0, 1, 31]):
+        with patch("packages.providers.acp.monotonic", side_effect=[0, 1, 31]):
             s = self.agir(s)
         self.assertEqual((s["estado"], s["impedimento"], s["saldo"]), ("bloqueada", "interrompida", 2))
         self.canal.assert_called_once()

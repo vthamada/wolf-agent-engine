@@ -1,7 +1,7 @@
 # Navegação e acessibilidade do Estúdio 15
 
 **14/12/2026 · Base 94a411d · Windows, Edge em perfil temporário, Python 3.12.10 e Node local**
-[Roadmap 19](../roadmap.md#versão-19) · [Interface](../../estudio/app.js) · [Estilos](../../estudio/estilo.css) · [Evolution](../../estudio/laboratorio.js) · [Verificações](../../ensaios/estudio.cjs)
+[Roadmap 19](../roadmap.md#versão-19) · [Interface](../../apps/studio/web/app.js) · [Estilos](../../apps/studio/web/estilo.css) · [Evolution](../../apps/studio/web/laboratorio.js) · [Verificações](../../ensaios/estudio.cjs)
 
 O menu identifica a página atual e o estado expandido ou recolhido de cada painel. O conteúdo principal tem nome acessível. As abas do Evolution recuperam o foco ao trocar de área. Trocar o tema mantém o foco no botão. Se uma nova renderização remover o controle ativo, o foco volta ao conteúdo quando o navegador perder o alvo. O foco fica visível nos campos de edição. Os estilos aceitam preferência por movimento reduzido e cores forçadas.
 

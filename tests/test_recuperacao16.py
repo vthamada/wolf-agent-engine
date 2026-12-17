@@ -11,7 +11,7 @@ from unittest.mock import patch
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wolf_local import recuperacao as rec
+from packages.memory import recuperacao as rec
 
 
 @skipUnless(sys.platform == "win32", "Requer DPAPI e CNG.")
@@ -40,8 +40,8 @@ class Recuperacao(TestCase):
             rec.retomar(pasta)
 
     def test_preparar_em_arquivo_zip(self):
-        from ensaios.empacotar_estudio import ESTUDIO, montar
-        self.assertIn("wolf_local/recuperacao.py", ESTUDIO)
+        from scripts.empacotar_estudio import ESTUDIO, montar
+        self.assertIn("packages/memory/recuperacao.py", ESTUDIO)
         app = self.base / "estudio.pyz"
         app.write_bytes(montar())
         cmd = [sys.executable, "-I", "-B", "-S", app, "recuperacao"]
@@ -86,7 +86,7 @@ class Recuperacao(TestCase):
         # A cada inicialização, mata o trabalhador após a primeira nova gravação da fonte.
         filho = """import sys
 sys.path.insert(0,sys.argv[1])
-from wolf_local import recuperacao as r
+from packages.memory import recuperacao as r
 r.time.time=lambda:int(sys.argv[3])
 r._uptime=lambda:5
 class Fonte(r._Fonte):

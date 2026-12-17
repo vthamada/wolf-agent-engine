@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from wolf_local.ambientes051 import _IMAGEM, _cliente
+from packages.computer.ambientes051 import _IMAGEM, _cliente
 
 PREPARAR = """
 set -eu

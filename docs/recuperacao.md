@@ -64,7 +64,7 @@ Aguarde o fim dos turnos, faça uma cópia com a versão antiga e feche todas as
 | Primeira reserva de equipe com treino ou primeiro treino após uma reserva na 0.13 | 27 | 28 |
 | [Criar treino](pesquisa/painel-treino.md) com equipe publicada antes de qualquer reserva na 0.13 | 21 | 22 |
 | Criar treino antes de publicar qualquer equipe | 23 | 24 |
-| [Publicar uma equipe com Hermes](../wolf_local/times.py), inclusive como alternativa, no laboratório | 15 | 16 |
+| [Publicar uma equipe com Hermes](../packages/agents/times.py), inclusive como alternativa, no laboratório | 15 | 16 |
 | [Primeira marca humana em rodada antiga](../ensaios/migracao_conferencia.py), com catálogo de equipes e sem nova reserva | 11 | 12 |
 | Primeira marca humana sem catálogo de equipes | 13 | 14 |
 
@@ -76,8 +76,8 @@ Os formatos 25 a 28 exigem WOLF 0.13 ou posterior. Os formatos de 19 a 24 exigem
 
 ## Recuperar uma rodada de equipe
 
-1. Na mesma pasta local, abra **Revisões → Abrir rodada** com a 0.13.0. Use **Atualizar** e consulte **Tentativas**. Enquanto aparecer **Em execução**, o [turno](../wolf_local/turnos.py) mantém aquele par de relatórios ocupado. Outra janela pode trabalhar em outro par do projeto. O WOLF recusa o cancelamento e a resolução do par ocupado e impede a cópia de todo o projeto até a liberação de todos os pares.
-2. Se houver uma queda durante a [gravação da reserva](../wolf_local/analise.py), confira o saldo. O índice e a reserva são gravados na mesma transação. Antes do commit, ambos conservam o estado anterior. Depois dele, a tentativa já consome saldo. Um parecer confirmado permanece registrado.
+1. Na mesma pasta local, abra **Revisões → Abrir rodada** com a 0.13.0. Use **Atualizar** e consulte **Tentativas**. Enquanto aparecer **Em execução**, o [turno](../packages/orchestration/turnos.py) mantém aquele par de relatórios ocupado. Outra janela pode trabalhar em outro par do projeto. O WOLF recusa o cancelamento e a resolução do par ocupado e impede a cópia de todo o projeto até a liberação de todos os pares.
+2. Se houver uma queda durante a [gravação da reserva](../packages/agents/analise.py), confira o saldo. O índice e a reserva são gravados na mesma transação. Antes do commit, ambos conservam o estado anterior. Depois dele, a tentativa já consome saldo. Um parecer confirmado permanece registrado.
 3. Se a rodada indicar **Incerta**, o turno já liberou o par sem registrar um recibo. Isso também pode ocorrer se a sessão expirar ou for revogada antes da entrega, ou se o WOLF não recuperar a trava do projeto em 10 segundos para registrar o resultado. O supervisor confere a tentativa e escolhe **Resolver reserva** ou **Cancelar revisão**. Resolver mantém o gasto. Confira o saldo e o estado da rodada antes de retomar.
 
 As travas ficam fora da cópia. A existência de um arquivo de controle na pasta original, por si só, não indica um turno ativo. Preserve esses arquivos. Uma reserva incerta continua pendente após restaurar o projeto.
@@ -134,7 +134,7 @@ python -I -B -S wolf.py --pasta recuperada --organizacao local --projeto alpha l
 
 ## Como foi verificado
 
-O [módulo de cópia](../wolf_local/copia.py) mantém a trava do projeto durante a captura com a API de backup do SQLite. Constrói o inventário pelo índice da fila e pelos identificadores das missões. Confere tabelas, relacionamentos e `PRAGMA quick_check`. Reabre os dados em uma pasta temporária com as verificações de identidade da [fila](../wolf_local/fila.py). Na restauração, os caminhos vêm da estrutura local reconhecida. O manifesto serve apenas para comparação. O procedimento não limpa nem sobrescreve o projeto de origem.
+O [módulo de cópia](../packages/memory/copia.py) mantém a trava do projeto durante a captura com a API de backup do SQLite. Constrói o inventário pelo índice da fila e pelos identificadores das missões. Confere tabelas, relacionamentos e `PRAGMA quick_check`. Reabre os dados em uma pasta temporária com as verificações de identidade da [fila](../packages/orchestration/fila.py). Na restauração, os caminhos vêm da estrutura local reconhecida. O manifesto serve apenas para comparação. O procedimento não limpa nem sobrescreve o projeto de origem.
 
 Em 12/12/2026, os oito [testes](../tests/test_copia.py) passaram em uma cópia temporária no Windows com Python 3.12.10, SQLite 3.49.1 e ambiente reduzido sem credenciais.
 

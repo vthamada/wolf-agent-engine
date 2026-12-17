@@ -4,8 +4,8 @@ from copy import deepcopy
 from random import Random
 import unittest
 
-from ensaios.extensoes.analistas import MODELOS, MOTIVOS, ROTULOS, analisar, validar
-from ensaios.extensoes.catalogo import propostas
+from extensions.local.analistas import MODELOS, MOTIVOS, ROTULOS, analisar, validar
+from extensions.local.catalogo import propostas
 
 
 def _caso(habituais, injetadas):

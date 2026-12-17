@@ -1,6 +1,6 @@
 # Acessos locais por projeto
 
-Ensaio do WOLF 0.4 com contas e projetos sintéticos. A [tela de acessos](../../wolf_local/operadores.py) exibe as ações do papel atual. A [fila](../../wolf_local/fila.py) e o [controle local](../../wolf_local/acesso.py) verificam as permissões a cada operação.
+Ensaio do WOLF 0.4 com contas e projetos sintéticos. A [tela de acessos](../../apps/desktop/operadores.py) exibe as ações do papel atual. A [fila](../../packages/orchestration/fila.py) e o [controle local](../../packages/security/acesso.py) verificam as permissões a cada operação.
 
 ## Uso na janela
 
@@ -18,6 +18,6 @@ O [roteiro da janela](../../ensaios/verificar_acessos.py) passou com Tk oculto, 
 
 1. Ativação da proteção, criação de operador, consulta da trilha, encerramento da sessão e cancelamento da entrada.
 2. Criação e restauração de arquivo cifrado pelo gestor com senha própria da cópia. Após a restauração, a tela exigiu nova entrada e a missão reapareceu para o operador. Essa etapa usou Windows CNG e o roteiro informa se precisar omiti-la por indisponibilidade.
-3. O operador só encontrou troca da própria senha, encerramento e fechamento em **Acessos**. Ao avançar o relógio até o vencimento e chamar `Janela._vigiar()`, a [janela](../../wolf_local/janela.py) fechou o diálogo, limpou a identidade, a missão e os totais e desabilitou os controles.
+3. O operador só encontrou troca da própria senha, encerramento e fechamento em **Acessos**. Ao avançar o relógio até o vencimento e chamar `Janela._vigiar()`, a [janela](../../apps/desktop/janela.py) fechou o diálogo, limpou a identidade, a missão e os totais e desabilitou os controles.
 
 A verificação exercitou os controles sem aferir a apresentação visual nem o intervalo real do temporizador.

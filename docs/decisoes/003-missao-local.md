@@ -37,12 +37,12 @@ O HTML é uma leitura estática de quatro execuções novas com valores fictíci
 
 ## Contrato exercitado
 
-1. O [carregador](../../ensaios/missao/cenarios.py) fixa o resumo da fixture v1 e projeta projeto, itens e falha. Os adaptadores não recebem o gabarito nem os valores. O controlador de teste é a origem confiável dos IDs e papéis.
-2. A [missão](../../ensaios/missao/fluxo.py) resolve uma partição pela organização, projeto, tarefa e snapshot. O plano e o conteúdo têm resumo imutável. Um pedido de ação vincula missão, revisão, responsável, etapa e recibos. Rejeitar pedido antigo ou de outro projeto.
-3. O supervisor aprova o manifesto de leitura v1. O [adaptador](../../ensaios/missao/adaptadores.py) produz um pedido direto ou eventos de início, progresso e fim. O verificador exige ordem, chave e esquema. Uma cópia idêntica do fim não gera outro pedido. A fonte só é chamada após a autorização do núcleo e a reserva durável. O próprio conector confere projeto, item e operação.
+1. O [carregador](../../packages/missions/cenarios.py) fixa o resumo da fixture v1 e projeta projeto, itens e falha. Os adaptadores não recebem o gabarito nem os valores. O controlador de teste é a origem confiável dos IDs e papéis.
+2. A [missão](../../packages/missions/fluxo.py) resolve uma partição pela organização, projeto, tarefa e snapshot. O plano e o conteúdo têm resumo imutável. Um pedido de ação vincula missão, revisão, responsável, etapa e recibos. Rejeitar pedido antigo ou de outro projeto.
+3. O supervisor aprova o manifesto de leitura v1. O [adaptador](../../packages/missions/adaptadores.py) produz um pedido direto ou eventos de início, progresso e fim. O verificador exige ordem, chave e esquema. Uma cópia idêntica do fim não gera outro pedido. A fonte só é chamada após a autorização do núcleo e a reserva durável. O próprio conector confere projeto, item e operação.
 4. Estado, relógio, recibos e trilha persistem no SQLite. Uma trava cobre a transição de supervisão. A coleta mantém a trava e as transações da Issue #1. A espera preserva o instante mínimo mesmo quando muda o coletor. Um prazo global de missão encerra novos avanços. O teste de falta de saldo da fonte é por item.
 5. A coordenação pode conferir o relatório localmente, usar o modelo simulado no coordenador ou delegar a um revisor. O filho recebe somente IDs e devolve omissões. A transferência invalida a revisão anterior. O registro de uma revisão em andamento precede as chamadas. Após queda sem recibo de revisão, o consumo continua desconhecido e a prova só permite cancelar. Faltaria reconciliar o consumo com o provedor antes de liberar novo envio.
-6. O coordenador recompõe a cobertura usando os resultados duráveis. Aprovar o relatório exige uma revisão corrente e um prazo válido. Cancelar impede novos despachos e conserva os resultados já confirmados. A [extensão](../../ensaios/extensoes/catalogo.py) apenas ordena revisões de lotes concluídos. Não há escrita na fonte.
+6. O coordenador recompõe a cobertura usando os resultados duráveis. Aprovar o relatório exige uma revisão corrente e um prazo válido. Cancelar impede novos despachos e conserva os resultados já confirmados. A [extensão](../../extensions/local/catalogo.py) apenas ordena revisões de lotes concluídos. Não há escrita na fonte.
 
 ## Evidência integrada
 

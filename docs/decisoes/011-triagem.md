@@ -19,11 +19,11 @@ A regra foi acrescentada como controle depois das 25 combinações originais. El
 
 ## Execução e recuperação
 
-1. O [catálogo de equipes](../../wolf_local/times.py) fixa regra de análise, executor, alternativa, prazo e método opcional por especialista. Publicar outra versão não muda a rodada em curso. A escolha do método independe da troca de executor.
-2. A [revisão](../../wolf_local/analise.py) valida o parecer antes de classificar. Cada [método](../../ensaios/extensoes/triagem.py) recebe cópias das evidências autorizadas para a etapa e referências opacas. Os dois estimadores usam treino sintético fixo. A regra de impacto usa comparações explícitas. O classificador roda localmente, inclusive quando o parecer veio por ACP simulado.
-3. A [validação da triagem](../../wolf_local/prioridades.py) exige uma resposta por referência, na ordem esperada, sem campos livres. Exceção, saída incompleta ou demora preservam o parecer válido sem atribuir prioridade. A tentativa registra `falha` ou `tempo`. O prazo é conferido na entrada e na saída. Uma chamada local em andamento pode consumir mais tempo até retornar. Não há nova tentativa só por falha dessa classificação.
-4. O [recibo](../../wolf_local/execucao.py) vincula o método e o resultado ao parecer. Na classificação confirmada, o registro inclui total e referências altas. As normais são reconstruídas por diferença. A reabertura verifica o recibo sem consultar o modelo. Uma reserva sem recibo continua consumindo orçamento e requer intervenção do supervisor antes da retomada.
-5. A [mesa](../pesquisa/painel-triagem.md) e o [terminal](../uso-terminal.md#publicar-uma-equipe-de-revisão) mostram as prioridades altas primeiro e preservam a ordem entre empates. Achados manuais ficam sem classificação. A [exportação](../../wolf_local/arquivos.py) de rodadas aprovadas com triagem acrescenta prioridade, método e estado. A [contagem de consumo](../../wolf_local/roteamento.py) separa os resultados da tentativa e da classificação. `modelo_ia` identifica o estimador selecionado, quando houver. A regra explícita não preenche esse campo.
+1. O [catálogo de equipes](../../packages/agents/times.py) fixa regra de análise, executor, alternativa, prazo e método opcional por especialista. Publicar outra versão não muda a rodada em curso. A escolha do método independe da troca de executor.
+2. A [revisão](../../packages/agents/analise.py) valida o parecer antes de classificar. Cada [método](../../extensions/local/triagem.py) recebe cópias das evidências autorizadas para a etapa e referências opacas. Os dois estimadores usam treino sintético fixo. A regra de impacto usa comparações explícitas. O classificador roda localmente, inclusive quando o parecer veio por ACP simulado.
+3. A [validação da triagem](../../packages/orchestration/prioridades.py) exige uma resposta por referência, na ordem esperada, sem campos livres. Exceção, saída incompleta ou demora preservam o parecer válido sem atribuir prioridade. A tentativa registra `falha` ou `tempo`. O prazo é conferido na entrada e na saída. Uma chamada local em andamento pode consumir mais tempo até retornar. Não há nova tentativa só por falha dessa classificação.
+4. O [recibo](../../packages/core/execucao.py) vincula o método e o resultado ao parecer. Na classificação confirmada, o registro inclui total e referências altas. As normais são reconstruídas por diferença. A reabertura verifica o recibo sem consultar o modelo. Uma reserva sem recibo continua consumindo orçamento e requer intervenção do supervisor antes da retomada.
+5. A [mesa](../pesquisa/painel-triagem.md) e o [terminal](../uso-terminal.md#publicar-uma-equipe-de-revisão) mostram as prioridades altas primeiro e preservam a ordem entre empates. Achados manuais ficam sem classificação. A [exportação](../../packages/core/arquivos.py) de rodadas aprovadas com triagem acrescenta prioridade, método e estado. A [contagem de consumo](../../packages/agents/roteamento.py) separa os resultados da tentativa e da classificação. `modelo_ia` identifica o estimador selecionado, quando houver. A regra explícita não preenche esse campo.
 
 A [prova integrada](../../ensaios/verificar_triagem_integrada.py) usou o aplicativo empacotado, uma fila mínima e SQLite em memória. As 36 combinações, incluindo regra e opção desligada, passaram nas quatro ordens. As 144 revisões preservaram os 30 achados e coincidiram com as prioridades e a ordenação do avaliador. Após copiar cada banco para uma nova conexão, houve zero reenvios e zero novas classificações. A prova rejeitou um resumo SHA-256 incorreto.
 
@@ -59,7 +59,7 @@ Perder o primeiro 429 antes do SQLite produziu tentativas nos instantes 0, 4 e 7
 
 A bateria no Windows preservou as 250 confirmações sem releituras. Nas duas últimas origens foram quatro cenários por versão, dois encerramentos abruptos por cenário e oito restaurações no total. As verificações do SQLite passaram. Essas contagens são de ensaios independentes e não indicam 250 produtos diferentes.
 
-O [empacotador](../../ensaios/empacotar.py) gerou dois ZIPs idênticos. Foram verificados os sete arquivos do kit, as somas internas e a igualdade do guia com o [documento de uso](../guia-local.md). O kit exige Python 3.12 com Tk no Windows. A prova de cópia cifrada usa CNG do Windows. O aplicativo não inclui o servidor Hermes, credenciais, assinaturas ou modelos generativos.
+O [empacotador](../../scripts/empacotar.py) gerou dois ZIPs idênticos. Foram verificados os sete arquivos do kit, as somas internas e a igualdade do guia com o [documento de uso](../guia-local.md). O kit exige Python 3.12 com Tk no Windows. A prova de cópia cifrada usa CNG do Windows. O aplicativo não inclui o servidor Hermes, credenciais, assinaturas ou modelos generativos.
 
 | Arquivo | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -98,7 +98,7 @@ python -I -B -S ensaios/verificar_janela.py
 $area = Join-Path ([IO.Path]::GetTempPath()) ("wolf-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $area
 $kit = Join-Path $area "WOLF-0.8.0.zip"
-python -I -B -S ensaios/empacotar.py $kit
+python -I -B -S scripts/empacotar.py $kit
 python -I -B -S ensaios/verificar_kit.py $kit
 python -I -B -S ensaios/preparar_demonstracao.py (Join-Path $area "treino") --verificar-janela
 ```

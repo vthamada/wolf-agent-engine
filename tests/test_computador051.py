@@ -43,7 +43,7 @@ class Painel(unittest.TestCase):
             self.assertEqual(self.postar(srv, dict(ESTADO, ferramenta="estacao"))[0], 200)
             acao.assert_called_once_with({"acao": "estado"}, A)
         c.catalogo.executar.side_effect = WorkerBusy()
-        with patch("wolf_local.computador051.monotonic", side_effect=[1, 5]), \
+        with patch("packages.computer.computador051.monotonic", side_effect=[1, 5]), \
                 patch.object(c.estacoes, "executar") as acao:
             self.assertEqual(self.postar(srv, dict(ESTADO, ferramenta="estacao"))[0], 409)
             acao.assert_not_called()

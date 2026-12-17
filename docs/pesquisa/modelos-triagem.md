@@ -4,7 +4,7 @@
 
 ## Quando usar
 
-Uma pessoa que só pode conferir parte de um lote precisa saber quais alertas examinar primeiro. A [extensão de triagem](../../ensaios/extensoes/triagem.py) sugere prioridade `alta` ou `normal` para cada achado do especialista. Os dois níveis continuam na revisão e exigem a mesma decisão humana. A [avaliação independente](avaliacao-triagem.md) verifica a utilidade dessa ordem sob um orçamento de dez conferências.
+Uma pessoa que só pode conferir parte de um lote precisa saber quais alertas examinar primeiro. A [extensão de triagem](../../extensions/local/triagem.py) sugere prioridade `alta` ou `normal` para cada achado do especialista. Os dois níveis continuam na revisão e exigem a mesma decisão humana. A [avaliação independente](avaliacao-triagem.md) verifica a utilidade dessa ordem sob um orçamento de dez conferências.
 
 Quando a equipe conhece o critério de impacto, a regra explícita facilita a conferência e a reprodução. Os classificadores permitem experimentar como decisões históricas incompletas ou divergentes influenciariam a ordem. Neste ensaio os exemplos de treinamento foram escritos à mão e são todos fictícios.
 
@@ -20,7 +20,7 @@ Os dois algoritmos de classificação e a regra são locais e usam somente a bib
 
 ## Contrato e limites dos dados
 
-A função `classificar` recebe a etapa, as [linhas de evidência](../../ensaios/extensoes/analistas.py), os achados e, em Variação com [base histórica](../../wolf_local/consultas.py), as consultas e respostas. O coordenador deve validar os pareceres antes da classificação. A triagem verifica forma, referência, compatibilidade básica do motivo, duplicações e cobertura das respostas históricas. Não recalcula as regras de detecção nem descobre um achado omitido da lista principal.
+A função `classificar` recebe a etapa, as [linhas de evidência](../../extensions/local/analistas.py), os achados e, em Variação com [base histórica](../../packages/orchestration/consultas.py), as consultas e respostas. O coordenador deve validar os pareceres antes da classificação. A triagem verifica forma, referência, compatibilidade básica do motivo, duplicações e cobertura das respostas históricas. Não recalcula as regras de detecção nem descobre um achado omitido da lista principal.
 
 - **Integridade** recebe as qualidades anterior e atual sem números. Usa o motivo e a qualidade anterior como atributos. O motivo precisa corresponder à situação atual. Uma falha de consulta permanece distinta de uma resposta sem valor.
 - **Variação** só aceita pares de números conhecidos. Uma consulta usa o valor da base no lugar da referência anterior ausente ou com falha. A prioridade de quem deixou de ser zero é normal pela regra. Transições de zero e mudanças de sinal são categorias próprias, sem divisão. Para os outros pares, o segundo atributo é `100 × (atual − referência) / |referência|`, calculado com frações a partir da representação decimal, truncado em direção a zero e limitado ao intervalo de −100 a 100. Isso preserva o limite inclusivo de −70%. O modelo perde distinções entre magnitudes na região saturada.

@@ -9,9 +9,9 @@ O [ensaio](../../ensaios/compatibilidade_lote.py) retomou uma coleta e uma rodad
 | Aplicativo | SHA-256 do arquivo executado |
 | --- | --- |
 | 0.13.0 da distribuição Windows | `b923762565142be0d6004e8b8c3a6b0b8a07ffbace0d91c47e0b2f2dab68f3ba` |
-| 0.14.0 gerado por [aplicativo()](../../ensaios/empacotar.py) | `069fd15c6799a68c504a3f51e290df122706f443b4ed6f9538cee6a538071e1d` |
+| 0.14.0 gerado por [aplicativo()](../../scripts/empacotar.py) | `069fd15c6799a68c504a3f51e290df122706f443b4ed6f9538cee6a538071e1d` |
 
-O pacote anterior usava a versão do aplicativo para identificar os executores locais. O atual separa [a revisão dos especialistas](../../wolf_local/__init__.py) da versão do aplicativo. A [identidade gravada na reserva](../../wolf_local/execucao.py) continua em 0.13.0 para os dois especialistas deste teste. A prova verifica também o recibo novo pelo código da versão anterior.
+O pacote anterior usava a versão do aplicativo para identificar os executores locais. O atual separa [a revisão dos especialistas](../../packages/core/__init__.py) da versão do aplicativo. A [identidade gravada na reserva](../../packages/core/execucao.py) continua em 0.13.0 para os dois especialistas deste teste. A prova verifica também o recibo novo pelo código da versão anterior.
 
 ## Quatro processos, um projeto descartável
 
@@ -20,7 +20,7 @@ Cada processo importou os módulos do seu arquivo `.pyzw` em modo isolado. As pa
 | Processo | Resultado observado |
 | --- | --- |
 | 0.13.0 prepara | No instante lógico 100, `batch-01` tinha quatro resultados confirmados e um HTTP 429 em `i05`, com retorno previsto para 103. A equipe produziu o primeiro parecer de Integridade pelo ACP local. Restaram duas das três tentativas. |
-| 0.14.0 retoma | O [lote](../../wolf_local/lote.py) com espera zero recusou o avanço no instante 102. Em 103 consultou somente `i05` pela segunda vez e `i06` a `i10` pela primeira vez. O total da missão foi de onze leituras e dez resultados distintos. O zero de `i02` e a ausência de valor em `i06` mantiveram classificações diferentes. A revisão dos catálogos executou apenas Variação em processo local e consolidou quatro achados. Restou uma tentativa. |
+| 0.14.0 retoma | O [lote](../../packages/orchestration/lote.py) com espera zero recusou o avanço no instante 102. Em 103 consultou somente `i05` pela segunda vez e `i06` a `i10` pela primeira vez. O total da missão foi de onze leituras e dez resultados distintos. O zero de `i02` e a ausência de valor em `i06` mantiveram classificações diferentes. A revisão dos catálogos executou apenas Variação em processo local e consolidou quatro achados. Restou uma tentativa. |
 | 0.13.0 confere | A versão anterior reconheceu as duas reservas e os dois recibos, inclusive o de Variação criado na 0.14.0. O relatório da coleta aguardava aprovação e a análise aguardava revisão. |
 | 0.14.0 confere | A reabertura reproduziu os mesmos resultados, tentativas, equipe e rodada. A origem dos dados continuou indisponível para novas consultas. |
 

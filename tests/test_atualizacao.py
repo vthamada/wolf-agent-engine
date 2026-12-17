@@ -7,10 +7,10 @@ from unittest import TestCase
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from ensaios.empacotar_estudio import criar
+from scripts.empacotar_estudio import criar
 from estudio import preparar
-from wolf_local import atualizacao as a
-from wolf_local.laboratorio import executar
+from apps.desktop import atualizacao as a
+from packages.evolution.laboratorio import executar
 
 
 class AtualizacaoTest(TestCase):
@@ -20,7 +20,7 @@ class AtualizacaoTest(TestCase):
         criar(self.zip)
         self.hash = a._hash(self.zip.read_bytes())
         self.origem, self.destino, self.copia = [self.p / n for n in ("ativa", "candidata", "copia")]
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
 
     def criar(self):
         a.instalar(self.zip, self.hash, self.origem)

@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import Mock
 
-from wolf_local.mesa import _achado, _consulta, _opcoes, _operar
+from apps.desktop.mesa import _achado, _consulta, _opcoes, _operar
 
 
 PAR = ("anterior", "atual")

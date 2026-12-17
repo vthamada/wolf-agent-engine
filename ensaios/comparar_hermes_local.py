@@ -38,7 +38,7 @@ def comparar(fonte, modo):
     logging.disable(logging.CRITICAL)
     sys.addaudithook(restringir)
     sys.path.insert(0, str(RAIZ))
-    from wolf_local import modelos_http as http
+    from packages.providers import modelos_http as http
     cfg = dict(url=URL, modelos=[MODELO], max_saida=128, chave="")
     prompt = json.dumps(dict(pedido=PEDIDO, destinos=[]), ensure_ascii=False)
     info = http._trocar("ollama", cfg, "/api/show", {"model": MODELO + ":local"})

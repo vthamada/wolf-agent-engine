@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from wolf_local.contratos_ia import MODELOS, interpretar, requisicao, simulada
+from packages.providers.contratos_ia import MODELOS, interpretar, requisicao, simulada
 
 
 class ContratosIATest(unittest.TestCase):

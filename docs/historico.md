@@ -188,7 +188,7 @@ Para usar fora do checkout, gere um ZIP novo, extraia-o e abra **Iniciar WOLF.cm
 
 ```powershell
 $kit = Join-Path ([IO.Path]::GetTempPath()) ("wolf-" + [guid]::NewGuid().ToString("N") + ".zip")
-python -I -B -S ensaios/empacotar.py $kit
+python -I -B -S scripts/empacotar.py $kit
 Write-Output $kit
 ```
 

@@ -12,15 +12,15 @@ Na edição 17, trocar de agente apagava a medição visível de franquia. O ges
 
 ## Interpretação das medições
 
-O [adaptador](../../wolf_local/contas_ui.py) valida a autorização e a revisão antes e após a chamada ao cliente. No [Codex](../../wolf_local/assinaturas.py), as janelas aceitas pela política local exibem o percentual livre. Uso de 90% ou mais em qualquer janela já bloqueava a verificação na edição anterior. O cliente do Claude Code pode comprovar o vínculo sem fornecer percentuais. A lista mostra essa ausência de medição. Uma tentativa interrompida ou uma troca de titular detectada na verificação deixa a observação inconclusiva.
+O [adaptador](../../apps/studio/contas_ui.py) valida a autorização e a revisão antes e após a chamada ao cliente. No [Codex](../../packages/providers/assinaturas.py), as janelas aceitas pela política local exibem o percentual livre. Uso de 90% ou mais em qualquer janela já bloqueava a verificação na edição anterior. O cliente do Claude Code pode comprovar o vínculo sem fornecer percentuais. A lista mostra essa ausência de medição. Uma tentativa interrompida ou uma troca de titular detectada na verificação deixa a observação inconclusiva.
 
-A [interface](../../estudio/contas.js) mostra o horário da consulta e oculta os percentuais após cinco minutos. Esse intervalo limita a exibição de um dado histórico. Não representa a duração da janela do provedor. Ao reler o painel, uma reserva, envio em curso, tentativa incerta ou atividade posterior para o mesmo provedor no projeto também impede a exibição do percentual. Essa regra conservadora cobre agentes com referências diferentes para uma mesma assinatura. Uso externo ao projeto pode alterar a franquia antes de qualquer nova verificação. Atualize o painel após cada operação.
+A [interface](../../apps/studio/web/contas.js) mostra o horário da consulta e oculta os percentuais após cinco minutos. Esse intervalo limita a exibição de um dado histórico. Não representa a duração da janela do provedor. Ao reler o painel, uma reserva, envio em curso, tentativa incerta ou atividade posterior para o mesmo provedor no projeto também impede a exibição do percentual. Essa regra conservadora cobre agentes com referências diferentes para uma mesma assinatura. Uso externo ao projeto pode alterar a franquia antes de qualquer nova verificação. Atualize o painel após cada operação.
 
-O [livro de consumo](../../wolf_local/consumo.py) consulta os saldos locais dos vínculos em uma transação, calcula uma vez cada limite aplicável e usa o menor saldo diário, semanal ou mensal. Sem teto geral da organização, o envio fica bloqueado. Limites por missão ou dispositivo podem reduzir o saldo exibido no vínculo. Os percentuais das janelas e os saldos compartilhados entre agentes não devem ser somados. A lista não estima valores em dinheiro, não reserva turnos e não autoriza o [despacho](../../wolf_local/despacho.py).
+O [livro de consumo](../../packages/providers/consumo.py) consulta os saldos locais dos vínculos em uma transação, calcula uma vez cada limite aplicável e usa o menor saldo diário, semanal ou mensal. Sem teto geral da organização, o envio fica bloqueado. Limites por missão ou dispositivo podem reduzir o saldo exibido no vínculo. Os percentuais das janelas e os saldos compartilhados entre agentes não devem ser somados. A lista não estima valores em dinheiro, não reserva turnos e não autoriza o [despacho](../../packages/orchestration/despacho.py).
 
 ## Persistência e limites
 
-O [protetor local](../../wolf_local/protecao_local.py) vincula o arquivo descartável ao perfil Windows, à instalação e ao projeto. A gravação sob a trava do projeto substitui o arquivo de forma atômica. A consulta passa pela auditoria e omite vínculos expirados, revogados ou com alterações no operador ou supervisor. O arquivo contém identificadores técnicos, resumos de validação e medições, sem e-mails, credenciais, respostas ou saldo monetário. O cache fica na raiz protegida ao lado das pastas de projeto e fora da [cópia de custódia](../../wolf_local/custodia.py). Uma restauração em nova estação exige nova verificação dos vínculos. A mudança não altera o esquema do livro.
+O [protetor local](../../packages/security/protecao_local.py) vincula o arquivo descartável ao perfil Windows, à instalação e ao projeto. A gravação sob a trava do projeto substitui o arquivo de forma atômica. A consulta passa pela auditoria e omite vínculos expirados, revogados ou com alterações no operador ou supervisor. O arquivo contém identificadores técnicos, resumos de validação e medições, sem e-mails, credenciais, respostas ou saldo monetário. O cache fica na raiz protegida ao lado das pastas de projeto e fora da [cópia de custódia](../../packages/security/custodia.py). Uma restauração em nova estação exige nova verificação dos vínculos. A mudança não altera o esquema do livro.
 
 Os itens 18.1 e 18.2 ainda exigem autorização empresarial, validação do titular e plano, confronto com extratos reais e comprovação dos limites entre estações. A observação local é independente da medição do provedor em tempo real. Não foi habilitado acesso pago, Antigravity empresarial ou replicação do SQLite.
 
@@ -29,7 +29,7 @@ Os itens 18.1 e 18.2 ainda exigem autorização empresarial, validação do titu
 Windows, Python 3.12.10, Node 25.9.0 e Edge com perfil temporário. Contas, permissões e mensagens fictícias, clientes substituídos e nenhuma assinatura real.
 
 ```powershell
-node --check estudio/contas.js
+node --check apps/studio/web/contas.js
 python -E -s -B -S -m unittest -v tests.test_contas_ui tests.test_consumo tests.test_contas
 python -E -s -B -S -m tests.test_contas_ui
 ```

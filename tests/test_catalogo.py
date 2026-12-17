@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from ensaios.extensoes.catalogo import propostas
+from extensions.local.catalogo import propostas
 from wolf_engine import Job, run_job
 
 

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local.evolution import ErroEvolution, ESCOPO, NIVEIS, classificar, executar
+from packages.evolution.evolution import ErroEvolution, ESCOPO, NIVEIS, classificar, executar
 
 
 class TestEvolution(TestCase):
@@ -25,7 +25,7 @@ class TestEvolution(TestCase):
         self.acao("configurar", niveis=dict.fromkeys(NIVEIS, n), automatico=auto)
 
     def test_retencao_e_esquecimento(self):
-        with patch("wolf_local.evolution.time", return_value=1000) as tempo:
+        with patch("packages.evolution.evolution.time", return_value=1000) as tempo:
             self.configurar(4, True)
             dados = dict(evidencia="amostra-a", diferenca=14, prioridade=True)
             self.acao("feedback", **dados)

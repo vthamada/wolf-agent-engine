@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from wolf_local.fila import Fila
-from wolf_local.painel_times import _TRIAGEM, _amostras, _confirmacao, _dados, _origem, _salvar
+from packages.orchestration.fila import Fila
+from apps.desktop.painel_times import _TRIAGEM, _amostras, _confirmacao, _dados, _origem, _salvar
 
 
 def campos():
@@ -72,7 +72,7 @@ class PainelTest(unittest.TestCase):
             _dados("revisores", valores, "3", hermes=True)
 
     def test_triagem_opcional_nao_muda_os_transportes_ou_perfis_anteriores(self):
-        from ensaios.extensoes.triagem import METODOS
+        from extensions.local.triagem import METODOS
 
         self.assertEqual(set(_TRIAGEM) - {None}, set(METODOS))
         sem = _dados("teste", campos(), "3")[1]

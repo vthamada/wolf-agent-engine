@@ -96,7 +96,10 @@ def _preparar(fila):
 
 def _retomar(fila, parcial):
     from wolf_engine import LocalConnector
-    from wolf_local import analise
+    if "wolf_local" in sys.modules:
+        from wolf_local import analise
+    else:
+        from packages.agents import analise
 
     assert _conferir(fila, False) == parcial
     previa = fila.analise(*PAR)
@@ -133,8 +136,17 @@ def _executar():
     fase, versao, resumo = json.load(sys.stdin)
     pacote = Path(versao + ".pyzw").resolve()
     sys.path.insert(0, str(pacote))
-    import wolf_local
-    from wolf_local.fila import Fila
+    from zipfile import ZipFile
+    with ZipFile(pacote) as app:
+        legado = "wolf_local/__init__.py" in app.namelist()
+    if legado:
+        import wolf_local
+    else:
+        import packages.core as wolf_local
+    if "wolf_local" in sys.modules:
+        from wolf_local.fila import Fila
+    else:
+        from packages.orchestration.fila import Fila
 
     assert Path(wolf_local.__loader__.archive) == pacote and wolf_local.VERSAO == versao
     if versao == DESTINO:
@@ -143,9 +155,9 @@ def _executar():
         return _preparar(Fila("estado", "local", "alpha", relogio=lambda: 100))
 
     with ExitStack() as pilha:
-        bloqueios = ["wolf_local.fila.importar", "wolf_local.acp.despachar"]
+        bloqueios = ["wolf_local.fila.importar" if legado else "packages.orchestration.fila.importar", "wolf_local.acp.despachar" if legado else "packages.providers.acp.despachar"]
         if fase != "retomar":
-            bloqueios += ["wolf_engine.LocalConnector.call", "wolf_local.analise.despachar"]
+            bloqueios += ["wolf_engine.LocalConnector.call", "wolf_local.analise.despachar" if legado else "packages.agents.analise.despachar"]
         vetos = [pilha.enter_context(patch(nome, side_effect=AssertionError("Chamada indevida")))
                  for nome in bloqueios]
         if fase == "retomar":
@@ -168,7 +180,8 @@ def _executar():
 
 
 def verificar(antigo):
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     anterior = antigo.read_bytes()
     origem = ANTERIORES.get(sha256(anterior).hexdigest())

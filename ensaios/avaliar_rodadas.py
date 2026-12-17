@@ -43,10 +43,11 @@ def exercicio(*, portatil=False):
 
     app = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(app))
-    from ensaios.extensoes import analistas, triagem
+    from extensions.local import analistas, triagem
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, analise
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
 
     assert Path(analise.__file__).is_relative_to(app)
     par = ("anterior", "atual")
@@ -204,7 +205,8 @@ def executar(pasta, programa, deslocamento, *, portatil=False):
 
 def verificar(esperado):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     programa = aplicativo()
     soma = sha256(programa).hexdigest()

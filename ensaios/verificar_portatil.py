@@ -27,7 +27,8 @@ RECIBOS = "recibos/dados/"
 def preparar(caminho, destino, digest):
     roteiros = Path(__file__).resolve().parent
     sys.path.insert(0, str(roteiros))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     conteudo = caminho.read_bytes()
     if sha256(conteudo).hexdigest() != digest:
@@ -77,7 +78,7 @@ def interface(fase):
     sys.path.insert(0, str(programa))
     auxiliares = runpy.run_path("prova/verificar_rodadas.py")
     Oculta, controles = auxiliares["Oculta"], auxiliares["controles"]
-    from wolf_local import janela, painel_rodadas
+    from apps.desktop import janela, painel_rodadas
 
     assert all(Path(m.__file__).is_relative_to(programa) for m in (janela, painel_rodadas))
     root = tk.Tk()

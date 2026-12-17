@@ -11,8 +11,8 @@ from tkinter import ttk
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wolf_local.fila import Fila
-from wolf_local.janela import Janela
+from packages.orchestration.fila import Fila
+from apps.desktop.janela import Janela
 
 
 class Oculta(tk.Toplevel):

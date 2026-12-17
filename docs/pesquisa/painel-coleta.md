@@ -2,7 +2,7 @@
 
 **WOLF 0.13.0 · 12/12/2026 · Ensaio local com dados sintéticos**
 
-Uma reserva pode sobreviver a uma interrupção entre o registro da tentativa e a consulta. Também é possível que a fonte já tenha respondido e que o resultado ainda não esteja confirmado no SQLite. A [janela da missão](../../wolf_local/janela.py) oferece a consulta **Coleta** para distinguir essas situações.
+Uma reserva pode sobreviver a uma interrupção entre o registro da tentativa e a consulta. Também é possível que a fonte já tenha respondido e que o resultado ainda não esteja confirmado no SQLite. A [janela da missão](../../apps/desktop/janela.py) oferece a consulta **Coleta** para distinguir essas situações.
 
 ## Como consultar
 
@@ -37,7 +37,7 @@ Em uma execução adicional no Windows, abrimos a janela de uma cópia extraída
 
 ## O que a linha comprova
 
-A [inspeção](../../wolf_local/coleta.py) cruza o registro de tentativas, a trilha local, os resultados e a autoridade de cota. O [painel](../../wolf_local/painel_coleta.py) exibe as referências internas. Identificadores externos e valores importados ficam fora dessa janela. O filtro por referência usa igualdade e ignora diferenças entre maiúsculas e minúsculas.
+A [inspeção](../../packages/orchestration/coleta.py) cruza o registro de tentativas, a trilha local, os resultados e a autoridade de cota. O [painel](../../apps/desktop/painel_coleta.py) exibe as referências internas. Identificadores externos e valores importados ficam fora dessa janela. O filtro por referência usa igualdade e ignora diferenças entre maiúsculas e minúsculas.
 
 | Coluna | Interpretação |
 | --- | --- |
@@ -66,7 +66,7 @@ Usamos Windows, Python 3.12.10, Tk 8.6.15 e SQLite 3.49.1, com relógio controla
 
 Os [seis testes de apresentação](../../tests/test_painel_coleta.py) passaram, inclusive o percurso de dez mil referências distribuídas em cem páginas. O [roteiro anterior da janela](../../ensaios/verificar_janela.py) também passou. O ensaio funcional não mediu a legibilidade em diferentes escalas de tela nem a latência com um provedor externo.
 
-Repetimos o roteiro de coleta com o programa do [gerador de distribuição](../../ensaios/empacotar.py) em uma pasta isolada contendo apenas o aplicativo e o roteiro. A candidata local `WOLF.pyzw` com SHA-256 `62d0eb2bd51d585847f6851be34b95070ac14960d43a2391e3c81a5964ca0874` reproduziu os resultados. A [versão final](../decisoes/016-coleta.md#ambiente-e-reprodução) repetiu os seis roteiros de janela, incluindo a conferência da coleta. O prazo de HTTP 429 foi verificado adicionalmente na API local e no teste de interrupção do aplicativo empacotado.
+Repetimos o roteiro de coleta com o programa do [gerador de distribuição](../../scripts/empacotar.py) em uma pasta isolada contendo apenas o aplicativo e o roteiro. A candidata local `WOLF.pyzw` com SHA-256 `62d0eb2bd51d585847f6851be34b95070ac14960d43a2391e3c81a5964ca0874` reproduziu os resultados. A [versão final](../decisoes/016-coleta.md#ambiente-e-reprodução) repetiu os seis roteiros de janela, incluindo a conferência da coleta. O prazo de HTTP 429 foi verificado adicionalmente na API local e no teste de interrupção do aplicativo empacotado.
 
 Para repetir em um ambiente descartável com Python 3.12 e Tk disponíveis, use a raiz do repositório.
 

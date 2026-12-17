@@ -21,11 +21,11 @@ Os tratamentos usaram Cadastro e Limiar em Windows. O controle direto do ensaio 
 
 ## Como ocorre a troca
 
-1. A [fila](../../wolf_local/fila.py) restringe a escolha a outro relatório aprovado, da mesma organização, projeto e modalidade. O operador verifica ordem e unidade. O formato de entrada não traz datas de observação. A base, os pedidos das missões, a versão da equipe e a rodada ficam vinculados por resumos criptográficos.
-2. A [revisão](../../wolf_local/analise.py) reserva uma tentativa. Integridade vê referências locais e qualidades. Se o valor voltou depois de ausência ou falha, pede conferência. A lista de pedidos e o recibo do especialista entram no mesmo commit. Um item novo no catálogo não conta como recuperação.
-3. O [coordenador](../../wolf_local/consultas.py) usa o identificador para localizar cada referência pedida. Um histórico ausente, com falha ou sem o item fica como `sem_base`. Se existe par de números, inclusive zero, ele segue para Variação sem o identificador original. Variação recebe dois conjuntos separados, para preservar a distribuição estatística de cada período.
+1. A [fila](../../packages/orchestration/fila.py) restringe a escolha a outro relatório aprovado, da mesma organização, projeto e modalidade. O operador verifica ordem e unidade. O formato de entrada não traz datas de observação. A base, os pedidos das missões, a versão da equipe e a rodada ficam vinculados por resumos criptográficos.
+2. A [revisão](../../packages/agents/analise.py) reserva uma tentativa. Integridade vê referências locais e qualidades. Se o valor voltou depois de ausência ou falha, pede conferência. A lista de pedidos e o recibo do especialista entram no mesmo commit. Um item novo no catálogo não conta como recuperação.
+3. O [coordenador](../../packages/orchestration/consultas.py) usa o identificador para localizar cada referência pedida. Um histórico ausente, com falha ou sem o item fica como `sem_base`. Se existe par de números, inclusive zero, ele segue para Variação sem o identificador original. Variação recebe dois conjuntos separados, para preservar a distribuição estatística de cada período.
 4. O [contrato de análise](../pesquisa/dialogo.md) exige uma resposta para cada referência encaminhada. A reserva de Variação cobre os dois conjuntos. As respostas e o seu parecer são gravados juntos. O cálculo determinístico é conferido em memória antes da aceitação. A restauração valida vínculos, cobertura e sequência sem reenviar o trabalho.
-5. Na [mesa](../pesquisa/painel-consultas.md), o supervisor vê o pedido e a resposta na mesma linha. Os alertas históricos identificam a base e mantêm a qualidade do lote anterior. A [exportação aprovada](../../wolf_local/arquivos.py) preserva esses campos. Respostas sem alerta continuam disponíveis em Consultas. As mudanças não selecionadas seguem visíveis para inclusão manual.
+5. Na [mesa](../pesquisa/painel-consultas.md), o supervisor vê o pedido e a resposta na mesma linha. Os alertas históricos identificam a base e mantêm a qualidade do lote anterior. A [exportação aprovada](../../packages/core/arquivos.py) preserva esses campos. Respostas sem alerta continuam disponíveis em Consultas. As mudanças não selecionadas seguem visíveis para inclusão manual.
 
 Trata-se de uma troca estruturada com dois responsáveis fixos. A resposta volta à rodada que originou o pedido e o coordenador reúne os dois pareceres. Não há conversa livre, ferramentas escolhidas pelos agentes, reatribuição automática nem nova chamada ao remetente. A validação usa os mesmos cálculos locais que os especialistas. Os resumos detectam divergências, mas uma pessoa que controla todos os arquivos pode alterá-los.
 
@@ -86,7 +86,7 @@ python -I -B -S ensaios/verificar_janela.py
 python -I -B -S ensaios/verificar_acessos.py
 python -I -B -S ensaios/verificar_times.py
 python -I -B -S ensaios/verificar_consultas.py
-python -I -B -S ensaios/empacotar.py WOLF-0.6.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.6.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.6.0.zip
 python -I -B -S ensaios/migracao_local.py WOLF-0.2.0.pyzw
 python -I -B -S ensaios/migracao_acessos.py WOLF-0.3.1.pyzw

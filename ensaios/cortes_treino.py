@@ -64,10 +64,10 @@ def conferir_banco(fila, versao, treinado):
 def executar(caso, fase):
     assert os.geteuid() == 65534 and set(os.listdir("/sys/class/net")) == {"lo"}
     sys.path.insert(0, "/app/WOLF.pyzw")
-    from ensaios.extensoes import triagem
+    from extensions.local import triagem
     from wolf_engine import LocalConnector
-    from wolf_local import analise
-    from wolf_local.fila import Fila
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
 
     dados = json.load(sys.stdin)
     equipe, protegido = caso < 2, caso % 2
@@ -91,7 +91,7 @@ def executar(caso, fase):
         preparar(gestor, op, sup, equipe)
 
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")), \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
             patch.object(analise, "despachar", wraps=analise.despachar) as parecer, \
             patch.object(triagem, "classificar", wraps=triagem.classificar) as prever, \
             patch.object(triagem, "exemplos", wraps=triagem.exemplos) as extrair:
@@ -192,7 +192,7 @@ def executar(caso, fase):
 
 def testar():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from ensaios.empacotar import aplicativo
+    from scripts.empacotar import aplicativo
     from ensaios.hermes_acp.ponte import docker
     from ensaios.validar import IMAGE
 

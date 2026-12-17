@@ -1,6 +1,6 @@
 # Continuidade do Desktop após reinicialização do Windows
 
-16/12/2026 · Base `0f8ee6a` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Diagnóstico](../wolf_local/continuidade_desktop.py) · [Regressões](../tests/test_continuidade_desktop.py)
+16/12/2026 · Base `0f8ee6a` · [Roadmap](roadmap.md) 17.3 e 22.3 · [Diagnóstico](../packages/memory/continuidade_desktop.py) · [Regressões](../tests/test_continuidade_desktop.py)
 
 ## Objetivo
 

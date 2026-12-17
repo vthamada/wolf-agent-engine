@@ -23,8 +23,8 @@ Os intervalos foram medidos no cliente. A verificação de presença dos termos 
 
 - O [Desktop](../instalacao-desktop.md) confere a identidade da sessão de assinatura por agente no início e no auxiliar de execução. A referência é opaca. Uma mudança de vínculo impede o reaproveitamento automático da memória desse agente entre contas. Confira as instruções para [agentes existentes](../modelos-http.md).
 - Cada esquema HTTP limita os destinos à etapa atual. Na recuperação, uma correção local solicitada na revisão retorna ao coordenador. A sugestão de encaminhamento extra é sinalizada e o recibo original permanece cifrado. O tempo de geração local passou a 420 s.
-- A [reposição de parecer local](../../wolf_local/livre.py) exige auxiliar encerrado, conferência da falha, mesma configuração e autorização adicional. Cada especialista tem direito a uma reposição por rodada. A reserva mantém a tentativa anterior e exige uma segunda ação para retomar. O limite acumulado de 1.000 continua em vigor. Não há reposição automática de chamadas incertas.
-- O [livro empresarial](../../wolf_local/consumo.py) informa excedentes medidos frente às reservas de tokens e aos valores estimados de APIs. A [liberação gradual](../rollout-047.md) exige atividade confirmada de cada operador selecionado, janela de observação e identificação da instalação. Um grupo do Desktop individual não satisfaz o aceite empresarial.
+- A [reposição de parecer local](../../packages/agents/livre.py) exige auxiliar encerrado, conferência da falha, mesma configuração e autorização adicional. Cada especialista tem direito a uma reposição por rodada. A reserva mantém a tentativa anterior e exige uma segunda ação para retomar. O limite acumulado de 1.000 continua em vigor. Não há reposição automática de chamadas incertas.
+- O [livro empresarial](../../packages/providers/consumo.py) informa excedentes medidos frente às reservas de tokens e aos valores estimados de APIs. A [liberação gradual](../rollout-047.md) exige atividade confirmada de cada operador selecionado, janela de observação e identificação da instalação. Um grupo do Desktop individual não satisfaz o aceite empresarial.
 - O [diagnóstico de continuidade](../continuidade-047.md) diferencia uma nova execução do WOLF de um novo boot do Windows. Na mesma inicialização, os nove recibos da primeira tarefa foram preservados, com oito confirmações e zero novas tentativas. A [recuperação conjunta](../recuperacao-047.md) inclui o livro de consumo e mantém despachos suspensos no destino.
 
 ## Reprodução e pacote
@@ -41,7 +41,7 @@ Regressões isoladas executadas em lotes, com sobreposição entre as suítes. O
 python -B -S -m unittest tests.test_desktop tests.test_antigravity tests.test_misto tests.test_livre tests.test_memoria_livre tests.test_coordenacao tests.test_grupos_ui tests.test_wolf_engine
 python -B -S -m unittest tests.test_desktop tests.test_consumo tests.test_contas_ui
 python -B -S -m unittest tests.test_desktop.Desktop.test_reposicao_local_unica_sem_despacho
-python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop-047.zip
+python -I -B -S scripts/desktop/empacotar.py WOLF-Desktop-047.zip
 python -I -B -S ensaios/desktop/verificar.py WOLF-Desktop.zip WOLF-Desktop-047.zip
 ```
 

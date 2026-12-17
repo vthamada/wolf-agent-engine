@@ -2,8 +2,8 @@
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from wolf_local import governanca
-from wolf_local.empresa import Empresa
+from packages.security import governanca
+from packages.enterprise.empresa import Empresa
 
 
 class TestPiloto(TestCase):

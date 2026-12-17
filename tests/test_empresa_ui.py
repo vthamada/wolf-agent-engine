@@ -11,7 +11,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from estudio import Estudio, preparar
-from wolf_local.fila import Fila
+from packages.orchestration.fila import Fila
 
 
 class EmpresaUI(TestCase):
@@ -135,7 +135,7 @@ class EmpresaUI(TestCase):
             iniciou.set()
             self.assertTrue(liberar.wait(20))
             return {"texto": "sigiloso"}
-        with patch("wolf_local.contas_ui.executar", side_effect=lento), ThreadPoolExecutor(1) as grupo:
+        with patch("apps.studio.contas_ui.executar", side_effect=lento), ThreadPoolExecutor(1) as grupo:
             envio = grupo.submit(self.chamar, dict(acao="estado"), chave, "contas", 401)
             try:
                 self.assertTrue(iniciou.wait(15))

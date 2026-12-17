@@ -8,15 +8,15 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from wolf_engine import WorkerBusy
-from wolf_local.cli import _Parser, _UsoInvalido, _caminho, _senha
-from wolf_local.fila import Fila
-from wolf_local.ia import ErroIA, Homologacao
+from apps.cli.cli import _Parser, _UsoInvalido, _caminho, _senha
+from packages.orchestration.fila import Fila
+from packages.providers.ia import ErroIA, Homologacao
 
 
 def _janela(raiz, org, projeto):
     import tkinter as tk
-    from wolf_local import painel_ia
-    from wolf_local.janela import Janela, MENTA, TINTA
+    from apps.desktop import painel_ia
+    from apps.desktop.janela import Janela, MENTA, TINTA
 
     root = tk.Tk()
     root.title("WOLF · Homologação de provedores")
@@ -35,10 +35,10 @@ def _executar(a):
         _janela(a.pasta, a.organizacao, a.projeto)
         return
     if a.acao == "franquia":
-        from wolf_local.assinaturas import exigir_franquia
+        from packages.providers.assinaturas import exigir_franquia
         return exigir_franquia()
     if a.acao == "clientes":
-        from wolf_local.assinaturas import diagnosticar
+        from packages.providers.assinaturas import diagnosticar
         return diagnosticar()
     f = Fila(a.pasta, a.organizacao, a.projeto, existente=a.acao != "preparar")
     if a.usuario:

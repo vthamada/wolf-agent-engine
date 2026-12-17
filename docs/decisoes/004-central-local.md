@@ -4,7 +4,7 @@
 
 ## Decisão e alcance
 
-Manter o [executor A](001-executor.md) para leituras estruturadas. Oferecer a operação de uma fila local no [Windows](../../wolf_local/janela.py) e no [terminal](../uso-terminal.md). A primeira atividade útil é conferir duas versões de um catálogo fictício. Toda execução termina no computador do operador. As ações de agentes e provedores nos exemplos são simulações. A aprovação libera um relatório local e as propostas para revisão humana.
+Manter o [executor A](001-executor.md) para leituras estruturadas. Oferecer a operação de uma fila local no [Windows](../../apps/desktop/janela.py) e no [terminal](../uso-terminal.md). A primeira atividade útil é conferir duas versões de um catálogo fictício. Toda execução termina no computador do operador. As ações de agentes e provedores nos exemplos são simulações. A aprovação libera um relatório local e as propostas para revisão humana.
 
 O [mapa das 16 referências](../pesquisa/README.md) descreve o que foi avaliado. A [comparação anterior com Hermes Agent v1.0.2](001-executor.md) teve medianas de 2,38 s e 25,7 MiB para A e de 29,04 s e 198,6 MiB para o adaptador BR, na consulta delimitada e com provedor simulado. Essa medição não inclui a central gráfica. Mantivemos o Hermes como candidato para interpretação. A [documentação do OpenBot](../pesquisa/openbot.md) orientou a separação de perfis e a transferência de responsabilidade. O OpenBot não foi executado. Não há base para um ranking geral dos projetos.
 
@@ -12,12 +12,12 @@ O [mapa das 16 referências](../pesquisa/README.md) descreve o que foi avaliado.
 
 | Necessidade | Mecanismo | Limite |
 | --- | --- | --- |
-| Retomar o trabalho | [Fila](../../wolf_local/fila.py) por organização e projeto. A entrada fica no índice, com prioridade, dependência e prazo. Um escritor coordena o projeto. Cada missão tem seu próprio SQLite. | Abertura de projeto depende dos arquivos locais e de um relógio sem regressão. A prioridade não interrompe uma ação já iniciada. |
-| Evitar decisões sobre dados trocados | O resumo da entrada inclui IDs externos, valores, perfil de triagem e demais opções. A [missão](../../ensaios/missao/fluxo.py) usa esse resumo na identidade persistida e nos pedidos de cada revisão. | A identificação vincula o conteúdo e a etapa. A autorização do operador depende da conta do sistema operacional. |
+| Retomar o trabalho | [Fila](../../packages/orchestration/fila.py) por organização e projeto. A entrada fica no índice, com prioridade, dependência e prazo. Um escritor coordena o projeto. Cada missão tem seu próprio SQLite. | Abertura de projeto depende dos arquivos locais e de um relógio sem regressão. A prioridade não interrompe uma ação já iniciada. |
+| Evitar decisões sobre dados trocados | O resumo da entrada inclui IDs externos, valores, perfil de triagem e demais opções. A [missão](../../packages/missions/fluxo.py) usa esse resumo na identidade persistida e nos pedidos de cada revisão. | A identificação vincula o conteúdo e a etapa. A autorização do operador depende da conta do sistema operacional. |
 | Preservar resultados | O [executor](../../wolf_engine.py) reserva a tentativa antes de ler. O resultado e o desfecho da tentativa ficam na mesma transação. A supervisão reconstrói o relatório a partir dos recibos. | Uma leitura anterior ao commit pode ser repetida. Um efeito externo irreversível exigiria reconciliação própria. |
 | Respeitar limites | [Cota dos exemplos](../pesquisa/cotas.md) de 30 consultas a cada dez segundos por projeto. Uma reserva pendente bloqueia a vaga. Reconciliação conserva o gasto e aplica uma espera. A revisão pode gastar até três unidades simuladas. | Os CSV não consomem cota de provedor. Os valores dos exemplos não representam preços. |
 | Coordenar responsáveis | [Equipe de exemplo](../pesquisa/equipe.md) com perfis independentes, duas análises, transferência e consolidação. A [reconciliação](../pesquisa/reconciliacao.md) usa recibo do provedor simulado para recuperar a confirmação. | Os agentes trocam referências tipadas em um processo local. A avaliação não mede raciocínio de modelos reais. |
-| Conferir catálogos | [Importação e exportação](../../wolf_local/arquivos.py), [comparação de versões](../pesquisa/comparacao.md) e [triagem de catálogo](../pesquisa/prova-010.md) fora do executor. Um CSV só usa a rota determinística. | Formato simples, até 5.000 IDs. Valores incompatíveis com o formato são recusados. Não há gravação de preço, estoque ou anúncio. |
+| Conferir catálogos | [Importação e exportação](../../packages/core/arquivos.py), [comparação de versões](../pesquisa/comparacao.md) e [triagem de catálogo](../pesquisa/prova-010.md) fora do executor. Um CSV só usa a rota determinística. | Formato simples, até 5.000 IDs. Valores incompatíveis com o formato são recusados. Não há gravação de preço, estoque ou anúncio. |
 | Recuperar o projeto | [Cópia consistente e restauração](../recuperacao.md) com conferência de escopo, inventário de bancos e integridade. | A recuperação exige cópia confiável e raiz vazia. A pasta não é criptografada pelo aplicativo. |
 
 ## Verificações da versão
@@ -68,7 +68,7 @@ Na [prova de carga](../../ensaios/carga_local.py), uma pausa após o centésimo 
 
 A revisão independente reproduziu uma aprovação indevida entre duas raízes com o mesmo código e os mesmos números, mas IDs externos diferentes. Os [testes de regressão](../../tests/test_arquivos.py) verificam a recusa de pedidos e bancos trocados, inclusive ao mudar apenas o perfil. Também verificam que dois decimais que seriam arredondados não entram no projeto e que uma falha na exportação não publica um CSV incompleto.
 
-O [empacotador](../../ensaios/empacotar.py) inclui apenas arquivos enumerados. O ZIP foi gerado duas vezes com bytes idênticos na máquina de teste. SHA-256 desta distribuição em Windows, sem assinatura de editor, `273450c5c66d21ecf38dcfd058ad4dba157592829245b3c2a591cd64084cb9a6`. Outra codificação de fim de linha ou biblioteca de compressão pode alterar o resumo.
+O [empacotador](../../scripts/empacotar.py) inclui apenas arquivos enumerados. O ZIP foi gerado duas vezes com bytes idênticos na máquina de teste. SHA-256 desta distribuição em Windows, sem assinatura de editor, `273450c5c66d21ecf38dcfd058ad4dba157592829245b3c2a591cd64084cb9a6`. Outra codificação de fim de linha ou biblioteca de compressão pode alterar o resumo.
 
 ## Condições para avançar
 

@@ -32,7 +32,10 @@ CORTES = {"antes_commit": 73, "apos_commit": 74}
 
 
 def _abrir(senhas=None, papel="operador", raiz="estado"):
-    from wolf_local.fila import Fila
+    if "wolf_local" in sys.modules:
+        from wolf_local.fila import Fila
+    else:
+        from packages.orchestration.fila import Fila
 
     fila = Fila(raiz, "local", "alpha", relogio=lambda: 100)
     if senhas:
@@ -106,15 +109,15 @@ def _interromper(fase, dados):
     operador = _abrir(dados["senhas"])
     s = operador.analise(*PAR)
     assert _resumo(_antes_das_rotas(s)) == dados["rodada"]
-    with patch("wolf_local.analise.despachar", side_effect=AssertionError("Envio antes do corte")), \
-            patch("wolf_local.acp.despachar", side_effect=AssertionError("Reenvio antes do corte")):
+    with patch("packages.agents.analise.despachar", side_effect=AssertionError("Envio antes do corte")), \
+            patch("packages.providers.acp.despachar", side_effect=AssertionError("Reenvio antes do corte")):
         operador.analise(*PAR, "passo", pedido=s["pedido"], corte=parar)
     raise AssertionError("O processo não foi interrompido.")
 
 
 def _copiar(senhas):
-    from wolf_local.copia import restaurar, salvar
-    from wolf_local.cofre import restaurar_cifrada, salvar_cifrada
+    from packages.memory.copia import restaurar, salvar
+    from packages.security.cofre import restaurar_cifrada, salvar_cifrada
 
     gestor = _abrir(senhas, "gestor")
     destino = Path("recuperada")
@@ -179,7 +182,8 @@ def _confirmar(dados, parcial, raiz, incerta):
 
 
 def _migrar(dados):
-    from wolf_local import acp, analise
+    from packages.providers import acp
+    from packages.agents import analise
 
     senhas = dados["senhas"]
     indice = dados["indice"]
@@ -218,21 +222,25 @@ def _executar():
     fase, dados = json.load(sys.stdin)
     antigo = fase in ("preparar", "recusar", "conferir")
     sys.path.insert(0, str(Path("antigo.pyzw" if antigo else "novo.pyzw").resolve()))
-    from wolf_local import VERSAO
+    if antigo:
+        from wolf_local import VERSAO
+    else:
+        from packages.core import VERSAO
 
     assert VERSAO == (dados["origem"] if antigo else DESTINO)
     if fase == "preparar":
         print(json.dumps(_legado(fase, dados)))
         return
     with patch("wolf_engine.LocalConnector.call", side_effect=AssertionError("Releitura")), \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reimportação")):
+            patch("wolf_local.fila.importar" if antigo else "packages.orchestration.fila.importar", side_effect=AssertionError("Reimportação")):
         if fase in CORTES:
             _interromper(fase, dados)
         print(json.dumps(_legado(fase, dados) if antigo else _migrar(dados)))
 
 
 def verificar(antigo):
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     anterior = antigo.read_bytes()
     origem = ORIGENS.get(sha256(anterior).hexdigest())

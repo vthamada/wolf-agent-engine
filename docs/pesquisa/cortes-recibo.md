@@ -20,7 +20,7 @@ O valor zero de i02 permaneceu `known`. O valor ausente de i06 permaneceu `missi
 
 ## O que outra conexão viu
 
-A [prova da versão 0.19](cortes-leitura.md) começa com a cota já confirmada. Aqui a interrupção ocorre um passo antes. A [missão](../../ensaios/missao/fluxo.py) já persistiu um resumo da resposta validada pelo [executor](../../wolf_engine.py). A cota ainda está pendente. O verificador recalculou o resumo com a identificação do plano, o evento de leitura e o prazo.
+A [prova da versão 0.19](cortes-leitura.md) começa com a cota já confirmada. Aqui a interrupção ocorre um passo antes. A [missão](../../packages/missions/fluxo.py) já persistiu um resumo da resposta validada pelo [executor](../../wolf_engine.py). A cota ainda está pendente. O verificador recalculou o resumo com a identificação do plano, o evento de leitura e o prazo.
 
 | Ponto de interrupção | Missão | Cota | Auditoria da recuperação |
 | --- | --- | --- | --- |
@@ -30,9 +30,9 @@ A [prova da versão 0.19](cortes-leitura.md) começa com a cota já confirmada. 
 
 No projeto protegido, a recuperação anexou o índice e o banco da cota à conexão da missão com `ATTACH DATABASE`. Uma transação gravou a decisão, a tentativa, o eventual resultado, a confirmação da cota e a conclusão da auditoria. A abertura do envio já estava gravada no índice.
 
-Em cada barreira, o verificador abriu conexões SQLite independentes para o índice, a [cota](../../ensaios/missao/cotas.py) e os dois bancos de missão. Conferiu integridade, chaves estrangeiras e ausência de tentativas da concorrente. Na reabertura, comparou o resumo SHA-256 do fluxo principal, seus eventos, resultados e tentativas, a auditoria de recuperação do índice e as reservas e o bloqueio da cota. Os estados observados em cada corte permaneceram iguais na retomada.
+Em cada barreira, o verificador abriu conexões SQLite independentes para o índice, a [cota](../../packages/missions/cotas.py) e os dois bancos de missão. Conferiu integridade, chaves estrangeiras e ausência de tentativas da concorrente. Na reabertura, comparou o resumo SHA-256 do fluxo principal, seus eventos, resultados e tentativas, a auditoria de recuperação do índice e as reservas e o bloqueio da cota. Os estados observados em cada corte permaneceram iguais na retomada.
 
-A [coleta](../../wolf_local/coleta.py) indicou origem `antes_cota` e situação `pendente`. A [fila](../../wolf_local/fila.py) recusou processar a missão antes da decisão, recuperar pelo operador, reconciliar a cota por outra ação e aplicar o comprovante na missão vizinha.
+A [coleta](../../packages/orchestration/coleta.py) indicou origem `antes_cota` e situação `pendente`. A [fila](../../packages/orchestration/fila.py) recusou processar a missão antes da decisão, recuperar pelo operador, reconciliar a cota por outra ação e aplicar o comprovante na missão vizinha.
 
 Nenhuma das duas missões apareceu como elegível para o lote enquanto a cota estava pendente. A execução da seleção foi recusada e o avanço pela fila não disparou nenhuma leitura. Antes do commit, o mesmo pedido e comprovante continuaram válidos e o ensaio os reenviou explicitamente. Após o commit, o pedido antigo foi recusado. Nas tentativas 2 e 3 do erro permanente, a supervisão também tentou intercambiar os pedidos e comprovantes de duas tentativas consecutivas. Nenhuma combinação incorreta foi aceita.
 
@@ -63,7 +63,7 @@ Na raiz do repositório, com Python e a imagem Linux da [suíte local](../../ens
 python -I -B -S ensaios/cortes_recibo.py
 ```
 
-O controlador confere os [dados sintéticos](../../fixtures/estudo-001.json), gera o [aplicativo](../../ensaios/empacotar.py) e monta a sonda e o aplicativo somente para leitura. O gabarito permanece fora dos contêineres. O ensaio usa contas locais descartáveis com senhas aleatórias, sem perfil pessoal ou rede externa. Dos 22 contêineres, 17 terminaram com código 137 por `SIGKILL` e cinco com código zero após as verificações. O controlador verificou a remoção do volume.
+O controlador confere os [dados sintéticos](../../fixtures/estudo-001.json), gera o [aplicativo](../../scripts/empacotar.py) e monta a sonda e o aplicativo somente para leitura. O gabarito permanece fora dos contêineres. O ensaio usa contas locais descartáveis com senhas aleatórias, sem perfil pessoal ou rede externa. Dos 22 contêineres, 17 terminaram com código 137 por `SIGKILL` e cinco com código zero após as verificações. O controlador verificou a remoção do volume.
 
 | Identificação | Valor |
 | --- | --- |

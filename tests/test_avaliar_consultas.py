@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from ensaios.avaliar_consultas import LOTES, comparar, gerar, pontuar
-from wolf_local.arquivos import importar
+from packages.core.arquivos import importar
 
 
 class AvaliacaoConsultasTest(unittest.TestCase):

@@ -8,7 +8,7 @@ from time import monotonic
 import unittest
 from unittest.mock import patch
 
-from wolf_local import controle052 as mod
+from packages.computer import controle052 as mod
 
 A, B = "a" * 32, "b" * 32
 ESTADO = {"acao": "estado"}

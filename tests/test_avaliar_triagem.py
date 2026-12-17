@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from ensaios import avaliar_triagem as prova
-from ensaios.extensoes import triagem
+from extensions.local import triagem
 
 
 class AvaliacaoTriagemTest(unittest.TestCase):

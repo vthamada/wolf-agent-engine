@@ -44,7 +44,7 @@ def _relatorios(dados):
 
 
 def _preparar(db, configuracao):
-    from wolf_local import times
+    from packages.agents import times
 
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("CREATE TABLE projeto(versao INTEGER, org TEXT, nome TEXT)")
@@ -62,14 +62,14 @@ def _preparar(db, configuracao):
 
 
 def _operar(db, lotes, acao=None, pedido=None, **opcoes):
-    from wolf_local.analise import Revisao
+    from packages.agents.analise import Revisao
 
     revisao = Revisao(db, lotes["anterior"], lotes["atual"], ler=lotes.__getitem__)
     return revisao.operar(100, acao, pedido, None, None, None, **opcoes)
 
 
 def _conferir(s, configuracao, dados, prova):
-    from wolf_local import prioridades
+    from packages.orchestration import prioridades
 
     indices, _, a, _, historico, b = dados
     ordem, rotulos = prova["_classificar"](configuracao, dados)
@@ -108,8 +108,8 @@ def _conferir(s, configuracao, dados, prova):
 
 
 def _caso(configuracao, dados, prova):
-    from ensaios.extensoes import triagem
-    from wolf_local import analise
+    from extensions.local import triagem
+    from packages.agents import analise
 
     lotes = _relatorios(dados)
     with closing(sqlite3.connect(":memory:")) as db, closing(sqlite3.connect(":memory:")) as copia:
@@ -136,8 +136,9 @@ def _executar(resumo):
     pacote = Path("WOLF.pyzw").resolve()
     assert sha256(pacote.read_bytes()).hexdigest() == resumo
     sys.path.insert(0, str(pacote))
-    from ensaios.extensoes import triagem
-    from wolf_local import VERSAO, analise
+    from extensions.local import triagem
+    from packages.core import VERSAO
+    from packages.agents import analise
 
     assert all(Path(m.__file__).is_relative_to(pacote) for m in (triagem, analise))
     prova = run_path("avaliar_triagem.py")
@@ -156,7 +157,8 @@ def _executar(resumo):
 
 def verificar(esperado=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     dados = aplicativo()
     resumo = sha256(dados).hexdigest()

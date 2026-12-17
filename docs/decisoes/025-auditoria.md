@@ -8,9 +8,9 @@ Se uma janela fechar após o parecer, outra pessoa consegue distinguir o trabalh
 
 ## Proposta
 
-Manter a [fila](../../wolf_local/fila.py) como responsável por autenticar e identificar o comando. O número `@N` vem da sequência de início no índice protegido. O início é confirmado antes de atuar. Os registros seguintes de reserva, parecer e consolidação levam também `#rodada`. O histórico antigo fica intacto. Não há migração de tabela, serviço auxiliar ou varredura de reparo ao abrir a pasta.
+Manter a [fila](../../packages/orchestration/fila.py) como responsável por autenticar e identificar o comando. O número `@N` vem da sequência de início no índice protegido. O início é confirmado antes de atuar. Os registros seguintes de reserva, parecer e consolidação levam também `#rodada`. O histórico antigo fica intacto. Não há migração de tabela, serviço auxiliar ou varredura de reparo ao abrir a pasta.
 
-A [revisão](../../wolf_local/analise.py) informa ao controlador apenas instante, rodada, evento, etapa e estado projetado. A atualização da rodada, a anotação da etapa e, quando cabível, o fim do comando compartilham a mesma transação. A [tela de acessos](../../wolf_local/operadores.py) distingue **Sem desfecho**, **Reservada**, **Registrado** e **Finalizado**. [Como conferir e retomar](../guia-local.md#conferir-um-comando-interrompido).
+A [revisão](../../packages/agents/analise.py) informa ao controlador apenas instante, rodada, evento, etapa e estado projetado. A atualização da rodada, a anotação da etapa e, quando cabível, o fim do comando compartilham a mesma transação. A [tela de acessos](../../apps/desktop/operadores.py) distingue **Sem desfecho**, **Reservada**, **Registrado** e **Finalizado**. [Como conferir e retomar](../guia-local.md#conferir-um-comando-interrompido).
 
 - **Criar ou reiniciar** conclui na gravação da rodada. Reabrir uma criação idêntica pode terminar sem alterar a rodada.
 - **Um passo** conclui na gravação do desfecho da etapa. A reserva ainda exige resposta ou resolução posterior.

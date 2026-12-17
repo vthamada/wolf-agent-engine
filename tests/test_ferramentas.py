@@ -14,8 +14,8 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from wolf_local import ferramentas as mod
-from wolf_local.ferramentas import Ferramentas, Fonte
+from packages.agents import ferramentas as mod
+from packages.agents.ferramentas import Ferramentas, Fonte
 
 _CAMPOS = ("sku", "valor")
 _DADOS = [{"sku":"<script>", "valor":0}, {"sku":"=3+3", "valor":None}]
@@ -172,7 +172,7 @@ class FerramentasTest(TestCase):
                 calcular(x)
         prova = mod._ENTRADA.replace("_filho()", """import os, socket
 assert "MARCADOR_TESTE" not in os.environ and not os.listdir(".")
-import wolf_local.ferramentas as m
+import packages.agents.ferramentas as m
 limitar = m._limitar
 def verificar():
     limitar()

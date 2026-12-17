@@ -11,11 +11,11 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from ensaios.extensoes.catalogo import propostas
-from ensaios.missao.adaptadores import ADAPTADORES
-from ensaios.missao.cenarios import carregar, simular
-from ensaios.missao.fluxo import MODOS, Plano
-from ensaios.missao.painel import painel
+from extensions.local.catalogo import propostas
+from packages.missions.adaptadores import ADAPTADORES
+from packages.missions.cenarios import carregar, simular
+from packages.missions.fluxo import MODOS, Plano
+from packages.missions.painel import painel
 
 
 def comparar():

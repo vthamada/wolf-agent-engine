@@ -59,9 +59,9 @@ class ProvaHermes(unittest.TestCase):
                 prova.conferir_rodada(dict(final, conferidos=1), caso, None, "-")
 
     def test_rodada_sem_canal_na_reabertura_em_memoria_de_teste(self):
-        from ensaios.extensoes.analistas import analisar
-        from ensaios.extensoes import triagem
-        from wolf_local.fila import Fila
+        from extensions.local.analistas import analisar
+        from extensions.local import triagem
+        from packages.orchestration.fila import Fila
 
         raiz = Path(self.enterContext(TemporaryDirectory()))
         chamadas = []

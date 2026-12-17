@@ -9,8 +9,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from ensaios.extensoes.analistas import analisar, validar
-from wolf_local import VERSAO, acp, processo
+from extensions.local.analistas import analisar, validar
+from packages.core import VERSAO
+from packages.providers import acp, processo
 
 
 QUALIDADES = [

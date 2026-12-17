@@ -53,8 +53,8 @@ extraia o ZIP original em outra pasta.
 
 
 def _preparar():
-    from ensaios.missao.cenarios import carregar
-    from wolf_local.fila import Fila
+    from packages.missions.cenarios import carregar
+    from packages.orchestration.fila import Fila
 
     instante = int(time()) - 30
     fila = Fila("dados", "local", "alpha", relogio=lambda: instante)
@@ -76,7 +76,7 @@ def _preparar():
 
 def _comparar(modo):
     from wolf_engine import LocalConnector
-    from wolf_local.fila import Fila
+    from packages.orchestration.fila import Fila
 
     # Nos três controles, congelar o relógio durante o trabalho da fila.
     # A quarta execução usa o relógio do aplicativo sem nenhuma intervenção.
@@ -212,7 +212,8 @@ def gerar(destino):
     if not __debug__:
         raise RuntimeError("Ative as verificações do Python.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
     from preparar_coleta import _pacote
 
     if (destino.suffix.lower() != ".zip" or PureWindowsPath(destino).drive.startswith("\\\\")

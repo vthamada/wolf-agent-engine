@@ -9,9 +9,9 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from wolf_local.contratos_ia import simulada
-from wolf_local.fila import Fila
-from wolf_local.ia import CATALOGO, ErroIA, Homologacao
+from packages.providers.contratos_ia import simulada
+from packages.orchestration.fila import Fila
+from packages.providers.ia import CATALOGO, ErroIA, Homologacao
 
 
 LOCAL = {
@@ -194,7 +194,7 @@ class HomologacaoTest(unittest.TestCase):
         reserva = CATALOGO["openai"]["reserva"]
         self.configurar(("openai", reserva), ("codex", 1), reserva)
         pedido = uuid4().hex
-        with (patch("wolf_local.contratos_ia.simulada", return_value={"error": "nao-gravar"}),
+        with (patch("packages.providers.contratos_ia.simulada", return_value={"error": "nao-gravar"}),
               self.assertRaises(ErroIA) as falha):
             self.executar(pedido=pedido)
         self.assertNotIn("nao-gravar", str(falha.exception))
@@ -217,7 +217,7 @@ class HomologacaoTest(unittest.TestCase):
         self.configurar(("anthropic", reserva), ("codex", 1), reserva)
         r = simulada("anthropic", CATALOGO["anthropic"]["modelo"])
         r["content"][0]["text"] = "nao-gravar"
-        with patch("wolf_local.contratos_ia.simulada", return_value=r):
+        with patch("packages.providers.contratos_ia.simulada", return_value=r):
             recibo = self.executar()
         self.assertEqual((recibo["estado"], recibo["custo"]), ("invalida", 44))
         self.saldo(self.h.painel("dupla"), reserva, 44)
@@ -308,8 +308,8 @@ class HomologacaoTest(unittest.TestCase):
         self.saldo(auditor.painel("dupla")["perfis"]["variacao"], 1, 1)
 
     def cliente(self):
-        quota = self.enterContext(patch("wolf_local.assinaturas.exigir_franquia"))
-        chamada = self.enterContext(patch("wolf_local.assinaturas._provar", return_value=(9, 2, True)))
+        quota = self.enterContext(patch("packages.providers.assinaturas.exigir_franquia"))
+        chamada = self.enterContext(patch("packages.providers.assinaturas._provar", return_value=(9, 2, True)))
         return quota, chamada
 
     def test_ultimo_turno_nao_pode_ser_gasto_por_duas_equipes(self):

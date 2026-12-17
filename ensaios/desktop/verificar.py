@@ -72,11 +72,11 @@ def verificar(antigo, novo):
                 env=env, cwd=instalado, timeout=40, capture_output=True, check=True)
         rodar("-c", """import sys
 sys.path.insert(0, 'WOLF-Estudio.pyz')
-from wolf_local.aplicativo051 import Aplicativo
-from wolf_local.sessao051 import Sessoes
-from wolf_local.ambientes051 import Ambientes
-from wolf_local.roteiro052 import _preparar
-from wolf_local.controle052 import Controle
+from packages.computer.aplicativo051 import Aplicativo
+from packages.browser.sessao051 import Sessoes
+from packages.computer.ambientes051 import Ambientes
+from packages.browser.roteiro052 import _preparar
+from packages.computer.controle052 import Controle
 from tempfile import TemporaryDirectory
 from pathlib import Path
 with TemporaryDirectory() as d:
@@ -105,7 +105,7 @@ finally:
         # Executa o .pyz instalado com o Python incorporado e a DPAPI do perfil descartável.
         rodar("-c", """import sys
 sys.path.insert(0, 'WOLF-Estudio.pyz')
-from wolf_local.rotinas import Rotinas
+from packages.orchestration.rotinas import Rotinas
 from uuid import uuid4
 from unittest.mock import patch
 s = Rotinas()
@@ -116,7 +116,7 @@ with patch.object(s, 'iniciar'):
         rodar("gerenciar.py", "retomar")
         rodar("-c", """import sys, time
 sys.path.insert(0, 'WOLF-Estudio.pyz')
-from wolf_local.rotinas import Rotinas
+from packages.orchestration.rotinas import Rotinas
 s = Rotinas()
 for i in range(80):
     p = s.executar({'acao':'painel'})
@@ -132,7 +132,7 @@ else:
         chave, evento = str(uuid4()), str(uuid4())
         rodar("-c", """import sys
 sys.path.insert(0, 'WOLF-Estudio.pyz')
-from wolf_local.rotinas import Rotinas
+from packages.orchestration.rotinas import Rotinas
 s = Rotinas()
 s.executar(dict(acao='criar', nome='Avisar', agente='Estudos', tipo='lembrete',
     id=sys.argv[1], alvo='', termo='', atraso=0, intervalo=0, limite=1, confirmar=True, por_evento=True))
@@ -144,7 +144,7 @@ assert len(s.executar(dict(acao='painel'))['avisos']) == 1
             exigir(json.loads(resposta.stdout) == dict(aceito=True, repetido=repetido))
         rodar("-c", """import sys, time
 sys.path.insert(0, 'WOLF-Estudio.pyz')
-from wolf_local.rotinas import Rotinas
+from packages.orchestration.rotinas import Rotinas
 s = Rotinas()
 for i in range(80):
     p = s.executar({'acao':'painel'})

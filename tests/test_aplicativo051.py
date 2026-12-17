@@ -8,7 +8,7 @@ from time import monotonic
 import unittest
 from unittest.mock import patch
 
-from wolf_local import aplicativo051 as app
+from packages.computer import aplicativo051 as app
 
 
 def _pedido(estado, acao, **campos):

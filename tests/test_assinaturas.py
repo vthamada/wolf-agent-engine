@@ -8,9 +8,9 @@ import unittest
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from wolf_local import assinaturas
-from wolf_local.fila import Fila
-from wolf_local.ia import ErroIA, Homologacao
+from packages.providers import assinaturas
+from packages.orchestration.fila import Fila
+from packages.providers.ia import ErroIA, Homologacao
 from tests.test_ia import LOCAL, perfis
 
 

@@ -5,7 +5,7 @@ from time import monotonic
 import unittest
 from unittest.mock import patch
 
-from wolf_local import navegacao050 as nav
+from packages.browser import navegacao050 as nav
 
 
 _URL = "https://leitura.example/"

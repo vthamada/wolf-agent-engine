@@ -8,9 +8,9 @@ import sqlite3
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wolf_local.analise import Revisao
-from wolf_local.comparacao import comparar
-from wolf_local.fila import _chave
+from packages.agents.analise import Revisao
+from packages.orchestration.comparacao import comparar
+from packages.orchestration.fila import _chave
 
 
 def gerar(nome, numero):

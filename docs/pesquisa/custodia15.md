@@ -1,12 +1,12 @@
 # Custódia do projeto empresarial
 
-**14/12/2026 · Base 94a411d · Windows e Python 3.12.10** · [Roadmap 20](../roadmap.md#versão-20) · [Implementação](../../wolf_local/custodia.py) · [Testes](../../tests/test_custodia.py)
+**14/12/2026 · Base 94a411d · Windows e Python 3.12.10** · [Roadmap 20](../roadmap.md#versão-20) · [Implementação](../../packages/security/custodia.py) · [Testes](../../tests/test_custodia.py)
 
 ## Operação por referência
 
-A unidade de confiança é uma raiz empresarial exclusiva de uma organização e de um projeto, com permissões do sistema operacional restritas ao serviço e ao administrador. O [controle de usuários](../../wolf_local/acesso.py) deve estar ativo. O gestor associa uma referência a uma identidade operacional habilitada. Use um usuário operador distinto para cada agente que precise de credencial própria. O mesmo nome em outra organização ou projeto não compartilha a referência.
+A unidade de confiança é uma raiz empresarial exclusiva de uma organização e de um projeto, com permissões do sistema operacional restritas ao serviço e ao administrador. O [controle de usuários](../../packages/security/acesso.py) deve estar ativo. O gestor associa uma referência a uma identidade operacional habilitada. Use um usuário operador distinto para cada agente que precise de credencial própria. O mesmo nome em outra organização ou projeto não compartilha a referência.
 
-O [vínculo DPAPI](../../wolf_local/protecao_local.py) inclui projeto, identidade, referência, revisão e vencimento. A primeira gravação exige revisão esperada zero. A rotação troca o material e aumenta a revisão. A revogação elimina o valor e preserva a revisão. Após o vencimento, o acesso é negado e a próxima operação confirmada limpa o material vencido. A transação impede uso simultâneo e troca por revisão antiga. A suspensão da conta bloqueia o acesso. Revogar também no fornecedor continua obrigatório. A rotação local não invalida uma cópia já entregue ao serviço remoto.
+O [vínculo DPAPI](../../packages/security/protecao_local.py) inclui projeto, identidade, referência, revisão e vencimento. A primeira gravação exige revisão esperada zero. A rotação troca o material e aumenta a revisão. A revogação elimina o valor e preserva a revisão. Após o vencimento, o acesso é negado e a próxima operação confirmada limpa o material vencido. A transação impede uso simultâneo e troca por revisão antiga. A suspensão da conta bloqueia o acesso. Revogar também no fornecedor continua obrigatório. A rotação local não invalida uma cópia já entregue ao serviço remoto.
 
 Para usar o cofre na versão empacotada, o gestor abre um terminal interativo na pasta do aplicativo. Os exemplos abaixo são independentes de contas de IA. Use exclusivamente padrões de teste na validação. A primeira operação pressupõe um projeto protegido com gestor e operador cadastrados.
 
@@ -29,7 +29,7 @@ python -I -B -S WOLF-Estudio.pyz custodia .\recuperado empresa alpha novo-gestor
 python -I -B -S WOLF-Estudio.pyz empresa .\recuperado empresa alpha novo-gestor auditoria
 ```
 
-O exportador usa a exclusividade da [fila](../../wolf_local/fila.py), recusa turnos ativos e mantém transações SQLite nos bancos da partição. Sobre as cópias em memória valida o [catálogo](../../wolf_local/copia.py), executa verificações de integridade, troca dados DPAPI para transporte e protege o conjunto pelo [envelope autenticado do WOLF](../../wolf_local/cifra.py). A cópia temporária em disco recebe o envelope cifrado. Há limite de 256 bancos, 48 MiB antes da codificação e 64 MiB no conteúdo a cifrar. Raízes mistas, nomes desconhecidos no projeto, outros projetos no livro e reservas ou envios em andamento impedem a operação.
+O exportador usa a exclusividade da [fila](../../packages/orchestration/fila.py), recusa turnos ativos e mantém transações SQLite nos bancos da partição. Sobre as cópias em memória valida o [catálogo](../../packages/memory/copia.py), executa verificações de integridade, troca dados DPAPI para transporte e protege o conjunto pelo [envelope autenticado do WOLF](../../packages/security/cifra.py). A cópia temporária em disco recebe o envelope cifrado. Há limite de 256 bancos, 48 MiB antes da codificação e 64 MiB no conteúdo a cifrar. Raízes mistas, nomes desconhecidos no projeto, outros projetos no livro e reservas ou envios em andamento impedem a operação.
 
 | Componente | Comportamento no destino |
 | --- | --- |

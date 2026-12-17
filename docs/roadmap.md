@@ -48,7 +48,7 @@ A versão 053 tem pacotes locais de Windows, Linux e fontes. Para liberar a pré
 
 **10 itens abertos.** 17.3 e 20.4 dependem de reinício e recuperação em outra estação. 18.1, 18.2 e 18.4 incluem contas autorizadas, custos entre dispositivos e APIs opcionais. 19.3, 21.4, 22.3, 22.4 e E21 dependem de validação operacional, avaliação humana ou referência suficiente para aceitar a mudança. O ensaio isolado de E21 terminou sem recomendação de promoção.
 
-Na edição 18, o [percurso guiado](pesquisa/diario18.md) preserva cinco etapas e permite conferir os resultados antes da importação. O [controle da liberação](../wolf_local/implantacao.py) restringe novos turnos por projeto e operador após a adesão ao modo empresarial. O painel reúne [franquias recentes](pesquisa/contas18.md) e a [recuperação](pesquisa/recuperacao18.md) tolera uma nova interrupção durante a retomada.
+Na edição 18, o [percurso guiado](pesquisa/diario18.md) preserva cinco etapas e permite conferir os resultados antes da importação. O [controle da liberação](../packages/enterprise/implantacao.py) restringe novos turnos por projeto e operador após a adesão ao modo empresarial. O painel reúne [franquias recentes](pesquisa/contas18.md) e a [recuperação](pesquisa/recuperacao18.md) tolera uma nova interrupção durante a retomada.
 
 Na edição 17, a interface ganhou [contas e consumo](pesquisa/contas17.md), [diário e incidentes](pesquisa/diario17.md), [recuperação](pesquisa/recuperacao17.md), equipe, auditoria e aprovações. A verificação de 20.3 cobre os caminhos protegidos do WOLF. Conversas pessoais e clientes iniciados fora dele continuam fora desse controle.
 
@@ -99,7 +99,7 @@ A pesquisa de provedores, o desenho de permissões e os testes de interface pode
 | 15 e E15 | [Biblioteca versionada](pesquisa/biblioteca.md) | Ampliar o catálogo a outros domínios |
 | 16 a 18, E13 e E16–E18 | [Coordenação](pesquisa/equipes.md), [recuperação de recibos](pesquisa/continuidade15.md), [vínculos por agente](pesquisa/contas15.md) e [Hermes em Docker](pesquisa/hermes16.md) | Reinício físico, contas e franquias entre estações e APIs opcionais |
 | 19 e E19 | [Navegação, teclado e contraste](pesquisa/acessibilidade15.md) e [eventos](decisoes/039-homologacao.md#eventos-no-histórico) | Observação humana, leitores de tela e operação assistida |
-| 20 e E20 | [Projetos protegidos](../wolf_local/empresa.py) e [cofre, cópia e restauração](pesquisa/custodia15.md) | Validar a restauração em outra estação |
+| 20 e E20 | [Projetos protegidos](../packages/enterprise/empresa.py) e [cofre, cópia e restauração](pesquisa/custodia15.md) | Validar a restauração em outra estação |
 | 21 e E21 | [Olist como referência, ensaio de triagem e simulações de escrita](decisoes/040-estudio-15.md) | Aceite e casos com divergência confirmada. Escritas reais continuam desativadas |
 | E22, 23 e 24 | [Promoção e reversão de regra em duas organizações](decisoes/039-homologacao.md#recuperação-e-promoção), [incidente, branch descartável e parecer independente](pesquisa/pesquisa-supervisionada.md) | Implantação do aplicativo em outras estações, autenticação de revisores e integração aos fluxos de entrega |
 

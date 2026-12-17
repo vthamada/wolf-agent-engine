@@ -2,15 +2,15 @@
 
 **Proposta · WOLF 0.10.0 · 12/12/2026**
 
-A [central](../../wolf_local/janela.py) recebe um canal opcional do lançador do laboratório. A [fila](../../wolf_local/fila.py) informa se esse canal está disponível. O banco guarda as escolhas da equipe e as evidências de execução. Abrir um projeto salvo não instala dependências nem autoriza a execução do Hermes.
+A [central](../../apps/desktop/janela.py) recebe um canal opcional do lançador do laboratório. A [fila](../../packages/orchestration/fila.py) informa se esse canal está disponível. O banco guarda as escolhas da equipe e as evidências de execução. Abrir um projeto salvo não instala dependências nem autoriza a execução do Hermes.
 
 ## Como configurar uma rodada
 
 1. Use `Abrir laboratorio.cmd` no pacote separado do laboratório. O título da janela deve indicar **Laboratório Hermes**. Trabalhe somente com os relatórios sintéticos do ensaio. Consulte as condições de preparo da [ponte do laboratório](ponte-hermes.md).
 2. Em **Equipes → Nova equipe**, escolha a execução principal e a alternativa de cada especialista. **No aplicativo** e **Processo separado** usam as regras do WOLF. **ACP simulado** usa o servidor de teste do WOLF. **Hermes ACP** usa o servidor Hermes Agent com o modelo simulado `custom:synthetic`. A interface não aceita comandos de inicialização, chaves, endereços ou nomes livres de modelo.
-3. Confira as regras, os prazos e o [saldo de tentativas](painel-times.md). A alternativa deve diferir da execução principal. Guarde uma cópia antes de publicar. **Uma equipe com Hermes, mesmo só como alternativa, exige o WOLF 0.10 ou posterior a partir da publicação.** O [painel de equipes](../../wolf_local/painel_times.py) pede confirmação com recusa por padrão.
-4. Compare dois relatórios aprovados e escolha **Analisar em equipe**. Selecione a equipe e uma **base histórica** aprovada do mesmo tipo. Confira a ordem dos três relatórios antes de iniciar. Sem uma base, a [mesa](../../wolf_local/mesa.py) desabilita a criação e orienta a aprovar o terceiro relatório.
-5. Use **Um passo** ou **Processar** e confira **Tentativas**. A [identidade da execução](../../wolf_local/execucao.py) separa o executor `hermes-acp`, a revisão `750c82d8c6ea29fe0d431cd71d4baef86692eb64` e o modelo simulado. A triagem, quando configurada, aparece em linha própria com o método local. A aprovação continua a cargo da supervisão.
+3. Confira as regras, os prazos e o [saldo de tentativas](painel-times.md). A alternativa deve diferir da execução principal. Guarde uma cópia antes de publicar. **Uma equipe com Hermes, mesmo só como alternativa, exige o WOLF 0.10 ou posterior a partir da publicação.** O [painel de equipes](../../apps/desktop/painel_times.py) pede confirmação com recusa por padrão.
+4. Compare dois relatórios aprovados e escolha **Analisar em equipe**. Selecione a equipe e uma **base histórica** aprovada do mesmo tipo. Confira a ordem dos três relatórios antes de iniciar. Sem uma base, a [mesa](../../apps/desktop/mesa.py) desabilita a criação e orienta a aprovar o terceiro relatório.
+5. Use **Um passo** ou **Processar** e confira **Tentativas**. A [identidade da execução](../../packages/core/execucao.py) separa o executor `hermes-acp`, a revisão `750c82d8c6ea29fe0d431cd71d4baef86692eb64` e o modelo simulado. A triagem, quando configurada, aparece em linha própria com o método local. A aprovação continua a cargo da supervisão.
 
 Em equipes sem Hermes, publicar a triagem exige pelo menos a versão 0.8. Uma primeira marca de conferência em uma revisão antiga já pronta exige pelo menos a 0.9. Fazer uma nova reserva de equipe no WOLF 0.10 exige a 0.10 nas próximas aberturas. Consulte os [formatos de índice e a migração](ensaio-hermes-nativo.md).
 
@@ -23,7 +23,7 @@ O canal acompanha apenas a raiz, a organização e o projeto iniciais. A troca d
 | Equipe salva com Hermes | Consultar os perfis. Para publicar outra versão aqui, substituir todas as escolhas Hermes. |
 | Nova rodada com a equipe Hermes | Reabrir no laboratório com canal e base histórica. |
 | Rodada mista com a próxima etapa local | Usar **Um passo**. A mesa limita o avanço para evitar uma parada parcial em **Processar**. |
-| Próxima etapa no Hermes | A mesa desabilita os dois botões de avanço. A [análise](../../wolf_local/analise.py) recusa a tentativa antes da reserva. |
+| Próxima etapa no Hermes | A mesa desabilita os dois botões de avanço. A [análise](../../packages/agents/analise.py) recusa a tentativa antes da reserva. |
 | Reserva incerta ou pareceres já recebidos | Resolver a reserva, consolidar os pareceres disponíveis quando ambos estiverem prontos, conferir ou aprovar conforme o estado da rodada. |
 
 ## Verificação reproduzível

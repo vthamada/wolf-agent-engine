@@ -10,12 +10,12 @@ from threading import Event
 import unittest
 from unittest.mock import patch
 
-from ensaios.extensoes.analistas import analisar
+from extensions.local.analistas import analisar
 from wolf_engine import WorkerBusy
-from wolf_local import turnos
-from wolf_local.cofre import salvar_cifrada
-from wolf_local.copia import salvar, restaurar
-from wolf_local.fila import Fila
+from packages.orchestration import turnos
+from packages.security.cofre import salvar_cifrada
+from packages.memory.copia import salvar, restaurar
+from packages.orchestration.fila import Fila
 
 
 PAR = ("exemplo", "revisao")
@@ -149,8 +149,8 @@ class TurnosTest(unittest.TestCase):
     def test_revogacao_no_transporte_recusa_resposta_e_copia_cifrada(self):
         gestor = self.proteger()
         with self.turno() as dono:
-            with (patch("wolf_local.cofre.cifra.disponivel", return_value=True),
-                  patch("wolf_local.cofre.cifra.cifrar", side_effect=AssertionError),
+            with (patch("packages.security.cofre.cifra.disponivel", return_value=True),
+                  patch("packages.security.cofre.cifra.cifrar", side_effect=AssertionError),
                   self.assertRaises(WorkerBusy)):
                 salvar_cifrada(gestor, self.pasta / "teste.wolf", token_urlsafe(20))
             gestor.operador("suspender", "operador")

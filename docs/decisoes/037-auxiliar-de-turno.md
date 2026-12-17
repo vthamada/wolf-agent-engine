@@ -6,7 +6,7 @@
 
 No piloto 11, a [queda durante a revisão](../pesquisa/retomada-assinaturas.md#corte-durante-a-revisão) deixou o recibo sem resposta, embora o cliente oficial tenha terminado o turno. Repetir o pedido poderia consumir a assinatura duas vezes. O novo objetivo é preservar a resposta de uma chamada já autorizada quando só o processo do Estúdio termina.
 
-O [auxiliar](../../wolf_local/turno.py) faz uma única chamada e confirma seu próprio recibo. A [coordenação](../../wolf_local/coordenacao.py) e as [conversas individuais ou sequenciais](../../wolf_local/livre.py) mantêm a autorização, os limites e a escolha da etapa seguinte no processo principal. O auxiliar termina após a gravação ou falha. Não há serviço residente, fila de pedidos em texto claro ou nova dependência. O custo adicional é abrir um processo Python por chamada, inclusive um para cada parecer em paralelo. Não medimos o impacto de latência isoladamente.
+O [auxiliar](../../packages/orchestration/turno.py) faz uma única chamada e confirma seu próprio recibo. A [coordenação](../../packages/agents/coordenacao.py) e as [conversas individuais ou sequenciais](../../packages/agents/livre.py) mantêm a autorização, os limites e a escolha da etapa seguinte no processo principal. O auxiliar termina após a gravação ou falha. Não há serviço residente, fila de pedidos em texto claro ou nova dependência. O custo adicional é abrir um processo Python por chamada, inclusive um para cada parecer em paralelo. Não medimos o impacto de latência isoladamente.
 
 ## Fluxo
 
@@ -14,7 +14,7 @@ O [auxiliar](../../wolf_local/turno.py) faz uma única chamada e confirma seu pr
 2. O auxiliar abre o projeto existente com o mesmo perfil Windows. Uma trava SQLite por posição impede a conferência manual durante a chamada e cai com o processo. Oito posições reutilizáveis cobrem o lote máximo de oito agentes com recibos consecutivos. A proteção contra repetição fica no SQLite do catálogo, na transição condicional de reserva pendente para iniciada.
 3. Antes de enviar, o auxiliar valida o contexto e a versão, descontando apenas confirmações dos demais recibos do lote. O provedor e o modelo vêm da reserva. Ele grava o início e libera as transações antes de aguardar o cliente. Uma disputa curta pela trava do índice pode repetir uma operação local por até oito segundos. A chamada externa fica fora dessas tentativas.
 4. O auxiliar confere o contexto novamente e grava a resposta protegida, o encaminhamento, os tokens e a confirmação em uma única transação. O processo principal lê o resultado do SQLite. Se já tiver terminado, o mesmo resultado fica disponível na reabertura.
-5. O fechamento do canal de controle por queda do processo principal permite ao auxiliar concluir. A [janela](../../estudio/livre.js) sinaliza a saída para suspender os próximos envios. **Parar** pede também o cancelamento da chamada atual. Uma inferência já aceita pode consumir franquia mesmo quando cancelada.
+5. O fechamento do canal de controle por queda do processo principal permite ao auxiliar concluir. A [janela](../../apps/studio/web/livre.js) sinaliza a saída para suspender os próximos envios. **Parar** pede também o cancelamento da chamada atual. Uma inferência já aceita pode consumir franquia mesmo quando cancelada.
 
 ## O que o usuário encontra ao voltar
 

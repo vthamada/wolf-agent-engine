@@ -10,11 +10,11 @@ A [documentação pública do OpenBot](../pesquisa/openbot.md#provedor-e-modelo-
 
 ## Como a escolha chega ao agente
 
-1. A [publicação](../../wolf_local/times.py) fixa versão, provedor principal, alternativa, regra, prazo e triagem por especialista. O [painel](../pesquisa/painel-hermes.md) só oferece Hermes quando a [central do laboratório](../../ensaios/hermes_acp/central.py) concede o canal. A equipe inicial usa Integridade local, Variação pelo Hermes e três tentativas no total.
+1. A [publicação](../../packages/agents/times.py) fixa versão, provedor principal, alternativa, regra, prazo e triagem por especialista. O [painel](../pesquisa/painel-hermes.md) só oferece Hermes quando a [central do laboratório](../../ensaios/hermes_acp/central.py) concede o canal. A equipe inicial usa Integridade local, Variação pelo Hermes e três tentativas no total.
 2. O laboratório verifica os três CSVs e fixa as duas projeções permitidas. A consulta histórica contém somente uma referência interna e duas observações conhecidas. Uma nova sessão do Hermes recebe uma projeção por turno. O canal não aceita outro conjunto de dados. Mudar de projeto ou restaurar uma cópia não transfere a autorização.
-3. A [fila](../../wolf_local/fila.py) confere a autorização e o [coordenador](../../wolf_local/analise.py) exige uma base aprovada e reserva o turno antes de enviá-lo. Sem o canal, um lote com Hermes como próximo executor obrigatório é recusado antes da primeira reserva. Um passo local independente continua disponível. Ao reabrir, os recibos podem ser consultados e uma revisão pronta pode ser aprovada sem canal.
-4. A [ponte](../pesquisa/ponte-hermes.md) inicia um contêiner Linux efêmero, sem rede e sem acesso ao projeto. O [servidor ACP direto](../../ensaios/hermes_acp/servidor.py) usa o agente Python do Hermes com a inferência substituída por regras sintéticas. O cliente verifica sessão, pedido, resposta, fechamento e auditoria. O [recibo](../../wolf_local/execucao.py) registra `hermes-acp`, revisão `750c82d8c6ea29fe0d431cd71d4baef86692eb64` e modelo `custom:synthetic`. A triagem local é identificada em separado.
-5. A supervisão decide como tratar uma reserva incerta. Uma resposta tardia, cancelada, incompleta ou de um processo com falha impede o reenvio automático. A [política de alternativa](../../wolf_local/roteamento.py) exige saldo e conserva capacidade para a próxima etapa. O projeto armazena os registros do WOLF. A execução externa pode ter ocorrido mesmo quando o recibo não chegou.
+3. A [fila](../../packages/orchestration/fila.py) confere a autorização e o [coordenador](../../packages/agents/analise.py) exige uma base aprovada e reserva o turno antes de enviá-lo. Sem o canal, um lote com Hermes como próximo executor obrigatório é recusado antes da primeira reserva. Um passo local independente continua disponível. Ao reabrir, os recibos podem ser consultados e uma revisão pronta pode ser aprovada sem canal.
+4. A [ponte](../pesquisa/ponte-hermes.md) inicia um contêiner Linux efêmero, sem rede e sem acesso ao projeto. O [servidor ACP direto](../../ensaios/hermes_acp/servidor.py) usa o agente Python do Hermes com a inferência substituída por regras sintéticas. O cliente verifica sessão, pedido, resposta, fechamento e auditoria. O [recibo](../../packages/core/execucao.py) registra `hermes-acp`, revisão `750c82d8c6ea29fe0d431cd71d4baef86692eb64` e modelo `custom:synthetic`. A triagem local é identificada em separado.
+5. A supervisão decide como tratar uma reserva incerta. Uma resposta tardia, cancelada, incompleta ou de um processo com falha impede o reenvio automático. A [política de alternativa](../../packages/agents/roteamento.py) exige saldo e conserva capacidade para a próxima etapa. O projeto armazena os registros do WOLF. A execução externa pode ter ocorrido mesmo quando o recibo não chegou.
 
 ## Rodadas em contêineres
 
@@ -118,7 +118,7 @@ python -I -B -S ensaios/cortes_equipes.py --consultas --triagem
 python -I -B -S ensaios/cortes_conferencia.py
 python -I -B -S ensaios/cortes_encadeados.py
 python -I -B -S ensaios/migracao_execucao.py WOLF-0.9.0.pyzw
-python -I -B -S ensaios/empacotar.py WOLF-0.10.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.10.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.10.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.10.0-laboratorio.zip
 python -I -B -S ensaios/verificar_laboratorio.py WOLF-0.10.0-laboratorio.zip --arquivo $arquivo

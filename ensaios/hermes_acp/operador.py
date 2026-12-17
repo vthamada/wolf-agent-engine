@@ -93,7 +93,7 @@ def supervisionar(fila, s):
 
 
 def comparar(fila, s):
-    from ensaios.extensoes.triagem import METODOS
+    from extensions.local.triagem import METODOS
 
     dados = fila.avaliar_triagem(*PAR, 1, pedido=s["pedido"], limite=3)
     assert fila.analise(*PAR) == s
@@ -117,10 +117,12 @@ def executar(fase, ponto):
     os.environ.update(HOME="/tmp", TMPDIR="/tmp", PATH="/usr/local/bin:/usr/bin:/bin")
     sys.path[:0] = ["/app/WOLF.pyzw", "/app"]
     from wolf_engine import LocalConnector
-    from ensaios.extensoes import triagem
-    from wolf_local import VERSAO_EXECUTOR, acp, analise, execucao
-    from wolf_local.fila import Fila
-    from wolf_local.roteamento import consumo
+    from extensions.local import triagem
+    from packages.core import VERSAO_EXECUTOR, execucao
+    from packages.providers import acp
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
+    from packages.agents.roteamento import consumo
     from cliente import RespostasOmitidas, TurnoIncompleto, executar as turno
 
     telemetria = {}
@@ -166,7 +168,7 @@ def executar(fase, ponto):
     if iniciando:
         inicializar(fila, fase)
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")), \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reabertura")), \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reabertura")), \
             patch.object(analise, "despachar", wraps=analise.despachar) as alternativas, \
             patch.object(acp, "despachar", wraps=acp.despachar) as despachos, \
             patch.object(triagem, "classificar", wraps=triagem.classificar) as classificar:

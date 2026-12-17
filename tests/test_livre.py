@@ -6,18 +6,18 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from estudio import preparar
-from wolf_local.mesa_ui import ErroMesa
+from apps.studio.mesa_ui import ErroMesa
 
 
 class LivreTest(TestCase):
     def setUp(self):
-        from wolf_local import turno
+        from packages.orchestration import turno
         self.enterContext(patch.object(turno, "_enviar", turno.processar))
         self.pasta = Path(self.enterContext(TemporaryDirectory())) / "dados"
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
-        self.modelos = self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt",
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
+        self.modelos = self.enterContext(patch("packages.providers.assinaturas.modelos_chatgpt",
                                                return_value=["gpt-teste", "gpt-outro"]))
-        self.responder = self.enterContext(patch("wolf_local.assinaturas.responder_chatgpt",
+        self.responder = self.enterContext(patch("packages.providers.assinaturas.responder_chatgpt",
                                                  return_value=("ParecerSinteticoX", 0, 12, 4)))
         self.mesa = preparar(self.pasta)
         estado = self.mesa.executar(dict(acao="equipe_livre", versao=0))

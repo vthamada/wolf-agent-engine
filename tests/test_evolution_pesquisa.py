@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from ensaios.evolution_pesquisa import avaliar, ensaiar, inventario
+from packages.evolution.evolution_pesquisa import avaliar, ensaiar, inventario
 
 
 class TestPesquisa(TestCase):
@@ -40,7 +40,7 @@ class TestPesquisa(TestCase):
                 self.assertIn("somente_documentacao_publica", parecer["bloqueios"])
 
     def test_ampliar_inventario_preserva_pareceres_anteriores(self):
-        from ensaios import evolution_pesquisa as pesquisa
+        from packages.evolution import evolution_pesquisa as pesquisa
         anterior = self.local / "antes"
         referencias = dict(pesquisa._REFERENCIAS)
         novas = {nome: referencias.pop(nome) for nome in ("agentes-chat", "paperclip")}

@@ -2,11 +2,11 @@
 
 **Estudo 001 · 12/12/2026 · WOLF 0.17.0 em desenvolvimento · Base `c7f533f` com alterações locais.**
 
-O [cliente de ensaio](../../ensaios/mcp_001/conector.py) permite trocar o transporte de `read_item` e manter no [executor mínimo](../../wolf_engine.py) a reserva antecipada, o controle do prazo e a gravação do resultado. O [servidor sintético](../../ensaios/mcp_001/servidor.py) usa o mesmo `SyntheticConnector` da consulta direta. Assim a [comparação da Issue 1](../../ensaios/mcp_001/comparar.py) pode medir o custo da fronteira entre processos mantendo a fonte, a política de falhas e o SQLite. O recorte cobre uma ferramenta do [estudo 001](../estudo-001.md). A [consulta local de missões por MCP](consulta-mcp.md) é outra prova.
+O [cliente de ensaio](../../integrations/mcp/conector.py) permite trocar o transporte de `read_item` e manter no [executor mínimo](../../wolf_engine.py) a reserva antecipada, o controle do prazo e a gravação do resultado. O [servidor sintético](../../integrations/mcp/servidor.py) usa o mesmo `SyntheticConnector` da consulta direta. Assim a [comparação da Issue 1](../../ensaios/mcp_001/comparar.py) pode medir o custo da fronteira entre processos mantendo a fonte, a política de falhas e o SQLite. O recorte cobre uma ferramenta do [estudo 001](../estudo-001.md). A [consulta local de missões por MCP](consulta-mcp.md) é outra prova.
 
 ## Contrato estudado
 
-Os dois lados usam a biblioteca padrão do Python. O [módulo de protocolo](../../wolf_local/mcp.py) atende o servidor. O cliente tem sua própria leitura e validação das mensagens. O perfil local admite somente a revisão MCP **2026-07-28**. Cada requisição declara a versão, os dados públicos do cliente e as capacidades em `params._meta`, conforme [versionamento](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) e [transporte stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). O cliente recusa versões incompatíveis e encerra a conversa sem tentar outra versão.
+Os dois lados usam a biblioteca padrão do Python. O [módulo de protocolo](../../integrations/mcp/mcp.py) atende o servidor. O cliente tem sua própria leitura e validação das mensagens. O perfil local admite somente a revisão MCP **2026-07-28**. Cada requisição declara a versão, os dados públicos do cliente e as capacidades em `params._meta`, conforme [versionamento](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) e [transporte stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). O cliente recusa versões incompatíveis e encerra a conversa sem tentar outra versão.
 
 | Método | Quando ocorre | Verificação do cliente |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Abrir em `call` também consome a reserva se o processo iniciar e a resposta de 
 
 Com `dispatch`, a troca do nome da ferramenta na resposta de catálogo interrompeu o canal após um pedido de descoberta e um de listagem. Não houve reserva de item, gasto de cota ou reenvio. Uma conexão nova concluiu beta usando o ordinal 1. Uma queda posterior à validação do canal continua sujeita à janela entre reserva e confirmação.
 
-**A [cota](../../ensaios/missao/cotas.py) é verificada depois do despacho.** Com a única unidade já consumida, a preparação emitiu os dois pedidos de abertura antes de receber a indicação de saldo insuficiente. O executor aguardou até 3 sem reservar o item ou enviar `tools/call`. Ao liberar o saldo, o mesmo canal fez uma única consulta. Esses pedidos de controle representam custo de processo e protocolo mesmo quando a cota bloqueia a leitura.
+**A [cota](../../packages/missions/cotas.py) é verificada depois do despacho.** Com a única unidade já consumida, a preparação emitiu os dois pedidos de abertura antes de receber a indicação de saldo insuficiente. O executor aguardou até 3 sem reservar o item ou enviar `tools/call`. Ao liberar o saldo, o mesmo canal fez uma única consulta. Esses pedidos de controle representam custo de processo e protocolo mesmo quando a cota bloqueia a leitura.
 
 ## Perda da resposta 429
 

@@ -10,7 +10,7 @@ Como deixar o operador escolher quem recebe um parecer, inclusive depois de reab
 
 Manter a rodada ordenada da decisão 030. Oferecer também um canal por agente e um por grupo no projeto piloto. Cada clique de envio autoriza uma única análise. O coordenador WOLF é uma regra local que percorre os membros na ordem salva e escolhe o primeiro apto. A coordenação não consome turno. Uma menção explícita restringe a escolha àquela pessoa do grupo. Se houver impedimento, o pedido falha sem substituição ou débito.
 
-O [campo de pedido](../../estudio/conversas.js) reconhece analisar lote, verificar integridade e comparar valores. Resolve a menção para um identificador e envia somente os campos previstos pela [Mesa](../../wolf_local/mesa_ui.py). As frases exibidas no histórico são reconstruídas. A aplicação não grava o rascunho ou uma transcrição. Perfis configurados, pareceres estruturados e a projeção sintética ficam no SQLite local sem criptografia. Os provedores são simulados, sem chamadas externas, assinaturas, interpretação livre de instruções ou custos reais.
+O [campo de pedido](../../apps/studio/web/conversas.js) reconhece analisar lote, verificar integridade e comparar valores. Resolve a menção para um identificador e envia somente os campos previstos pela [Mesa](../../apps/studio/mesa_ui.py). As frases exibidas no histórico são reconstruídas. A aplicação não grava o rascunho ou uma transcrição. Perfis configurados, pareceres estruturados e a projeção sintética ficam no SQLite local sem criptografia. Os provedores são simulados, sem chamadas externas, assinaturas, interpretação livre de instruções ou custos reais.
 
 | Ação | Verificação no servidor | Efeito |
 | --- | --- | --- |
@@ -19,11 +19,11 @@ O [campo de pedido](../../estudio/conversas.js) reconhece analisar lote, verific
 | Consultar | Canal existente e acesso ao projeto piloto | Devolve até 50 recibos ativos, em ordem cronológica, sem débito |
 | Trocar membros ou ordem | Regras de edição da rodada | Encerra o canal anterior e preserva gastos. Renomear mantém o canal |
 
-A [seleção do destinatário](../../wolf_local/conversas_ui.py) percorre a cadeia até a raiz e rejeita ciclos. Cada cadeia admite até oito participantes distintos. Um recibo pode originar ramos para agentes diferentes. O mesmo par de origem e destino é recusado inclusive pelo índice único. Não há encaminhamento entre grupos, a partir de conversa individual ou em segundo plano.
+A [seleção do destinatário](../../packages/agents/mensagens_grupo.py) percorre a cadeia até a raiz e rejeita ciclos. Cada cadeia admite até oito participantes distintos. Um recibo pode originar ramos para agentes diferentes. O mesmo par de origem e destino é recusado inclusive pelo índice único. Não há encaminhamento entre grupos, a partir de conversa individual ou em segundo plano.
 
 ## Persistência e limites
 
-O [catálogo](../../wolf_local/grupos_ui.py) confere projeto, esquema e versão sob `BEGIN IMMEDIATE`. A primeira mensagem confirmada acrescenta a tabela de entregas e os índices ao formato 05, atualizando `user_version` de 0 para 2 na mesma transação. O consumo soma passos e entregas de cada agente, inclusive canais encerrados. A confirmação do recibo e o avanço da versão são atômicos.
+O [catálogo](../../packages/agents/catalogo_grupos.py) confere projeto, esquema e versão sob `BEGIN IMMEDIATE`. A primeira mensagem confirmada acrescenta a tabela de entregas e os índices ao formato 05, atualizando `user_version` de 0 para 2 na mesma transação. O consumo soma passos e entregas de cada agente, inclusive canais encerrados. A confirmação do recibo e o avanço da versão são atômicos.
 
 Dois envios com a mesma versão não confirmam duas análises. Se a conexão cair, recarregue e confira o recibo. Repetir um pedido inicial com a nova versão inicia outra coleta e custa outro turno. Uma interrupção antes de confirmar o primeiro recibo pode exigir nova coleta. A regra não dá garantia de execução única para serviços externos. A exibição limitada a 50 recibos não elimina os registros anteriores.
 

@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
-from wolf_local.fila import Fila
-from wolf_local.operadores import _acoes, _alterar, _autenticar, _eventos, _validar_senha
+from packages.orchestration.fila import Fila
+from apps.desktop.operadores import _acoes, _alterar, _autenticar, _eventos, _validar_senha
 
 
 class OperadoresTest(unittest.TestCase):

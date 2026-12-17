@@ -6,17 +6,17 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from estudio import preparar
-from wolf_local.mesa_ui import ErroMesa
+from apps.studio.mesa_ui import ErroMesa
 
 
 class MemoriaTest(TestCase):
     def setUp(self):
-        from wolf_local import turno
+        from packages.orchestration import turno
         self.enterContext(patch.object(turno, "_enviar", turno.processar))
         self.pasta = Path(self.enterContext(TemporaryDirectory())) / "dados"
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
-        self.modelos = self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt", return_value=["gpt-a", "gpt-b"]))
-        self.cliente = self.enterContext(patch("wolf_local.assinaturas.responder_chatgpt",
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
+        self.modelos = self.enterContext(patch("packages.providers.assinaturas.modelos_chatgpt", return_value=["gpt-a", "gpt-b"]))
+        self.cliente = self.enterContext(patch("packages.providers.assinaturas.responder_chatgpt",
                                                return_value=("PrimeiroX", 0, 7, 1)))
         self.reabrir()
         c = self.mesa.executar(dict(acao="equipe_livre", versao=0))
@@ -156,7 +156,7 @@ class MemoriaTest(TestCase):
         self.assertEqual(self.cliente.call_count, 1)
 
     def test_pacote_de_turno_integro_e_uso_unico(self):
-        from wolf_local import turno
+        from packages.orchestration import turno
         with patch.object(turno, "_enviar") as enviar:
             with self.assertRaises(ErroMesa):
                 self.enviar("MensagemSintetica", True)

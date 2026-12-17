@@ -9,10 +9,11 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from wolf_engine import WorkerBusy
-from wolf_local import conversas_ui, grupos_ui
-from wolf_local.fila import Fila
-from wolf_local.grupos_ui import Catalogo, ErroCatalogo
-from wolf_local.mesa_ui import ErroMesa, Mesa
+from packages.agents import mensagens_grupo
+from packages.agents import catalogo_grupos
+from packages.orchestration.fila import Fila
+from packages.agents.catalogo_grupos import Catalogo, ErroCatalogo
+from apps.studio.mesa_ui import ErroMesa, Mesa
 
 
 class ConversasTest(TestCase):
@@ -55,15 +56,15 @@ class ConversasTest(TestCase):
                                       dados=dict(id=chave, nome=nome, membros=membros)))
 
     def test_exemplo_uma_vez_sem_debito_e_sem_gravacao_parcial(self):
-        with patch.object(grupos_ui, "_coletar", side_effect=AssertionError):
-            salvar = grupos_ui._salvar
+        with patch.object(catalogo_grupos, "_coletar", side_effect=AssertionError):
+            salvar = catalogo_grupos._salvar
 
             def cortar(db, d, *args):
                 salvar(db, d, *args)
                 if d["acao"] == "grupo":
                     raise RuntimeError("Interrupção sintética.")
 
-            with patch.object(grupos_ui, "_salvar", cortar), self.assertRaises(ErroMesa):
+            with patch.object(catalogo_grupos, "_salvar", cortar), self.assertRaises(ErroMesa):
                 self.iniciar()
             self.assertEqual(self.catalogo(), dict(versao=0, agentes=[], grupos=[],
                              uso=dict(agentes={}, tentativas=0, pendente=0, entrada=0, saida=0, sem_medicao=0)))
@@ -102,7 +103,7 @@ class ConversasTest(TestCase):
         self.assertEqual(raiz["agente"], self.a)
         self.assertIn("r00005", raiz["resumo"])
         self.mesa = Mesa(Fila(self.pasta, "local", "piloto", existente=True, relogio=lambda: 1234))
-        with patch.object(grupos_ui, "_coletar", side_effect=AssertionError):
+        with patch.object(catalogo_grupos, "_coletar", side_effect=AssertionError):
             resposta = self.enviar(tarefa="variacao", origem=raiz["seq"])
             self.assertEqual((resposta["agente"], resposta["instante"]), (self.b, 1234))
             self.assertTrue(resposta["automatico"])
@@ -174,18 +175,18 @@ class ConversasTest(TestCase):
         self.mesa.executar(dict(acao="avancar_grupo", versao=self.catalogo()["versao"], grupo=self.grupo))
         inicial = self.catalogo()
         self.assertEqual(self.consulta()["recibos"], [])
-        real = conversas_ui._entregar
+        real = mensagens_grupo._entregar
 
         def cortar(*args):
             real(*args)
             raise RuntimeError("Interrupção simulada.")
 
-        with patch.object(conversas_ui, "_entregar", cortar), self.assertRaises(ErroMesa):
+        with patch.object(mensagens_grupo, "_entregar", cortar), self.assertRaises(ErroMesa):
             self.enviar()
         with closing(sqlite3.connect(self.banco)) as db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (0,))
             self.assertEqual(sorted(r[0] for r in db.execute("SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL")),
-                             sorted(grupos_ui._SQL))
+                             sorted(catalogo_grupos._SQL))
         self.assertEqual(self.catalogo(), inicial)
         self.enviar(canal="direto", id=self.a, destino=self.a)
         self.assertEqual(self.catalogo()["grupos"][0]["passos"], inicial["grupos"][0]["passos"])
@@ -217,7 +218,7 @@ class ConversasTest(TestCase):
         antes = self.iniciar()
         catalogo = Catalogo(self.fila)
         valido = self.pedido()
-        with patch.object(grupos_ui, "_coletar", side_effect=AssertionError):
+        with patch.object(catalogo_grupos, "_coletar", side_effect=AssertionError):
             for mudanca in (dict(canal="externo"), dict(destino=[]), dict(destino="Atlas"),
                             dict(destino="e"*32), dict(id="e"*32), dict(versao=True),
                             dict(tarefa="texto"), dict(texto="isca"), dict(agente=self.a),
@@ -231,8 +232,8 @@ class ConversasTest(TestCase):
     def test_limite_50_recibos_cronologicos(self):
         self.iniciar()
         self.editar(self.a, teto=51)
-        lote = grupos_ui._coletar()
-        with patch.object(grupos_ui, "_coletar", return_value=lote):
+        lote = catalogo_grupos._coletar()
+        with patch.object(catalogo_grupos, "_coletar", return_value=lote):
             for _ in range(51):
                 self.enviar(destino=self.a)
         itens = self.consulta()["recibos"]

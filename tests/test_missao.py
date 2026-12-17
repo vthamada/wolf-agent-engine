@@ -14,10 +14,10 @@ import unittest
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ensaios.extensoes.catalogo import propostas
-from ensaios.missao.adaptadores import ADAPTADORES
-from ensaios.missao.cenarios import FIXTURE, carregar, simular
-from ensaios.missao.fluxo import Missao, MODOS, Plano
+from extensions.local.catalogo import propostas
+from packages.missions.adaptadores import ADAPTADORES
+from packages.missions.cenarios import FIXTURE, carregar, simular
+from packages.missions.fluxo import Missao, MODOS, Plano
 from wolf_engine import WorkerBusy, exclusive_worker
 
 ROOT = Path(__file__).resolve().parents[1]

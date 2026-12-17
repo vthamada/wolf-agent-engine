@@ -11,10 +11,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local.cli import main
-from wolf_local.copia import salvar, restaurar
-from wolf_local.fila import Fila, _chave
-from wolf_local.painel_avaliacao import _linha, _detalhe
+from apps.cli.cli import main
+from packages.memory.copia import salvar, restaurar
+from packages.orchestration.fila import Fila, _chave
+from apps.desktop.painel_avaliacao import _linha, _detalhe
 
 
 PAR = ("exemplo", "revisao")
@@ -182,7 +182,7 @@ class TestConferencia(unittest.TestCase):
         def expirar(*args, **kw):
             self.agora += 900
             return {}
-        with patch("wolf_local.avaliacao.avaliar", side_effect=expirar), self.assertRaises(PermissionError):
+        with patch("packages.orchestration.avaliacao.avaliar", side_effect=expirar), self.assertRaises(PermissionError):
             outra.avaliar_triagem(*PAR, 1)
 
     def test_recusar_marca_adulterada_apos_recalcular_resumo_externo(self):

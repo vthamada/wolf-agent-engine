@@ -2,7 +2,6 @@
 from hashlib import sha256
 import os
 from pathlib import Path
-import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -15,7 +14,7 @@ from unittest.mock import patch
 _SIMULAR = r"""
 import json, os, sys, time
 from pathlib import Path
-from wolf_local import livre
+from packages.agents import livre
 def recusar(evento, args):
     if evento == "subprocess.Popen":
         raise AssertionError
@@ -48,12 +47,12 @@ def aguardar(condicao):
 def filho(app, modo):
     sys.path.insert(0, app)
     from estudio import preparar
-    from wolf_local import turno
-    from wolf_local.mesa_ui import ErroMesa
+    from packages.orchestration import turno
+    from apps.studio.mesa_ui import ErroMesa
 
     modelos = ["sonnet", "gpt-teste", "gemini-4-hydrogen-low"]
-    patch("wolf_local.assinaturas._cliente", side_effect=AssertionError).start()
-    patch("wolf_local.livre._modelos", return_value=modelos).start()
+    patch("packages.providers.assinaturas._cliente", side_effect=AssertionError).start()
+    patch("packages.agents.livre._modelos", return_value=modelos).start()
     turno._INICIO = turno._INICIO.removesuffix("principal()") + "\n" + _SIMULAR + "\nprincipal()"
     mesa = preparar("dados")
     controle = mesa.livre
@@ -108,7 +107,8 @@ def filho(app, modo):
 
 
 def validar():
-    montar = runpy.run_path(str(Path(__file__).with_name("empacotar_estudio.py")))["montar"]
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar_estudio import montar
     with TemporaryDirectory() as raiz:
         app = Path(raiz) / "estudio.pyz"
         app.write_bytes(montar())

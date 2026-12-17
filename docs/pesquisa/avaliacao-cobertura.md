@@ -2,7 +2,7 @@
 
 **WOLF 0.16.0 · 12/12/2026 · Base `c7f533f` com alterações locais.**
 
-**Três das doze mudanças ficaram fora de todas as rodadas.** A união dos pareceres encontrou seis dos oito incidentes fictícios. A [consulta de cobertura](../../wolf_local/cobertura.py) tornou visíveis as três mudanças restantes. A supervisão simulada escolheu duas delas para inclusão conjunta na terceira rodada.
+**Três das doze mudanças ficaram fora de todas as rodadas.** A união dos pareceres encontrou seis dos oito incidentes fictícios. A [consulta de cobertura](../../packages/orchestration/cobertura.py) tornou visíveis as três mudanças restantes. A supervisão simulada escolheu duas delas para inclusão conjunta na terceira rodada.
 
 | Item sem alerta | Evidência nos dois relatórios | Variação | Supervisão simulada | Validação original |
 | --- | --- | ---: | --- | --- |
@@ -14,7 +14,7 @@ O primeiro arquivo continha a linha de `i09` com valor ausente. Substituir a aus
 
 ## Quanto foi necessário conferir
 
-O [roteiro](../../ensaios/avaliar_cobertura.py) reutiliza as entradas e as três rodadas da [avaliação anterior](avaliacao-rodadas.md). Os dois CSV sintéticos têm 17 e 19 linhas. Dos 20 identificadores distintos, 12 mudaram e oito ficaram estáveis. A referência e o controle selecionaram os mesmos sete itens, com regras iguais e provedores diferentes. A candidata mudou as regras e sinalizou seis itens. A [cobertura da terceira rodada](../../wolf_local/fila.py) separou seis alertas próprios, três mudanças com alerta apenas em rodadas anteriores e três sem alerta algum.
+O [roteiro](../../ensaios/avaliar_cobertura.py) reutiliza as entradas e as três rodadas da [avaliação anterior](avaliacao-rodadas.md). Os dois CSV sintéticos têm 17 e 19 linhas. Dos 20 identificadores distintos, 12 mudaram e oito ficaram estáveis. A referência e o controle selecionaram os mesmos sete itens, com regras iguais e provedores diferentes. A candidata mudou as regras e sinalizou seis itens. A [cobertura da terceira rodada](../../packages/orchestration/fila.py) separou seis alertas próprios, três mudanças com alerta apenas em rodadas anteriores e três sem alerta algum.
 
 | Seleção | IDs selecionados | Incidentes encontrados | Falsos positivos | Incidentes omitidos |
 | --- | ---: | ---: | ---: | ---: |
@@ -43,10 +43,10 @@ Com a mesma seleção, o ganho sobre os quatro acertos da candidata variou de do
 
 ## Persistência e consumo
 
-Em cada repetição, as duas coletas fizeram 36 leituras no total. A primeira rodada teve dois especialistas locais. A segunda e a terceira usaram ACP simulado e um processo separado. As seis tentativas tiveram recibos confirmados. O [aplicativo](../../ensaios/empacotar.py) foi reaberto antes da consolidação da última rodada. A partir daí o ensaio bloqueou o conector, a geração de pareceres, o despacho, a classificação e a abertura de subprocessos. A consolidação, a cobertura, a decisão e a reabertura concluíram sem outra consulta ou tentativa.
+Em cada repetição, as duas coletas fizeram 36 leituras no total. A primeira rodada teve dois especialistas locais. A segunda e a terceira usaram ACP simulado e um processo separado. As seis tentativas tiveram recibos confirmados. O [aplicativo](../../scripts/empacotar.py) foi reaberto antes da consolidação da última rodada. A partir daí o ensaio bloqueou o conector, a geração de pareceres, o despacho, a classificação e a abertura de subprocessos. A consolidação, a cobertura, a decisão e a reabertura concluíram sem outra consulta ou tentativa.
 
 - Uma seleção com dois itens disponíveis e um alerta automático foi recusada por inteiro. Uma exceção antes do commit de um lote válido também deixou intactos o pedido e a cobertura após a reabertura.
-- A [inclusão conjunta](../../wolf_local/analise.py) gravou duas referências manuais distintas no mesmo instante, com uma passagem antes e uma depois do commit. A candidata permaneceu em revisão, sem marcação automática de prioridade humana nos itens incluídos. O saldo continuou em uma tentativa.
+- A [inclusão conjunta](../../packages/agents/analise.py) gravou duas referências manuais distintas no mesmo instante, com uma passagem antes e uma depois do commit. A candidata permaneceu em revisão, sem marcação automática de prioridade humana nos itens incluídos. O saldo continuou em uma tentativa.
 - Com o pedido antigo, a fila recusou até a inclusão de um item livre. Com o pedido atualizado, recusou a mistura desse item com outro já incluído. As coberturas históricas das rodadas 1 e 2 permaneceram intactas.
 
 As três repetições começaram em diretórios temporários distintos, com as mesmas ocorrências em ordens diferentes. O relógio de validade foi o do sistema. O tempo medido por `perf_counter_ns` cobre uma leitura da cobertura da terceira rodada e uma ação válida de inclusão conjunta por repetição. A interrupção foi uma exceção controlada no processo. Os dados são sintéticos, sem acesso a contas, serviços de inferência ou sistemas externos.

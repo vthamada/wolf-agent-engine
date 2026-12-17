@@ -4,7 +4,7 @@
 
 **Manter a leitura direta para a coleta local.** Quando a ferramenta exigir MCP, preferir preparar o canal no despacho. O ensaio dispensou o servidor nos 13 avanços sem leitura e preservou o orçamento quando a resposta de descoberta ou de catálogo se perdeu. Em todos os modos, o reenvio não repetiu consultas e a perda do terceiro 429 não gerou quarta tentativa.
 
-O [comparativo](../../ensaios/mcp_001/comparar.py) usa o [executor mínimo](../../wolf_engine.py) em quatro modos. O controle das tentativas, da espera e dos resultados permanece no SQLite do executor. Os modos MCP usam o mesmo [cliente](../../ensaios/mcp_001/conector.py) e abrem um [servidor Python](../../ensaios/mcp_001/servidor.py) em processo filho, pela entrada e saída padrão.
+O [comparativo](../../ensaios/mcp_001/comparar.py) usa o [executor mínimo](../../wolf_engine.py) em quatro modos. O controle das tentativas, da espera e dos resultados permanece no SQLite do executor. Os modos MCP usam o mesmo [cliente](../../integrations/mcp/conector.py) e abrem um [servidor Python](../../integrations/mcp/servidor.py) em processo filho, pela entrada e saída padrão.
 
 | Modo | Quando o servidor é aberto |
 | --- | --- |
@@ -20,7 +20,7 @@ A [quarta série com os quatro modos na mesma revisão](../decisoes/020-mcp.md#c
 - O controlador valida a [fixture](../../fixtures/estudo-001.json) e usa o [mesmo verificador de resultados do comparativo com Hermes](../../ensaios/hermes_001/comparar.py). Só o controlador tem os dois blocos de resultados esperados. A sonda recebe um projeto, sua falha sintética e o instante lógico. O processo do servidor recebe a projeção desse projeto e a identificação da falha.
 - Em cada modo, um volume novo para alpha e outro para beta. As etapas do mesmo caso usam sempre o mesmo banco no mesmo volume, inclusive após `SIGKILL`. Cada caso independente usa um banco vazio. O verificador monta apenas o volume do projeto ativo, confere o identificador do volume de estudo e exige que o banco contenha uma única tarefa com o resumo da fonte autorizada.
 - Cada avanço do relógio abre outro contêiner. O teste compara o registro das chamadas com as reservas no SQLite por item, tentativa e instante. Uma conexão de leitura separada confere resultados, integridade e chaves estrangeiras, inclusive no momento dos cortes. Uma leitura confirmada antes da queda não pode aparecer entre as chamadas posteriores.
-- O [subconjunto local do protocolo](../../wolf_local/mcp.py) usa a revisão `2026-07-28` do [estudo documental de MCP](mcp.md). O cliente consulta `server/discover` e `tools/list` em cada abertura. Uma consulta à fonte corresponde a um `tools/call` e uma resposta validada, inclusive quando a ferramenta informa o 429 sintético. O ensaio conta os dois sentidos separadamente. As recusas locais não entram na contagem de leituras.
+- O [subconjunto local do protocolo](../../integrations/mcp/mcp.py) usa a revisão `2026-07-28` do [estudo documental de MCP](mcp.md). O cliente consulta `server/discover` e `tools/list` em cada abertura. Uma consulta à fonte corresponde a um `tools/call` e uma resposta validada, inclusive quando a ferramenta informa o 429 sintético. O ensaio conta os dois sentidos separadamente. As recusas locais não entram na contagem de leituras.
 
 ## Casos da Issue #1
 

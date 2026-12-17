@@ -10,9 +10,10 @@ import time
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import evolution, servico
-from wolf_local.operacao import Operacao
-from wolf_local.servico import Servico, iniciar_automatico
+from packages.evolution import evolution
+from packages.orchestration import servico
+from packages.enterprise.operacao import Operacao
+from packages.orchestration.servico import Servico, iniciar_automatico
 
 
 class TestServico(TestCase):
@@ -103,7 +104,7 @@ class TestServico(TestCase):
     def test_queda_incerta_sem_reenvio(self):
         self.agendar(limite=1)
         self.locais()
-        with patch("wolf_local.operacao._simular",side_effect=RuntimeError), self.assertRaises(RuntimeError):
+        with patch("packages.enterprise.operacao._simular",side_effect=RuntimeError), self.assertRaises(RuntimeError):
             self.s.executar(ciclos=1)
         self.t += 65
         self.s.executar(ciclos=1)
@@ -118,8 +119,8 @@ class TestServico(TestCase):
         self.locais()
         programa = """import sys, os
 sys.path.insert(0, sys.argv[1])
-from wolf_local.servico import Servico
-from wolf_local.operacao import Operacao
+from packages.orchestration.servico import Servico
+from packages.enterprise.operacao import Operacao
 Operacao._iniciar = lambda *a, **kw: os._exit(77)
 Servico(sys.argv[2], relogio=lambda:100).executar(ciclos=1)"""
         r = subprocess.run([sys.executable,"-I","-B","-S","-c", programa,

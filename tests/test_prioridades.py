@@ -12,12 +12,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.extensoes import triagem
-from wolf_local import prioridades
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila, _chave
-from wolf_local.roteamento import consumo
+from extensions.local import triagem
+from packages.orchestration import prioridades
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila, _chave
+from packages.agents.roteamento import consumo
 
 
 PAR = ("exemplo", "revisao")
@@ -121,14 +121,14 @@ class PrioridadesTest(unittest.TestCase):
         self.fila.configurar_time("dupla", PERFIS, 4, versao=1)
         with closing(sqlite3.connect(self.fila.indice)) as db, db:
             db.execute("UPDATE perfis_equipe SET resumo=? WHERE versao=2", ("0" * 64,))
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError("envio")), self.assertRaises(ValueError):
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError("envio")), self.assertRaises(ValueError):
             self.agir(s)
         with closing(sqlite3.connect(self.fila.indice)) as db:
             self.assertEqual(db.execute("SELECT resumo FROM analises").fetchone(), (s["pedido"],))
 
     def test_omissao_sem_base_impede_triagem_e_troca_automatica(self):
         s = self.preparar(base=None)
-        with patch("wolf_local.processo.analisar", return_value=[]), patch.object(triagem, "classificar") as m:
+        with patch("packages.providers.processo.analisar", return_value=[]), patch.object(triagem, "classificar") as m:
             s = self.agir(s)
             m.assert_not_called()
         self.assertEqual((s["estado"], s["impedimento"], s["saldo"]), ("bloqueada", "omitida", 2))
@@ -247,7 +247,7 @@ class ContratoTest(unittest.TestCase):
 
     def test_prazo_compartilhado_antes_e_depois(self):
         for instantes, chamadas in (([20], 0), ([1, 20], 1)):
-            with patch("wolf_local.prioridades.monotonic_ns", side_effect=instantes), \
+            with patch("packages.orchestration.prioridades.monotonic_ns", side_effect=instantes), \
                     patch.object(triagem, "classificar", return_value=[]) as m:
                 self.assertEqual(prioridades.executar("vizinhos:k5", "variacao", [], None, {"achados": []}, 20),
                                  {"estado": "tempo"})

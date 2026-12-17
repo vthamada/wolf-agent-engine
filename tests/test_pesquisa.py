@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local.pesquisa import Pesquisa
+from packages.evolution.pesquisa import Pesquisa
 
 
 class PesquisaTest(TestCase):
@@ -43,7 +43,7 @@ class PesquisaTest(TestCase):
             self.p.cadastrar("alias", "https://github.com/Nightly-Labs/OpenBot", "MIT", "pesquisador")
         estudo, incidente = self.preparar("openbot")
         prova = self.p.testar(incidente, "dev", {"limiar":10})
-        with patch("wolf_local.pesquisa.regressao", side_effect=AssertionError):
+        with patch("packages.evolution.pesquisa.regressao", side_effect=AssertionError):
             parecer = self.p.auditar(prova["id"], "auditor", licenca=True, termos=True)
         self.assertEqual(parecer["decisao"], "adiar")
         self.assertIn("somente_documentacao_publica", parecer["riscos"])

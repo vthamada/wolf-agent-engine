@@ -6,8 +6,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from ensaios.extensoes.analistas import analisar
-from ensaios.extensoes import triagem as t
+from extensions.local.analistas import analisar
+from extensions.local import triagem as t
 
 
 def pares(inicio, valores):

@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ensaios.desktop.provar_sessao import servidor
 from estudio import navegador
-from wolf_local import roteiro052 as r
-from wolf_local import sessao051 as nav
+from packages.browser import roteiro052 as r
+from packages.browser import sessao051 as nav
 
 
 def provar(tmp):

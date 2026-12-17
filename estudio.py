@@ -15,10 +15,10 @@ import time
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from wolf_local.fila import Fila
-from wolf_local.empresa_ui import Central, Encerrada
-from wolf_local.ia import Homologacao
-from wolf_local.mesa_ui import ErroMesa, Mesa
+from packages.orchestration.fila import Fila
+from apps.studio.empresa_ui import Central, Encerrada
+from packages.providers.ia import Homologacao
+from apps.studio.mesa_ui import ErroMesa, Mesa
 
 ARQUIVOS = {"/computador051.js": ("computador051.js", "text/javascript"),
             "/computador051.css": ("computador051.css", "text/css"),
@@ -46,8 +46,8 @@ def _recusar_constante(_):
 
 def recurso(nome):
     if hasattr(__loader__, "archive"):
-        return __loader__.get_data("estudio/" + nome)
-    return (ROOT / "estudio" / nome).read_bytes()
+        return __loader__.get_data("apps/studio/web/" + nome)
+    return (ROOT / "apps/studio/web" / nome).read_bytes()
 
 
 def preparar(pasta, *, desktop=False):
@@ -144,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
         if not tamanho.isascii() or not tamanho.isdecimal() or len(tamanho) > 8 or not 1 <= int(tamanho) <= teto:
             return self._recusar(400)
         try:
-            from wolf_local.assinaturas import _unicos
+            from packages.providers.assinaturas import _unicos
             dados = json.loads(self.rfile.read(int(tamanho)), object_pairs_hook=_unicos,
                                parse_constant=_recusar_constante)
         except (ValueError, RecursionError):
@@ -170,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
         if rotinas:
             if app.fim:
                 return self.enviar(410)
-            from wolf_local.rotinas import Recusa, Rotinas
+            from packages.orchestration.rotinas import Recusa, Rotinas
             app.ultimo = time.monotonic()
             try:
                 if dados == {"acao": "parar"}:
@@ -205,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
             app.ultimo = time.monotonic()
             return self.enviar(200, app.mesa.livre.sinal(dados["acao"] == "parar", dados["acao"] == "sair"))
         if self.path == "/laboratorio":
-            from wolf_local.laboratorio import executar
+            from packages.evolution.laboratorio import executar
             with app.trava:
                 if app.fim:
                     return self.enviar(410)
@@ -244,9 +244,9 @@ class Estudio(ThreadingHTTPServer):
     def __init__(self, mesa, projetos=None, *, desktop=False):
         self.desktop = desktop
         if desktop:
-            from wolf_local.navegacao050 import Navegacao
+            from packages.browser.navegacao050 import Navegacao
             self.navegacao = Navegacao()
-            from wolf_local.computador051 import Computador
+            from packages.computer.computador051 import Computador
             self.computador = Computador(mesa.livre.catalogo, navegador)
         super().__init__(("127.0.0.1", 0), Handler)
         self.host = "127.0.0.1:" + str(self.server_port)
@@ -277,7 +277,7 @@ class Estudio(ThreadingHTTPServer):
 
 def navegador():
     if sys.platform == "linux":
-        from wolf_local.linux051 import navegador as obter
+        from packages.platforms.linux051 import navegador as obter
         return obter()
     for base in ("ProgramFiles(x86)", "ProgramFiles"):
         pasta = Path(os.environ.get(base, ""))
@@ -290,7 +290,7 @@ def navegador():
 
 
 def iniciar(pasta, *, projetos=None):
-    from wolf_local.atualizacao import sessao
+    from apps.desktop.atualizacao import sessao
     with sessao(pasta):
         return _iniciar(pasta, projetos)
 
@@ -309,10 +309,10 @@ def _entrada(servidor, perfil):
 
 def _iniciar(pasta, projetos=None, *, desktop=False):
     exe = navegador()
-    from wolf_local.servico import iniciar_automatico
+    from packages.orchestration.servico import iniciar_automatico
     mesa = preparar(pasta, desktop=desktop)
     if desktop:
-        from wolf_local.rotinas import Rotinas
+        from packages.orchestration.rotinas import Rotinas
         try:
             Rotinas().iniciar()
         except (OSError, ValueError, RuntimeError, sqlite3.Error):
@@ -336,55 +336,55 @@ def _iniciar(pasta, projetos=None, *, desktop=False):
 
 def main():
     if sys.platform == "linux" and (sys.argv[1:] == ["--desktop"] or sys.argv[1:2] == ["rotinas"]):
-        from wolf_local.linux051 import preparar as perfil_linux
+        from packages.platforms.linux051 import preparar as perfil_linux
         try:
             perfil_linux()
         except (ImportError, ValueError, RuntimeError, OSError):
             sys.exit("Confira o ambiente virtual, a pasta privada e o guia do Linux. Não execute como root.")
     if sys.argv[1:] == ["rascunho051"]:
-        from wolf_local.aplicativo051 import filho
+        from packages.computer.aplicativo051 import filho
         sys.exit(filho())
     if sys.argv[1:2] == ["rotinas"]:
-        from wolf_local.rotinas import main as rotinas
+        from packages.orchestration.rotinas import main as rotinas
         sys.exit(rotinas(sys.argv[2:]))
     if sys.argv[1:2] == ["despacho"]:
-        from wolf_local.despacho import main as despacho
+        from packages.orchestration.despacho import main as despacho
         sys.exit(despacho(sys.argv[2:]))
     if sys.argv[1:2] == ["recuperacao"]:
-        from wolf_local.recuperacao import main as recuperacao
+        from packages.memory.recuperacao import main as recuperacao
         sys.exit(recuperacao(sys.argv[2:]))
     if sys.argv[1:2] == ["homologacao"]:
-        from wolf_local.homologacao import main as homologacao
+        from packages.enterprise.homologacao import main as homologacao
         sys.exit(homologacao(sys.argv[2:]))
     if sys.argv[1:2] == ["contas"]:
-        from wolf_local.contas import main as contas
+        from packages.providers.contas import main as contas
         sys.argv.pop(1)
         sys.exit(contas())
     if sys.argv[1:2] == ["custodia"]:
-        from wolf_local.custodia import main as custodia
+        from packages.security.custodia import main as custodia
         sys.exit(custodia(sys.argv[2:]))
     if sys.argv[1:2] == ["--atualizacao"]:
-        from wolf_local.atualizacao import main as atualizar
+        from apps.desktop.atualizacao import main as atualizar
         sys.exit(atualizar(sys.argv[2:]))
     if sys.argv[1:2] == ["empresa"]:
-        from wolf_local.empresa import main as empresa
+        from packages.enterprise.empresa import main as empresa
         sys.argv.pop(1)
         sys.exit(empresa())
     if sys.argv[1:2] == ["servico"]:
-        from wolf_local.servico import main as servico
+        from packages.orchestration.servico import main as servico
         sys.argv.pop(1)
         sys.exit(servico())
     try:
         pasta = Path(sys.argv[0]).resolve().parent / "dados-estudio-18"
         if sys.argv[1:] == ["--desktop"]:
-            from wolf_local.atualizacao import sessao
+            from apps.desktop.atualizacao import sessao
             raiz = Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop"
             raiz.mkdir(parents=True, exist_ok=True)
             pasta = raiz / "dados-estudio-18"
             with sessao(pasta):
                 _iniciar(pasta, desktop=True)
         elif sys.argv[1:2] == ["--projetos"]:
-            from wolf_local.copia import _local
+            from packages.memory.copia import _local
             if len(sys.argv) != 3 or not Path(sys.argv[2]).is_absolute():
                 raise ValueError()
             projetos = _local(Path(sys.argv[2]))

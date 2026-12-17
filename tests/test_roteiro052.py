@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from wolf_local import roteiro052 as r
+from packages.browser import roteiro052 as r
 
 
 class Roteiros(unittest.TestCase):

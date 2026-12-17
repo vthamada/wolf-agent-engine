@@ -14,7 +14,8 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from wolf_local import config_modelos, contas, rotinas
+from packages.providers import config_modelos, contas
+from packages.orchestration import rotinas
 
 
 def exigir(ok):
@@ -49,7 +50,7 @@ def provar_equipe(base):
     # Ponto de corte após o primeiro commit de parecer, antes de reservar o próximo.
     corte = """import os, sys
 sys.path.insert(0, sys.argv[1])
-from wolf_local.rotinas import Rotinas
+from packages.orchestration.rotinas import Rotinas
 class Corte(Rotinas):
     def _banco(self):
         from contextlib import contextmanager

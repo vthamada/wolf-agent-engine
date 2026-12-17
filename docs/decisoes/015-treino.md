@@ -22,11 +22,11 @@ O critério de expansão foi desenhado para este exercício e o corte de 80% coi
 
 ## O que fica no projeto
 
-1. A [fila](../../wolf_local/fila.py) exige o pedido exato da rodada aprovada e conferida. Em projeto protegido, somente o gestor pode criar um treino. Em projeto aberto, a operação cabe ao usuário local. A chave do par e da rodada impede duplicar a amostra após um reenvio.
-2. O [treino](../../wolf_local/treinos.py) vincula organização, projeto, número, origem, pedido e contagens por especialista. A [extensão estatística](../pesquisa/modelos-projeto.md) recebe apenas os grupos da etapa para o treino. Inclusões manuais e sugestões automáticas ficam fora dos votos. O classificador exige prioridades altas e normais. Três e cinco vizinhos também exigem ao menos três e cinco observações, respectivamente.
-3. A [versão da equipe](../../wolf_local/times.py) fixa o resumo da amostra. A [reserva](../../wolf_local/roteamento.py) preserva número e resumo inclusive durante a retomada. O histórico, o recibo, o consumo e o CSV identificam a escolha. Na [avaliação](../../wolf_local/avaliacao.py), a linha gravada preserva essa escolha. As 36 combinações de comparação usam os exemplos padrão.
-4. A [revisão](../../wolf_local/analise.py) verifica os códigos e as assinaturas dos relatórios do treino e de seus antecessores, inclusive bases históricas. Um arquivo reordenado, renomeado ou com a mesma quantidade expressa como inteiro ou decimal continua sendo o mesmo relatório. Os vínculos seguem as reservas da revisão de origem, sempre para números de treino anteriores. Cada origem é visitada uma vez por especialista.
-5. A leitura do treino recalcula o resumo do histórico original antes de aceitar os dados. Na [cópia e restauração](../../wolf_local/copia.py), o WOLF também reconstrói os grupos. Os resumos detectam inconsistências acidentais. Quem controla toda a pasta pode reescrever o estado. Relatórios parcialmente sobrepostos, alterações de identificadores de itens e influência humana fora da aplicação exigem verificação adicional.
+1. A [fila](../../packages/orchestration/fila.py) exige o pedido exato da rodada aprovada e conferida. Em projeto protegido, somente o gestor pode criar um treino. Em projeto aberto, a operação cabe ao usuário local. A chave do par e da rodada impede duplicar a amostra após um reenvio.
+2. O [treino](../../packages/orchestration/treinos.py) vincula organização, projeto, número, origem, pedido e contagens por especialista. A [extensão estatística](../pesquisa/modelos-projeto.md) recebe apenas os grupos da etapa para o treino. Inclusões manuais e sugestões automáticas ficam fora dos votos. O classificador exige prioridades altas e normais. Três e cinco vizinhos também exigem ao menos três e cinco observações, respectivamente.
+3. A [versão da equipe](../../packages/agents/times.py) fixa o resumo da amostra. A [reserva](../../packages/agents/roteamento.py) preserva número e resumo inclusive durante a retomada. O histórico, o recibo, o consumo e o CSV identificam a escolha. Na [avaliação](../../packages/orchestration/avaliacao.py), a linha gravada preserva essa escolha. As 36 combinações de comparação usam os exemplos padrão.
+4. A [revisão](../../packages/agents/analise.py) verifica os códigos e as assinaturas dos relatórios do treino e de seus antecessores, inclusive bases históricas. Um arquivo reordenado, renomeado ou com a mesma quantidade expressa como inteiro ou decimal continua sendo o mesmo relatório. Os vínculos seguem as reservas da revisão de origem, sempre para números de treino anteriores. Cada origem é visitada uma vez por especialista.
+5. A leitura do treino recalcula o resumo do histórico original antes de aceitar os dados. Na [cópia e restauração](../../packages/memory/copia.py), o WOLF também reconstrói os grupos. Os resumos detectam inconsistências acidentais. Quem controla toda a pasta pode reescrever o estado. Relatórios parcialmente sobrepostos, alterações de identificadores de itens e influência humana fora da aplicação exigem verificação adicional.
 
 Os [testes da fila](../../tests/test_treinos.py) reproduzem uma tentativa de voltar à origem depois de treinar em outra rodada, uma base reordenada, três gerações, duas amostras na mesma equipe, restauração e dano nos dados da revisão sem alterar a coluna de resumo. A versão inicial aceitava o retorno indireto e continuava usando a amostra depois desse dano. Agora os dois casos são recusados antes de uma nova reserva.
 
@@ -98,7 +98,7 @@ python -I -B -S ensaios/disputa_revisoes.py --anterior WOLF-0.10.0.pyzw
 python -I -B -S ensaios/migracao_execucao.py WOLF-0.11.0.pyzw
 python -I -B -S ensaios/verificar_demo_treino.py
 python -I -B -S ensaios/verificar_demo_treino.py --zip
-python -I -B -S ensaios/empacotar.py WOLF-0.12.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.12.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.12.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.12.0-laboratorio.zip
 ```

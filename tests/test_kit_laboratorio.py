@@ -12,7 +12,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from ensaios import empacotar_laboratorio as kit
-from ensaios.empacotar import MODULOS
+from scripts.empacotar import MODULOS
 
 
 class KitLaboratorioTest(unittest.TestCase):
@@ -28,7 +28,7 @@ class KitLaboratorioTest(unittest.TestCase):
             kit.criar(outro)
         self.assertEqual(self.alvo.read_bytes(), outro.read_bytes())
         arquivos = {
-            *MODULOS, "ensaios/empacotar.py", "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md",
+            *MODULOS, "scripts/empacotar.py", "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md",
             "ensaios/hermes_001/ambiente.py", "ensaios/hermes_001/preparar.py",
             "ensaios/hermes_acp/cliente.py", "ensaios/hermes_acp/servidor.py", "ensaios/hermes_acp/central.py",
             "ensaios/hermes_acp/prova.py", "ensaios/hermes_acp/ponte.py",
@@ -96,4 +96,4 @@ class KitLaboratorioTest(unittest.TestCase):
         self.assertIn(b"--obter", ajuda)
         self.assertIn(b"--janela", ajuda)
         executar("-c", "import sys\nsys.path.insert(0, sys.argv[1])\n"
-                 "from ensaios.hermes_acp import ponte\nfrom wolf_local.fila import Fila", destino)
+                 "from ensaios.hermes_acp import ponte\nfrom packages.orchestration.fila import Fila", destino)

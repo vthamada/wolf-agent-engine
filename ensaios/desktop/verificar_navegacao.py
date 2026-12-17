@@ -26,9 +26,9 @@ def main():
         return "text/html", paginas[url]
 
     with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
-            patch("wolf_local.navegador049._baixar", side_effect=ler) as leitor, \
-            patch("wolf_local.modelos_http._trocar", side_effect=AssertionError) as rede, \
-            patch("wolf_local.turno._enviar", side_effect=AssertionError) as envio, \
+            patch("packages.browser.navegador049._baixar", side_effect=ler) as leitor, \
+            patch("packages.providers.modelos_http._trocar", side_effect=AssertionError) as rede, \
+            patch("packages.orchestration.turno._enviar", side_effect=AssertionError) as envio, \
             Estudio(preparar_desktop(pasta), desktop=True) as servidor:
         t = Thread(target=servidor.atender)
         t.start()

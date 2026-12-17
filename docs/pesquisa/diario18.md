@@ -2,7 +2,7 @@
 
 16/12/2026 · Base `ec2b09e` · [Roadmap](../roadmap.md) · [Diário anterior](diario17.md) · [Protocolo do terminal](homologacao16.md)
 
-O [diário](../../wolf_local/homologacao.py) registra a observação de um operador, a comparação com a referência humana e a decisão do supervisor. A [tela de homologação](../../estudio/homologacao.js) usa os papéis do projeto. As provas abaixo usam dados fictícios. Nenhuma delas substitui a participação dos responsáveis nas entregas 19.3, 21.4 e E21.
+O [diário](../../packages/enterprise/homologacao.py) registra a observação de um operador, a comparação com a referência humana e a decisão do supervisor. A [tela de homologação](../../apps/studio/web/homologacao.js) usa os papéis do projeto. As provas abaixo usam dados fictícios. Nenhuma delas substitui a participação dos responsáveis nas entregas 19.3, 21.4 e E21.
 
 ## Percurso do operador
 
@@ -17,26 +17,26 @@ No terminal, após `iniciar`, envie uma ação `passo` por vez com `versao`, `et
 
 Abra o relatório local e selecione **Iniciar conferência**. Confira as linhas com a fonte indicada pelo responsável. Na primeira aplicação, vale o disponível digital da Olist. Preserve falhas e ausências como inconclusivas e mantenha zero como quantidade conhecida. Registre a decisão e use **Salvar avaliação**. Mantenha os arquivos privados fora dos fontes.
 
-Em **Homologação**, o auditor seleciona o HTML íntegro e o JSON da avaliação. Informe custo somente quando conhecido, inclusive se for zero. **Revisar métricas** chama o [verificador](../../ensaios/conferir_avaliacao.py) sem consumir versão do diário nem executar o Evolution. O acesso continua auditado. O resultado mostra contagens, tempo, custo, decisão, cobertura e divergências manuais sem previsão. A cobertura usa como numerador as linhas com resultado conclusivo dos dois lados, incluindo erros, e como denominador todas as linhas. O sistema trunca o percentual em duas casas decimais.
+Em **Homologação**, o auditor seleciona o HTML íntegro e o JSON da avaliação. Informe custo somente quando conhecido, inclusive se for zero. **Revisar métricas** chama o [verificador](../../integrations/olist/conferir_avaliacao.py) sem consumir versão do diário nem executar o Evolution. O acesso continua auditado. O resultado mostra contagens, tempo, custo, decisão, cobertura e divergências manuais sem previsão. A cobertura usa como numerador as linhas com resultado conclusivo dos dois lados, incluindo erros, e como denominador todas as linhas. O sistema trunca o percentual em duas casas decimais.
 
-Confira os resultados e confirme a importação. Alterar um campo remove a prévia. O [adaptador](../../wolf_local/diario_ui.py) aceita apenas os dois anexos esperados, com até 1 MiB de HTML e 16 KiB de JSON. O servidor recalcula os resultados e o vínculo entre projeto, versão, soma do relatório, bytes da avaliação e custo. A prévia não atesta autoria, data ou veracidade da avaliação. O diário preserva os indicadores e a referência de controle, sem notas privadas, valores de estoque ou identificadores de produtos.
+Confira os resultados e confirme a importação. Alterar um campo remove a prévia. O [adaptador](../../apps/studio/diario_ui.py) aceita apenas os dois anexos esperados, com até 1 MiB de HTML e 16 KiB de JSON. O servidor recalcula os resultados e o vínculo entre projeto, versão, soma do relatório, bytes da avaliação e custo. A prévia não atesta autoria, data ou veracidade da avaliação. O diário preserva os indicadores e a referência de controle, sem notas privadas, valores de estoque ou identificadores de produtos.
 
 No terminal, `prever` usa os argumentos de `conferir` e devolve `conferencia.previa`. Para verificar a correspondência, inclua esse valor no campo `previa` do pedido de confirmação, com a mesma versão e os mesmos dados. A chamada direta anterior de `conferir` continua recalculando as métricas mesmo sem prévia.
 
 ## Revisão da regra e decisão operacional
 
-Quando o gestor autoriza o ensaio separado e a conferência foi concluída, o [avaliador de triagem](../../ensaios/triagem_olist.py) recebe apenas pares de classificações conclusivas. A cada três pares, o primeiro fica separado para teste. Uma recomendação de revisão exige a cobertura acordada, as duas classes humanas no treino e no teste, ganho de acertos, nenhuma omissão adicional e ausência de divergência humana sem previsão. O painel exibe os impedimentos e as contagens das duas alternativas. O experimento não ativa uma regra. Uma amostra pequena ou ordenada pode distorcer o resultado. Essa divisão não demonstra capacidade de generalização.
+Quando o gestor autoriza o ensaio separado e a conferência foi concluída, o [avaliador de triagem](../../integrations/olist/triagem_olist.py) recebe apenas pares de classificações conclusivas. A cada três pares, o primeiro fica separado para teste. Uma recomendação de revisão exige a cobertura acordada, as duas classes humanas no treino e no teste, ganho de acertos, nenhuma omissão adicional e ausência de divergência humana sem previsão. O painel exibe os impedimentos e as contagens das duas alternativas. O experimento não ativa uma regra. Uma amostra pequena ou ordenada pode distorcer o resultado. Essa divisão não demonstra capacidade de generalização.
 
 Uma indicação de corrigir ou interromper pelo operador impede o aceite da etapa, assim como erros e dificuldades no percurso. O parecer da conferência e a revisão do Evolution são independentes. O supervisor conserva a decisão e pode solicitar correção ou interromper o piloto. Em avaliação empresarial, duração manual nula ou zero impede o aceite. O auditor continua responsável por conferir a evidência de custo, tempo e suporte.
 
-Preparar a modalidade empresarial exige aceite e liberação em **Operação** para novos despachos protegidos. Incidente, suspensão e reavaliação interrompem novos despachos do projeto. O treinamento não altera despachos. Um projeto já marcado como empresarial não volta ao modo de treinamento. O controle não encerra chamadas em andamento, agendas independentes ou clientes individuais. Consulte a [política de liberação](../../wolf_local/implantacao.py).
+Preparar a modalidade empresarial exige aceite e liberação em **Operação** para novos despachos protegidos. Incidente, suspensão e reavaliação interrompem novos despachos do projeto. O treinamento não altera despachos. Um projeto já marcado como empresarial não volta ao modo de treinamento. O controle não encerra chamadas em andamento, agendas independentes ou clientes individuais. Consulte a [política de liberação](../../packages/enterprise/implantacao.py).
 
 ## Reprodução
 
 Windows, Python 3.12.10, Node 25.9.0 e Edge em perfil temporário.
 
 ```powershell
-node --check estudio/homologacao.js
+node --check apps/studio/web/homologacao.js
 python -E -s -B -S -m unittest -v tests.test_homologacao16 tests.test_diario_ui
 python -E -s -B -S -m tests.test_diario_ui
 ```

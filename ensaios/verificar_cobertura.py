@@ -13,7 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verificar_rodadas import Oculta, controles, Fila, Janela
 from wolf_engine import LocalConnector
-from wolf_local.analise import Revisao
+from packages.agents.analise import Revisao
 
 
 PAR = ("antes", "depois")

@@ -6,7 +6,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 
-from ensaios.missao.politicas import Politicas
+from packages.missions.politicas import Politicas
 
 
 class TestPoliticas(unittest.TestCase):

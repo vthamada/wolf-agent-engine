@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import conhecimento as c
+from packages.memory import conhecimento as c
 
 
 class ConhecimentoTest(TestCase):

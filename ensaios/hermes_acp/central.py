@@ -18,10 +18,10 @@ if __name__ == "__main__" and not __package__:
 
 from ensaios.hermes_001.preparar import SOURCE_SHA
 from ensaios.hermes_acp import ponte, prova
-from wolf_local.analise import Revisao
-from wolf_local.execucao import CanalPreparavel
-from wolf_local.fila import Fila
-from wolf_local.times import PROVEDORES
+from packages.agents.analise import Revisao
+from packages.core.execucao import CanalPreparavel
+from packages.orchestration.fila import Fila
+from packages.agents.times import PROVEDORES
 
 
 ORIGEM = "https://codeload.github.com/NousResearch/hermes-agent/tar.gz/refs/tags/v1.0.2"
@@ -207,7 +207,7 @@ def main(argv=None):
             raiz = Path(tmp) / "dados"
             canal = preparar(raiz, ponte.criar(runtime), args.integridade, args.variacao)
             if args.janela:
-                from wolf_local.janela import iniciar
+                from apps.desktop.janela import iniciar
                 print("Sessão descartável. Feche a janela do WOLF antes de sair do terminal.", flush=True)
                 return iniciar(raiz, *ESCOPO, hermes=canal)
             resultado = demonstrar(raiz, canal)

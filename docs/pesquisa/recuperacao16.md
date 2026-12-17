@@ -2,7 +2,7 @@
 
 **14/12/2026 · Base 4e09d36 · Windows · Python 3.12.10**
 
-[Roadmap](../roadmap.md) · [Continuidade](continuidade15.md) · [Custódia](custodia15.md) · [Implementação](../../wolf_local/recuperacao.py) · [Testes](../../tests/test_recuperacao16.py)
+[Roadmap](../roadmap.md) · [Continuidade](continuidade15.md) · [Custódia](custodia15.md) · [Implementação](../../packages/memory/recuperacao.py) · [Testes](../../tests/test_recuperacao16.py)
 
 As etapas abaixo usam somente um projeto sintético. O aplicativo não reinicia o sistema, instala serviços, transmite arquivos ou chama provedores. Use uma instalação conferida do mesmo pacote nas duas estações autorizadas. Escolha diretórios locais privados, fora do repositório e da sincronização em nuvem, com relógios corretos. As variáveis que indicam pastas novas devem conter caminhos absolutos ainda inexistentes, com pasta pai já criada.
 

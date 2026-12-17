@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from wolf_local import ambientes051 as ambientes
+from packages.computer import ambientes051 as ambientes
 
 
 _A, _B = "a" * 32, "b" * 32

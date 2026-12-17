@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
 
-from wolf_local import acesso
+from packages.security import acesso
 
 
 class TestAcesso(unittest.TestCase):
@@ -197,7 +197,7 @@ class TestAcesso(unittest.TestCase):
 import sqlite3, sys
 from secrets import token_urlsafe
 sys.path.insert(0, sys.argv[1])
-from wolf_local import acesso
+from packages.security import acesso
 with sqlite3.connect('indice.sqlite') as db:
     db.execute('BEGIN IMMEDIATE')
     operador = acesso.autenticar(db, 'teste', sys.stdin.buffer.read().decode(), 11)
@@ -229,7 +229,7 @@ with sqlite3.connect('indice.sqlite') as db:
 class TestSessaoConcorrente(unittest.TestCase):
     def test_entrada_e_saida_recusadas_sem_perder_sessao_durante_coleta(self):
         from wolf_engine import WorkerBusy
-        from wolf_local.fila import Fila
+        from packages.orchestration.fila import Fila
 
         pasta = self.enterContext(TemporaryDirectory())
         fila = Fila(pasta, "org", "alpha", relogio=lambda: 1000)

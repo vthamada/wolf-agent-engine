@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest import TestCase
 
-from wolf_local.equipes import Equipes
+from packages.agents.equipes import Equipes
 
 
 def plano(solo=False):
@@ -389,7 +389,7 @@ with patch("sqlite3.connect", lambda *a, **k: conectar(*a, **k, factory=Conexao)
 
     def test_suspensao_antes_do_envio(self):
         from secrets import token_urlsafe
-        from wolf_local.empresa import Empresa
+        from packages.enterprise.empresa import Empresa
 
         senha = token_urlsafe(20)
         gestor = Empresa(self.raiz, "empresa", "alpha", criar=True)

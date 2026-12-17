@@ -100,10 +100,11 @@ def executar(fase):
     if os.geteuid() == 0 or set(os.listdir("/sys/class/net")) != {"lo"}:
         raise RuntimeError("Condições de isolamento inválidas.")
     sys.path.insert(0, "/app/WOLF.pyzw")
-    from ensaios.extensoes import triagem
+    from extensions.local import triagem
     from wolf_engine import LocalConnector
-    from wolf_local import acp, analise
-    from wolf_local.fila import Fila
+    from packages.providers import acp
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
 
     entrada = json.load(sys.stdin)
     contas = entrada["contas"]
@@ -112,7 +113,7 @@ def executar(fase):
     if fase == 0:
         preparar(gestor, op, sup, contas)
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")), \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
             patch.object(analise, "despachar", side_effect=AssertionError("Novo parecer local")), \
             patch.object(acp, "despachar", side_effect=AssertionError("Novo parecer ACP")), \
             patch.object(triagem, "classificar", side_effect=AssertionError("Nova triagem")) as modelo:

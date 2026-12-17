@@ -7,9 +7,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tests.test_ia import LOCAL, perfis, Queda
-from wolf_local.fila import Fila
-from wolf_local import dupla_ia
-from wolf_local.ia import Homologacao, ErroIA
+from packages.orchestration.fila import Fila
+from packages.providers import dupla_ia
+from packages.providers.ia import Homologacao, ErroIA
 
 
 class DuplaTest(TestCase):
@@ -20,8 +20,8 @@ class DuplaTest(TestCase):
         self.h = Homologacao(self.f)
         self.perfis = perfis(("claude-code", 1), ("antigravity", 1))
         self.h.salvar("dupla", 1, 0, 0, self.perfis)
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
-        self.enterContext(patch("wolf_local.assinaturas._provar", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._provar", side_effect=AssertionError))
 
     def passo(self, agente, **kw):
         return self.h.cooperar("dupla", 1, 1, agente, **kw)
@@ -37,7 +37,7 @@ class DuplaTest(TestCase):
                          pedidos=["r00005"], conhecidos=9, zeros=2, leituras=[10, 12, 11]))
         self.assertNotIn("entrega", etapa)
         self.h = Homologacao(Fila(self.pasta, "org", "piloto", existente=True))
-        with patch("wolf_local.dupla_ia.run_job", side_effect=AssertionError):
+        with patch("packages.providers.dupla_ia.run_job", side_effect=AssertionError):
             self.assertEqual(primeiro, self.passo("integridade"))
             segundo = self.passo("variacao")
             self.assertEqual(segundo, self.passo("variacao"))
@@ -107,7 +107,7 @@ class DuplaTest(TestCase):
     def test_sem_resposta_ao_pedido_nao_conclui(self):
         self.passo("integridade")
         sem_resposta = dict(status="SUCCESS", structured_output=dict(achados=[], respostas=[]), response="descartar")
-        with (patch("wolf_local.dupla_ia._simular_cliente", return_value=sem_resposta),
+        with (patch("packages.providers.dupla_ia._simular_cliente", return_value=sem_resposta),
               self.assertRaises(ErroIA)):
             self.passo("variacao")
         self.assertNotIn(b"descartar", self.h.arquivo.read_bytes())

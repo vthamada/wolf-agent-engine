@@ -1,6 +1,6 @@
 # Trilha 007 · Cota compartilhada entre missões
 
-**Prova local de 12/12/2026.** A [decisão 002](../decisoes/002-fronteiras.md#execução-e-reconciliação) identifica o risco de duas missões consumirem o mesmo saldo. A [autoridade de cotas](../../ensaios/missao/cotas.py) simula o controle de um recurso comum com SQLite, uma máquina e relógio lógico. Na [Issue #1](../estudo-001.md) o atraso pertence ao item i05. Essa regra permanece separada.
+**Prova local de 12/12/2026.** A [decisão 002](../decisoes/002-fronteiras.md#execução-e-reconciliação) identifica o risco de duas missões consumirem o mesmo saldo. A [autoridade de cotas](../../packages/missions/cotas.py) simula o controle de um recurso comum com SQLite, uma máquina e relógio lógico. Na [Issue #1](../estudo-001.md) o atraso pertence ao item i05. Essa regra permanece separada.
 
 ## Contrato e recuperação
 

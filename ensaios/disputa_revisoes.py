@@ -33,11 +33,11 @@ def emitir(**dados):
 def filho(fase, antiga):
     """O observador opera em outro processo. A barreira está dentro do transporte em memória."""
     sys.path.insert(0, str(Path("WOLF.pyzw").resolve()))
-    from ensaios.extensoes.analistas import analisar
+    from extensions.local.analistas import analisar
     from wolf_engine import LocalConnector, WorkerBusy
-    from wolf_local import VERSAO
-    from wolf_local.copia import salvar
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.memory.copia import salvar
+    from packages.orchestration.fila import Fila
 
     assert VERSAO == ("0.10.0" if antiga else "0.22.0")
     enviado = False
@@ -172,7 +172,8 @@ def main():
     p.add_argument("--anterior", type=Path, help="WOLF-0.10.0.pyzw para o controle histórico")
     args = p.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
     if args.anterior:
         programa = args.anterior.read_bytes()
         if sha256(programa).hexdigest() != ANTERIOR:

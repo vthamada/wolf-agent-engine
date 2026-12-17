@@ -28,7 +28,10 @@ def _resumo(estado):
 
 def _antes_das_rotas(rodada):
     """Confere os dois campos derivados da 0.18 e compara todo o contrato anterior."""
-    from wolf_local import VERSAO
+    if "wolf_local" in sys.modules:
+        from wolf_local import VERSAO
+    else:
+        from packages.core import VERSAO
     if VERSAO not in ("0.18.0", "0.19.0", "0.20.0", "0.21.0", "0.22.0"):
         assert "redirecionamentos" not in rodada and "alternativa_disponivel" not in rodada
         return rodada
@@ -47,7 +50,10 @@ def _antes_das_rotas(rodada):
 
 
 def _abrir():
-    from wolf_local.fila import Fila
+    if "wolf_local" in sys.modules:
+        from wolf_local.fila import Fila
+    else:
+        from packages.orchestration.fila import Fila
     return Fila("estado", "local", "alpha", relogio=lambda: 100)
 
 
@@ -120,11 +126,13 @@ def _migrar(versao):
     anterior = _chamar_antigo(senhas)
     sys.path.insert(0, str(Path("novo.pyzw").resolve()))
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, acp, analise, times
+    from packages.core import VERSAO
+    from packages.providers import acp
+    from packages.agents import analise, times
 
     assert VERSAO == versao
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")) as fonte, \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reimportação")) as csv, \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reimportação")) as csv, \
             patch.object(analise, "despachar", wraps=analise.despachar) as chamadas, \
             patch.object(acp, "despachar", wraps=acp.despachar) as via_acp:
         _negar(_abrir().times)
@@ -187,7 +195,8 @@ def verificar(antigo):
     if sha256(dados).hexdigest() != ANTERIOR:
         raise ValueError("Use o WOLF.pyzw da distribuição Windows 0.4.0 verificada.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     with TemporaryDirectory(prefix="wolf-migracao-") as tmp:
         pasta = Path(tmp)
@@ -201,7 +210,7 @@ def verificar(antigo):
         if os.name == "nt":
             ambiente["SystemRoot"] = os.environ["SystemRoot"]
         from runpy import run_path
-        versao = run_path(str(ROOT / "wolf_local/__init__.py"))["VERSAO"]
+        versao = run_path(str(ROOT / "packages/core/__init__.py"))["VERSAO"]
         programa = "import runpy,sys; runpy.run_path('ensaio.py')['_migrar'](sys.argv[1])"
         r = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", programa, versao], env=ambiente, cwd=pasta,
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=210)

@@ -14,7 +14,8 @@ ANTERIOR = "023997c9702fb08c26a9b02827880b26a3497d5a28a0fad627f808f4ec260f66"
 
 def verificar(antigo):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     dados = antigo.read_bytes()
     if sha256(dados).hexdigest() != ANTERIOR:

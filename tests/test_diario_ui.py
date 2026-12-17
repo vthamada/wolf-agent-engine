@@ -5,8 +5,8 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tests import test_homologacao16 as base
-from wolf_local.diario_ui import executar
-from wolf_local.fila import Fila
+from apps.studio.diario_ui import executar
+from packages.orchestration.fila import Fila
 
 
 def anexar(**itens):
@@ -53,12 +53,12 @@ class DiarioTeste(TestCase):
         g = self.usuarios["gestor"]
         a = self.usuarios["auditor"]
         pedido = dict(acao="conferir", versao=0, custo_micros_usd=None, confirmar=True)
-        with patch("wolf_local.diario_ui._arquivos", side_effect=AssertionError):
+        with patch("apps.studio.diario_ui._arquivos", side_effect=AssertionError):
             with self.assertRaises(PermissionError):
                 executar(g, pedido)
             with self.assertRaises(PermissionError):
                 executar(Fila(self.raiz, "empresa", "alpha", existente=True, relogio=lambda:self.t), pedido)
-        with patch("wolf_local.homologacao.executar", side_effect=AssertionError):
+        with patch("packages.enterprise.homologacao.executar", side_effect=AssertionError):
             for anexos in (None, {}, dict(relatorio="../arquivo", avaliacao="AAAA"),
                            dict(relatorio="AQ==", avaliacao="Zh=="),
                            anexar(relatorio=b"x", avaliacao=b"x"*16385),
@@ -99,7 +99,7 @@ class DiarioTeste(TestCase):
         auditor = self.usuarios["auditor"]
         with self.assertRaises(PermissionError):
             executar(self.usuarios["gestor"], pedido)
-        with patch("wolf_local.homologacao.ensaiar", side_effect=AssertionError):
+        with patch("packages.enterprise.homologacao.ensaiar", side_effect=AssertionError):
             previa = executar(auditor, pedido)
         self.assertEqual(previa["versao"], self.v)
         resumo = previa["conferencia"]
@@ -230,7 +230,7 @@ def navegador():
         pasta = caso.raiz
         script = pasta / "diario.cjs"
         script.write_text(apoio + inicio + roteiro + fim, "utf8")
-        with (patch("wolf_local.assinaturas._cliente", side_effect=AssertionError),
+        with (patch("packages.providers.assinaturas._cliente", side_effect=AssertionError),
               estudio.Estudio(estudio.preparar(pasta / "dados"), projetos=pasta) as servidor):
             th = Thread(target=servidor.atender)
             th.start()

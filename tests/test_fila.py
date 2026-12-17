@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from wolf_engine import WorkerBusy, exclusive_worker
-from wolf_local.fila import Fila
+from packages.orchestration.fila import Fila
 
 
 class Interrupcao(Exception):

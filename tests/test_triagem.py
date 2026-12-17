@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from ensaios.extensoes.triagem import METODOS, OPCOES, _vizinhos, classificar
+from extensions.local.triagem import METODOS, OPCOES, _vizinhos, classificar
 
 
 def _achado(i, motivo):
@@ -37,8 +37,8 @@ class TriagemTest(unittest.TestCase):
                    _achado(4, "queda"), _achado(5, "alta")]
         opcoes = dict(consulta=[_par(6, 0.1, 0.03), _par(7, 1, 0.30000000000000004)],
                       respostas=[_achado(6, "queda"), _achado(7, "queda")])
-        with patch("ensaios.extensoes.triagem._bayes", side_effect=AssertionError), \
-                patch("ensaios.extensoes.triagem._vizinhos", side_effect=AssertionError):
+        with patch("extensions.local.triagem._bayes", side_effect=AssertionError), \
+                patch("extensions.local.triagem._vizinhos", side_effect=AssertionError):
             r = classificar("regra:impacto", "variacao", linhas, achados, **opcoes)
         self.assertEqual([s["prioridade"] for s in r], ["alta", "normal", "alta", "normal",
                                                           "normal", "alta", "normal"])
@@ -83,7 +83,7 @@ class TriagemTest(unittest.TestCase):
         opcoes = dict(consulta=[_par(4, 5, 5), _par(3, 8, 2)],
                       respostas=[_achado(3, "queda"), _achado(4, "sem_alerta")])
         original = deepcopy((linhas, achados, opcoes))
-        with patch("ensaios.extensoes.analistas.analisar", side_effect=AssertionError("reexecução")):
+        with patch("extensions.local.analistas.analisar", side_effect=AssertionError("reexecução")):
             for escolha in METODOS:
                 principal = classificar(escolha, "variacao", linhas, achados)
                 r = classificar(escolha, "variacao", linhas, achados, **opcoes)

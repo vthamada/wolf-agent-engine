@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from ensaios.missao.revisao import conferir, revisar
+from packages.missions.revisao import conferir, revisar
 
 
 def _ids():
@@ -102,14 +102,14 @@ class TestRevisao(unittest.TestCase):
 
     def test_nao_aceita_omissao_inventada_nem_campo_extra(self):
         for resposta in ({"omitidos": ["i02"]}, {"omitidos": ["i01"], "pedido": "texto externo"}):
-            with patch("ensaios.missao.revisao._simular", return_value=resposta):
+            with patch("packages.missions.revisao._simular", return_value=resposta):
                 saida = revisar(IDS, IDS[1:], provedor="direto", alternativa="eventos")
             self.assertEqual(saida["estado"], "revisao")
             self.assertEqual(saida["chamadas"], 1)
             self.assertNotIn("texto externo", str(saida))
 
     def test_resposta_antiga_valida_nao_substitui_falha_da_vigente(self):
-        with patch("ensaios.missao.revisao._simular", side_effect=[{"omitidos": ["i01"]}, None]):
+        with patch("packages.missions.revisao._simular", side_effect=[{"omitidos": ["i01"]}, None]):
             saida = revisar(IDS, IDS[1:], provedor="direto", alternativa="eventos", falha="tardia")
         self.assertEqual(saida["estado"], "revisao")
         self.assertEqual(saida["omitidos"], [])

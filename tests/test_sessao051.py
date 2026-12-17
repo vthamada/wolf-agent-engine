@@ -7,7 +7,7 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from wolf_local import sessao051 as nav
+from packages.browser import sessao051 as nav
 
 
 class Sessoes(TestCase):

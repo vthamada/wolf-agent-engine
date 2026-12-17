@@ -16,7 +16,7 @@ from uuid import uuid4
 
 
 RAIZ = Path(__file__).resolve().parents[2]
-MODULOS = ("wolf_engine.py", "wolf_local/mcp.py", "ensaios/mcp_001/conector.py", "ensaios/mcp_001/servidor.py")
+MODULOS = ("wolf_engine.py", "integrations/mcp/mcp.py", "integrations/mcp/conector.py", "integrations/mcp/servidor.py")
 MODOS = ("A", "MCP", "demanda", "despacho")
 PONTOS = ("after_call", "before_commit", "after_commit")
 
@@ -52,7 +52,7 @@ def sonda():
     adiado = entrada["modo"] in ("demanda", "despacho")
     eventos = []
     if mcp:
-        from ensaios.mcp_001.conector import Conector
+        from integrations.mcp.conector import Conector
         contexto = Conector(tarefa, audit=eventos.append, sob_demanda=adiado)
     else:
         contexto = nullcontext(SyntheticConnector(tarefa, eventos.append) if projeto == "beta" else None)
@@ -100,7 +100,7 @@ def sonda():
         perder = entrada.get("perder")
         if perder:
             # Receber a linha real do filho, descartando-a antes da validação no cliente.
-            from ensaios.mcp_001.conector import FalhaMCP
+            from integrations.mcp.conector import FalhaMCP
             receber = c._receber
 
             def descartar():

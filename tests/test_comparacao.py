@@ -6,9 +6,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.missao.revisao import conferir
-from wolf_local.comparacao import comparar
-from wolf_local.fila import Fila
+from packages.missions.revisao import conferir
+from packages.orchestration.comparacao import comparar
+from packages.orchestration.fila import Fila
 
 
 def lote(codigo, *linhas, fonte="nenhuma"):
@@ -111,9 +111,9 @@ class ComparacaoTest(unittest.TestCase):
             s = fila.agir(codigo, "aprovar", s["pedido"])
             self.assertEqual((s["leituras"], s["chamadas"]), (2, 0))
 
-        with patch("wolf_local.fila.importar", side_effect=AssertionError), \
+        with patch("packages.orchestration.fila.importar", side_effect=AssertionError), \
                 patch("wolf_engine.SyntheticConnector.call", side_effect=AssertionError), \
-                patch("ensaios.missao.fluxo.revisar", side_effect=AssertionError):
+                patch("packages.missions.fluxo.revisar", side_effect=AssertionError):
             resultado = fila.comparar("a", "b")
             self.assertEqual((resultado["iguais"], resultado["total"]), (1, 3))
             self.assertEqual(resultado["alteracoes"], [

@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from ensaios.extensoes.analistas import analisar
+from extensions.local.analistas import analisar
 from ensaios.hermes_acp import central
-from wolf_local.fila import Fila
+from packages.orchestration.fila import Fila
 
 
 def analisar_turno(etapa, modelo, linhas, prazo, *, consulta):

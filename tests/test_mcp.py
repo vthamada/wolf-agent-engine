@@ -11,10 +11,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from ensaios.missao.cenarios import carregar
+from packages.missions.cenarios import carregar
 from wolf_engine import run_job
-from wolf_local import consulta_mcp as consulta, mcp
-from wolf_local.fila import Fila
+from integrations.mcp import consulta_mcp as consulta, mcp
+from packages.orchestration.fila import Fila
 
 
 def chamada(nome=consulta.STATUS, **campos):
@@ -122,7 +122,7 @@ class TestConsulta(unittest.TestCase):
             self.consultar(chamada())
 
     def test_expiracao_e_relogio_regressivo(self):
-        with patch("wolf_local.consulta_mcp.time.monotonic", side_effect=[1, 301]):
+        with patch("integrations.mcp.consulta_mcp.time.monotonic", side_effect=[1, 301]):
             self.assertTrue(self.consultar(chamada())[0]["isError"])
         for self.agora in (99, self.s["prazo"]):
             with self.assertRaises(PermissionError):

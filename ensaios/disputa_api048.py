@@ -18,7 +18,7 @@ def filho():
     # A entrada é o PYZ recém-construído pelo próprio ensaio e uma pasta isolada.
     raiz = Path.cwd()
     sys.path.insert(0, str(raiz / "verificado.pyz"))
-    from wolf_local.config_modelos import configuracao
+    from packages.providers.config_modelos import configuracao
     i = sys.argv[2]
     (raiz / ("pronto-" + i)).touch()
     limite = time.monotonic() + 50
@@ -34,8 +34,8 @@ def filho():
 
 def provar():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from ensaios.empacotar_estudio import montar
-    from wolf_local import config_modelos as cfg
+    from scripts.empacotar_estudio import montar
+    from packages.providers import config_modelos as cfg
     exigir(os.name == "nt")
     with TemporaryDirectory() as pasta:
         raiz = Path(pasta)

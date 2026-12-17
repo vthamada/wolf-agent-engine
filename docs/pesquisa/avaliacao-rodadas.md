@@ -6,7 +6,7 @@ A supervisão encontrou duas prioridades altas da referência entre as seis muda
 
 ## O que foi comparado
 
-O programa capturou dois CSV fictícios com 17 e 19 linhas. São 20 identificadores e 12 mudanças ao todo. Os dois relatórios aprovados permaneceram os mesmos nas três rodadas da [fila](../../wolf_local/fila.py). Não houve base histórica adicional, treino, triagem automática ou alternativa de execução. O limite por rodada foi de três tentativas. Cada especialista teve prazo de 30 segundos.
+O programa capturou dois CSV fictícios com 17 e 19 linhas. São 20 identificadores e 12 mudanças ao todo. Os dois relatórios aprovados permaneceram os mesmos nas três rodadas da [fila](../../packages/orchestration/fila.py). Não houve base histórica adicional, treino, triagem automática ou alternativa de execução. O limite por rodada foi de três tentativas. Cada especialista teve prazo de 30 segundos.
 
 | Rodada | Equipe e versão | Integridade | Variação | Achados |
 | --- | --- | --- | --- | ---: |
@@ -14,7 +14,7 @@ O programa capturou dois CSV fictícios com 17 e 19 linhas. São 20 identificado
 | 2 · Controle | mista v1 | ACP simulado, Cadastro | Processo separado, Limiar | 7 |
 | 3 · Candidata | mista v2 | ACP simulado, Cobertura | Processo separado, Robusto | 6 |
 
-Ao trocar apenas a execução, os sete achados e seus motivos coincidiram. A referência tinha marcações humanas e o controle estava sem marcas. A [comparação](../../wolf_local/rodadas.py) não tratou uma marca ausente como voto contrário. Os resultados mudaram com a troca das [regras](../../ensaios/extensoes/analistas.py).
+Ao trocar apenas a execução, os sete achados e seus motivos coincidiram. A referência tinha marcações humanas e o controle estava sem marcas. A [comparação](../../packages/orchestration/rodadas.py) não tratou uma marca ausente como voto contrário. Os resultados mudaram com a troca das [regras](../../extensions/local/analistas.py).
 
 A referência e a candidata tiveram quatro achados em comum. Um deles, `i11`, passou de 100 para 50. Limiar registrou queda de pelo menos 50% e Robusto indicou queda abaixo do padrão do grupo. A referência destacou também três entradas de cadastro. Só a candidata destacou as quedas de 29% e de 20%. Isso produziu seis divergências, cinco de presença e uma de motivo.
 
@@ -50,7 +50,7 @@ Cada repetição partiu de uma nova pasta com outra ordem de linhas nos CSV e re
 | Comparação | 176,096 | 196,623 | 262,038 | 196,623 |
 | Inclusão | 209,552 | 212,703 | 291,664 | 212,703 |
 
-A prova usou Windows, Python 3.12.10, SQLite 3.49.1 e o [aplicativo empacotado](../../ensaios/empacotar.py) com SHA-256 `636ba400d67f4133a9140a665487df3630e209778082fe2192d924b7a9371be5`. A ordem das operações foi fixa e o tamanho do histórico aumentou ao longo de cada repetição. As durações variam com a carga da máquina e a abertura de processos. Não medimos trabalho humano em minutos, preços de provedores, qualidade de modelos generativos ou desempenho comercial. As três repetições usaram as mesmas ocorrências em ordens diferentes.
+A prova usou Windows, Python 3.12.10, SQLite 3.49.1 e o [aplicativo empacotado](../../scripts/empacotar.py) com SHA-256 `636ba400d67f4133a9140a665487df3630e209778082fe2192d924b7a9371be5`. A ordem das operações foi fixa e o tamanho do histórico aumentou ao longo de cada repetição. As durações variam com a carga da máquina e a abertura de processos. Não medimos trabalho humano em minutos, preços de provedores, qualidade de modelos generativos ou desempenho comercial. As três repetições usaram as mesmas ocorrências em ordens diferentes.
 
 ## Reprodução
 

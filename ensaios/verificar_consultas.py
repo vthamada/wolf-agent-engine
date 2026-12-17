@@ -10,8 +10,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from wolf_local import VERSAO_EXECUTOR, mesa
-from wolf_local.janela import Janela
+from packages.core import VERSAO_EXECUTOR
+from apps.desktop import mesa
+from apps.desktop.janela import Janela
 
 
 class Oculta(tk.Toplevel):
@@ -133,8 +134,8 @@ def verificar(pasta, observar=None, *, demonstracao=False):
         conferir(tabela.set(tabela.focus(), "Supervisão") == "Pendente")
         antes = app.fila.analise(*par)
         with patch("tkinter.messagebox.askyesno", side_effect=[False, True, False, True, True]) as aceitar, \
-                patch("ensaios.extensoes.triagem.classificar", side_effect=AssertionError("triagem repetida")), \
-                patch("wolf_local.acp.despachar", side_effect=AssertionError("parecer repetido")):
+                patch("extensions.local.triagem.classificar", side_effect=AssertionError("triagem repetida")), \
+                patch("packages.providers.acp.despachar", side_effect=AssertionError("parecer repetido")):
             clicar("Normal")
             conferir(aceitar.call_args.kwargs["default"] == "no" and "0.9" in aceitar.call_args.args[1])
             conferir(app.fila.analise(*par) == antes)
@@ -177,7 +178,7 @@ def verificar(pasta, observar=None, *, demonstracao=False):
             conferir(not any(b["text"] in ("Normal", "Alta", "Desmarcar") for b in controles(tela(), tk.Button)))
 
     def conferir_paginas():
-        from wolf_local.painel_conferencia import montar
+        from apps.desktop.painel_conferencia import montar
 
         achados = [dict(item=f"SKU-{n:03}", motivo="queda", etapa="variacao", antes=8, depois=2,
                         qualidade_antes="known", qualidade_depois="known", prioridade_humana="alta")
@@ -239,7 +240,7 @@ def verificar(pasta, observar=None, *, demonstracao=False):
         app.atualizar()
         with patch("tkinter.Toplevel", Oculta), patch("tkinter.messagebox.showerror", side_effect=AssertionError), \
                 patch("wolf_engine.LocalConnector.call", side_effect=AssertionError("releitura")), \
-                patch("wolf_local.acp.despachar", side_effect=AssertionError("reenvio")):
+                patch("packages.providers.acp.despachar", side_effect=AssertionError("reenvio")):
             app.revisoes()
             aguardar()
             clicar("Abrir rodada")
@@ -384,7 +385,7 @@ def verificar(pasta, observar=None, *, demonstracao=False):
             conferir_prioridades()
             clicar("Fechar")
             reiniciar()
-            with patch("ensaios.extensoes.triagem.classificar", side_effect=TimeoutError()):
+            with patch("extensions.local.triagem.classificar", side_effect=TimeoutError()):
                 clicar("Processar")
             atual = app.fila.analise(*par)
             conferir(atual["estado"] == "revisao" and len(linhas("Achados")) == 3)

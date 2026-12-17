@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local.cli import main
-from wolf_local.fila import Fila
+from apps.cli.cli import main
+from packages.orchestration.fila import Fila
 
 PAR = ("exemplo", "revisao")
 
@@ -89,7 +89,7 @@ class TestGovernanca(unittest.TestCase):
                                  (f.agir, ("a", "autorizar", s["pedido"])), (f.exportar, ("a", self.destino))):
                 with self.subTest(nome=metodo.__name__), self.assertRaises(PermissionError):
                     metodo(*args)
-            with patch("wolf_local.fila.importar", side_effect=AssertionError("leitura sem acesso")):
+            with patch("packages.orchestration.fila.importar", side_effect=AssertionError("leitura sem acesso")):
                 with self.assertRaises(PermissionError):
                     f.nova("b", arquivo=self.destino)
         self.assertEqual(self.gestor.ver("a")["pedido"], s["pedido"])

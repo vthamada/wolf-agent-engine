@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def main(argv):
     if argv and "--janela" not in argv:
-        from wolf_local.cli import main as terminal
+        from apps.cli.cli import main as terminal
         return terminal(argv)
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--janela", action="store_true")
@@ -20,7 +20,7 @@ def main(argv):
     op = p.parse_args(argv)
     raiz = op.pasta or Path(os.getenv("LOCALAPPDATA") or os.getenv("XDG_DATA_HOME")
                             or Path.home() / ".local" / "share") / "WolfAgentEngine"
-    from wolf_local.janela import iniciar
+    from apps.desktop.janela import iniciar
     return iniciar(raiz, op.organizacao, op.projeto)
 
 

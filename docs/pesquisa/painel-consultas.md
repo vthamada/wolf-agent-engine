@@ -2,7 +2,7 @@
 
 **WOLF 0.6.0 · 12/12/2026 · Prova local com dados sintéticos.**
 
-Quando o relatório anterior não trouxe um valor e ele reaparece no atual, uma comparação simples mostra a recuperação. Ela não indica o tamanho da variação desde a última medição conhecida. A [mesa de revisão](../../wolf_local/mesa.py) permite escolher um terceiro relatório aprovado para essa conferência. O operador escolhe a referência. O WOLF não tenta adivinhar a ordem dos dados pela data de importação.
+Quando o relatório anterior não trouxe um valor e ele reaparece no atual, uma comparação simples mostra a recuperação. Ela não indica o tamanho da variação desde a última medição conhecida. A [mesa de revisão](../../apps/desktop/mesa.py) permite escolher um terceiro relatório aprovado para essa conferência. O operador escolhe a referência. O WOLF não tenta adivinhar a ordem dos dados pela data de importação.
 
 ## Como conferir um valor recuperado
 
@@ -21,7 +21,7 @@ Quando o relatório anterior não trouxe um valor e ele reaparece no atual, uma 
 | Sem referência | A base não contém um número para o item. A coluna **Base** diferencia ausência de valor, falha da consulta e item sem registro. Zero é uma referência válida. |
 | Cancelada | A rodada foi cancelada antes de receber a resposta daquele pedido. |
 
-As [consultas](../../wolf_local/consultas.py) são estruturadas. Integridade solicita a conferência das recuperações de valores ausentes ou com falha. Variação recebe apenas pares disponíveis e usa a regra da equipe. A referência permanece vinculada à rodada. As mensagens não dão acesso livre ao histórico, a ferramentas ou a provedores externos.
+As [consultas](../../packages/orchestration/consultas.py) são estruturadas. Integridade solicita a conferência das recuperações de valores ausentes ou com falha. Variação recebe apenas pares disponíveis e usa a regra da equipe. A referência permanece vinculada à rodada. As mensagens não dão acesso livre ao histórico, a ferramentas ou a provedores externos.
 
 ## Evidências e limites
 

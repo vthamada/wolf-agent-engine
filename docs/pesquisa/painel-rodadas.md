@@ -2,7 +2,7 @@
 
 **WOLF 0.15.0 · 12/12/2026 · Dados sintéticos**
 
-O [painel](../../wolf_local/painel_rodadas.py) coloca duas revisões do mesmo par de relatórios lado a lado. A referência é uma rodada anterior aprovada. A candidata já deve ter os pareceres consolidados e estar sob revisão ou aprovada. A [fila](../../wolf_local/fila.py) valida os pedidos das duas rodadas antes de entregar a [comparação](../../wolf_local/rodadas.py). A comparação reaproveita os resultados registrados.
+O [painel](../../apps/desktop/painel_rodadas.py) coloca duas revisões do mesmo par de relatórios lado a lado. A referência é uma rodada anterior aprovada. A candidata já deve ter os pareceres consolidados e estar sob revisão ou aprovada. A [fila](../../packages/orchestration/fila.py) valida os pedidos das duas rodadas antes de entregar a [comparação](../../packages/orchestration/rodadas.py). A comparação reaproveita os resultados registrados.
 
 ## Conferir uma mudança de equipe ou de base
 
@@ -18,7 +18,7 @@ O [painel](../../wolf_local/painel_rodadas.py) coloca duas revisões do mesmo pa
 
 Uma mudança ausente na candidata pode continuar disponível em **Outras mudanças**. Em projeto protegido, somente o supervisor pode usar **Incluir na rodada**. Confira o item e confirme. O WOLF registra uma inclusão manual, sem copiar o motivo do especialista, a sugestão ou a prioridade humana da referência. A aprovação permanece pendente. Para classificar ou desfazer a inclusão, use **Voltar às revisões → Abrir rodada** e siga o [guia de conferência](painel-conferencia.md).
 
-Se o prazo venceu, renove a candidata na [mesa](../../wolf_local/mesa.py). Se outra janela alterou a rodada, confira o estado atual em **Voltar às revisões** antes de tentar outra inclusão. A lista recarrega os pedidos e preserva a seleção da candidata. Uma rodada aprovada permite somente consulta.
+Se o prazo venceu, renove a candidata na [mesa](../../apps/desktop/mesa.py). Se outra janela alterou a rodada, confira o estado atual em **Voltar às revisões** antes de tentar outra inclusão. A lista recarrega os pedidos e preserva a seleção da candidata. Uma rodada aprovada permite somente consulta.
 
 ## Verificação local
 
@@ -44,7 +44,7 @@ Para repetir a prova da 0.15.0, use as fontes e o ZIP originais daquela versão 
 python -I -B -S ensaios/verificar_portatil.py WOLF-0.15.0-portatil.zip
 ```
 
-A prova confere o SHA-256 do ZIP (`4d606c6ede80b2922ed6ed638d58d70cdf336bc0901143d14190be09970ca869`), as 106 entradas do manifesto e a igualdade byte a byte de `programa/WOLF.pyzw` com o [aplicativo reconstruído](../../ensaios/empacotar.py). Uma revisão que gere bytes diferentes exige nova validação. Do ZIP saem apenas o aplicativo e os dez arquivos sintéticos de `rodadas/dados`, em diretório temporário. Os dois processos usam o mesmo diretório e um perfil descartável.
+A prova confere o SHA-256 do ZIP (`4d606c6ede80b2922ed6ed638d58d70cdf336bc0901143d14190be09970ca869`), as 106 entradas do manifesto e a igualdade byte a byte de `programa/WOLF.pyzw` com o [aplicativo reconstruído](../../scripts/empacotar.py). Uma revisão que gere bytes diferentes exige nova validação. Do ZIP saem apenas o aplicativo e os dez arquivos sintéticos de `rodadas/dados`, em diretório temporário. Os dois processos usam o mesmo diretório e um perfil descartável.
 
 Seguindo `rodadas/LEIA-ME.txt`, o primeiro processo abriu a rodada 3 em `local/teste`, conferiu dois recibos e consolidou os pareceres. A comparação com a rodada 1 mostrou seis divergências e duas altas ausentes. A confirmação simulada incluiu somente `i03`. O segundo processo reabriu a interface e conferiu os mesmos totais e registros.
 

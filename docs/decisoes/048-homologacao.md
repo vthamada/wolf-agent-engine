@@ -14,14 +14,14 @@ Proposta de 16/12/2026 sobre `9b846dc`. Escopo Windows x64, Python 3.12.10, Node
 | 20.4 | [Prova de restauração](../recuperacao-048.md) sem publicação. Verificação do livro, filas, auditoria e permissões, recusa após vencimento ou perda de recibo. | Restaurar a organização em outra estação Windows autorizada e comparar o resultado com os objetivos de perda e recuperação. |
 | 21.4 | O verificador recusa aceite sem tempo positivo e revisão futura. O custo desconhecido continua pendente. | Conferência manual da Nova Estrela e decisão do responsável. A Olist é a referência cadastral. A comparação automática não mede tempo ou erro humano. |
 | 22.3 | Painel de sinal, nova tentativa de leitura durante gravações concorrentes, interrupções de processos e falta de espaço injetada durante restauração. | Definir plantão, capacidade, disponibilidade, perda e tempo toleráveis. Medir esses indicadores em ambiente operacional e testar resposta a incidentes. |
-| 22.4 | A [implantação](../../wolf_local/implantacao.py) informa ao gestor, supervisor e auditor a cobertura dos operadores com uso confirmado e o total de recibos pendentes e incertos no projeto. O servidor revalida o livro ao ampliar. | Assinatura de distribuição, suporte e treinamento reais, [liberação gradual](../rollout-047.md), observação e aceite da organização. |
+| 22.4 | A [implantação](../../packages/enterprise/implantacao.py) informa ao gestor, supervisor e auditor a cobertura dos operadores com uso confirmado e o total de recibos pendentes e incertos no projeto. O servidor revalida o livro ao ampliar. | Assinatura de distribuição, suporte e treinamento reais, [liberação gradual](../rollout-047.md), observação e aceite da organização. |
 | E21 | O [ensaio da regra](../aceite-048.md) exige decisão compatível, tempo positivo e pares conclusivos. Interromper o piloto impede o ensaio. | Referência humana autorizada e avaliação independente com cobertura e classes suficientes. Nenhuma regra ativa mudou. |
 
 ## Provedores e custos
 
 A consulta real de catálogo do Desktop identificou nove opções no Codex, três no Claude Code e onze no Antigravity. Os clientes forneceram, respectivamente, uma janela de franquia, nenhuma medição percentual e duas janelas. As consultas não geraram respostas de IA. Os percentuais são apresentados na consulta, sem persistir o identificador pessoal no catálogo. O saldo disponível no provedor pode mudar. O vínculo pelo login não substitui a verificação da modalidade e de cobranças extras.
 
-A revisão de conexão de cada agente de API é conferida antes de enviar. O [controle](../../wolf_local/config_modelos.py) verifica limites por dia, semana e mês UTC com uma reserva por recibo dentro de transação de escrita. Reservas antigas sem data contam em todos os períodos. O menor saldo vale, inclusive zero. Há uma verificação prévia do custo em chamadas da coordenação paralela, incluindo uma correção possível. Cada geração reserva individualmente. Não há garantia de que um grupo terá saldo até o fim se outra execução consumir a mesma cota.
+A revisão de conexão de cada agente de API é conferida antes de enviar. O [controle](../../packages/providers/config_modelos.py) verifica limites por dia, semana e mês UTC com uma reserva por recibo dentro de transação de escrita. Reservas antigas sem data contam em todos os períodos. O menor saldo vale, inclusive zero. Há uma verificação prévia do custo em chamadas da coordenação paralela, incluindo uma correção possível. Cada geração reserva individualmente. Não há garantia de que um grupo terá saldo até o fim se outra execução consumir a mesma cota.
 
 O [teste em seis processos](../../ensaios/disputa_api048.py) autorizou uma reserva, recusou cinco e recuperou a mesma chave em novo processo sem outro débito. O ensaio usou um perfil separado e nenhuma chamada de geração. Os testes também cobriram virada UTC, recuo do relógio, revisão alterada, migração e orçamento insuficiente para uma rodada. O limite de chamadas não representa teto monetário. Não houve ativação de API comercial.
 
@@ -29,7 +29,7 @@ O [teste em seis processos](../../ensaios/disputa_api048.py) autorizou uma reser
 
 O [ensaio](../../ensaios/comparar_hermes_local.py) usou a instalação Windows do [Hermes 0.7.0, revisão 99ff375](../pesquisa/hermes16.md), incluindo a adaptação registrada para Windows. O Docker Desktop estava sem o serviço Linux disponível. Não foi iniciado um serviço persistente. A prova desta revisão usou processos com perfis temporários, ambiente reduzido e restrição dos eventos de rede Python a loopback. Esse isolamento é parcial. Os ensaios de contêiner anteriores com a versão 1.0.2 têm escopo distinto.
 
-O mesmo pedido público solicitou a primeira ação em caso de chamada incerta. O modelo foi o [Qwen3 4B Instruct no Ollama](../pesquisa/contas15.md#modelo-local). O [transporte do Desktop](../../wolf_local/modelos_http.py) usou o mesmo formato, limite de saída e temperatura. No Hermes, a classe local desativa a persona e as ferramentas e encaminha o pedido pela função de geração do WOLF. O conteúdo veio do modelo real. O adaptador converteu a resposta local para o tipo esperado pelo executor.
+O mesmo pedido público solicitou a primeira ação em caso de chamada incerta. O modelo foi o [Qwen3 4B Instruct no Ollama](../pesquisa/contas15.md#modelo-local). O [transporte do Desktop](../../packages/providers/modelos_http.py) usou o mesmo formato, limite de saída e temperatura. No Hermes, a classe local desativa a persona e as ferramentas e encaminha o pedido pela função de geração do WOLF. O conteúdo veio do modelo real. O adaptador converteu a resposta local para o tipo esperado pelo executor.
 
 | Rota | Acerto | Tokens de entrada / saída | Tempo observado |
 | --- | ---: | ---: | ---: |
@@ -65,9 +65,9 @@ python -I -B -S ensaios/comparar_hermes_local.py hermes
 O teste do Desktop verificou o formulário em larguras de 390 e 1.200 pixels, salvou os limites com zero disponível, vinculou um agente e confirmou zero tentativas. A prova de implantação passou em 320 e 1.440 pixels. O navegador verificou organização protegida, perfis, diário, custos, aprovações e reversão em uma cópia. O Desktop inicia vazio. O Estúdio inclui a área de simulação e a Central empresarial separada.
 
 ```powershell
-python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop-048.zip
+python -I -B -S scripts/desktop/empacotar.py WOLF-Desktop-048.zip
 python -I -B -S ensaios/desktop/verificar.py WOLF-Desktop-047.zip WOLF-Desktop-048.zip
-python -I -B -S ensaios/empacotar_estudio.py WOLF-Estudio-048.zip
+python -I -B -S scripts/empacotar_estudio.py WOLF-Estudio-048.zip
 ```
 
 A montagem exige arquivos de destino novos. A integridade dos manifestos e a igualdade do PYZ nos dois pacotes foram verificadas. O ciclo de instalação no perfil temporário cobriu instalação, base ocupada, atualização, reinstalação, reversão e remoção. Uma cópia privada da segunda tarefa da [revisão 047](047-producao.md) foi reaberta com o Python 3.14.11 e o PYZ do novo ZIP. Foram recuperadas oito respostas distintas, oito tentativas acumuladas e zero pendências, com o envio bloqueado. Nenhum perfil foi anexado ao ZIP.

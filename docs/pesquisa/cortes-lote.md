@@ -2,7 +2,7 @@
 
 **Reprodução com a 0.20.0.** A tabela abaixo preserva os resultados da 0.14. O [roteiro atual](../../ensaios/cortes_lote.py) exige conferir a segunda resposta 429 em **Coleta**. O prazo já registrado na cota continua em 6 e o último bloqueio termina em 9. A [decisão 023](../decisoes/023-recibo-leitura.md#conferência-do-pacote) detalha o novo resultado.
 
-**Issue #1 · WOLF 0.14.0 · 12/12/2026 · ensaio sintético.** A [fila local](../../wolf_local/fila.py) retomou as missões selecionadas após três quedas em cada cenário. As leituras e os resultados finais coincidiram com os respectivos controles contínuos. **Nenhum item confirmado foi relido ou duplicado.** A conclusão do lote deixou as missões aguardando aprovação humana.
+**Issue #1 · WOLF 0.14.0 · 12/12/2026 · ensaio sintético.** A [fila local](../../packages/orchestration/fila.py) retomou as missões selecionadas após três quedas em cada cenário. As leituras e os resultados finais coincidiram com os respectivos controles contínuos. **Nenhum item confirmado foi relido ou duplicado.** A conclusão do lote deixou as missões aguardando aprovação humana.
 
 ## O que foi medido
 
@@ -27,7 +27,7 @@ Os instantes estão em segundos do relógio lógico. Cada missão selecionada pr
 | Persistente | 3 | 4 | O segundo 429 chegou à cota com prazo 6. A missão ainda tinha uma reserva sem desfecho. A recuperação conservou a tentativa consumida e aplicou três segundos de espera desde a reabertura, até 7. |
 | Persistente | 8 | 9 | Após o terceiro 429, a missão já tinha cinco resultados. O bloqueio compartilhado permaneceu até 10, quando a consulta de `i06` foi liberada. |
 
-O processo recebe `SIGKILL` num ponto controlado. O contêiner seguinte abre o mesmo volume. O operador simulado consulta o [plano](../../wolf_local/lote.py) e reapresenta os pedidos atuais apenas para os códigos da seleção original. Um pedido anterior à autorização e o reenvio após a consolidação foram recusados. A seleção exige nova ação do operador a cada reabertura.
+O processo recebe `SIGKILL` num ponto controlado. O contêiner seguinte abre o mesmo volume. O operador simulado consulta o [plano](../../packages/orchestration/lote.py) e reapresenta os pedidos atuais apenas para os códigos da seleção original. Um pedido anterior à autorização e o reenvio após a consolidação foram recusados. A seleção exige nova ação do operador a cada reabertura.
 
 ## Como conferir
 
@@ -37,9 +37,9 @@ Na raiz do checkout, com Python 3.12 e a imagem Linux da [suíte](../../ensaios/
 python -I -B -S ensaios/cortes_lote.py
 ```
 
-O controlador monta somente o [aplicativo empacotado](../../ensaios/empacotar.py) e a sonda. Os resultados esperados permanecem no host. Cada contêiner roda como usuário 65534, sem rede externa, com raiz somente para leitura, uma CPU e 128 MiB. Os controles contínuos e os dois roteiros interrompidos usam pastas distintas no mesmo volume. O verificador exige saída 137 nos seis cortes e zero nos quatro encerramentos normais. Ele confere o descarte do volume ao final.
+O controlador monta somente o [aplicativo empacotado](../../scripts/empacotar.py) e a sonda. Os resultados esperados permanecem no host. Cada contêiner roda como usuário 65534, sem rede externa, com raiz somente para leitura, uma CPU e 128 MiB. Os controles contínuos e os dois roteiros interrompidos usam pastas distintas no mesmo volume. O verificador exige saída 137 nos seis cortes e zero nos quatro encerramentos normais. Ele confere o descarte do volume ao final.
 
-A sonda registra a entrada no [conector](../../wolf_engine.py) antes de cada consulta. O controlador compara a sequência completa de missão, item, tentativa e instante com o roteiro esperado. A cada corte, reabertura e encerramento, conexões de leitura verificam a integridade e as chaves estrangeiras no índice, na [cota](../../ensaios/missao/cotas.py) e em cada banco de missão. Os recibos, as tentativas e o resumo criptográfico dos resultados precisam coincidir entre a queda e a reabertura. A comparação de cada resultado inclui missão, item, qualidade e valor.
+A sonda registra a entrada no [conector](../../wolf_engine.py) antes de cada consulta. O controlador compara a sequência completa de missão, item, tentativa e instante com o roteiro esperado. A cada corte, reabertura e encerramento, conexões de leitura verificam a integridade e as chaves estrangeiras no índice, na [cota](../../packages/missions/cotas.py) e em cada banco de missão. Os recibos, as tentativas e o resumo criptográfico dos resultados precisam coincidir entre a queda e a reabertura. A comparação de cada resultado inclui missão, item, qualidade e valor.
 
 Esta evidência complementa a [decisão 001](../decisoes/001-executor.md) e os [cortes de reconciliação de cota](cortes-cota.md). O ensaio usa um processo por vez, tempo simulado e armazenamento preservado. Não mede tempo real de rede, falha do disco, concorrência entre máquinas ou efeitos remotos.
 

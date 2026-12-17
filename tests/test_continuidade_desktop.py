@@ -10,7 +10,8 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from estudio import preparar
-from wolf_local import continuidade_desktop as c, turno
+from packages.memory import continuidade_desktop as c
+from packages.orchestration import turno
 
 
 class Inicializacao(TestCase):
@@ -38,11 +39,11 @@ class Continuidade(TestCase):
         self.maquina = self.enterContext(patch.object(c.recuperacao, "_maquina", return_value="a"))
         self.enterContext(patch.object(turno, "_enviar", turno.processar))
         self.conta = "a" * 32
-        self.catalogo = self.enterContext(patch("wolf_local.livre.catalogo_assinatura",
+        self.catalogo = self.enterContext(patch("packages.agents.livre.catalogo_assinatura",
                                                return_value=(["modelo"], self.conta)))
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
-        self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt", return_value=["modelo"]))
-        self.cliente = self.enterContext(patch("wolf_local.assinaturas.responder_chatgpt",
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas.modelos_chatgpt", return_value=["modelo"]))
+        self.cliente = self.enterContext(patch("packages.providers.assinaturas.responder_chatgpt",
                                               return_value=("Resposta privada", 0, 8, 1)))
         perfil = dict(id="", nome="Assistente", provedor="codex", modelo="cobertura", icone="star",
                       cor="teal", conta=self.conta, ferramentas=[], permissoes=[], teto=3, instrucoes="Revise o texto.")

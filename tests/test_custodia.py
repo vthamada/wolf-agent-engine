@@ -5,10 +5,11 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import conhecimento, custodia
-from wolf_local.consumo import Consumo, Rota
-from wolf_local.fila import Fila
-from wolf_local.equipes import Equipes
+from packages.memory import conhecimento
+from packages.security import custodia
+from packages.providers.consumo import Consumo, Rota
+from packages.orchestration.fila import Fila
+from packages.agents.equipes import Equipes
 from tests.test_equipes import plano
 
 
@@ -123,7 +124,7 @@ class CustodiaTeste(TestCase):
         for opcoes in (dict(projeto="beta"), dict(senha=token_urlsafe(24)), dict(digest="f"*64)):
             with self.assertRaises(ValueError):
                 self.restaurar(info, **opcoes)
-        with patch("wolf_local.custodia.time.time",return_value=info["validade"]):
+        with patch("packages.security.custodia.time.time",return_value=info["validade"]):
             with self.assertRaises(ValueError):
                 self.restaurar(info)
         dados = self.copia.read_bytes()

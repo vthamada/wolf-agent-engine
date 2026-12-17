@@ -28,7 +28,7 @@ Separada dos ensaios da Issue #1, em Windows com Python 3.12.10 e SQLite 3.49.1.
 
 A revisão 2 trocou Variação de Claude Code para Codex. Para testar a correção, elevamos o teto local de Variação de um para dois turnos na revisão 3, mantendo o primeiro débito. A escolha foi do executor do piloto. O limite de Integridade ficou em um. Restaram zero turnos externos em ambos, sem reservas abertas. O mesmo pedido confirmado devolveu o recibo com a chamada e o diagnóstico substituídos por funções que falhariam se invocadas. Outro pedido foi recusado por falta de saldo local.
 
-O [leitor de eventos](../../wolf_local/assinaturas.py) tolera o item de erro não fatal de inicialização antes de começar o turno, sem severidade ou marcado como aviso. Exige término válido, uso positivo e uma única resposta. Recusa ferramentas, erro durante o turno e sequência incompleta. Ver [eventos da CLI](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs#L326-L339). Não se atribuiu retroativamente sucesso às duas reservas anteriores. A contagem observada inclui o contexto que o cliente reportou. Uma pergunta curta não garante poucos tokens.
+O [leitor de eventos](../../packages/providers/assinaturas.py) tolera o item de erro não fatal de inicialização antes de começar o turno, sem severidade ou marcado como aviso. Exige término válido, uso positivo e uma única resposta. Recusa ferramentas, erro durante o turno e sequência incompleta. Ver [eventos da CLI](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs#L326-L339). Não se atribuiu retroativamente sucesso às duas reservas anteriores. A contagem observada inclui o contexto que o cliente reportou. Uma pergunta curta não garante poucos tokens.
 
 O [modo não interativo](https://developers.openai.com/codex/noninteractive) e a [consulta de limites](https://developers.openai.com/codex/app-server) são independentes. Antes de reservar, verificamos acesso ChatGPT individual, ausência de bloqueio e de créditos disponíveis ou ilimitados, e uso inferior a 90% em cada janela informada. A margem de 10% é uma escolha local. A consulta pode envelhecer antes do envio. O processo efêmero recebe a pergunta em pasta temporária, com ambiente filtrado, provedor OpenAI, login ChatGPT e ferramentas restritas. Depende da instalação e da sessão do titular. O WOLF não captura a credencial. Não foi auditado o armazenamento interno do cliente.
 
@@ -36,11 +36,11 @@ Três débitos locais representam três tentativas tratadas conservadoramente. O
 
 ## Orçamento e falhas
 
-O [livro de custos](../../wolf_local/ia.py) fica em SQLite por organização e projeto e referencia a versão e a impressão digital da equipe. O teto de turnos é acumulado por equipe e agente, com contadores independentes para simulação e execução externa. Trocar de provedor não recompõe o saldo. O teto de API é simultaneamente por agente e comum ao projeto. Zero bloqueia. A revisão da configuração protege contra duas janelas com valores divergentes.
+O [livro de custos](../../packages/providers/ia.py) fica em SQLite por organização e projeto e referencia a versão e a impressão digital da equipe. O teto de turnos é acumulado por equipe e agente, com contadores independentes para simulação e execução externa. Trocar de provedor não recompõe o saldo. O teto de API é simultaneamente por agente e comum ao projeto. Zero bloqueia. A revisão da configuração protege contra duas janelas com valores divergentes.
 
 Uma trava por projeto serializa prova e conciliação. A reserva é confirmada em disco antes da inferência. Uma resposta válida tem consumo, inclusive quando a resposta diverge da esperada. Sem recibo válido, o agente fica bloqueado até conciliação pelo valor reservado. Uma interrupção não dispara repetição. A marca de inicialização impede recriar um livro removido isoladamente. Cópias do projeto, exclusão de toda a raiz e restauração antiga ficam fora dessa garantia. A base da central e o livro têm transações distintas. Uma mudança de equipe ou perda de acesso antes da confirmação pode deixar uma reserva incerta.
 
-Os [contratos de API](../../wolf_local/contratos_ia.py) só produzem e conferem objetos locais. Referências de texto padrão consultadas em 13/12/2026. Preços em USD por milhão de tokens. Reservas e medidas em milionésimos de dólar, com arredondamento para cima por pedido.
+Os [contratos de API](../../packages/providers/contratos_ia.py) só produzem e conferem objetos locais. Referências de texto padrão consultadas em 13/12/2026. Preços em USD por milhão de tokens. Reservas e medidas em milionésimos de dólar, com arredondamento para cima por pedido.
 
 | Referência | Entrada | Saída | Reserva para 512 + 128 | Simulação com 24 + 4 |
 | --- | ---: | ---: | ---: | ---: |
@@ -57,7 +57,7 @@ Na raiz dos fontes, em ambiente descartável sem credenciais, execute os comando
 ```powershell
 python -E -s -B -S -m unittest tests.test_ia tests.test_assinaturas tests.test_painel_ia tests.test_contratos_ia
 python -I -B -S ensaios/cortes_ia.py
-python -I -B -S ensaios/empacotar_provedores.py WOLF-Provedores-01.zip
+python -I -B -S scripts/empacotar_provedores.py WOLF-Provedores-01.zip
 ```
 
 Passaram 38 testes em cópia temporária isolada. Os [dois cortes de processo](../../ensaios/cortes_ia.py) mantiveram o mesmo armazenamento em cada caso. Após reservar, ficaram 116 unidades incertas, debitadas na conciliação. Após confirmar, o débito continuou em 5. Em ambos, uma segunda execução e a conciliação concorrente foram bloqueadas com o primeiro processo vivo. Reabrir o pedido deixou um só registro. Foram processos Windows com transporte simulado. Não repetimos os seis cenários em contêiner nesta etapa.

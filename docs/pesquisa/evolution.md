@@ -1,6 +1,6 @@
 # WOLF Evolution · Ciclo de melhoria de uma competência local
 
-**14/12/2026 · Prova sintética** · [Implementação](../../wolf_local/evolution.py) · [Testes](../../tests/test_evolution.py) · [Roadmap](../roadmap.md)
+**14/12/2026 · Prova sintética** · [Implementação](../../packages/evolution/evolution.py) · [Testes](../../tests/test_evolution.py) · [Roadmap](../roadmap.md)
 
 ## Pergunta e alcance
 
@@ -35,7 +35,7 @@ Para exercitar o módulo pela interface Python, fornecer uma pasta existente res
 
 ```python
 from tempfile import TemporaryDirectory
-from wolf_local.evolution import NIVEIS, classificar, executar
+from packages.evolution.evolution import NIVEIS, classificar, executar
 
 with TemporaryDirectory() as pasta:
     e = executar(pasta, {"acao": "estado"})

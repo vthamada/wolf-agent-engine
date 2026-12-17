@@ -23,7 +23,7 @@ Serão observadas as 25 combinações entre os dois especialistas, cada um sem t
 
 ## Resultados das 25 combinações
 
-Cada célula é a média de **críticos entre os dez primeiros**, com o perfil de Integridade na linha e o de Variação na coluna. Os [analistas](../../ensaios/extensoes/analistas.py) usaram Cadastro e Limiar. Os [classificadores locais](../../ensaios/extensoes/triagem.py) receberam apenas as referências opacas, evidências da respectiva etapa e os motivos dos achados. Somente o verificador conhecia a correspondência entre referências e posições de origem.
+Cada célula é a média de **críticos entre os dez primeiros**, com o perfil de Integridade na linha e o de Variação na coluna. Os [analistas](../../extensions/local/analistas.py) usaram Cadastro e Limiar. Os [classificadores locais](../../extensions/local/triagem.py) receberam apenas as referências opacas, evidências da respectiva etapa e os motivos dos achados. Somente o verificador conhecia a correspondência entre referências e posições de origem.
 
 | Integridade ↓ / Variação → | Sem triagem | Bayes padrão | Bayes cauteloso | 3 vizinhos | 5 vizinhos |
 | --- | ---: | ---: | ---: | ---: | ---: |

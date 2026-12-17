@@ -1,6 +1,6 @@
 # Memória e conhecimento do WOLF
 
-**Revisão local sobre a base a766f13 · 14/12/2026.** [Roadmap 14.1 a 14.4](../roadmap.md#versão-14) · [Implementação](../../wolf_local/conhecimento.py) · [Regressão](../../tests/test_conhecimento.py) · [Proteção do perfil](../../wolf_local/protecao_local.py)
+**Revisão local sobre a base a766f13 · 14/12/2026.** [Roadmap 14.1 a 14.4](../roadmap.md#versão-14) · [Implementação](../../packages/memory/conhecimento.py) · [Regressão](../../tests/test_conhecimento.py) · [Proteção do perfil](../../packages/security/protecao_local.py)
 
 ## Escopo e decisão
 

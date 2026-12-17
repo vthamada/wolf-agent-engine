@@ -63,8 +63,8 @@ def executar(indice, cortar, protegida):
         raise RuntimeError("Condições de isolamento inválidas.")
     sys.path.insert(0, "/app/WOLF.pyzw")
     from wolf_engine import LocalConnector
-    from wolf_local import analise
-    from wolf_local.fila import Fila
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
 
     etapa, ponto = CASOS[indice]
     posicao = ETAPAS.index(etapa)
@@ -89,7 +89,7 @@ def executar(indice, cortar, protegida):
         supervisor.entrar("supervisor", entrada["supervisor"])
         fila = operador
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura da fonte")), \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reabertura do CSV")), \
             patch.object(analise, "despachar", wraps=analise.despachar) as espiao:
         def chamadas():
             return [c.args[1] for c in espiao.call_args_list]
@@ -155,7 +155,8 @@ def ambiente(*, equipes=False, consultas=False, encadeados=False, conferencia=Fa
     from uuid import uuid4
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo, ROOT
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo, ROOT
     from validar import IMAGE
 
     with TemporaryDirectory(prefix="wolf-analise-") as tmp:

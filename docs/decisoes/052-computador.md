@@ -6,7 +6,7 @@
 
 O [estudo dos repositórios](../pesquisa/navegadores052.md) distingue o controlador do Browser Use 1.0.12 e o mecanismo de interação do Playwright. Aproveitamos do primeiro o ciclo de observar, escolher apenas a próxima ação autorizada e conferir o resultado. Para uma tarefa que cabe em quatro passos conhecidos, o WOLF resolve esse ciclo sem inferência, nuvem ou conta de IA. Nenhum código do Browser Use foi incorporado.
 
-Integramos Playwright Core 1.66.0 estável, com Node.js instalado separadamente, ao pacote Windows. A revisão de desenvolvimento estudada foi 1.67.0-next. O [adaptador](../../wolf_local/roteiro052.cjs) usa o Chromium instalado, com sandbox, contexto novo, bloqueio de service workers e verificação de links por função, visibilidade e endereço. O [controlador Python](../../wolf_local/roteiro052.py) verifica a soma SHA-512 do arquivo npm tanto na montagem quanto antes da execução. O arquivo original contém LICENSE, NOTICE e ThirdPartyNotices.txt. O [inventário](../../TERCEIROS.md) registra os componentes.
+Integramos Playwright Core 1.66.0 estável, com Node.js instalado separadamente, ao pacote Windows. A revisão de desenvolvimento estudada foi 1.67.0-next. O [adaptador](../../packages/browser/roteiro052.cjs) usa o Chromium instalado, com sandbox, contexto novo, bloqueio de service workers e verificação de links por função, visibilidade e endereço. O [controlador Python](../../packages/browser/roteiro052.py) verifica a soma SHA-512 do arquivo npm tanto na montagem quanto antes da execução. O arquivo original contém LICENSE, NOTICE e ThirdPartyNotices.txt. O [inventário](../../TERCEIROS.md) registra os componentes.
 
 O login é feito pela pessoa. Um perfil temporário por roteiro, processo separado, proxy para o domínio confirmado, canal privado com o processo e 600 segundos por sessão. Enquanto a pessoa faz login, o próprio portal pode executar scripts e enviar formulários. Evite páginas de origem duvidosa. Depois de confirmar o plano, a leitura tenta um GET por destino aprovado, verifica o tipo HTML, bloqueia redirecionamentos e não executa scripts no documento entregue. Um link duplicado, destino diferente, senha solicitada ou HTTP 429 encerra o plano. Há um máximo de 55 segundos para a execução. O retorno é a contagem de etapas e o resultado da busca por um único título visível. O controlador não recebe uma cópia do documento, senha ou cookies.
 
@@ -14,8 +14,8 @@ O login é feito pela pessoa. Um perfil temporário por roteiro, processo separa
 
 ## Controle e persistência
 
-- O [leitor paginado](../../wolf_local/controle052.py) cria um processo Win32 e verifica sessão, revisão, identidade do processo, janela e recibo a cada atualização. Ele recebe texto simples em memória. O controle não alcança outros aplicativos ou janelas do usuário.
-- A [estação](../../wolf_local/estacao052.py) mantém um volume Docker por instalação e agente. Cada operação cria um contêiner de curta duração sem rede, com raiz somente leitura, UID 65534, 0,5 CPU, 128 MiB e 16 processos. A nota de até 1.000 bytes é cifrada no host. Versão e identificador da ação são gravados juntos no SQLite do volume. Uma revisão obsoleta ou resposta incerta exige leitura do estado antes de nova decisão.
+- O [leitor paginado](../../packages/computer/controle052.py) cria um processo Win32 e verifica sessão, revisão, identidade do processo, janela e recibo a cada atualização. Ele recebe texto simples em memória. O controle não alcança outros aplicativos ou janelas do usuário.
+- A [estação](../../packages/computer/estacao052.py) mantém um volume Docker por instalação e agente. Cada operação cria um contêiner de curta duração sem rede, com raiz somente leitura, UID 65534, 0,5 CPU, 128 MiB e 16 processos. A nota de até 1.000 bytes é cifrada no host. Versão e identificador da ação são gravados juntos no SQLite do volume. Uma revisão obsoleta ou resposta incerta exige leitura do estado antes de nova decisão.
 - O serviço depende da chave e do identificador da instalação e da administração confiável do Docker. Não há replicação, exclusão automática de volume, desktop remoto ou execução de comandos arbitrários. Uma conta do Windows com acesso ao Docker não é um ambiente multiusuário hostil. Rotinas e modelos continuam sem permissão implícita para usar a tela.
 
 A [prova de virtualização](../pesquisa/vm052.md) confirmou dois discos distintos em quatro partidas QEMU com emulação por software. O programa convidado de 512 bytes incrementou um contador por disco, A1, B1, A2 e B2. As dependências Debian permaneceram privadas. Os volumes de laboratório foram removidos. O experimento não inclui sistema operacional convidado ou interface gráfica, nem faz parte da distribuição.
@@ -51,9 +51,9 @@ python -IBS ensaios/desktop/verificar_limites.py --computador
 $env:WOLF_TESTE_DOCKER_LOCAL='1'
 python -BS -m unittest tests.test_estacao052
 Remove-Item Env:WOLF_TESTE_DOCKER_LOCAL
-python -IBS ensaios/desktop/empacotar.py WOLF-Desktop-052.1.zip
-python -IBS ensaios/desktop/empacotar_linux.py WOLF-Linux-052.1.zip
-python -IBS ensaios/desktop/empacotar_fontes.py WOLF-Fontes-052.1.zip
+python -IBS scripts/desktop/empacotar.py WOLF-Desktop-052.1.zip
+python -IBS scripts/desktop/empacotar_linux.py WOLF-Linux-052.1.zip
+python -IBS scripts/desktop/empacotar_fontes.py WOLF-Fontes-052.1.zip
 python -IBS ensaios/desktop/verificar.py WOLF-Desktop-051.1.zip WOLF-Desktop-052.1.zip
 python -IBS ensaios/desktop/verificar_linux.py WOLF-Linux-052.1.zip
 ```

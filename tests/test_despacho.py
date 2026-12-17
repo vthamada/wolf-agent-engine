@@ -7,12 +7,12 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local.assinaturas import responder_chatgpt
-from wolf_local.claude import responder
-from wolf_local.consumo import Consumo, Rota
-from wolf_local.contas import Contas
-from wolf_local.despacho import Despacho, _Turno
-from wolf_local.fila import Fila
+from packages.providers.assinaturas import responder_chatgpt
+from packages.providers.claude import responder
+from packages.providers.consumo import Consumo, Rota
+from packages.providers.contas import Contas
+from packages.orchestration.despacho import Despacho, _Turno
+from packages.orchestration.fila import Fila
 
 
 class Queda(BaseException):
@@ -22,14 +22,14 @@ class Queda(BaseException):
 class DespachoTeste(TestCase):
     def setUp(self):
         self.enterContext(patch("subprocess.Popen", side_effect=AssertionError))
-        self.sonda = self.enterContext(patch("wolf_local.assinaturas.modelos_chatgpt",
+        self.sonda = self.enterContext(patch("packages.providers.assinaturas.modelos_chatgpt",
                                              return_value=("teste@example.invalid", ["modelo-a"])))
-        self.codex = self.enterContext(patch("wolf_local.assinaturas.responder_chatgpt",
+        self.codex = self.enterContext(patch("packages.providers.assinaturas.responder_chatgpt",
                                              return_value=("prova-sintetica", 7, 13, 7)))
-        self.claude = self.enterContext(patch("wolf_local.claude.responder",
+        self.claude = self.enterContext(patch("packages.providers.claude.responder",
                                               return_value=("resultado-claude", 0, 10, 2)))
-        self.enterContext(patch("wolf_local.claude._cliente", return_value=[]))
-        self.enterContext(patch("wolf_local.claude._conta", return_value="outro@example.invalid"))
+        self.enterContext(patch("packages.providers.claude._cliente", return_value=[]))
+        self.enterContext(patch("packages.providers.claude._conta", return_value="outro@example.invalid"))
         self.pasta = Path(self.enterContext(TemporaryDirectory()))
         self.t = 1704067200
         self.senha = token_urlsafe(24)
@@ -155,7 +155,7 @@ class DespachoTeste(TestCase):
     def test_codex_troca_na_ultima_sonda_do_cliente(self):
         self.codex.side_effect = responder_chatgpt
         self.sonda.side_effect = [self.sonda.return_value] * 2 + [("troca@example.invalid", ["modelo-a"])]
-        with patch("wolf_local.assinaturas._comando", return_value=[]), patch("wolf_local.assinaturas._executar") as cli:
+        with patch("packages.providers.assinaturas._comando", return_value=[]), patch("packages.providers.assinaturas._executar") as cli:
             self.assertEqual(self.despacho.executar(self.pedido)["estado"], "incerta")
             self.assertEqual(self.despacho.executar(self.pedido)["estado"], "incerta")
             cli.assert_not_called()
@@ -165,8 +165,8 @@ class DespachoTeste(TestCase):
     def test_claude_confere_vinculo_no_transporte(self):
         self.vincular("bob", "claude-code", "sonnet")
         self.claude.side_effect = responder
-        with patch("wolf_local.assinaturas._executar", return_value=b"") as cli, \
-             patch("wolf_local.claude._resultado", return_value=("texto", 0, 1, 1)):
+        with patch("packages.providers.assinaturas._executar", return_value=b"") as cli, \
+             patch("packages.providers.claude._resultado", return_value=("texto", 0, 1, 1)):
             r = self.despacho.executar(dict(self.pedido, agente="bob"))
             self.assertEqual(r["estado"], "confirmada")
             cli.assert_called_once()

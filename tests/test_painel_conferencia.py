@@ -3,8 +3,8 @@
 import unittest
 from unittest.mock import Mock
 
-from wolf_local.mesa import _acoes, _editavel, _operar
-from wolf_local.painel_conferencia import _alterados, _linha, _pendente, _resumo, confirmar
+from apps.desktop.mesa import _acoes, _editavel, _operar
+from apps.desktop.painel_conferencia import _alterados, _linha, _pendente, _resumo, confirmar
 
 PAR = ("anterior", "atual")
 

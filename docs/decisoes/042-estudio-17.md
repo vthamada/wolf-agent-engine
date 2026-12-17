@@ -4,7 +4,7 @@
 
 ## Decisão e alcance
 
-Em **Empresa**, a [interface](../../estudio/empresa.js) trabalha sobre a [sessão do projeto](../../wolf_local/empresa_ui.py). O gestor pode abrir uma organização em uma raiz nova, criar projetos, administrar usuários e estabelecer limites de consumo. Cada projeto tem sua própria equipe. As ações disponíveis acompanham o papel e o servidor confere a permissão novamente a cada operação. A sessão dura até 15 minutos. Sair, mudar de área para o piloto individual ou trocar a senha encerra o acesso.
+Em **Empresa**, a [interface](../../apps/studio/web/empresa.js) trabalha sobre a [sessão do projeto](../../apps/studio/empresa_ui.py). O gestor pode abrir uma organização em uma raiz nova, criar projetos, administrar usuários e estabelecer limites de consumo. Cada projeto tem sua própria equipe. As ações disponíveis acompanham o papel e o servidor confere a permissão novamente a cada operação. A sessão dura até 15 minutos. Sair, mudar de área para o piloto individual ou trocar a senha encerra o acesso.
 
 O [servidor local](../../estudio.py) confere origem, chave da janela, sessão de projeto, tamanho e formato antes do despacho. O diretório é escolhido na inicialização. Uma resposta tardia após saída não volta à tela. Se uma operação já iniciou, consulte o recibo antes de decidir como proceder. O WOLF não consegue cancelar retroativamente uma chamada externa.
 
@@ -15,7 +15,7 @@ O [servidor local](../../estudio.py) confere origem, chave da janela, sessão de
 | API local e terminal | [Pedidos HTTP](../../tests/test_empresa_ui.py) com origem inválida, sessão trocada, papel forjado, senha alterada, saída durante resposta e suspensão. [Governança](../../tests/test_governanca.py) cobre chamadas diretas e credenciais no terminal. |
 | Ferramentas e domínio | [Núcleo e conector](../../tests/test_protecao_missao.py) recusam mudança de pedido, acesso entre projetos e gravação direta. [Ferramentas](../../tests/test_ferramentas.py) exercitam escopo e revogação. |
 | Provedor e consumo | [Despacho](../../tests/test_despacho.py) separa organizações com os mesmos identificadores. [Contas](../../tests/test_contas_ui.py) verifica papéis, limites e recibo sem reenvio. [Custódia](../../tests/test_custodia.py) cobre restauração local e revogação. |
-| Alterações de risco | [Aprovações](../../estudio/aprovacoes.js) usa a [mesma política do terminal](../../wolf_local/governanca.py). O [ensaio por campo](../../tests/test_piloto15.py) verifica autorização, validade e reversão de estoque, preço e publicação na cópia sintética. A tentativa direta de autoaprovação falha. Suspender e reativar o aprovador não recupera uma autorização anterior. |
+| Alterações de risco | [Aprovações](../../apps/studio/web/aprovacoes.js) usa a [mesma política do terminal](../../packages/security/governanca.py). O [ensaio por campo](../../tests/test_piloto15.py) verifica autorização, validade e reversão de estoque, preço e publicação na cópia sintética. A tentativa direta de autoaprovação falha. Suspender e reativar o aprovador não recupera uma autorização anterior. |
 
 O operador solicita, o supervisor aprova o conteúdo e a revisão exatos, o autor aplica em até cinco minutos e o auditor confere. A reversão passa por outra aprovação. A auditoria identifica operações e desfechos. Mensagens e credenciais não pertencem à trilha. Os recibos e as provas de homologação ficam na área protegida. Não há escrita nos canais comerciais.
 

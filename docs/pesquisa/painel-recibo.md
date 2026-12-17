@@ -2,7 +2,7 @@
 
 **WOLF 0.20.0 · 12/12/2026 · Ensaio local com dados sintéticos**
 
-O [painel Coleta](../../wolf_local/painel_coleta.py) passa a distinguir duas situações que antes pareciam iguais. Se a fonte respondeu, a missão pode ter guardado apenas a observação ou também o comprovante da resposta validada. A observação sozinha não autoriza recuperar o resultado. A [decisão anterior](../decisoes/022-recuperar-leitura.md) continua aplicável aos exemplos com cota confirmada.
+O [painel Coleta](../../apps/desktop/painel_coleta.py) passa a distinguir duas situações que antes pareciam iguais. Se a fonte respondeu, a missão pode ter guardado apenas a observação ou também o comprovante da resposta validada. A observação sozinha não autoriza recuperar o resultado. A [decisão anterior](../decisoes/022-recuperar-leitura.md) continua aplicável aos exemplos com cota confirmada.
 
 ## Como escolher a ação
 
@@ -18,11 +18,11 @@ Abra **Coleta** na missão interrompida. O painel seleciona a tentativa recuper�
 
 A pergunta identifica missão, referência interna, tentativa e desfecho. Para um HTTP 429, informa o horário original de espera e avisa se o limite foi atingido. **Não** é a resposta padrão. **Sim** consome o comprovante sem nova leitura ou tentativa. A aprovação do relatório continua separada. Se a confirmação falhar, use **Atualizar coleta** antes de tentar novamente.
 
-Nos casos de CSV ou cota já confirmada, os comandos individuais **Processar** e **Um passo** pedem confirmação adicional quando há uma leitura recuperável. Aceitar pode provocar nova consulta. A [janela](../../wolf_local/janela.py) mostra um aviso diferente se a resposta ainda aguarda a confirmação da cota.
+Nos casos de CSV ou cota já confirmada, os comandos individuais **Processar** e **Um passo** pedem confirmação adicional quando há uma leitura recuperável. Aceitar pode provocar nova consulta. A [janela](../../apps/desktop/janela.py) mostra um aviso diferente se a resposta ainda aguarda a confirmação da cota.
 
 ## Evidência exigida
 
-O [fluxo da missão](../../ensaios/missao/fluxo.py) guarda um recibo da última resposta validada, vinculado à entrada imutável, ao evento da leitura e ao prazo. A [inspeção](../../wolf_local/coleta.py) confere reserva, trilha, resultados anteriores e estado da cota. A [fila](../../wolf_local/fila.py) expõe a origem `arquivo` ou `antes_cota` nos novos casos. Ao confirmar, revalida o pedido e o comprovante. A interface limita a ação à linha indicada. A janela de Coleta e a pergunta omitem o caminho, o identificador externo, o valor, o pedido e o comprovante.
+O [fluxo da missão](../../packages/missions/fluxo.py) guarda um recibo da última resposta validada, vinculado à entrada imutável, ao evento da leitura e ao prazo. A [inspeção](../../packages/orchestration/coleta.py) confere reserva, trilha, resultados anteriores e estado da cota. A [fila](../../packages/orchestration/fila.py) expõe a origem `arquivo` ou `antes_cota` nos novos casos. Ao confirmar, revalida o pedido e o comprovante. A interface limita a ação à linha indicada. A janela de Coleta e a pergunta omitem o caminho, o identificador externo, o valor, o pedido e o comprovante.
 
 ## Reprodução
 
@@ -33,7 +33,7 @@ python -B -S -m unittest tests.test_painel_coleta
 python -I -B -S ensaios/verificar_recuperacao.py
 ```
 
-O roteiro gera o [aplicativo](../../ensaios/empacotar.py) em uma pasta temporária. Cada grupo usa seu próprio processo, perfil vazio, projeto descartável e relógio controlado. A prova interrompe a execução com exceções nos pontos de controle. O conector está bloqueado durante a decisão. Outra instância da fila retoma o processamento na mesma pasta.
+O roteiro gera o [aplicativo](../../scripts/empacotar.py) em uma pasta temporária. Cada grupo usa seu próprio processo, perfil vazio, projeto descartável e relógio controlado. A prova interrompe a execução com exceções nos pontos de controle. O conector está bloqueado durante a decisão. Outra instância da fila retoma o processamento na mesma pasta.
 
 ### Resultado com o programa empacotado
 

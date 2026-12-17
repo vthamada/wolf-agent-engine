@@ -7,9 +7,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tests.test_ia import LOCAL, perfis
-from wolf_local.fila import Fila
-from wolf_local.ia import Homologacao
-from wolf_local.mesa_ui import ErroMesa, Mesa
+from packages.orchestration.fila import Fila
+from packages.providers.ia import Homologacao
+from apps.studio.mesa_ui import ErroMesa, Mesa
 
 
 class TestMesaUI(TestCase):
@@ -24,7 +24,7 @@ class TestMesaUI(TestCase):
         self.mesa = Mesa(self.fila)
         self.nova = dict(acao="nova", codigo="lote-1", prioridade=2, fonte="nenhuma")
         self.config = dict(acao="configurar", versao=1, revisao=1, topo=1, perfis=self.perfis)
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
 
     def agir(self, estado, etapa):
         detalhe = estado["detalhe"]
@@ -76,7 +76,7 @@ class TestMesaUI(TestCase):
     def test_consultar_rodada_arquivada_sem_reexecutar(self):
         self.mesa.executar(dict(acao="cooperar", agente="integridade", versao=1, revisao=1))
         atual = self.mesa.executar(dict(self.config, perfis=perfis(("codex", 3), ("antigravity", 3))))
-        with patch("wolf_local.dupla_ia.integridade", side_effect=AssertionError):
+        with patch("packages.providers.dupla_ia.integridade", side_effect=AssertionError):
             anterior = Mesa(self.fila).executar(dict(acao="rodada", revisao=1))
         self.assertEqual(anterior["estado"], "arquivada")
         self.assertIsNone(anterior["proximo"])

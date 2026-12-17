@@ -11,7 +11,7 @@ from time import perf_counter
 
 
 def medir(pasta):
-    from wolf_local.fila import Fila
+    from packages.orchestration.fila import Fila
 
     inicio = perf_counter()
     fila = Fila(pasta, "teste", "carga")
@@ -66,7 +66,8 @@ if __name__ == "__main__":
                                   sqlite=sqlite3.sqlite_version, sha256=sha256(app.read_bytes()).hexdigest())))
     else:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from empacotar import aplicativo
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.empacotar import aplicativo
 
         subprocess.run(["docker", "run", "--rm", "-i", "--pull=never", "--network=none",
                         "--read-only", "--user=65534:65534", "--cap-drop=ALL",

@@ -1,6 +1,6 @@
 # Trilha 010 · Fila de revisão de catálogo sintético
 
-**Prova local de 12/12/2026.** A [extensão](../../ensaios/extensoes/catalogo.py) aplica duas políticas de revisão aos mesmos resultados do [executor mínimo](../../wolf_engine.py). A pergunta da [decisão 002](../decisoes/002-fronteiras.md#primeira-aplicação-empresarial) é se trocar a política altera as evidências ou gera novas consultas.
+**Prova local de 12/12/2026.** A [extensão](../../extensions/local/catalogo.py) aplica duas políticas de revisão aos mesmos resultados do [executor mínimo](../../wolf_engine.py). A pergunta da [decisão 002](../decisoes/002-fronteiras.md#primeira-aplicação-empresarial) é se trocar a política altera as evidências ou gera novas consultas.
 
 ## Contrato sintético v1
 

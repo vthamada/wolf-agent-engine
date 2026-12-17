@@ -26,7 +26,7 @@ A espera máxima vale para o conjunto de missões em primeiro plano. O tempo de 
 
 O [cenário do estudo 001](../../fixtures/estudo-001.json) limita a primeira consulta de `i05` em `batch-01` por três segundos. A missão `catalogo` usa uma cópia CSV local dos mesmos dez valores, independente dessa cota. O arquivo de entrada é removido antes da retomada. O programa do ZIP recebe apenas os dados e as regras sintéticas, sem os campos de respostas esperadas.
 
-Cada comando é uma chamada do operador a `Fila.processar` ou a [`Fila.executar_lote`](../../wolf_local/lote.py). A contagem começa depois das autorizações e termina quando os dois relatórios aguardam decisão. Exclui a prova de recusa, a navegação, a conferência e a aprovação. Não mede cliques nem minutos de trabalho humano.
+Cada comando é uma chamada do operador a `Fila.processar` ou a [`Fila.executar_lote`](../../packages/orchestration/lote.py). A contagem começa depois das autorizações e termina quando os dois relatórios aguardam decisão. Exclui a prova de recusa, a navegação, a conferência e a aprovação. Não mede cliques nem minutos de trabalho humano.
 
 | Modo | Comandos por execução | Leituras novas | Total acumulado | Intervalo entre as tentativas de i05 |
 | --- | ---: | ---: | ---: | ---: |

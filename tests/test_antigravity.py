@@ -8,7 +8,7 @@ from threading import Event
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import antigravity as agy
+from packages.providers import antigravity as agy
 
 
 _MODELO = "gemini-4-hydrogen-low"

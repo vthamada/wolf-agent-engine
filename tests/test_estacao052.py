@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from wolf_local import estacao052 as e
+from packages.computer import estacao052 as e
 
 
 ABRIR = dict(acao="abrir", confirmar=True)
@@ -98,7 +98,7 @@ class Real(unittest.TestCase):
         script = """
 import os, sys
 sys.path.insert(0,'.')
-from wolf_local import estacao052 as e
+from packages.computer import estacao052 as e
 a=e.Estacoes()
 agente='b'*32
 if a.executar(dict(acao='abrir',confirmar=True),agente)['versao']!=1:

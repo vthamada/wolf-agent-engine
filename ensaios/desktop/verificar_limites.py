@@ -11,7 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from estudio import Estudio, navegador, preparar
-from wolf_local.rotinas import Rotinas
+from packages.orchestration.rotinas import Rotinas
 
 
 def preparar_desktop(pasta):
@@ -29,8 +29,8 @@ def main():
     if sys.argv[1:] == ["--vm"]:
         modo = "--desktop-vm"
     with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
-            patch("wolf_local.modelos_http._trocar", side_effect=AssertionError) as rede, \
-            patch("wolf_local.turno._enviar", side_effect=AssertionError) as envio, \
+            patch("packages.providers.modelos_http._trocar", side_effect=AssertionError) as rede, \
+            patch("packages.orchestration.turno._enviar", side_effect=AssertionError) as envio, \
             Estudio(preparar_desktop(pasta), desktop=True) as servidor:
         if modo == "--desktop-computador":
             servidor.computador.app._oculto = True
@@ -47,7 +47,7 @@ def main():
             servidor.fim = True
             t.join()
             if modo == "--desktop-vm":
-                from wolf_local import maquina053 as m
+                from packages.computer import maquina053 as m
                 maquinas = servidor.computador.maquinas
                 maquinas.fechar()
                 cli, op = m._cliente(pasta)

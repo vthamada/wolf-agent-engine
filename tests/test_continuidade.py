@@ -16,8 +16,8 @@ from unittest.mock import patch
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wolf_local.operacao import Operacao, _simular
-from wolf_local.servico import Servico
+from packages.enterprise.operacao import Operacao, _simular
+from packages.orchestration.servico import Servico
 
 
 class Fonte:
@@ -237,7 +237,7 @@ _cortar(Path(sys.argv[2]),100)"""
         def disputar(*args):
             r = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", """import sys
 sys.path.insert(0,sys.argv[1])
-from wolf_local.servico import Servico
+from packages.orchestration.servico import Servico
 s=Servico(sys.argv[2],relogio=lambda:100)
 assert not s.evento("teste","pedido")
 print(s.executar(ciclos=1))

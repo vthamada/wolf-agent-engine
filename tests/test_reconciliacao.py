@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.missao.cenarios import carregar
-from ensaios.missao.fluxo import Missao, Plano, _hash
-from ensaios.missao.revisao import conferir, revisar
+from packages.missions.cenarios import carregar
+from packages.missions.fluxo import Missao, Plano, _hash
+from packages.missions.revisao import conferir, revisar
 
 
 class Queda(Exception):
@@ -46,7 +46,7 @@ class TestReconciliacao(unittest.TestCase):
         return Missao(self.raiz / caso, m.job, m.plano)
 
     def test_confirma_consumo_e_omissao_uma_vez_sem_redisparar(self):
-        with patch("ensaios.missao.fluxo.revisar", wraps=revisar) as chamada:
+        with patch("packages.missions.fluxo.revisar", wraps=revisar) as chamada:
             m = self.interromper()
             antes = m.ver()
             self.assertEqual((antes["reconciliacao"], antes["unidades"]), ("pendente", None))
@@ -84,7 +84,7 @@ class TestReconciliacao(unittest.TestCase):
             elif caso != "ausente":
                 with closing(sqlite3.connect(m.recibos.caminho)) as db, db:
                     db.execute("UPDATE recibos SET dados=?", (dados if caso == "cruzado" else "texto-externo",))
-            with patch("ensaios.missao.fluxo.revisar", side_effect=AssertionError("despacho indevido")):
+            with patch("packages.missions.fluxo.revisar", side_effect=AssertionError("despacho indevido")):
                 for t in (6, 7):
                     s = self.agir(m, "reconciliar", t)
                     self.assertEqual((s["estado"], s["chamadas"], s["unidades"]), ("incerta", None, None))

@@ -4,11 +4,11 @@
 
 ## Alcance da liberação
 
-Em **Empresa → Homologação**, preparar uma avaliação empresarial suspende os novos despachos protegidos do projeto. A [política de operação](../../wolf_local/implantacao.py) registra a exigência no índice antes do evento no diário. Se o evento falhar ou o diário voltar a uma decisão antiga, o envio fica bloqueado. Preserve os dois arquivos juntos. Use projeto separado para treinamento. Um projeto que aderiu à avaliação empresarial não pode retornar ao treino. Projetos sem essa adesão mantêm as regras de conta e aprovação existentes.
+Em **Empresa → Homologação**, preparar uma avaliação empresarial suspende os novos despachos protegidos do projeto. A [política de operação](../../packages/enterprise/implantacao.py) registra a exigência no índice antes do evento no diário. Se o evento falhar ou o diário voltar a uma decisão antiga, o envio fica bloqueado. Preserve os dois arquivos juntos. Use projeto separado para treinamento. Um projeto que aderiu à avaliação empresarial não pode retornar ao treino. Projetos sem essa adesão mantêm as regras de conta e aprovação existentes.
 
-A decisão de aceitar e a seleção dos operadores são ações separadas. Em [Operação](../../estudio/operacao.js), apenas o supervisor designado pode liberar a etapa aceita, uma vez. O limite é o percentual da etapa sobre os operadores ativos, arredondado para baixo. Com dois operadores, 50% permite selecionar um. Com um operador, 50% não permite selecionar ninguém. Mudanças no cadastro, incidente ou nova etapa exigem reavaliação. O controle se aplica por organização e projeto.
+A decisão de aceitar e a seleção dos operadores são ações separadas. Em [Operação](../../apps/studio/web/operacao.js), apenas o supervisor designado pode liberar a etapa aceita, uma vez. O limite é o percentual da etapa sobre os operadores ativos, arredondado para baixo. Com dois operadores, 50% permite selecionar um. Com um operador, 50% não permite selecionar ninguém. Mudanças no cadastro, incidente ou nova etapa exigem reavaliação. O controle se aplica por organização e projeto.
 
-O [livro](../../wolf_local/contas.py) verifica a permissão na reserva e no despacho. A [última conferência](../../wolf_local/despacho.py) ocorre antes do envio. Suspender impede novos envios. Uma chamada já entregue ao cliente pode terminar. Concilie os recibos antes de tentar novamente. Os controles não desligam agendas ou clientes independentes. O alerta na tela é local e depende de atualização. Não ativamos serviço, plantão, notificação externa ou tráfego de produção.
+O [livro](../../packages/providers/contas.py) verifica a permissão na reserva e no despacho. A [última conferência](../../packages/orchestration/despacho.py) ocorre antes do envio. Suspender impede novos envios. Uma chamada já entregue ao cliente pode terminar. Concilie os recibos antes de tentar novamente. Os controles não desligam agendas ou clientes independentes. O alerta na tela é local e depende de atualização. Não ativamos serviço, plantão, notificação externa ou tráfego de produção.
 
 ## Critérios em acompanhamento
 
@@ -25,7 +25,7 @@ O [livro](../../wolf_local/contas.py) verifica a permissão na reserva e no desp
 | 22.4 | Etapas sintéticas de 50% e 100%. O aceite sozinho não permite despachar. | Treinamento real, suporte, autorização, acompanhamento e aceite operacional por etapa. |
 | E21 | A triagem sintética rejeitou treino com uma única classe. A candidata com diversidade e ganho foi encaminhada à revisão sem ativação. | Referência humana autorizada com classes suficientes, ganho confirmado e avaliação independente. |
 
-A [sonda](../../wolf_local/assinaturas.py) e o [adaptador do Claude Code](../../wolf_local/claude.py) usaram os clientes oficiais sem enviar solicitações de inferência. A comparação de identidade ocorreu em memória. O diagnóstico não comprova autorização da empresa, titularidade jurídica ou consumo faturado. Nenhum saldo, conversa ou credencial integra o pacote.
+A [sonda](../../packages/providers/assinaturas.py) e o [adaptador do Claude Code](../../packages/providers/claude.py) usaram os clientes oficiais sem enviar solicitações de inferência. A comparação de identidade ocorreu em memória. O diagnóstico não comprova autorização da empresa, titularidade jurídica ou consumo faturado. Nenhum saldo, conversa ou credencial integra o pacote.
 
 ## Regressão da Issue 1 e comparação de executores
 

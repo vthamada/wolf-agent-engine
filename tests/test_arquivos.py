@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local.arquivos import importar, exportar
-from wolf_local.fila import Fila
+from packages.core.arquivos import importar, exportar
+from packages.orchestration.fila import Fila
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -110,11 +110,11 @@ class ArquivosTest(unittest.TestCase):
         s = self.fila.processar("saida", s["pedido"])
         s = self.fila.agir("saida", "aprovar", s["pedido"])
         destino = self.pasta / "resultado.csv"
-        with patch("wolf_local.arquivos.os.fsync", side_effect=OSError()), self.assertRaises(OSError):
+        with patch("packages.core.arquivos.os.fsync", side_effect=OSError()), self.assertRaises(OSError):
             exportar(destino, s)
         self.assertFalse(destino.exists())
         self.assertFalse(list(self.pasta.glob(".wolf-*.tmp")))
-        with patch("wolf_local.arquivos.os.fsync", side_effect=lambda _: destino.write_bytes(b"existente")):
+        with patch("packages.core.arquivos.os.fsync", side_effect=lambda _: destino.write_bytes(b"existente")):
             with self.assertRaises(FileExistsError):
                 exportar(destino, s)
         self.assertEqual(destino.read_bytes(), b"existente")

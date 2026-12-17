@@ -9,8 +9,8 @@ import unittest
 from unittest.mock import patch
 
 from ensaios import avaliar_triagem as prova
-from ensaios.extensoes import triagem
-from wolf_local.avaliacao import avaliar
+from extensions.local import triagem
+from packages.orchestration.avaliacao import avaliar
 
 
 def fechar(s):
@@ -104,7 +104,7 @@ class AvaliacaoTest(unittest.TestCase):
         for achado in b[0]["achados"]:
             achado["prioridade_humana"] = "normal"
         fechar(b[0])
-        with patch("ensaios.extensoes.analistas.analisar", side_effect=AssertionError()) as especialista, \
+        with patch("extensions.local.analistas.analisar", side_effect=AssertionError()) as especialista, \
                 patch.object(triagem, "classificar", wraps=triagem.classificar) as modelo:
             r = avaliar(*a)
             t = avaliar(*b)
@@ -158,8 +158,8 @@ class AvaliacaoTest(unittest.TestCase):
         self.assertTrue(all(not c["falhas"] and c["altas_no_topo"] == 0 for c in r["combinacoes"]))
 
     def test_prazo_compartilhado_nao_transforma_falhas_em_prioridade_normal(self):
-        with patch("wolf_local.avaliacao.monotonic_ns", return_value=0), \
-                patch("wolf_local.prioridades.monotonic_ns", return_value=60_000_000_000), \
+        with patch("packages.orchestration.avaliacao.monotonic_ns", return_value=0), \
+                patch("packages.orchestration.prioridades.monotonic_ns", return_value=60_000_000_000), \
                 patch.object(triagem, "classificar") as modelo:
             resultado = avaliar(*caso())
             modelo.assert_not_called()
@@ -243,7 +243,7 @@ class AvaliacaoTest(unittest.TestCase):
                                   m["sem_classe"], m["criticos_sem_classe"]))
 
     def test_cinco_rodadas_e_quatro_versoes_reabertas_sem_mudar_a_aprovacao(self):
-        from wolf_local.fila import Fila
+        from packages.orchestration.fila import Fila
 
         pasta = Path(self.enterContext(TemporaryDirectory()))
         f = Fila(pasta, "local", "alpha", relogio=lambda: 100)

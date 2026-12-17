@@ -1,6 +1,6 @@
 # Especialistas locais em integridade e variação
 
-**WOLF 0.3 · Prova sintética de 12/12/2026.** Quais revisões úteis dependem da comparação de duas versões aprovadas? A [triagem de catálogo](prova-010.md) recebe só a versão atual. O [comparador](comparacao.md) mostra todas as mudanças. Os [especialistas](../../ensaios/extensoes/analistas.py) filtram referências por regras ou estatística descritiva. Cada motivo indica algo a revisar. Nenhuma regra autoriza alterar a fonte.
+**WOLF 0.3 · Prova sintética de 12/12/2026.** Quais revisões úteis dependem da comparação de duas versões aprovadas? A [triagem de catálogo](prova-010.md) recebe só a versão atual. O [comparador](comparacao.md) mostra todas as mudanças. Os [especialistas](../../extensions/local/analistas.py) filtram referências por regras ou estatística descritiva. Cada motivo indica algo a revisar. Nenhuma regra autoriza alterar a fonte.
 
 ## Contrato da análise
 

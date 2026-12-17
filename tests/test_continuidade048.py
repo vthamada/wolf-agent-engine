@@ -9,14 +9,15 @@ import time
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import servico
-from wolf_local.servico import Servico, iniciar_automatico
+from packages.orchestration import servico
+from packages.orchestration.servico import Servico, iniciar_automatico
 
 
 _CORTE = """
 import os, sys
 sys.path.insert(0, sys.argv[1])
-from wolf_local import operacao, servico
+from packages.enterprise import operacao
+from packages.orchestration import servico
 if sys.argv[3] == "reservada":
     operacao.Operacao._iniciar = lambda *a, **kw: os._exit(77)
 elif sys.argv[3] == "enviada":

@@ -44,12 +44,12 @@ python -I -B -S ensaios/desktop/verificar_limites.py --computador
 $env:WOLF_TESTE_DOCKER_LOCAL='1'
 python -B -S -m unittest tests.test_ambientes051 tests.test_sessao051 tests.test_aplicativo051
 Remove-Item Env:WOLF_TESTE_DOCKER_LOCAL
-python -I -B -S ensaios/desktop/empacotar.py WOLF-Desktop-051.1.zip
+python -I -B -S scripts/desktop/empacotar.py WOLF-Desktop-051.1.zip
 python -I -B -S ensaios/desktop/verificar.py WOLF-Desktop-050.1.zip WOLF-Desktop-051.1.zip
-python -I -B -S ensaios/desktop/empacotar_linux.py WOLF-Linux-051.1.zip
+python -I -B -S scripts/desktop/empacotar_linux.py WOLF-Linux-051.1.zip
 python -m pip download --only-binary=:all: --platform manylinux_2_28_x86_64 --platform manylinux2014_x86_64 --python-version 3.12 --implementation cp --abi cp312 --abi abi3 --dest .private/wheels051 --require-hashes -r requirements-linux.txt
 python -I -B -S ensaios/desktop/verificar_linux.py WOLF-Linux-051.1.zip
-python -I -B -S ensaios/desktop/empacotar_fontes.py WOLF-Fontes-051.1.zip
+python -I -B -S scripts/desktop/empacotar_fontes.py WOLF-Fontes-051.1.zip
 ```
 
 ## Integridade das cópias locais

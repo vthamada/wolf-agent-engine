@@ -25,10 +25,10 @@ A preparação fez 36 leituras e as três rodadas usaram seis reservas por repet
 
 ## Contrato da comparação
 
-- A [fila](../../wolf_local/fila.py) valida a sessão, o projeto e a sequência de revisões do par. A referência precisa ser anterior e aprovada. A candidata precisa estar em revisão ou aprovada. O painel envia os dois pedidos para detectar mudanças entre a seleção e a consulta.
-- A [projeção](../../wolf_local/rodadas.py) reúne por identificador os achados presentes em pelo menos uma das rodadas. Preserva zero, ausência, falha e item fora do relatório. Uma marca humana faltante não expressa discordância. Uma alta ausente exige prioridade humana alta na referência e nenhum achado na candidata.
+- A [fila](../../packages/orchestration/fila.py) valida a sessão, o projeto e a sequência de revisões do par. A referência precisa ser anterior e aprovada. A candidata precisa estar em revisão ou aprovada. O painel envia os dois pedidos para detectar mudanças entre a seleção e a consulta.
+- A [projeção](../../packages/orchestration/rodadas.py) reúne por identificador os achados presentes em pelo menos uma das rodadas. Preserva zero, ausência, falha e item fora do relatório. Uma marca humana faltante não expressa discordância. Uma alta ausente exige prioridade humana alta na referência e nenhum achado na candidata.
 - A comparação expõe diferenças de base. Se uma equipe teve acesso a outra referência histórica, atribuir a divergência ao provedor seria precipitado. O tempo soma apenas tentativas medidas. Uma duração desconhecida permanece distinta de zero.
-- Uma mudança omitida pode entrar na candidata se continuar disponível para inclusão e o prazo estiver vigente. A [revisão](../../wolf_local/analise.py) valida novamente o pedido. A inclusão manual fica sem prioridade e altera o pedido da candidata. Em projeto protegido, somente a supervisão pode decidir. Rodadas aprovadas permanecem fechadas.
+- Uma mudança omitida pode entrar na candidata se continuar disponível para inclusão e o prazo estiver vigente. A [revisão](../../packages/agents/analise.py) valida novamente o pedido. A inclusão manual fica sem prioridade e altera o pedido da candidata. Em projeto protegido, somente a supervisão pode decidir. Rodadas aprovadas permanecem fechadas.
 
 ## Recuperação de decisões
 
@@ -104,7 +104,7 @@ A [suíte](../../ensaios/validar.py) executou 458 de 468 testes em Linux, com Py
 | [Compatibilidade](../../ensaios/compatibilidade_lote.py) | Projetos da 0.13 e da 0.14 retomados na 0.15 e reabertos nas respectivas versões de origem. Dez resultados, onze leituras, duas confirmações da equipe e índice 25. |
 | [Execução](../../ensaios/migracao_execucao.py) e [treinos](../../ensaios/migracao_treinos.py) da 0.12 | Índices 19 a 22 migrados para 25 a 28. Sem releituras. Cada caso com treino preservou 255 confirmações e 42 achados. |
 
-O [programa](../../wolf_local/__init__.py) passou a 0.15.0. O executor dos pareceres permanece na 0.13.0. A troca da janela e da consulta não muda seu protocolo nem a identidade dos recibos.
+O [programa](../../packages/core/__init__.py) passou a 0.15.0. O executor dos pareceres permanece na 0.13.0. A troca da janela e da consulta não muda seu protocolo nem a identidade dos recibos.
 
 ## Edição portátil
 
@@ -147,7 +147,7 @@ python -I -B -S ensaios/migracao_execucao.py $v012
 python -I -B -S ensaios/migracao_treinos.py $v012
 python -I -B -S ensaios/disputa_revisoes.py
 python -I -B -S ensaios/verificar_triagem_integrada.py --sha256 636ba400d67f4133a9140a665487df3630e209778082fe2192d924b7a9371be5
-python -I -B -S ensaios/empacotar.py WOLF-0.15.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.15.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.15.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.15.0-laboratorio.zip
 python -I -B -S ensaios/verificar_laboratorio.py WOLF-0.15.0-laboratorio.zip --arquivo $arquivo

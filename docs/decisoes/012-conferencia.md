@@ -10,16 +10,16 @@ A [mesa](../pesquisa/painel-conferencia.md) e o [terminal](../uso-terminal.md#co
 
 ## O que persiste
 
-- A [fila](../../wolf_local/fila.py) verifica o escopo e o papel na mesma trava do projeto. Em projeto protegido só a supervisão decide. O pedido apresentado precisa corresponder à revisão exibida. As escolhas levam a identificação da conta quando houver sessão protegida. Um projeto aberto não comprova identidade.
-- A [conferência](../../wolf_local/conferencia.py) aceita apenas referências de achados, em um lote de alterações efetivas, sem repetições. Uma referência inválida rejeita todo o lote. Cada evento altera o pedido da rodada. A [cadeia de resumos](../../wolf_local/execucao.py) também cobre a marcação nas revisões sem equipe. Os resumos permitem conferir consistência, sem provar autoria contra alguém que possa reescrever todos os arquivos.
-- A [revisão](../../wolf_local/analise.py) torna obrigatória a classificação de todos os achados a partir da primeira marcação. Desmarcar tudo conserva essa obrigação. Uma inclusão manual cria nova pendência. O supervisor precisa desmarcar o achado antes de retirar a inclusão. Renovar preserva escolhas e cria novo prazo. Aprovar é uma operação separada e requer prazo ativo.
-- A [exportação aprovada](../../wolf_local/arquivos.py) inclui `prioridade_humana` em rodadas conferidas. Preserva as colunas automáticas quando a equipe usa triagem. A identificação da conta fica no projeto. Não há rótulos humanos retroativos.
+- A [fila](../../packages/orchestration/fila.py) verifica o escopo e o papel na mesma trava do projeto. Em projeto protegido só a supervisão decide. O pedido apresentado precisa corresponder à revisão exibida. As escolhas levam a identificação da conta quando houver sessão protegida. Um projeto aberto não comprova identidade.
+- A [conferência](../../packages/orchestration/conferencia.py) aceita apenas referências de achados, em um lote de alterações efetivas, sem repetições. Uma referência inválida rejeita todo o lote. Cada evento altera o pedido da rodada. A [cadeia de resumos](../../packages/core/execucao.py) também cobre a marcação nas revisões sem equipe. Os resumos permitem conferir consistência, sem provar autoria contra alguém que possa reescrever todos os arquivos.
+- A [revisão](../../packages/agents/analise.py) torna obrigatória a classificação de todos os achados a partir da primeira marcação. Desmarcar tudo conserva essa obrigação. Uma inclusão manual cria nova pendência. O supervisor precisa desmarcar o achado antes de retirar a inclusão. Renovar preserva escolhas e cria novo prazo. Aprovar é uma operação separada e requer prazo ativo.
+- A [exportação aprovada](../../packages/core/arquivos.py) inclui `prioridade_humana` em rodadas conferidas. Preserva as colunas automáticas quando a equipe usa triagem. A identificação da conta fica no projeto. Não há rótulos humanos retroativos.
 
 ## Comparação de métodos
 
-A [avaliação](../pesquisa/avaliacao-supervisao.md) exige rodada com conferência completa e aprovação. A [implementação](../../wolf_local/avaliacao.py) reconstitui as entradas permitidas a cada especialista, incluindo consultas históricas. Os métodos recebem referências internas, evidências e motivos. As escolhas humanas e os IDs externos ficam fora dessas entradas.
+A [avaliação](../pesquisa/avaliacao-supervisao.md) exige rodada com conferência completa e aprovação. A [implementação](../../packages/orchestration/avaliacao.py) reconstitui as entradas permitidas a cada especialista, incluindo consultas históricas. Os métodos recebem referências internas, evidências e motivos. As escolhas humanas e os IDs externos ficam fora dessas entradas.
 
-O [painel](../../wolf_local/painel_avaliacao.py) mostra a ordem original, a classificação gravada no recibo e 36 duplas candidatas. Cinco métodos por especialista mais a opção desligada resultam em seis escolhas de cada lado. A avaliação faz dez cálculos locais, reutiliza os resultados entre combinações e não despacha especialistas. Uma consulta ao histórico comum usa somente os recibos. O painel mede separadamente prioridades altas no topo, acertos, erros, itens sem sugestão e falhas de execução.
+O [painel](../../apps/desktop/painel_avaliacao.py) mostra a ordem original, a classificação gravada no recibo e 36 duplas candidatas. Cinco métodos por especialista mais a opção desligada resultam em seis escolhas de cada lado. A avaliação faz dez cálculos locais, reutiliza os resultados entre combinações e não despacha especialistas. Uma consulta ao histórico comum usa somente os recibos. O painel mede separadamente prioridades altas no topo, acertos, erros, itens sem sugestão e falhas de execução.
 
 Na cópia descartável da [demonstração](../../ensaios/preparar_demonstracao.py), usamos o [roteiro de terminal](../uso-terminal.md#conferir-cada-achado-e-avaliar-a-triagem) com os códigos `exemplo` e `revisao`. Estas escolhas humanas são simuladas, definidas pelos IDs da fixture, sem inferir uma regra comercial.
 
@@ -59,7 +59,7 @@ Na perda do primeiro 429 antes do registro foram observadas tentativas em 0, 4 e
 
 ## Distribuição e reprodução
 
-O [kit](../../ensaios/empacotar.py) foi gerado duas vezes com bytes idênticos. A verificação conferiu as somas internas, os sete arquivos e o guia. Requer Python 3.12 com Tk. A cópia cifrada usa CNG do Windows. A distribuição continua local, com dados sintéticos e sem provedores comerciais.
+O [kit](../../scripts/empacotar.py) foi gerado duas vezes com bytes idênticos. A verificação conferiu as somas internas, os sete arquivos e o guia. Requer Python 3.12 com Tk. A cópia cifrada usa CNG do Windows. A distribuição continua local, com dados sintéticos e sem provedores comerciais.
 
 | Arquivo | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -95,7 +95,7 @@ python -I -B -S ensaios/verificar_janela.py
 $area = Join-Path ([IO.Path]::GetTempPath()) ("wolf-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $area
 $kit = Join-Path $area "WOLF-0.9.0.zip"
-python -I -B -S ensaios/empacotar.py $kit
+python -I -B -S scripts/empacotar.py $kit
 python -I -B -S ensaios/verificar_kit.py $kit
 python -I -B -S ensaios/preparar_demonstracao.py (Join-Path $area "treino") --verificar-janela
 ```

@@ -87,11 +87,13 @@ def _migrar(versao_local):
     anterior = _legado("iniciar", senhas)
     sys.path.insert(0, str(Path("novo.pyzw").resolve()))
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, acp, analise
+    from packages.core import VERSAO
+    from packages.providers import acp
+    from packages.agents import analise
 
     assert VERSAO == versao_local
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")) as fonte, \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reimportação")) as csv, \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reimportação")) as csv, \
             patch.object(analise, "despachar", wraps=analise.despachar) as chamadas, \
             patch.object(acp, "despachar", wraps=acp.despachar) as via_acp:
         _negar(_abrir().bases, *PAR)
@@ -182,9 +184,10 @@ def verificar(antigo):
     dados = antigo.read_bytes()
     if sha256(dados).hexdigest() != ANTERIOR:
         raise ValueError("Use o WOLF.pyzw da distribuição Windows 0.5.0 verificada.")
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
-    versao = run_path(str(ROOT / "wolf_local/__init__.py"))["VERSAO"]
+    versao = run_path(str(ROOT / "packages/core/__init__.py"))["VERSAO"]
     novo = aplicativo()
     with TemporaryDirectory(prefix="wolf-migracao-") as tmp:
         pasta = Path(tmp)

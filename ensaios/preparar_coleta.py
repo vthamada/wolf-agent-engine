@@ -60,7 +60,7 @@ def _interromper(fase):
 
 
 def _preparar():
-    from wolf_local.fila import Fila
+    from packages.orchestration.fila import Fila
 
     # O prazo da decisão já venceu na primeira abertura com o relógio real.
     instante = int(time()) - 120
@@ -95,8 +95,8 @@ def _preparar():
 
 
 def _verificar():
-    from wolf_local import VERSAO
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
 
     fila = Fila("dados", "local", "coleta")
     assert not fila.identidade()["protegido"]
@@ -139,7 +139,8 @@ def _verificar():
 
 
 def _pacote(base, *, atalho="Abrir coleta.cmd"):
-    from empacotar import incluir
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import incluir
 
     h = "[a-f0-9]{64}"
     controle = rf"(?:controle\.v1|controle\.runner\.sqlite|indice\.sqlite|cotas-{h}\.sqlite)"
@@ -167,7 +168,8 @@ def gerar(destino):
     if not __debug__:
         raise RuntimeError("Ative as verificações do Python.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     if (destino.suffix.lower() != ".zip" or PureWindowsPath(destino).drive.startswith("\\\\")
             or any(p.is_symlink() or p.is_junction() for p in (destino, *destino.absolute().parents))

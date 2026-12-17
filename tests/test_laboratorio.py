@@ -7,9 +7,9 @@ from unittest.mock import patch
 import sqlite3
 
 from estudio import preparar
-from wolf_local.conhecimento import Identidade, executar
-from wolf_local.laboratorio import executar as laboratorio
-from wolf_local.mesa_ui import ErroMesa
+from packages.memory.conhecimento import Identidade, executar
+from packages.evolution.laboratorio import executar as laboratorio
+from apps.studio.mesa_ui import ErroMesa
 
 
 class ConhecimentoTest(TestCase):
@@ -59,7 +59,7 @@ class ConhecimentoTest(TestCase):
 class LaboratorioTest(TestCase):
     def setUp(self):
         self.pasta = Path(self.enterContext(TemporaryDirectory())) / "dados"
-        self.enterContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
+        self.enterContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
         self.mesa = preparar(self.pasta)
 
     def pedir(self, area, acao="estado", **kw):
@@ -106,7 +106,7 @@ class LaboratorioTest(TestCase):
         def passo(acao, chave, **kw):
             return self.pedir("estoque", acao, projeto="alpha", chave=chave, **kw)["itens"][0]["ajuste"]
 
-        with patch("ensaios.extensoes.ajuste.time.time", return_value=1000) as tempo:
+        with patch("extensions.local.ajuste.time.time", return_value=1000) as tempo:
             inicial = self.pedir("estoque")["itens"][0]["ajuste"]["chave"]
             with self.assertRaises(ErroMesa):
                 passo("aplicar", inicial)

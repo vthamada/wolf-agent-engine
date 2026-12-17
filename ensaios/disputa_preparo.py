@@ -43,7 +43,8 @@ class Transporte:
     def barreira(self, ponto):
         if ponto == self.ponto:
             from wolf_engine import LocalConnector
-            from wolf_local import analise, fila
+            from packages.agents import analise
+            from packages.orchestration import fila
             LocalConnector.call.assert_not_called()
             fila.importar.assert_not_called()
             analise.despachar.assert_not_called()
@@ -51,7 +52,10 @@ class Transporte:
             assert sys.stdin.readline() == "continuar\n"
 
     def transportar(self, etapa, modelo, linhas, fim, *, consulta=None, antes_de_enviar=None):
-        from ensaios.extensoes.analistas import analisar
+        if "wolf_local" in sys.modules:
+            from ensaios.extensoes.analistas import analisar
+        else:
+            from extensions.local.analistas import analisar
         assert (etapa, modelo) == ("variacao", "robusto") and callable(antes_de_enviar)
         assert consulta == [["r00006", "known", 8, "known", 2]]
         assert all(ref.startswith("r") and qa == qb == "known" for ref, qa, _, qb, _ in linhas)
@@ -73,8 +77,12 @@ class Transporte:
 
 
 def abrir(canal, projeto="alpha"):
-    from wolf_local.execucao import CanalPreparavel
-    from wolf_local.fila import Fila
+    if "wolf_local" in sys.modules:
+        from wolf_local.execucao import CanalPreparavel
+        from wolf_local.fila import Fila
+    else:
+        from packages.core.execucao import CanalPreparavel
+        from packages.orchestration.fila import Fila
     return Fila("dados", "sintetico", projeto, relogio=lambda: 100,
                 hermes=CanalPreparavel(canal.transportar) if canal else None)
 
@@ -82,9 +90,9 @@ def abrir(canal, projeto="alpha"):
 @contextmanager
 def vigiar():
     from wolf_engine import LocalConnector
-    from wolf_local import analise
+    from packages.agents import analise
     with (patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")) as fonte,
-          patch("wolf_local.fila.importar", side_effect=AssertionError("Reimportação")) as csv,
+          patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reimportação")) as csv,
           patch.object(analise, "despachar", wraps=analise.despachar) as local):
         yield local
         fonte.assert_not_called()
@@ -305,7 +313,8 @@ def main():
     if len(sys.argv) > 1:
         app = Path("WOLF.pyzw").resolve()
         sys.path.insert(0, str(app))
-        from wolf_local import VERSAO, analise
+        from packages.core import VERSAO
+        from packages.agents import analise
         assert VERSAO == "0.22.0" and Path(analise.__file__).is_relative_to(app)
         modo, ponto = sys.argv[1:]
         if modo == "montar":
@@ -319,7 +328,7 @@ def main():
             observar(ponto, modo == "revogar")
         return
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from ensaios.empacotar import ROOT, aplicativo
+    from scripts.empacotar import ROOT, aplicativo
     from ensaios.cortes_analise import CSV
     programa = aplicativo()
     print(sha256(programa).hexdigest(), sys.version.split()[0], sqlite3.sqlite_version, flush=True)

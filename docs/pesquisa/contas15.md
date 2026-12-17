@@ -1,10 +1,10 @@
 # Contas, limites e prova local de modelo
 
-**14/12/2026** · Base `94a411d` e alterações desta entrega · [Roadmap 18](../roadmap.md#versão-18) · [Vínculos](../../wolf_local/contas.py) · [Livro](../../wolf_local/consumo.py) · [Testes](../../tests/test_contas.py)
+**14/12/2026** · Base `94a411d` e alterações desta entrega · [Roadmap 18](../roadmap.md#versão-18) · [Vínculos](../../packages/providers/contas.py) · [Livro](../../packages/providers/consumo.py) · [Testes](../../tests/test_contas.py)
 
 ## Acesso por agente
 
-O controlador usa o projeto já protegido pelo [cadastro empresarial](../../wolf_local/empresa.py). Toda operação revalida a sessão do índice. O vínculo é exclusivo por organização, projeto, grupo e agente. O operador registra apenas uma referência opaca da conta e a impressão de uma identidade pseudonimizada. O supervisor confere os dados da conta em canal independente e registra uma evidência da conferência. A aprovação dura até 31 dias. A alteração ou suspensão de uma das duas identidades invalida seu uso. Não salve senha, token, e-mail ou extrato no pedido.
+O controlador usa o projeto já protegido pelo [cadastro empresarial](../../packages/enterprise/empresa.py). Toda operação revalida a sessão do índice. O vínculo é exclusivo por organização, projeto, grupo e agente. O operador registra apenas uma referência opaca da conta e a impressão de uma identidade pseudonimizada. O supervisor confere os dados da conta em canal independente e registra uma evidência da conferência. A aprovação dura até 31 dias. A alteração ou suspensão de uma das duas identidades invalida seu uso. Não salve senha, token, e-mail ou extrato no pedido.
 
 Exemplo no PowerShell, com uma pasta já provisionada e operadores fictícios. A senha é solicitada no terminal. No ambiente de teste substitua os valores de identidade e evidência por digestos SHA-256 de dados sintéticos independentes e a validade por um instante Unix futuro.
 

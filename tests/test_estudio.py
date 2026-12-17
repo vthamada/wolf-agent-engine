@@ -16,7 +16,7 @@ class TestEstudio(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pasta = Path(cls.enterClassContext(TemporaryDirectory())) / "projeto"
-        cls.enterClassContext(patch("wolf_local.assinaturas._cliente", side_effect=AssertionError))
+        cls.enterClassContext(patch("packages.providers.assinaturas._cliente", side_effect=AssertionError))
         cls.srv = cls.enterClassContext(Estudio(preparar(cls.pasta)))
         cls.thread = Thread(target=cls.srv.atender)
         cls.thread.start()
@@ -64,7 +64,7 @@ class TestEstudio(unittest.TestCase):
 
     def test_assinatura_isolada_com_origem_e_contrato_proprios(self):
         corpo = b'{"acao":"modelos_livres"}'
-        with patch("wolf_local.assinaturas.modelos_chatgpt", return_value=["modelo-x"]) as consultar:
+        with patch("packages.providers.assinaturas.modelos_chatgpt", return_value=["modelo-x"]) as consultar:
             self.assertEqual(self.requisicao(corpo=corpo)[0], 409)
             for cabe in ({"Origin": "null"}, {"X-Wolf": "x"}, {"Content-Type": "text/plain"}):
                 self.assertEqual(self.requisicao("POST", "/assinatura", corpo, **cabe)[0], 403)
@@ -85,7 +85,7 @@ class TestEstudio(unittest.TestCase):
         inicial = json.loads(raw)
         self.assertEqual(inicial["dialogo"]["proximo"], "variacao")
         self.assertEqual(len(inicial["missoes"]), 2)
-        with patch("wolf_local.dupla_ia.integridade", side_effect=AssertionError):
+        with patch("packages.providers.dupla_ia.integridade", side_effect=AssertionError):
             outra = preparar(self.pasta).executar({"acao": "estado"})
         self.assertEqual(outra["historico"], inicial["historico"])
         self.assertEqual(outra["consumo"]["projeto"]["teto"], 0)

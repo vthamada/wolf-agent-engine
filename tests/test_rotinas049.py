@@ -14,7 +14,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from estudio import Estudio, preparar
-from wolf_local import rotinas
+from packages.orchestration import rotinas
 
 
 def pedido(**opcoes):
@@ -152,7 +152,7 @@ class RotinasDesktop(unittest.TestCase):
         script = """
 import os, sys
 sys.path.insert(0, sys.argv[1])
-from wolf_local.rotinas import Rotinas, _trava
+from packages.orchestration.rotinas import Rotinas, _trava
 s = Rotinas()
 with _trava(s.raiz) as livre:
     assert livre

@@ -4,7 +4,7 @@
 
 ## Situação de controle
 
-A [fila](../../wolf_local/fila.py) coordena o [executor](../../wolf_engine.py) e a [cota compartilhada](../../ensaios/missao/cotas.py). A fonte admite uma consulta de cada vez, com até 30 reservas em dez segundos. O projeto alpha tem duas missões independentes, `batch-01` e `outra`. Cada uma recebe os mesmos dez itens da [fixture da Issue #1](../../fixtures/estudo-001.json) sem ativar a falha HTTP. Neste caso, a espera de três segundos decorre da incerteza sobre uma leitura. A simulação usa relógio lógico em segundos.
+A [fila](../../packages/orchestration/fila.py) coordena o [executor](../../wolf_engine.py) e a [cota compartilhada](../../packages/missions/cotas.py). A fonte admite uma consulta de cada vez, com até 30 reservas em dez segundos. O projeto alpha tem duas missões independentes, `batch-01` e `outra`. Cada uma recebe os mesmos dez itens da [fixture da Issue #1](../../fixtures/estudo-001.json) sem ativar a falha HTTP. Neste caso, a espera de três segundos decorre da incerteza sobre uma leitura. A simulação usa relógio lógico em segundos.
 
 | Instante | Operação e evidência |
 | ---: | --- |
@@ -28,7 +28,7 @@ No controle 0.12.0, cada reenvio durante a reconciliação gravou outra decisão
 | Após gravar a tentativa, antes da chamada | 14 | 17 | 17 | 14 | 14 |
 | Após admissão, antes de gravar a tentativa | 16 | 19 | 19 | 14 | 16 |
 
-A [verificação da decisão já gravada](../../wolf_local/coleta.py) confere o instante, o prazo, a revisão e a última ação da supervisão. O registro da cota na 0.13.0 conservou o instante 11 e a espera até 14. Quando o fechamento ocorreu no instante 16, a fila liberou as consultas imediatamente. Depois de concluir a reconciliação, as duas versões recusaram uma solicitação adicional da supervisão e recusaram o recuo do relógio.
+A [verificação da decisão já gravada](../../packages/orchestration/coleta.py) confere o instante, o prazo, a revisão e a última ação da supervisão. O registro da cota na 0.13.0 conservou o instante 11 e a espera até 14. Quando o fechamento ocorreu no instante 16, a fila liberou as consultas imediatamente. Depois de concluir a reconciliação, as duas versões recusaram uma solicitação adicional da supervisão e recusaram o recuo do relógio.
 
 Por versão, os 12 cortes em 15 contêineres foram confirmados nos pontos esperados. A primeira missão teve 11 reservas e dez leituras. A segunda teve dez reservas e dez leituras. Em cada projeto, o saldo final foi nove unidades. As duas missões terminaram aprovadas uma vez cada, com todos os dez resultados por missão, incluindo dois zeros e um ausente. Nas duas passagens, **zero releituras de itens confirmados**. O controlador conferiu a integridade dos dois bancos de missão, do índice e da cota. Os dois volumes foram descartados, um ao fim de cada passagem.
 

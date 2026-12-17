@@ -10,8 +10,8 @@ from tkinter import ttk
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wolf_local import mesa
-from wolf_local.janela import Janela
+from apps.desktop import mesa
+from apps.desktop.janela import Janela
 
 
 class Oculta(tk.Toplevel):

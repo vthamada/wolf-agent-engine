@@ -10,10 +10,10 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 
 from wolf_engine import WorkerBusy
-from wolf_local import grupos_ui
-from wolf_local.fila import Fila
-from wolf_local.grupos_ui import Catalogo, ErroCatalogo
-from wolf_local.mesa_ui import ErroMesa, Mesa
+from packages.agents import catalogo_grupos
+from packages.orchestration.fila import Fila
+from packages.agents.catalogo_grupos import Catalogo, ErroCatalogo
+from apps.studio.mesa_ui import ErroMesa, Mesa
 
 
 def perfil(nome, modelo, permissoes, **opcoes):
@@ -60,7 +60,7 @@ class GruposTest(TestCase):
         self.assertEqual(antigo["instante"], 123)
         self.enviar("agente", dados=dict(self.leitor, id=ids[0], nome="Editado", provedor="codex"))
         self.mesa = Mesa(Fila(self.raiz, "local", "piloto", existente=True, relogio=lambda: 125))
-        with patch("wolf_local.dupla_ia.run_job", side_effect=AssertionError):
+        with patch("packages.providers.dupla_ia.run_job", side_effect=AssertionError):
             segundo = self.avancar()[1]
             self.assertIn("1 pedido respondido", segundo["resumo"])
             self.assertIn("r00005", segundo["resumo"])
@@ -113,7 +113,7 @@ class GruposTest(TestCase):
             (1, {"teto": 0}, "saldo"),
         ]
         ids = self.cadastrar(self.leitor, self.revisor)
-        with patch("wolf_local.grupos_ui._coletar", side_effect=AssertionError):
+        with patch("packages.agents.catalogo_grupos._coletar", side_effect=AssertionError):
             for i, mudanca, termo in casos:
                 original = dict((self.leitor, self.revisor)[i], id=ids[i])
                 self.enviar("agente", dados=dict(original, **mudanca))
@@ -173,13 +173,13 @@ class GruposTest(TestCase):
 
     def test_falha_antes_do_commit_desfaz_parecer_e_gasto(self):
         self.cadastrar(self.leitor, self.revisor)
-        real = grupos_ui._avancar
+        real = catalogo_grupos._avancar
 
         def cortar(*args):
             real(*args)
             raise RuntimeError("interrompido")
 
-        with patch.object(grupos_ui, "_avancar", cortar), self.assertRaises(ErroMesa):
+        with patch.object(catalogo_grupos, "_avancar", cortar), self.assertRaises(ErroMesa):
             self.avancar()
         self.assertEqual(self.estado, Mesa(self.fila).executar(dict(acao="catalogo")))
         self.assertEqual(len(self.avancar()), 1)

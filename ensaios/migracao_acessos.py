@@ -61,8 +61,9 @@ def _ensaiar(versao_local):
     origens, rodada = _preparar()
     sys.path.insert(0, str(Path("novo.pyzw").resolve()))
     from wolf_engine import LocalConnector
-    from wolf_local import analise, VERSAO
-    from wolf_local.fila import Fila
+    from packages.agents import analise
+    from packages.core import VERSAO
+    from packages.orchestration.fila import Fila
 
     assert VERSAO == versao_local
 
@@ -75,7 +76,7 @@ def _ensaiar(versao_local):
             assert atual == dict(salvo, relogio=atual["relogio"])
 
     with patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura da fonte")) as fonte, \
-            patch("wolf_local.fila.importar", side_effect=AssertionError("Reabertura do CSV")) as csv, \
+            patch("packages.orchestration.fila.importar", side_effect=AssertionError("Reabertura do CSV")) as csv, \
             patch.object(analise, "despachar", wraps=analise.despachar) as espiao:
         gestor = abrir()
         assert not gestor.identidade()["protegido"] and gestor.analise(*PAR) == rodada
@@ -128,7 +129,8 @@ def verificar(antigo):
     if sha256(dados).hexdigest() != ANTERIOR:
         raise ValueError("Use o WOLF.pyzw da distribuição Windows 0.3.1 verificada.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import ROOT, aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import ROOT, aplicativo
 
     with TemporaryDirectory(prefix="wolf-migracao-") as tmp:
         pasta = Path(tmp)
@@ -142,7 +144,7 @@ def verificar(antigo):
         if os.name == "nt":
             ambiente["SystemRoot"] = os.environ["SystemRoot"]
         from runpy import run_path
-        versao = run_path(str(ROOT / "wolf_local/__init__.py"))["VERSAO"]
+        versao = run_path(str(ROOT / "packages/core/__init__.py"))["VERSAO"]
         programa = "import runpy, sys; runpy.run_path('ensaio.py')['_ensaiar'](sys.argv[1])"
         r = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", programa, versao], env=ambiente, cwd=pasta,
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=180)

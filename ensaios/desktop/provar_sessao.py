@@ -17,7 +17,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from estudio import navegador
-from wolf_local import sessao051 as nav
+from packages.browser import sessao051 as nav
 
 
 def conferir(ok):

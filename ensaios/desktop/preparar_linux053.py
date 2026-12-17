@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ensaios.desktop.provar_vm052 import PREPARAR
-from wolf_local.ambientes051 import _IMAGEM, _cliente
+from packages.computer.ambientes051 import _IMAGEM, _cliente
 
 PASTA = ROOT / ".private/linux053"
 PACOTES = ("linux-image-cloud-amd64 busybox-static xvfb xdotool x11-utils x11-xkb-utils "

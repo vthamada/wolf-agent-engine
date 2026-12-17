@@ -25,7 +25,7 @@ Guarde uma [cópia do projeto](../recuperacao.md) antes da primeira tentativa de
 
 ## Conferir o consumo
 
-Em **Revisões → Consumo**, selecione uma linha para ver quantas tentativas tiveram cada resultado. O [agrupamento](../../wolf_local/roteamento.py) separa a equipe e sua versão, a etapa, o modo, a regra e a identificação do executor. A soma do tempo cobre somente as tentativas medidas. O traço indica duração desconhecida. Uma duração medida abaixo de um milissegundo pode aparecer como **0 ms**.
+Em **Revisões → Consumo**, selecione uma linha para ver quantas tentativas tiveram cada resultado. O [agrupamento](../../packages/agents/roteamento.py) separa a equipe e sua versão, a etapa, o modo, a regra e a identificação do executor. A soma do tempo cobre somente as tentativas medidas. O traço indica duração desconhecida. Uma duração medida abaixo de um milissegundo pode aparecer como **0 ms**.
 
 ## Verificação
 

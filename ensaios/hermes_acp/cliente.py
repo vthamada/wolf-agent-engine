@@ -7,8 +7,8 @@ from pathlib import PurePosixPath
 import re
 from secrets import token_hex
 
-from ensaios.extensoes.analistas import analisar
-from wolf_local import VERSAO
+from extensions.local.analistas import analisar
+from packages.core import VERSAO
 
 
 _LINHA = 2 * 1024 * 1024

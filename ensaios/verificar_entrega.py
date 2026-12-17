@@ -12,8 +12,9 @@ from zipfile import BadZipFile, ZipFile
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ensaios import empacotar, empacotar_laboratorio
-from wolf_local import VERSAO
+from scripts import empacotar
+from ensaios import empacotar_laboratorio
+from packages.core import VERSAO
 
 
 PREFIXO = "WOLF-" + VERSAO

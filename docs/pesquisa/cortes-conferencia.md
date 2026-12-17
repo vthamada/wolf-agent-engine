@@ -2,15 +2,15 @@
 
 **Proposta · WOLF 0.9.0 · 12/12/2026**
 
-A [triagem](painel-triagem.md) sugere prioridades. A [conferência](../../wolf_local/conferencia.py) registra uma escolha humana sobre cada achado. A pergunta deste ensaio é se o supervisor consegue distinguir uma marcação perdida antes do commit de uma escolha já gravada sem repetir os pareceres ou alterar as sugestões.
+A [triagem](painel-triagem.md) sugere prioridades. A [conferência](../../packages/orchestration/conferencia.py) registra uma escolha humana sobre cada achado. A pergunta deste ensaio é se o supervisor consegue distinguir uma marcação perdida antes do commit de uma escolha já gravada sem repetir os pareceres ou alterar as sugestões.
 
 ## Protocolo
 
 O [roteiro](../../ensaios/cortes_conferencia.py) usa uma única rodada protegida com os catálogos [base](../../fixtures/catalogo-base.csv), [anterior](../../fixtures/catalogo-exemplo.csv) e [atual](../../fixtures/catalogo-revisao.csv) do kit. São 30 evidências sintéticas. Integridade usa ACP simulado e Bayes padrão. Variação usa um processo do WOLF e três vizinhos. A dupla produziu cinco achados, incluindo uma queda na consulta histórica de SKU-006. O supervisor incluiu SKU-011 manualmente, sem sugestão de modelo.
 
-O [ambiente](../../ensaios/cortes_analise.py) monta o [aplicativo empacotado](../../ensaios/empacotar.py), os roteiros e os três CSV em modo de leitura. Cada contêiner Linux usa um usuário sem privilégios, sem rede externa, com um núcleo e 128 MiB de memória. O mesmo volume descartável contém os dados nas sete execuções. As contas são de teste, com segredos efêmeros passados pela entrada padrão. Cada reinício exige nova autenticação. O relógio lógico avança de 0 a 6.
+O [ambiente](../../ensaios/cortes_analise.py) monta o [aplicativo empacotado](../../scripts/empacotar.py), os roteiros e os três CSV em modo de leitura. Cada contêiner Linux usa um usuário sem privilégios, sem rede externa, com um núcleo e 128 MiB de memória. O mesmo volume descartável contém os dados nas sete execuções. As contas são de teste, com segredos efêmeros passados pela entrada padrão. Cada reinício exige nova autenticação. O relógio lógico avança de 0 a 6.
 
-O processo recebe `SIGKILL` imediatamente antes ou depois de a transação do [histórico da rodada](../../wolf_local/analise.py) gravar o evento. O controlador externo exige saída 137, guarda o identificador anterior do pedido e compara um resumo SHA-256 das tentativas, consulta e sugestões. Um corte anterior ao commit preserva o pedido anterior para repetir a operação. Após o commit, o pedido deve mudar e qualquer reenvio com o identificador anterior deve ser recusado. O histórico da rodada determina o que foi gravado. Uma ação apenas iniciada na trilha de acesso não comprova a conclusão.
+O processo recebe `SIGKILL` imediatamente antes ou depois de a transação do [histórico da rodada](../../packages/agents/analise.py) gravar o evento. O controlador externo exige saída 137, guarda o identificador anterior do pedido e compara um resumo SHA-256 das tentativas, consulta e sugestões. Um corte anterior ao commit preserva o pedido anterior para repetir a operação. Após o commit, o pedido deve mudar e qualquer reenvio com o identificador anterior deve ser recusado. O histórico da rodada determina o que foi gravado. Uma ação apenas iniciada na trilha de acesso não comprova a conclusão.
 
 ## Resultado em contêiner
 

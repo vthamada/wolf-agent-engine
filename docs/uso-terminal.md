@@ -2,7 +2,7 @@
 
 Na saída de `auditoria`, o alvo `exemplo/revisao@42` vincula o início e o desfecho do comando 42 no projeto protegido. O alvo `exemplo/revisao#1@42` identifica suas etapas na primeira rodada. Uma linha `parecer_variacao` com resultado `erro` pode ser seguida de uma nova reserva para a alternativa autorizada. Confira a [trilha por comando](guia-local.md#conferir-um-comando-interrompido) antes de repetir uma ação.
 
-Use Python 3.12 na raiz de uma cópia descartável sem credenciais. O [terminal](../wolf_local/cli.py) opera uma fila SQLite na pasta indicada. O comando mcp recebe várias consultas enquanto a entrada estiver aberta. Os demais terminam após uma operação. O estado sobrevive à saída do processo enquanto a pasta for preservada. Use somente os [exemplos sintéticos](../fixtures/estudo-001.json) ou um CSV fictício. Não há conexão a sistemas empresariais ou provedores externos.
+Use Python 3.12 na raiz de uma cópia descartável sem credenciais. O [terminal](../apps/cli/cli.py) opera uma fila SQLite na pasta indicada. O comando mcp recebe várias consultas enquanto a entrada estiver aberta. Os demais terminam após uma operação. O estado sobrevive à saída do processo enquanto a pasta for preservada. Use somente os [exemplos sintéticos](../fixtures/estudo-001.json) ou um CSV fictício. Não há conexão a sistemas empresariais ou provedores externos.
 
 **O terminal comum não ativa o Hermes.** Em equipes publicadas por aqui, use `local`, `processo` ou `acp`. A opção `acp` executa o agente simulado do WOLF. Para experimentar o servidor Hermes com inferência simulada, use **Abrir laboratorio.cmd** no laboratório separado, descrito no [guia do laboratório](guia-laboratorio.md). Cada sessão usa um projeto temporário e deixa os dados do kit comum intactos.
 

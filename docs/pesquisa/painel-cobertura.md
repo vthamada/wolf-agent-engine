@@ -2,7 +2,7 @@
 
 **WOLF 0.16.0 · 12/12/2026 · Dados sintéticos**
 
-Se os dois pareceres deixarem passar a mesma mudança, a [comparação dos achados](painel-rodadas.md) pode omiti-la. Em **Revisões → Cobertura**, o [painel](../../wolf_local/painel_cobertura.py) parte das diferenças entre os relatórios aprovados. O [controlador](../../wolf_local/cobertura.py) cruza cada diferença com a rodada escolhida e as aprovações anteriores do mesmo par. Cancelamentos e rodadas posteriores ficam de fora. Os itens estáveis contam no resumo e não ocupam linhas da tabela.
+Se os dois pareceres deixarem passar a mesma mudança, a [comparação dos achados](painel-rodadas.md) pode omiti-la. Em **Revisões → Cobertura**, o [painel](../../apps/desktop/painel_cobertura.py) parte das diferenças entre os relatórios aprovados. O [controlador](../../packages/orchestration/cobertura.py) cruza cada diferença com a rodada escolhida e as aprovações anteriores do mesmo par. Cancelamentos e rodadas posteriores ficam de fora. Os itens estáveis contam no resumo e não ocupam linhas da tabela.
 
 ## Como conferir
 
@@ -26,7 +26,7 @@ Em projetos protegidos, a inclusão exige a conta de supervisor. A rodada precis
 
 - Selecione de um a cem itens da página atual, com Ctrl ou Shift para escolher vários. Não há seleção inicial. A troca de página ou filtro limpa a seleção.
 - Escolha apenas mudanças sem achado na rodada atual. Uma linha já coberta impede a inclusão de toda a seleção. **Incluir seleção** pede confirmação e mostra o par, a rodada, a quantidade e até quatro identificadores. Confira a seleção completa na tabela antes de confirmar.
-- A [fila](../../wolf_local/fila.py) confere acesso, prazo e pedido. A [revisão](../../wolf_local/analise.py) registra as inclusões em uma operação. Se o pedido mudar ou houver falha na atualização da tela, volte às revisões e confira o estado gravado antes de tentar de novo.
+- A [fila](../../packages/orchestration/fila.py) confere acesso, prazo e pedido. A [revisão](../../packages/agents/analise.py) registra as inclusões em uma operação. Se o pedido mudar ou houver falha na atualização da tela, volte às revisões e confira o estado gravado antes de tentar de novo.
 - O filtro **Manuais nesta rodada** mostra as inclusões sem copiar classificação anterior. Use **Voltar às revisões → Abrir rodada** para [conferir prioridades](painel-conferencia.md), desfazer uma inclusão ou decidir sobre a rodada. O painel de cobertura não aprova a revisão.
 
 ## Prova local

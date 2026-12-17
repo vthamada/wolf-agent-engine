@@ -10,7 +10,7 @@ import time
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wolf_local import contas
+from packages.providers import contas
 
 
 def diagnosticar_hermes():

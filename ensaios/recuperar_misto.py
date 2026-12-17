@@ -8,7 +8,8 @@ from hashlib import sha256
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ensaios.homologar_misto import ETAPAS, exigir, emitir
 from estudio import preparar
-from wolf_local import turno, coordenacao, livre
+from packages.orchestration import turno
+from packages.agents import coordenacao, livre
 
 
 def verificar(mesa):

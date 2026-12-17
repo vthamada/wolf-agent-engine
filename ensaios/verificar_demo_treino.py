@@ -21,9 +21,10 @@ def verificar():
     programa = pasta / "WOLF.pyzw"
     sys.path.insert(0, str(programa))
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, analise
-    from wolf_local.fila import Fila
-    from wolf_local.janela import Janela
+    from packages.core import VERSAO
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
+    from apps.desktop.janela import Janela
 
     assert Path(analise.__file__).is_relative_to(programa)
 

@@ -2,19 +2,19 @@
 
 **WOLF 0.21.0 · 12/12/2026 · Ensaio local com transporte simulado**
 
-Uma rodada pode estar ocupada mesmo antes de reservar a próxima tentativa. Na [janela de Revisões](../../wolf_local/mesa.py), **Preparando** indica que o WOLF está abrindo a sessão. **Em execução** indica que a tentativa já foi reservada. O contador da rodada inclui as reservas de etapas anteriores.
+Uma rodada pode estar ocupada mesmo antes de reservar a próxima tentativa. Na [janela de Revisões](../../apps/desktop/mesa.py), **Preparando** indica que o WOLF está abrindo a sessão. **Em execução** indica que a tentativa já foi reservada. O contador da rodada inclui as reservas de etapas anteriores.
 
 ## Como acompanhar
 
 1. Abra **Revisões** em outra instância do projeto. Selecione a rodada e clique em **Abrir rodada**.
 2. Confira o estado no título e no cartão do especialista. Durante o preparo e a execução, a consulta oferece **Atualizar** e **Fechar**. Não permite cancelar, resolver uma reserva ou escolher outra rota. Fechar a consulta mantém o processamento.
-3. Use **Atualizar** para consultar a [fila](../../wolf_local/fila.py). A aba **Tentativas** só ganha uma linha quando há reserva. A janela que iniciou a operação mostra um indicador de atividade até o retorno.
+3. Use **Atualizar** para consultar a [fila](../../packages/orchestration/fila.py). A aba **Tentativas** só ganha uma linha quando há reserva. A janela que iniciou a operação mostra um indicador de atividade até o retorno.
 
-A [projeção do turno](../../wolf_local/turnos.py) combina o estado persistido com a posse atual do par de relatórios. A sessão em preparo ainda não consome uma tentativa do especialista. Depois de uma interrupção, consulte a rodada novamente. Uma tentativa **Sem recibo** em rodada **Incerta** exige a [conferência da reserva](painel-disputa.md).
+A [projeção do turno](../../packages/orchestration/turnos.py) combina o estado persistido com a posse atual do par de relatórios. A sessão em preparo ainda não consome uma tentativa do especialista. Depois de uma interrupção, consulte a rodada novamente. Uma tentativa **Sem recibo** em rodada **Incerta** exige a [conferência da reserva](painel-disputa.md).
 
 ## Quando o preparo falha
 
-A [mensagem da central](../../wolf_local/execucao.py) identifica a fase e informa que a etapa não gastou uma tentativa. A janela consulta a rodada de novo, sem repetir a operação. **Processar** pode já ter confirmado Integridade quando o preparo de Variação falha. Confira a etapa, o saldo e o parecer anterior antes de tentar novamente.
+A [mensagem da central](../../packages/core/execucao.py) identifica a fase e informa que a etapa não gastou uma tentativa. A janela consulta a rodada de novo, sem repetir a operação. **Processar** pode já ter confirmado Integridade quando o preparo de Variação falha. Confira a etapa, o saldo e o parecer anterior antes de tentar novamente.
 
 Se houver uma [alternativa publicada](painel-rotas.md), a supervisão pode escolhê-la antes da primeira reserva da etapa. A pergunta começa em **Não**. A troca é irreversível nessa rodada e mantém o saldo. O operador precisa acionar o processamento para usar a nova rota. Uma interrupção do canal depois da reserva mantém o gasto e segue o tratamento de falha de execução.
 
@@ -42,4 +42,4 @@ python -B -S -m unittest tests.test_mesa tests.test_painel_rotas tests.test_pain
 python -I -B -S ensaios/verificar_preparo.py
 ```
 
-O ensaio usou um perfil temporário, um projeto aberto e o [canal de preparação](../../wolf_local/analise.py) com respostas determinísticas. As duas pausas ocorreram em outra instância da fila, em uma thread do mesmo processo. A janela real do Tk permaneceu oculta, com respostas programadas para os diálogos. A prova não iniciou o Hermes, Docker ou um serviço de rede. Não mediu latência, custo de modelo ou legibilidade em outras escalas de tela.
+O ensaio usou um perfil temporário, um projeto aberto e o [canal de preparação](../../packages/agents/analise.py) com respostas determinísticas. As duas pausas ocorreram em outra instância da fila, em uma thread do mesmo processo. A janela real do Tk permaneceu oculta, com respostas programadas para os diálogos. A prova não iniciou o Hermes, Docker ou um serviço de rede. Não mediu latência, custo de modelo ou legibilidade em outras escalas de tela.

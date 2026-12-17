@@ -12,8 +12,8 @@ from tempfile import TemporaryDirectory
 from threading import Event, Timer
 from time import monotonic
 
-from ensaios.extensoes.analistas import validar
-from wolf_local.execucao import CanalPreparavel, RespostaOmitida, TurnoInterrompido
+from extensions.local.analistas import validar
+from packages.core.execucao import CanalPreparavel, RespostaOmitida, TurnoInterrompido
 from ensaios.hermes_acp import cliente, prova
 
 
@@ -64,7 +64,7 @@ def _montar(raiz):
     # Copiar só os dois módulos fixados, sem compartilhar o diretório que os contém.
     argumentos = []
     for origem, hash_esperado in ((prova.AQUI / "servidor.py", _SERVIDOR),
-                                  (prova.RAIZ / "ensaios/extensoes/analistas.py", _ANALISTAS)):
+                                  (prova.RAIZ / "extensions/local/analistas.py", _ANALISTAS)):
         dados = origem.read_bytes().replace(b"\r\n", b"\n")
         if sha256(dados).hexdigest() != hash_esperado:
             raise ValueError("O programa isolado diverge da revisão conferida.")

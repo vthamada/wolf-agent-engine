@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from ensaios.hermes_acp import cliente
-from wolf_local import VERSAO
+from packages.core import VERSAO
 
 
 SESSAO = "b7548005-f0f0-4811-8d6a-ff374f4a2072"

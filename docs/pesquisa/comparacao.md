@@ -1,10 +1,10 @@
 # Comparação local de versões de catálogo
 
-**Prova sintética de 12/12/2026.** A [conferência da trilha 005](prova-005.md) responde quais identificadores ficaram fora do relatório. Para saber o que mudou em um item que continua presente, o [comparador](../../wolf_local/comparacao.py) compara a qualidade e o valor de cada evidência em dois lotes aprovados.
+**Prova sintética de 12/12/2026.** A [conferência da trilha 005](prova-005.md) responde quais identificadores ficaram fora do relatório. Para saber o que mudou em um item que continua presente, o [comparador](../../packages/orchestration/comparacao.py) compara a qualidade e o valor de cada evidência em dois lotes aprovados.
 
 ## Como usar
 
-Na [fila local](../../wolf_local/fila.py), selecione duas missões concluídas da mesma organização e projeto, com códigos distintos. A primeira é a referência anterior. A segunda é a versão que o operador deseja examinar. A ordem é explícita, sem inferência pelo nome ou pela data. Compare dois CSVs importados ou dois exemplos. Cada missão precisa ter uma única consolidação aprovada.
+Na [fila local](../../packages/orchestration/fila.py), selecione duas missões concluídas da mesma organização e projeto, com códigos distintos. A primeira é a referência anterior. A segunda é a versão que o operador deseja examinar. A ordem é explícita, sem inferência pelo nome ou pela data. Compare dois CSVs importados ou dois exemplos. Cada missão precisa ter uma única consolidação aprovada.
 
 No [terminal](../uso-terminal.md), com a pasta do ensaio em `$p` e duas missões aprovadas com códigos `anterior` e `atual`, execute na raiz do projeto.
 
@@ -45,4 +45,4 @@ O conjunto controlado preservou os dez IDs e inverteu a ordem das linhas do segu
 
 No ensaio integrado, dois CSVs fictícios passaram por autorização e aprovação. Cada missão fez duas consultas ao conector local. Após a aprovação, a comparação funcionou com chamadas ao importador, conector e revisor de modelo programadas para interromper o teste se ocorressem. A fila abriu os dois estados salvos e houve zero consultas adicionais à fonte, zero reimportações e zero chamadas de modelo. O módulo recebe os registros em memória. Para uma união com `n` itens, a ordenação custa `O(n log n)` e a memória adicional é proporcional a `n`. O teste com duas listas disjuntas de 5.000 itens retornou 10.000 alterações.
 
-**Limites.** A fila fornece os dados aprovados e o escopo. A função isolada valida o contrato dos dicionários e não autentica a origem. O operador precisa verificar se os dois catálogos usam as mesmas unidades, semântica e identificadores estáveis. A igualdade numérica usa a representação do [importador](../../wolf_local/arquivos.py), sem tolerância ou regra contábil. O ensaio não mediu ganho financeiro, latência em produção ou integridade de fontes externas.
+**Limites.** A fila fornece os dados aprovados e o escopo. A função isolada valida o contrato dos dicionários e não autentica a origem. O operador precisa verificar se os dois catálogos usam as mesmas unidades, semântica e identificadores estáveis. A igualdade numérica usa a representação do [importador](../../packages/core/arquivos.py), sem tolerância ou regra contábil. O ensaio não mediu ganho financeiro, latência em produção ou integridade de fontes externas.

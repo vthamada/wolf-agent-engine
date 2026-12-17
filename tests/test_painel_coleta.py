@@ -2,7 +2,7 @@
 
 import unittest
 
-from wolf_local.painel_coleta import _aviso, _detalhe, _hora, _linha, _opcao, _pagina, _pergunta, _resumo
+from apps.desktop.painel_coleta import _aviso, _detalhe, _hora, _linha, _opcao, _pagina, _pergunta, _resumo
 
 
 def tentativa(**campos):

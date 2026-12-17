@@ -11,12 +11,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ensaios.extensoes import triagem
-from wolf_local import prioridades, treinos
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
-from wolf_local.roteamento import consumo
+from extensions.local import triagem
+from packages.orchestration import prioridades, treinos
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
+from packages.agents.roteamento import consumo
 
 
 PAR = ("origem", "fim")
@@ -229,7 +229,7 @@ class TreinosTest(unittest.TestCase):
         self.assertEqual(len(self.f.times()), 1)
 
     def test_canal_hermes_recebe_mesmas_linhas_com_e_sem_treino(self):
-        from ensaios.extensoes.analistas import analisar
+        from extensions.local.analistas import analisar
 
         chamadas = []
 

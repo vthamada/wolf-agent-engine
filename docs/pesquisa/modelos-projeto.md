@@ -1,6 +1,6 @@
 # Treino local por especialista a partir de decisões humanas
 
-**Proposta · WOLF 0.12.0 · 12/12/2026.** Um projeto pode experimentar um critério de prioridade diferente da regra de impacto. O gestor escolhe uma rodada já aprovada, com uma prioridade humana por achado. O [coordenador de treinos](../../wolf_local/treinos.py) verifica a origem. A [extensão estatística](../../ensaios/extensoes/triagem.py) transforma os exemplos em contagens que ficam separadas por especialista. O projeto continua podendo usar os [métodos originais](modelos-triagem.md).
+**Proposta · WOLF 0.12.0 · 12/12/2026.** Um projeto pode experimentar um critério de prioridade diferente da regra de impacto. O gestor escolhe uma rodada já aprovada, com uma prioridade humana por achado. O [coordenador de treinos](../../packages/orchestration/treinos.py) verifica a origem. A [extensão estatística](../../extensions/local/triagem.py) transforma os exemplos em contagens que ficam separadas por especialista. O projeto continua podendo usar os [métodos originais](modelos-triagem.md).
 
 ## O que o classificador aprende
 
@@ -15,7 +15,7 @@ A entrada é uma lista de grupos no formato `[motivo, atributo, altas, normais]`
 
 O histórico só contribui com respostas que geraram um achado. As inclusões manuais do supervisor ficam fora das duas etapas. A função `exemplos` recebe as referências com marca alta de toda a rodada e associa apenas as da própria etapa. Entre os achados desta etapa, as referências restantes contam como normais. Isso exige que o chamador tenha verificado a conferência completa. O módulo de estatística, isoladamente, não distingue uma marca normal de um rótulo omitido.
 
-A [detecção](../../ensaios/extensoes/analistas.py) permite alta ou queda a partir de 50% em módulo. O modelo robusto compara a variação com a mediana e exige pelo menos 10% em módulo. Um desvio acima da mediana pode ser uma queda. O validador aceita esse caso. Ele rejeita grupos repetidos, fora de ordem, de outra etapa, sem votos ou com atributos impossíveis, contagens negativas, booleanos e totais acima de dez mil. Validar intervalos não prova que um grupo veio do projeto autorizado. A origem e o pedido da revisão são conferidos pelo coordenador.
+A [detecção](../../extensions/local/analistas.py) permite alta ou queda a partir de 50% em módulo. O modelo robusto compara a variação com a mediana e exige pelo menos 10% em módulo. Um desvio acima da mediana pode ser uma queda. O validador aceita esse caso. Ele rejeita grupos repetidos, fora de ordem, de outra etapa, sem votos ou com atributos impossíveis, contagens negativas, booleanos e totais acima de dez mil. Validar intervalos não prova que um grupo veio do projeto autorizado. A origem e o pedido da revisão são conferidos pelo coordenador.
 
 ## Escolha e limites
 

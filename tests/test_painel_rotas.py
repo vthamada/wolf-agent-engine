@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import Mock
 
-from wolf_local import mesa
+from apps.desktop import mesa
 
 
 PAR = "antes", "agora"

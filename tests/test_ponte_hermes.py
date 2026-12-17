@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from ensaios.hermes_acp import ponte
 from tests.test_cliente_hermes import INICIO, NOVA, FIM, CANCELADO, LINHAS, ACHADOS, _entrega, _parte, _fluxo
-from wolf_local.execucao import RespostaOmitida, TurnoInterrompido
+from packages.core.execucao import RespostaOmitida, TurnoInterrompido
 
 
 _VOLUME = "wolf-estudo-001-" + "a" * 32

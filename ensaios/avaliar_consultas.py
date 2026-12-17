@@ -13,9 +13,9 @@ from time import perf_counter_ns
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from wolf_local import VERSAO
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
+from packages.core import VERSAO
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
 
 
 LOTES = ("historico", "anterior", "atual")

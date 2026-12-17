@@ -26,7 +26,7 @@ No [ensaio de capacidade](../pesquisa/carga-lote.md), a fila recusou 101 missõe
 
 ## O que a seleção permite
 
-- O [painel](../pesquisa/painel-lote.md) começa vazio. O [planejamento](../../wolf_local/lote.py) expõe metadados, sem linhas de catálogo, valores, conversas ou pareceres. Cada código exige o identificador da revisão vista pelo operador. A [fila](../../wolf_local/fila.py) restringe o acesso ao projeto e ao papel.
+- O [painel](../pesquisa/painel-lote.md) começa vazio. O [planejamento](../../packages/orchestration/lote.py) expõe metadados, sem linhas de catálogo, valores, conversas ou pareceres. Cada código exige o identificador da revisão vista pelo operador. A [fila](../../packages/orchestration/fila.py) restringe o acesso ao projeto e ao papel.
 - O executor aceita de uma a cem missões e recusa a seleção inteira se encontrar um pedido inválido antes de iniciar. Percorre por prioridade, criação e código, uma etapa por missão em cada rodada. Uma etapa de coleta pode consumir vários itens. A lista de códigos permanece fixa.
 - A espera de 0 a 300 segundos vale para as pausas da execução inteira. A fila libera a trava enquanto aguarda e consulta os pedidos em intervalos de até um segundo programado. O tempo das etapas e atrasos do sistema ficam fora da garantia de duração. A cota continua compartilhada entre missões da mesma fonte.
 - Um pedido alterado, uma reserva que exige intervenção ou o fim do acesso interrompem a continuação. Cada etapa tem sua própria confirmação. Não há transação global. A parada solicitada durante a coleta permite concluir o item em curso. Se a aplicação cair, a recuperação usa as evidências de cada missão. A seleção precisa ser refeita.
@@ -45,9 +45,9 @@ Na falha persistente, a cota registrou o segundo 429 e a missão ficou sem o des
 
 ## Distribuição e compatibilidade
 
-O aplicativo anterior descartava os resultados esperados ao construir a tarefa, mas ainda levava o arquivo completo na distribuição. O [empacotador](../../ensaios/empacotar.py) agora remove os dois campos `expected` antes de gravar a entrada. A [carga do cenário](../../ensaios/missao/cenarios.py) exige a projeção de SHA-256 `b8a67de9b60d65192f94c925bc1d93676c7a920fdc08859c4034f5abba1b6897` no aplicativo compactado. O [laboratório](../../ensaios/empacotar_laboratorio.py) usa a mesma projeção e compartilha somente a preparação do [ambiente](../../ensaios/hermes_001/ambiente.py) com o comparador. O ZIP de fontes preserva a [fixture original](../../fixtures/estudo-001.json) e os verificadores para reprodução.
+O aplicativo anterior descartava os resultados esperados ao construir a tarefa, mas ainda levava o arquivo completo na distribuição. O [empacotador](../../scripts/empacotar.py) agora remove os dois campos `expected` antes de gravar a entrada. A [carga do cenário](../../packages/missions/cenarios.py) exige a projeção de SHA-256 `b8a67de9b60d65192f94c925bc1d93676c7a920fdc08859c4034f5abba1b6897` no aplicativo compactado. O [laboratório](../../ensaios/empacotar_laboratorio.py) usa a mesma projeção e compartilha somente a preparação do [ambiente](../../ensaios/hermes_001/ambiente.py) com o comparador. O ZIP de fontes preserva a [fixture original](../../fixtures/estudo-001.json) e os verificadores para reprodução.
 
-A [versão do aplicativo](../../wolf_local/__init__.py) passou a 0.14.0. A implementação dos especialistas locais continua na 0.13.0. Manter a identificação do [executor](../../wolf_local/execucao.py) estável evita mudar o formato do índice só por alteração na fila ou na janela. Uma mudança das regras ou do protocolo do executor exige rever a sua versão e a compatibilidade dos recibos.
+A [versão do aplicativo](../../packages/core/__init__.py) passou a 0.14.0. A implementação dos especialistas locais continua na 0.13.0. Manter a identificação do [executor](../../packages/core/execucao.py) estável evita mudar o formato do índice só por alteração na fila ou na janela. Uma mudança das regras ou do protocolo do executor exige rever a sua versão e a compatibilidade dos recibos.
 
 A [prova entre versões](../pesquisa/compatibilidade-lote.md) abriu na 0.14 um projeto iniciado na 0.13. O instante 102 não permitiu retomar. Em 103, o executor leu somente i05 a i10. A segunda etapa da equipe completou os dois recibos. Ambas as versões conferiram o índice 25 sem repetir consultas ou pareceres. O ensaio usou projeto aberto e especialistas locais. [Guarde uma cópia antes de atualizar](../recuperacao.md#atualizar-da-0130-para-a-0140).
 
@@ -138,7 +138,7 @@ python -I -B -S ensaios/compatibilidade_lote.py $anterior
 python -I -B -S ensaios/verificar_lote.py
 python -I -B -S ensaios/disputa_revisoes.py
 python -I -B -S ensaios/verificar_triagem_integrada.py --sha256 069fd15c6799a68c504a3f51e290df122706f443b4ed6f9538cee6a538071e1d
-python -I -B -S ensaios/empacotar.py WOLF-0.14.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.14.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.14.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.14.0-laboratorio.zip
 python -I -B -S ensaios/verificar_laboratorio.py WOLF-0.14.0-laboratorio.zip --arquivo $arquivo

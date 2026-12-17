@@ -1,6 +1,6 @@
 # ACP local para dois analistas determinísticos
 
-**WOLF 0.5.0 · Prova sintética de 12/12/2026 · Trilhas 002, 003 e 006.** O [cliente e o agente de teste](../../wolf_local/acp.py) executam uma análise local por sessão ACP v1. A pergunta é se o mesmo lote produz os mesmos achados quando o cliente precisa negociar o modelo e conferir o turno de um processo separado.
+**WOLF 0.5.0 · Prova sintética de 12/12/2026 · Trilhas 002, 003 e 006.** O [cliente e o agente de teste](../../packages/providers/acp.py) executam uma análise local por sessão ACP v1. A pergunta é se o mesmo lote produz os mesmos achados quando o cliente precisa negociar o modelo e conferir o turno de um processo separado.
 
 **Decisão proposta.** Oferecer `acp` como opção explícita de análise. O modo `local` continua com o menor custo medido. O ganho de ACP neste ensaio é verificar a negociação, o vínculo entre sessão e resposta e o tratamento de falhas. O [estudo documental](acp.md) cobre a hipótese mais ampla de supervisão de runtimes. O ensaio atual termina na entrega de um parecer e mantém a retomada da missão a cargo do WOLF.
 
@@ -19,7 +19,7 @@ Revisão pública [`6cfd016aa671d049c7ae35a0354f09b68168050c`](https://github.co
 
 O JSON dentro do texto é um **contrato privado do ensaio**. Ele contém versão, identificador aleatório do pedido, etapa, modelo e lote. A resposta contém o SHA-256 da representação compacta do pedido completo, inclusive ID de sessão, e uma lista ordenada de achados com `ref` e `motivo`. O resumo vincula a resposta ao turno. Ele não autentica o processo.
 
-O [contrato dos analistas](../../ensaios/extensoes/analistas.py) admite até 10.000 referências opacas por lote. Integridade usa `cobertura` ou `cadastro`, com os valores ocultos. Variação usa `limiar` ou `robusto` e só recebe pares de números conhecidos. A análise usa regras e estatística descritiva. Os nomes de modelos identificam essas variantes. Nenhum deles é um modelo de linguagem.
+O [contrato dos analistas](../../extensions/local/analistas.py) admite até 10.000 referências opacas por lote. Integridade usa `cobertura` ou `cadastro`, com os valores ocultos. Variação usa `limiar` ou `robusto` e só recebe pares de números conhecidos. A análise usa regras e estatística descritiva. Os nomes de modelos identificam essas variantes. Nenhum deles é um modelo de linguagem.
 
 O cliente confere campos, tipos, IDs, ordem da interação, modelo, resumo, referências, ordem dos achados e motivos aceitos. O cálculo determinístico é repetido em memória sobre o mesmo lote para detectar omissões e motivos plausíveis incorretos. Isso aumenta o custo de CPU, sem consultar as fontes novamente. A mesma implementação calcula e confere, por isso um erro comum na regra de negócio pode passar. Uma falha invalida o turno inteiro, sem troca automática ou reapresentação do pedido.
 
@@ -39,7 +39,7 @@ Para repetir a medição abaixo no mesmo ambiente, use o lote do teste `test_dez
 
 | Despachante | 1ª rodada, ms | 2ª rodada, ms | 3ª rodada, ms | Mediana, ms |
 | --- | ---: | ---: | ---: | ---: |
-| [Local](../../wolf_local/processo.py) | 148,22 | 58,59 | 63,96 | 63,96 |
+| [Local](../../packages/providers/processo.py) | 148,22 | 58,59 | 63,96 | 63,96 |
 | [Processo](processo.md) | 542,32 | 334,33 | 374,70 | 374,70 |
 | ACP | 528,72 | 434,17 | 505,48 | 505,48 |
 

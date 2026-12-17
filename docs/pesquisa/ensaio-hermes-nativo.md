@@ -2,13 +2,13 @@
 
 **Proposta · 12/12/2026 · WOLF 0.10.0 · Trilhas 002, 003, 005 e 006**
 
-A pergunta é se o [coordenador](../../wolf_local/analise.py) consegue respeitar o provedor escolhido para cada especialista, inclusive após perder o processo, sem conceder acesso ao Hermes por meio de um arquivo de projeto. O [executor mínimo da Issue #1](../decisoes/001-executor.md) continua responsável pela coleta. Este ensaio começa com a revisão de três missões concluídas.
+A pergunta é se o [coordenador](../../packages/agents/analise.py) consegue respeitar o provedor escolhido para cada especialista, inclusive após perder o processo, sem conceder acesso ao Hermes por meio de um arquivo de projeto. O [executor mínimo da Issue #1](../decisoes/001-executor.md) continua responsável pela coleta. Este ensaio começa com a revisão de três missões concluídas.
 
 ## Limite entre provedor, transporte e triagem
 
 O [operador](../../ensaios/hermes_acp/operador.py) publica o provedor no perfil da equipe. O processo que cria a análise com Hermes e cada processo que reserva um turno dele devem fornecer `Fila(..., hermes=transportar)`. Exige-se também uma base histórica. A função de transporte existe só naquele processo. Um novo processo pode ler o projeto, conferir recibos, resolver uma incerteza, dar um passo local autorizado ou finalizar uma revisão pronta sem carregar o canal. Se o próximo turno requer Hermes, `passo` e `processar` sem canal devem ser recusados com o estado e o saldo intactos.
 
-A [identidade](../../wolf_local/execucao.py) e o [despacho ACP](../../wolf_local/acp.py) vêm do próprio pacote. O teste observa despachos e classificações e impede novas leituras da fonte. A [série anterior](../decisoes/010-execucao.md) usava o rótulo de transporte `acp` também para o Hermes. Preservamos a leitura daqueles recibos.
+A [identidade](../../packages/core/execucao.py) e o [despacho ACP](../../packages/providers/acp.py) vêm do próprio pacote. O teste observa despachos e classificações e impede novas leituras da fonte. A [série anterior](../decisoes/010-execucao.md) usava o rótulo de transporte `acp` também para o Hermes. Preservamos a leitura daqueles recibos.
 
 A [primeira nova reserva de equipe](../../ensaios/migracao_execucao.py) na 0.10.0 exige índice 15 ou 16, conforme a proteção do projeto. Se uma rodada antiga já tem os pareceres, a [primeira marca humana](../../ensaios/migracao_conferencia.py) pode ocorrer sem nova reserva. Nesse caso o projeto com catálogo usa 11 ou 12 e o projeto sem catálogo usa 13 ou 14. O roteiro da 0.8.0 cobre o cenário protegido com catálogo, passando de 10 para 12 no commit da marca.
 

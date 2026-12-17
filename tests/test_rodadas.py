@@ -10,11 +10,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local import rodadas
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila, _chave
-from wolf_local.roteamento import consumo
+from packages.orchestration import rodadas
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila, _chave
+from packages.agents.roteamento import consumo
 
 
 PAR = ("antes", "depois")
@@ -101,11 +101,11 @@ class RodadasTest(unittest.TestCase):
 
     def test_mesmo_par_base_diferente_e_provedor_efetivo_sem_redespacho(self):
         a, b = self.iniciar(publicada=True, historico=True)
-        with patch("wolf_local.analise.despachar", side_effect=TimeoutError()):
+        with patch("packages.agents.analise.despachar", side_effect=TimeoutError()):
             b = self.agir(b, "passo")
         b = self.agir(b, "processar")
         saldo = consumo(self.f.revisoes())
-        with patch("wolf_local.analise.despachar", side_effect=AssertionError), \
+        with patch("packages.agents.analise.despachar", side_effect=AssertionError), \
                 patch("wolf_engine.LocalConnector.call", side_effect=AssertionError):
             r = self.comparar()
             self.assertEqual(r, self.abrir().comparar_rodadas(*PAR, 1, 2))

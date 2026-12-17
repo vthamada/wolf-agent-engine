@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from wolf_engine import WorkerBusy
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila
 
 
 class TestCopia(unittest.TestCase):

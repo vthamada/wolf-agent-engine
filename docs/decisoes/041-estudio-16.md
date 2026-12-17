@@ -15,18 +15,18 @@ Manter o [executor mínimo](001-executor.md) para leituras retomáveis e operaç
 | 18.2 | Reserva antes do envio. Disputa pelo último turno, consulta offline e conciliação por auditor. | Livro único entre estações autorizadas e confronto com franquias e extratos reais. Respostas de custo desconhecido continuam sem valor. |
 | 18.4 | [Hermes e Docker](../pesquisa/hermes16.md) com seis cenários, cortes no 429 e soma, além do [Ollama local](../pesquisa/executor15.md). | Homologação separada de API comercial se autorizada, com orçamento e condições próprios. O provedor simulado não avalia raciocínio nem faturamento real. |
 | 19.3 | [Diário](../pesquisa/homologacao16.md) de percurso com duração, erros e dificuldades. | Acompanhar operadores, incluindo a decisão do responsável do piloto. |
-| 20.3 | Papéis distintos nos [controles do piloto](../../wolf_local/governanca.py), no despacho e na conciliação. Bloqueio de intervenções diretas sobre recibos de contas vinculadas. | Ampliar a validação a todos os pontos de entrada. A interface individual e os clientes independentes não são uma fronteira de segurança empresarial. |
+| 20.3 | Papéis distintos nos [controles do piloto](../../packages/security/governanca.py), no despacho e na conciliação. Bloqueio de intervenções diretas sobre recibos de contas vinculadas. | Ampliar a validação a todos os pontos de entrada. A interface individual e os clientes independentes não são uma fronteira de segurança empresarial. |
 | 20.4 | [Transferência protegida de exercício](../pesquisa/recuperacao16.md) exige outra instalação e outro contexto de proteção. | Executar a restauração em segunda estação, conferir acesso, perdas e tempos. O diário de homologação permanece separado da cópia do projeto. |
 | 21.4 | Importação da avaliação vinculada ao relatório. O saldo digital disponível da Olist continua como referência. | Validação manual, tempo, custo e decisão do responsável. A amostra anterior não tem cem pares conclusivos. |
 | 22.3 | Metas explícitas de disponibilidade, prazo de recuperação e perda. Registro de evidências, incidente e resolução. | Medir operação, disponibilidade e recuperação com plantão e responsáveis reais. |
 | 22.4 | Etapas percentuais com controle de versão, suspensão e nova avaliação por ampliação. | Treinamento, suporte, aceite do responsável e implantação gradual autorizada. O diário não altera o tráfego. |
-| E21 | [Ensaio de triagem](../../ensaios/triagem_olist.py) opcional após conferência. Só recebe pares de classes. | Amostra humana autorizada com classes suficientes e ganho sem novas omissões. Nenhuma promoção. |
+| E21 | [Ensaio de triagem](../../integrations/olist/triagem_olist.py) opcional após conferência. Só recebe pares de classes. | Amostra humana autorizada com classes suficientes e ganho sem novas omissões. Nenhuma promoção. |
 
 O fluxo de homologação usa os formatos privados de relatório e avaliação da primeira aplicação. A fila, o livro e o executor não dependem da Olist ou do Mercado Livre. Os roteiros em [recuperação](../pesquisa/recuperacao16.md), [despacho](../pesquisa/despacho16.md) e [homologação](../pesquisa/homologacao16.md) explicam como coletar as evidências que faltam. Nenhum arquivo privado entra no kit.
 
 ## Validação e entrega
 
-O [empacotador](../../ensaios/empacotar_estudio.py) inclui os três comandos novos e seus módulos. Use uma pasta nova. Para voltar à edição anterior use a cópia íntegra da origem. O teste de migração cria uma conversa, uma nota, uma tentativa e uma fila sintéticas e verifica a restauração de cada origem. Projetos empresariais ficam em raiz separada.
+O [empacotador](../../scripts/empacotar_estudio.py) inclui os três comandos novos e seus módulos. Use uma pasta nova. Para voltar à edição anterior use a cópia íntegra da origem. O teste de migração cria uma conversa, uma nota, uma tentativa e uma fila sintéticas e verifica a restauração de cada origem. Projetos empresariais ficam em raiz separada.
 
 ```powershell
 python -E -s -B -S -m unittest tests.test_despacho tests.test_homologacao16 tests.test_recuperacao16 tests.test_atualizacao

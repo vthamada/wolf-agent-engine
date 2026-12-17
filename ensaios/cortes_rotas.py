@@ -149,11 +149,13 @@ def enviar(fila, acao, etapa, pedido, corte=None):
 def executar(fase):
     assert os.geteuid() == 65534 and set(os.listdir("/sys/class/net")) == {"lo"}
     sys.path.insert(0, "/app/WOLF.pyzw")
-    from ensaios.extensoes import triagem
+    from extensions.local import triagem
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, acp, analise
-    from wolf_local.fila import Fila
-    from wolf_local.roteamento import consumo
+    from packages.core import VERSAO
+    from packages.providers import acp
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
+    from packages.agents.roteamento import consumo
 
     assert VERSAO == "0.22.0"
     entrada = json.load(sys.stdin)
@@ -171,7 +173,7 @@ def executar(fase):
         agora = 20 + 2 * fase
 
     with (patch.object(LocalConnector, "call", side_effect=AssertionError("Releitura")) as fonte,
-          patch("wolf_local.fila.importar", side_effect=AssertionError("Nova importação")) as arquivo,
+          patch("packages.orchestration.fila.importar", side_effect=AssertionError("Nova importação")) as arquivo,
           patch.object(analise, "despachar", wraps=analise.despachar) as local,
           patch.object(acp, "despachar", wraps=acp.despachar) as remoto,
           patch.object(triagem, "classificar", wraps=triagem.classificar) as modelo):
@@ -273,7 +275,7 @@ def testar():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from ensaios.cortes_analise import CSV
     from ensaios.disputa_executor import volume
-    from ensaios.empacotar import ROOT, aplicativo
+    from scripts.empacotar import ROOT, aplicativo
     from ensaios.hermes_acp.ponte import docker, _parar
     from ensaios.validar import IMAGE
 

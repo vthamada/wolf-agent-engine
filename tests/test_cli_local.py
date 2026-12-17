@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from wolf_local.cli import main
+from apps.cli.cli import main
 
 
 class TerminalTest(unittest.TestCase):

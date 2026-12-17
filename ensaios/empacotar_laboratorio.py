@@ -9,13 +9,13 @@ from zipfile import ZipFile
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ensaios.empacotar import MODULOS, ROOT, conteudo, incluir
+from scripts.empacotar import MODULOS, ROOT, conteudo, incluir
 
 
 ARQUIVOS = (
     *MODULOS, "LICENSE", "NOTICE", "MARCA.md", "TERCEIROS.md",
     "fixtures/catalogo-exemplo.csv", "fixtures/catalogo-revisao.csv", "fixtures/catalogo-base.csv",
-    "ensaios/empacotar.py",
+    "scripts/empacotar.py",
     "ensaios/hermes_001/ambiente.py", "ensaios/hermes_001/preparar.py",
     "ensaios/hermes_acp/central.py", "ensaios/hermes_acp/cliente.py", "ensaios/hermes_acp/ponte.py",
     "ensaios/hermes_acp/prova.py", "ensaios/hermes_acp/servidor.py",

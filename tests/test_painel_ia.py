@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-from wolf_local.painel_ia import (_consumo, _dados, _disponivel, _historico, _limite, _opcoes, _permite,
+from apps.desktop.painel_ia import (_consumo, _dados, _disponivel, _historico, _limite, _opcoes, _permite,
                                 _medicao, _resultado, _saldo, _salvos, _simular, _usd)
 
 

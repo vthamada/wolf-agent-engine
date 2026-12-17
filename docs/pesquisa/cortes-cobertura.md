@@ -10,11 +10,11 @@ O verificador conferiu os hashes dos catálogos [anterior](../../fixtures/catalo
 
 O operador usou duas versões da mesma equipe local. A primeira aplicou Cadastro via ACP simulado e Limiar em processo separado. Apontou 105 mudanças. O supervisor marcou os 101 itens novos como prioridade alta, os outros quatro como normais e aprovou a referência. A segunda usou Cobertura em processo separado e Limiar via ACP simulado. Os quatro achados comuns receberam prioridade normal. As 101 entradas novas ficaram de fora da segunda rodada.
 
-A [cobertura](../../wolf_local/cobertura.py) apresentou também duas mudanças que nenhuma das equipes destacou. O valor de `SKU-001` passou de 4 a 5. O de `SKU-006` passou de ausente a 2, com variação numérica indefinida. Por isso, a segunda rodada ofereceu 103 mudanças para inclusão, enquanto a [comparação dos achados](../../wolf_local/rodadas.py) mostrou 101 prioridades altas ausentes. As duas mudanças sem alerta ficaram de fora por escolha do roteiro. A cobertura da referência permaneceu inalterada mesmo após a aprovação da segunda rodada.
+A [cobertura](../../packages/orchestration/cobertura.py) apresentou também duas mudanças que nenhuma das equipes destacou. O valor de `SKU-001` passou de 4 a 5. O de `SKU-006` passou de ausente a 2, com variação numérica indefinida. Por isso, a segunda rodada ofereceu 103 mudanças para inclusão, enquanto a [comparação dos achados](../../packages/orchestration/rodadas.py) mostrou 101 prioridades altas ausentes. As duas mudanças sem alerta ficaram de fora por escolha do roteiro. A cobertura da referência permaneceu inalterada mesmo após a aprovação da segunda rodada.
 
 ## O que ficou gravado
 
-O supervisor enviou os cem itens adicionais em ordem inversa e, na segunda seleção, `SKU-011`. A [revisão](../../wolf_local/analise.py) registrou cada inclusão como um evento individual, em ordem de referência interna dentro de cada lote. A [fila](../../wolf_local/fila.py) registrou a conclusão da operação na mesma transação. Depois das inclusões, o supervisor marcou os cem itens como normais na segunda rodada e conservou a alta de `SKU-011`. A escolha de prioridade na referência continuou independente.
+O supervisor enviou os cem itens adicionais em ordem inversa e, na segunda seleção, `SKU-011`. A [revisão](../../packages/agents/analise.py) registrou cada inclusão como um evento individual, em ordem de referência interna dentro de cada lote. A [fila](../../packages/orchestration/fila.py) registrou a conclusão da operação na mesma transação. Depois das inclusões, o supervisor marcou os cem itens como normais na segunda rodada e conservou a alta de `SKU-011`. A escolha de prioridade na referência continuou independente.
 
 Cada linha reúne dois cortes reais por `SIGKILL`, um antes e outro depois do commit. Os números acumulados mostram o estado visível antes e depois, conferido novamente na reabertura. A última coluna conta apenas conclusões de auditoria das ações submetidas a corte.
 
@@ -42,7 +42,7 @@ Na raiz do repositório, com Python 3.12 e Docker Linux local, execute
 python -I -B -S ensaios/cortes_cobertura.py
 ```
 
-O comando gera o [aplicativo](../../ensaios/empacotar.py) em pasta temporária e usa a imagem da [suíte local](../../ensaios/validar.py) sem baixar dependências. Onze contêineres consecutivos usam a mesma imagem e um único volume descartável por execução do comando. Os dez primeiros saíram com código 137, o último com código zero. A rede externa ficou desativada, os arquivos de entrada foram montados para leitura e as contas sintéticas foram autenticadas novamente em cada reabertura. O verificador confirmou a remoção do volume.
+O comando gera o [aplicativo](../../scripts/empacotar.py) em pasta temporária e usa a imagem da [suíte local](../../ensaios/validar.py) sem baixar dependências. Onze contêineres consecutivos usam a mesma imagem e um único volume descartável por execução do comando. Os dez primeiros saíram com código 137, o último com código zero. A rede externa ficou desativada, os arquivos de entrada foram montados para leitura e as contas sintéticas foram autenticadas novamente em cada reabertura. O verificador confirmou a remoção do volume.
 
 | Identificação | Valor |
 | --- | --- |

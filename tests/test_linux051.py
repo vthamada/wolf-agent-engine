@@ -21,7 +21,7 @@ class DesktopLinux(unittest.TestCase):
         if not self.app.is_file():
             self.app = Path(__file__).resolve().parents[1] / "estudio.py"
         self.enterContext(patch.object(sys, "path", [str(self.app), str(self.app.parent), *sys.path]))
-        from wolf_local import linux051
+        from packages.platforms import linux051
         anterior = os.umask(0o077)
         self.addCleanup(os.umask, anterior)
         linux051.preparar()
@@ -39,7 +39,7 @@ class DesktopLinux(unittest.TestCase):
             self.assertEqual(arquivo.stat().st_mode & 0o077, 0)
 
     def test_protecao(self):
-        from wolf_local import protecao_local as cofre
+        from packages.security import protecao_local as cofre
         texto = b"conteudo reservado"
         bloco = cofre.selar(texto, b"um")
         self.assertNotIn(texto, bloco)
@@ -59,7 +59,7 @@ class DesktopLinux(unittest.TestCase):
         self.assertFalse(chave.exists())
 
     def test_rotinas(self):
-        from wolf_local.rotinas import Rotinas
+        from packages.orchestration.rotinas import Rotinas
         s = Rotinas()
         with patch.object(s, "iniciar"):
             s.executar(dict(acao="criar", id=str(uuid4()), nome="Estudo", agente="Pessoal", tipo="lembrete",
@@ -73,7 +73,7 @@ class DesktopLinux(unittest.TestCase):
 
     def test_conversa(self):
         from estudio import preparar, Estudio
-        from wolf_local import config_modelos
+        from packages.providers import config_modelos
         envios = []
 
         class Modelo(BaseHTTPRequestHandler):

@@ -14,7 +14,7 @@ from threading import Timer
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 sys.path.insert(0, str(RAIZ))
-from ensaios.empacotar import aplicativo
+from scripts.empacotar import aplicativo
 from ensaios.hermes_001.ambiente import BASE, IMAGE, control, mount, prepare, volume
 
 
@@ -103,7 +103,7 @@ def intermediar(stack, wolf, runtime, caso, sondar):
     hermes = iniciar(stack, [*OPCOES, "--tmpfs", "/tmp:rw,noexec,nosuid,mode=1777,size=128m",
                              "--mount", f"type=volume,source={runtime},target=/runtime,readonly",
                              *mount(AQUI / "servidor.py", "/prova/servidor.py"),
-                             *mount(RAIZ / "ensaios/extensoes/analistas.py", "/prova/analistas.py"),
+                             *mount(RAIZ / "extensions/local/analistas.py", "/prova/analistas.py"),
                              *PYTHON, "/prova/servidor.py", caso])
     total = mensagens = 0
     cancelar = caso == "cancelar"

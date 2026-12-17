@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 
 RAIZ = Path(__file__).resolve().parents[2]
-SERVIDOR = "ensaios/mcp_001/servidor.py"
+SERVIDOR = "integrations/mcp/servidor.py"
 REVISAO = "824f6e99be3f05d0ccc981f1bad2d80badf64d980f9ba32051d96e69d44819e2"
 CHAMADA = "        qualidade, valor, ate = fonte.call(projeto, nome, item, tentativa, agora)\n"
 OBSERVAR = """
@@ -41,7 +41,7 @@ def sonda():
     assert not Path("/app/fixtures").exists()
     sys.path.insert(0, "/app")
     from wolf_engine import Job, run_job
-    from ensaios.mcp_001.conector import Conector, FalhaMCP
+    from integrations.mcp.conector import Conector, FalhaMCP
 
     plano = json.load(sys.stdin)
     tarefa = Job.from_source(plano["fonte"], plano["falha"], recovery_seconds=3)

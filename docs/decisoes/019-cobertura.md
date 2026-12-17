@@ -37,11 +37,11 @@ As duas seleções de seis acertos omitiram incidentes diferentes. A candidata a
 
 ## Contrato e recuperação
 
-A [fila](../../wolf_local/fila.py) confere o acesso antes e depois da leitura. A [projeção](../../wolf_local/cobertura.py) usa o conjunto das mudanças entre os relatórios. Valida toda a sequência, mas considera apenas as aprovações anteriores e a rodada escolhida, já em revisão ou aprovada. Cada mudança entra em um único grupo. Uma ausência repetida nas duas fontes pode ser um alerta do especialista e ainda assim ficar fora da lista de mudanças. Ausência, falha, registro fora de um relatório e valor zero permanecem distintos.
+A [fila](../../packages/orchestration/fila.py) confere o acesso antes e depois da leitura. A [projeção](../../packages/orchestration/cobertura.py) usa o conjunto das mudanças entre os relatórios. Valida toda a sequência, mas considera apenas as aprovações anteriores e a rodada escolhida, já em revisão ou aprovada. Cada mudança entra em um único grupo. Uma ausência repetida nas duas fontes pode ser um alerta do especialista e ainda assim ficar fora da lista de mudanças. Ausência, falha, registro fora de um relatório e valor zero permanecem distintos.
 
-O [histórico do item](../../wolf_local/painel_cobertura.py) mostra as ocorrências, com equipe, versão, base, motivo e prioridades. Não atribuímos tempo ou consumo de um parecer a um item específico. Mudar de página ou filtro limpa a seleção. A supervisão pode escolher de uma a cem linhas disponíveis na mesma página. Na [API e no terminal](../../wolf_local/cli.py), a ação `incluir-lote` exige o pedido vigente e uma lista de identificadores distintos.
+O [histórico do item](../../apps/desktop/painel_cobertura.py) mostra as ocorrências, com equipe, versão, base, motivo e prioridades. Não atribuímos tempo ou consumo de um parecer a um item específico. Mudar de página ou filtro limpa a seleção. A supervisão pode escolher de uma a cem linhas disponíveis na mesma página. Na [API e no terminal](../../apps/cli/cli.py), a ação `incluir-lote` exige o pedido vigente e uma lista de identificadores distintos.
 
-A [revisão](../../wolf_local/analise.py) confere todas as referências e revalida acesso e prazo antes de salvar. Registra um evento `incluir` por item, em ordem de referência interna, com uma única atualização condicionada ao pedido anterior. Em projeto protegido, a conclusão de auditoria é gravada na mesma transação. Não há cópia de prioridade humana nem alteração dos pareceres.
+A [revisão](../../packages/agents/analise.py) confere todas as referências e revalida acesso e prazo antes de salvar. Registra um evento `incluir` por item, em ordem de referência interna, com uma única atualização condicionada ao pedido anterior. Em projeto protegido, a conclusão de auditoria é gravada na mesma transação. Não há cópia de prioridade humana nem alteração dos pareceres.
 
 Na [prova de recuperação](../pesquisa/cortes-cobertura.md) com dez interrupções por `SIGKILL` no mesmo volume, uma conexão SQLite independente observou zero ou cem inclusões no primeiro lote conforme o lado do commit. Uma inclusão posterior elevou o total a 101. Houve cinco conclusões para duas inclusões de lote, duas marcações e uma aprovação. As sete seleções inválidas foram recusadas integralmente. As 120 leituras originais e os quatro recibos foram preservados. A aplicação nunca repetiu uma leitura ou parecer durante a recuperação.
 
@@ -125,7 +125,7 @@ python -I -B -S ensaios/verificar_triagem_integrada.py --sha256 83d87bb2d974eb1e
 python -I -B -S ensaios/hermes_001/comparar.py --modes A
 python -I -B -S ensaios/hermes_001/comparar.py --modes A --loss-only
 python -I -B -S ensaios/hermes_001/perdas_seguidas.py
-python -I -B -S ensaios/empacotar.py WOLF-0.16.0.zip
+python -I -B -S scripts/empacotar.py WOLF-0.16.0.zip
 python -I -B -S ensaios/verificar_kit.py WOLF-0.16.0.zip
 python -I -B -S ensaios/empacotar_laboratorio.py WOLF-0.16.0-laboratorio.zip
 python -I -B -S ensaios/verificar_laboratorio.py WOLF-0.16.0-laboratorio.zip --arquivo $arquivo

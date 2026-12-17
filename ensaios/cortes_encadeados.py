@@ -33,8 +33,9 @@ def executar(fase, numerica):
         raise RuntimeError("Condições de isolamento inválidas.")
     sys.path.insert(0, "/app/WOLF.pyzw")
     from wolf_engine import LocalConnector
-    from wolf_local import acp, analise
-    from wolf_local.fila import Fila
+    from packages.providers import acp
+    from packages.agents import analise
+    from packages.orchestration.fila import Fila
 
     t = (0, 11, 22, 23, 24, 25)[fase]
     raiz = Path("/tmp") / ("numerica" if numerica else "falha")

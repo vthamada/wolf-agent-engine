@@ -6,9 +6,9 @@ from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
-from wolf_local.consumo import Consumo, Rota
-from wolf_local.contas import Contas, _modelo
-from wolf_local.fila import Fila
+from packages.providers.consumo import Consumo, Rota
+from packages.providers.contas import Contas, _modelo
+from packages.orchestration.fila import Fila
 
 _ROTA = Rota("codex", "modelo-a", "ref-0123456789abcdef", "assinatura", 4, 90, "publicos")
 _PROVA = dict(modelo=_ROTA.modelo, conta=_ROTA.conta, modalidade="assinatura", provedor="codex",
@@ -47,7 +47,7 @@ class ContaTeste(TestCase):
         proposta.pop("identidade")
         revisao = dict(self.ok, **self.d, consultar_cliente=True)
         revisao.pop("prova")
-        with patch("wolf_local.assinaturas.modelos_chatgpt") as modelos:
+        with patch("packages.providers.assinaturas.modelos_chatgpt") as modelos:
             modelos.return_value = ("operador@example.invalid",[_ROTA.modelo])
             a.executar(proposta)
             modelos.return_value = ("outra@example.invalid",[_ROTA.modelo])

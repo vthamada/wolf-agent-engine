@@ -6,7 +6,7 @@
 
 ## Limite da revisão
 
-O [módulo de ensaio](../../ensaios/missao/revisao.py) recebe apenas tuplas de IDs sintéticos previamente autorizados pelo coordenador. O escopo de organização, projeto e missão continua sob responsabilidade do chamador. Um ID como `i01` sozinho não distingue projetos. O revisor não acessa a fonte, as ferramentas ou os valores. Um item com falha ou dado ausente também precisa aparecer no relatório.
+O [módulo de ensaio](../../packages/missions/revisao.py) recebe apenas tuplas de IDs sintéticos previamente autorizados pelo coordenador. O escopo de organização, projeto e missão continua sob responsabilidade do chamador. Um ID como `i01` sozinho não distingue projetos. O revisor não acessa a fonte, as ferramentas ou os valores. Um item com falha ou dado ausente também precisa aparecer no relatório.
 
 - `conferir` devolve as omissões na ordem original. Recusa duplicatas, IDs adicionais ou formato indevido.
 - `revisar` compara a resposta do provedor com essa referência. O estado `ok` confirma a validade da revisão. É preciso examinar `omitidos` antes de aprovar a cobertura. O estado `revisao` impede a aprovação, mesmo com lista vazia.

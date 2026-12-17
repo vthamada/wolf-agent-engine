@@ -1,6 +1,6 @@
 # Trilha 003 · Pareceres de uma equipe sobre evidências aprovadas
 
-**Prova local de 12/12/2026.** A [decisão 002](../decisoes/002-fronteiras.md#perfil-de-execução-por-agente) propõe perfis próprios e troca de responsável. O [estudo documental do OpenBot](openbot.md) motivou a distinção entre delegação e transferência. A [equipe sintética](../../ensaios/missao/equipe.py) testa essas duas operações com a biblioteca padrão. Os dois provedores e os dois modelos do ensaio são funções locais.
+**Prova local de 12/12/2026.** A [decisão 002](../decisoes/002-fronteiras.md#perfil-de-execução-por-agente) propõe perfis próprios e troca de responsável. O [estudo documental do OpenBot](openbot.md) motivou a distinção entre delegação e transferência. A [equipe sintética](../../packages/missions/equipe.py) testa essas duas operações com a biblioteca padrão. Os dois provedores e os dois modelos do ensaio são funções locais.
 
 ## O que um agente recebe
 
@@ -17,10 +17,10 @@ O provedor direto retorna a lista completa. O outro emite referências e um even
 
 ## Comandos e dependências
 
-Na raiz de uma cópia descartável sem credenciais, execute `python -E -s -B -S -m unittest -v tests.test_equipe`. Exemplo de integração com um estado aprovado da [missão sintética](../../ensaios/missao/fluxo.py), usando o diretório descartável fornecido pelo controlador.
+Na raiz de uma cópia descartável sem credenciais, execute `python -E -s -B -S -m unittest -v tests.test_equipe`. Exemplo de integração com um estado aprovado da [missão sintética](../../packages/missions/fluxo.py), usando o diretório descartável fornecido pelo controlador.
 
 ```python
-from ensaios.missao.equipe import Equipe
+from packages.missions.equipe import Equipe
 
 if estado["estado"] == "concluida":
     equipe = Equipe(
@@ -49,6 +49,6 @@ Os nove [testes da equipe](../../tests/test_equipe.py) passaram em uma cópia de
 | Equipe padrão | i05 | i06, i5000 | 0 | 4 | 3 | 4 |
 | Técnico direto e cadastro dependente | i05 | i06, i5000 | 0 | 4 | 3 | 3 |
 
-A [tabela de consumo local](../../ensaios/missao/revisao.py) atribui uma unidade ao provedor direto e duas ao de eventos. As contagens incluem respostas simuladas aceitas. Uma resposta manual não invoca o simulador. Fluxos interrompidos ou inválidos revertem a transação local. O teste também cobriu reabertura após reatribuição, cancelamento, entrega repetida, tentativa de enviar texto livre e pedidos de outros escopos.
+A [tabela de consumo local](../../packages/missions/revisao.py) atribui uma unidade ao provedor direto e duas ao de eventos. As contagens incluem respostas simuladas aceitas. Uma resposta manual não invoca o simulador. Fluxos interrompidos ou inválidos revertem a transação local. O teste também cobriu reabertura após reatribuição, cancelamento, entrega repetida, tentativa de enviar texto livre e pedidos de outros escopos.
 
 **Decisão proposta.** Manter o agrupamento determinístico como padrão. O ensaio com equipe acrescentou registros explícitos de responsabilidade e quatro mensagens sem ganho na identificação dos itens. A separação pode ser útil quando revisões independentes exigirem responsáveis distintos. O controlador ainda é a autoridade para o escopo, a aprovação original e a identidade. O ensaio verifica somente o mecanismo de coordenação em SQLite com um escritor por vez. Não mede julgamento de um modelo, preço, autenticação, tomada de decisão humana ou entrega a um sistema externo.

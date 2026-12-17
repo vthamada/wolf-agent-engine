@@ -6,10 +6,10 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest import TestCase
 
-from ensaios.conferir_avaliacao import conferir
+from integrations.olist.conferir_avaliacao import conferir
 from tests.test_equipes import plano
-from wolf_local.empresa import Empresa
-from wolf_local.conferencia_estoque import avaliar, relatorio
+from packages.enterprise.empresa import Empresa
+from integrations.olist.conferencia_estoque import avaliar, relatorio
 
 
 class EmpresaTeste(TestCase):

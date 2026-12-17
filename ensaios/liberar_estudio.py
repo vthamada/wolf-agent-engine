@@ -11,8 +11,8 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from ensaios.empacotar_estudio import criar
-from wolf_local.atualizacao import VERSAO
+from scripts.empacotar_estudio import criar
+from apps.desktop.atualizacao import VERSAO
 
 
 TESTES = """test_laboratorio test_evolution test_operacao test_evolution_pesquisa test_missao_mcp test_estudio test_coordenacao test_memoria_livre test_conector_mcp test_wolf_engine test_acesso test_governanca test_politicas test_protecao_missao test_cotas test_cofre test_biblioteca test_conhecimento test_equipes test_entregas test_servico test_consumo test_empresa test_ferramentas test_modulo test_atualizacao test_pesquisa""".split()
@@ -41,7 +41,7 @@ def liberar(destino):
         z.extractall(copia)
         py = [sys.executable, "-E", "-s", "-B", "-S"]
         subprocess.run([*py, "-m", "unittest", *TESTES], cwd=copia, check=True, timeout=1200)
-        subprocess.run([sys.executable, "-I", "-B", "-S", "ensaios/empacotar_estudio.py", "copia.zip"],
+        subprocess.run([sys.executable, "-I", "-B", "-S", "scripts/empacotar_estudio.py", "copia.zip"],
                        cwd=copia, check=True, timeout=90)
         criar(copia / "local.zip")
         pacote = (copia / "copia.zip").read_bytes()

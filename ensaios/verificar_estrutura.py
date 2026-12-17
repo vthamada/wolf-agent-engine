@@ -9,9 +9,9 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from ensaios.desktop.empacotar_fontes import EXTRAS
-from ensaios.empacotar import MODULOS
-from ensaios.empacotar_estudio import ESTUDIO
+from scripts.desktop.empacotar_fontes import EXTRAS
+from scripts.empacotar import MODULOS
+from scripts.empacotar_estudio import ESTUDIO
 from ensaios.liberar_estudio import TESTES
 from ensaios.validar import ARQUIVOS
 

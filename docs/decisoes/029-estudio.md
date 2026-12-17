@@ -12,7 +12,7 @@ A navegação agrupa missões, agentes, uso e histórico. A atividade, as evidê
 
 ## Marca WOLF
 
-A barra lateral usa a [marca horizontal minimalista](../../estudio/wolf-minimalista-horizontal.png) fornecida pela WOLF. O [símbolo isolado](../../estudio/wolf.png) identifica o coordenador, a aba e o atalho de navegação em janelas estreitas ou com o menu recolhido. O tema escuro inverte a cor na interface e preserva os arquivos originais. Clicar na marca da navegação abre as missões do projeto.
+A barra lateral usa a [marca horizontal minimalista](../../apps/studio/web/wolf-minimalista-horizontal.png) fornecida pela WOLF. O [símbolo isolado](../../apps/studio/web/wolf.png) identifica o coordenador, a aba e o atalho de navegação em janelas estreitas ou com o menu recolhido. O tema escuro inverte a cor na interface e preserva os arquivos originais. Clicar na marca da navegação abre as missões do projeto.
 
 ## Fronteira com o executor
 
@@ -25,9 +25,9 @@ Na revisão com a marca WOLF e a aba Fluxo passaram 80 testes locais e 45 verifi
 ### Componentes locais
 
 - [Estúdio](../../estudio.py) abre o navegador em perfil temporário, com recursos locais e porta dinâmica em 127.0.0.1. Verifica host, origem, chave efêmera e formato da requisição. Uma janela sem contato por três minutos perde a conexão. O histórico continua no disco.
-- [Mesa](../../wolf_local/mesa_ui.py) limita o projeto, a equipe, os campos, as etapas e as fontes sintéticas. Recusa arquivos importados, contas protegidas e clientes externos. O projeto é de demonstração e permanece sem proteção por operador.
-- [Interface](../../estudio/app.js) envia a revisão da equipe ou o identificador de pedido emitido pela fila. O relógio do navegador agenda uma consulta de estado. A decisão sobre liberar nova leitura após 429 continua na fila. Uma atualização automática aguarda o fechamento de formulários.
-- O [pacote](../../ensaios/empacotar_estudio.py) contém os dados sintéticos de entrada e deixa fora o cliente de assinaturas e o histórico do usuário. A interface Tk anterior continua disponível para as funções administrativas. O Estúdio não migra projetos.
+- [Mesa](../../apps/studio/mesa_ui.py) limita o projeto, a equipe, os campos, as etapas e as fontes sintéticas. Recusa arquivos importados, contas protegidas e clientes externos. O projeto é de demonstração e permanece sem proteção por operador.
+- [Interface](../../apps/studio/web/app.js) envia a revisão da equipe ou o identificador de pedido emitido pela fila. O relógio do navegador agenda uma consulta de estado. A decisão sobre liberar nova leitura após 429 continua na fila. Uma atualização automática aguarda o fechamento de formulários.
+- O [pacote](../../scripts/empacotar_estudio.py) contém os dados sintéticos de entrada e deixa fora o cliente de assinaturas e o histórico do usuário. A interface Tk anterior continua disponível para as funções administrativas. O Estúdio não migra projetos.
 
 ## Verificação local da primeira versão
 
@@ -36,7 +36,7 @@ Windows, Python 3.12.10, Edge 159.0.4402.55 e Node 25.9.0. O Node é necessário
 ```powershell
 python -E -s -B -S -m unittest tests.test_estudio tests.test_mesa_ui tests.test_wolf_engine tests.test_dupla_ia tests.test_ia tests.test_painel_ia tests.test_contratos_ia tests.test_assinaturas
 python -I -B -S ensaios/validar_estudio.py --capturas capturas-estudio
-python -I -B -S ensaios/empacotar_estudio.py WOLF-Estudio-04.zip
+python -I -B -S scripts/empacotar_estudio.py WOLF-Estudio-04.zip
 ```
 
 Passaram 78 testes em cópia temporária, incluindo 12 do executor, oito da Mesa e quatro do servidor. O [ensaio do pacote](../../ensaios/validar_estudio.py) verificou as somas dos arquivos e o destino de abertura do lançador Python com a criação da janela substituída por uma verificação. O [roteiro no Edge](../../ensaios/estudio.cjs) abriu o aplicativo empacotado em perfil descartável e passou por 17 verificações de interação e nove verificações de largura. As janelas foram de 1440 × 900, 1280 × 720 e 390 × 844.

@@ -303,7 +303,8 @@ def verificar(esperado):
     if not __debug__ or sys.version_info[:2] != (3, 12):
         raise RuntimeError("Use Python 3.12 sem otimizações.")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     programa = aplicativo()
     soma = sha256(programa).hexdigest()

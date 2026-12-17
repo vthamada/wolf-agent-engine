@@ -4,7 +4,6 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -19,8 +18,9 @@ _FASES = ["plano", "parecer", "parecer", "revisao", "correcao", "final"]
 def filho(aplicativo, corte, modo):
     sys.path.insert(0, aplicativo)
     from estudio import preparar
-    from wolf_local import memoria_livre, turno
-    from wolf_local.mesa_ui import ErroMesa
+    from packages.memory import memoria_livre
+    from packages.orchestration import turno
+    from apps.studio.mesa_ui import ErroMesa
 
     mesa = preparar(Path.cwd() / "dados")
     controle = mesa.livre
@@ -55,13 +55,13 @@ def filho(aplicativo, corte, modo):
                      correcao="AjustadoX", final="FinalX")[fase]
         return texto, int(fase == "revisao"), 17, 5
 
-    patch("wolf_local.assinaturas._cliente", side_effect=AssertionError).start()
+    patch("packages.providers.assinaturas._cliente", side_effect=AssertionError).start()
     patch.object(turno, "_enviar", turno.processar).start()
     modelos = ["sonnet", "gpt-teste", "gemini-4-hydrogen-low"]
     for nome, modelo in zip(("claude", "assinaturas", "antigravity"), modelos):
         sufixo = "_chatgpt" if nome == "assinaturas" else ""
-        patch(f"wolf_local.{nome}.modelos{sufixo}", return_value=[modelo]).start()
-        patch(f"wolf_local.{nome}.responder{sufixo}", side_effect=responder).start()
+        patch(f"packages.providers.{nome}.modelos{sufixo}", return_value=[modelo]).start()
+        patch(f"packages.providers.{nome}.responder{sufixo}", side_effect=responder).start()
 
     if modo == "cortar":
         c = mesa.executar(dict(acao="equipe_mista", versao=0))
@@ -134,7 +134,7 @@ def filho(aplicativo, corte, modo):
             uso = mesa.executar(dict(acao="catalogo"))["uso"]
             assert (uso["pendente"], uso["tentativas"], uso["sem_medicao"]) == (pendente, revisao, 1)
             assert (uso["entrada"], uso["saida"]) == (17*(revisao-1), 5*(revisao-1))
-            with patch("wolf_local.livre._modelos", side_effect=AssertionError) as modelos:
+            with patch("packages.agents.livre._modelos", side_effect=AssertionError) as modelos:
                 try:
                     controle.executar(dict(d, versao=atual["versao"]))
                 except ErroMesa as erro:
@@ -154,7 +154,7 @@ def filho(aplicativo, corte, modo):
     u = mesa.executar(dict(acao="catalogo"))["uso"]
     assert (u["tentativas"], u["pendente"], u["entrada"], u["saida"]) == (total, 0, 17*total, 5*total)
     # Uma nova abertura após o último commit precisa ser só uma leitura.
-    with patch("wolf_local.livre._modelos", side_effect=AssertionError):
+    with patch("packages.agents.livre._modelos", side_effect=AssertionError):
         repetido = preparar(Path.cwd() / "dados").livre.executar(d)
         respostas = repetido["respostas"]
         assert [x["recibo"] for x in respostas] == list(range(1, total+1))
@@ -167,7 +167,8 @@ def filho(aplicativo, corte, modo):
 
 
 def validar():
-    montar = runpy.run_path(str(Path(__file__).with_name("empacotar_estudio.py")))["montar"]
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar_estudio import montar
     with TemporaryDirectory() as raiz:
         app = Path(raiz) / "estudio.pyz"
         app.write_bytes(montar())

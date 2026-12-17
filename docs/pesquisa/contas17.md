@@ -1,6 +1,6 @@
 # Contas e consumo no WOLF Estúdio
 
-14/12/2026 · Base local `d6ea8c4` · [Roadmap](../roadmap.md) · [Interface](../../estudio/contas.js) · [Adaptador](../../wolf_local/contas_ui.py) · [Sessão empresarial](../../wolf_local/empresa_ui.py) · [Testes](../../tests/test_contas_ui.py)
+14/12/2026 · Base local `d6ea8c4` · [Roadmap](../roadmap.md) · [Interface](../../apps/studio/web/contas.js) · [Adaptador](../../apps/studio/contas_ui.py) · [Sessão empresarial](../../apps/studio/empresa_ui.py) · [Testes](../../tests/test_contas_ui.py)
 
 Em **Empresa**, entre no projeto protegido e abra **Contas e consumo**. O painel só consulta um cliente de IA após uma ação explícita. A abertura da tela, a leitura do vínculo e a consulta de recibos são locais. O [despacho empresarial](despacho16.md) e as conversas individuais têm controles distintos.
 
@@ -20,7 +20,7 @@ Com o vínculo ativo, o operador pode selecionar **Verificar titular e franquia 
 
 Guarde os identificadores técnicos da etapa. Se a operação for interrompida, consulte a mesma chave antes de tomar qualquer outra ação. O controlador reserva o turno antes da transmissão e impede reenvio de uma tentativa enviada, confirmada ou incerta com a mesma chave. Uma reserva ainda válida pode ser retomada pelo titular com os mesmos parâmetros e nova confirmação. A resposta é protegida no perfil Windows e pode ser aberta por até 24 horas com vínculo e sessão válidos. A conciliação de custo não recupera uma resposta perdida. Consulte o [contrato do recibo](despacho16.md).
 
-O painel usa o [livro de consumo](../../wolf_local/consumo.py) da organização. Mostra os períodos em UTC, o menor saldo aplicável e as contagens de reservas, tentativas pendentes, tokens medidos e ausência de extrato. Um traço indica medição ou limite ausente. O saldo do WOLF não comprova a franquia restante do provedor. Para assinaturas, use os limites de turnos e tokens. A reserva não força o cliente a produzir uma resposta menor. O teto em dinheiro restringe rotas de preço conhecido. Não há troca automática para API paga.
+O painel usa o [livro de consumo](../../packages/providers/consumo.py) da organização. Mostra os períodos em UTC, o menor saldo aplicável e as contagens de reservas, tentativas pendentes, tokens medidos e ausência de extrato. Um traço indica medição ou limite ausente. O saldo do WOLF não comprova a franquia restante do provedor. Para assinaturas, use os limites de turnos e tokens. A reserva não força o cliente a produzir uma resposta menor. O teto em dinheiro restringe rotas de preço conhecido. Não há troca automática para API paga.
 
 A interface aceita Codex e Claude Code em modalidade assinatura. Os demais meios de acesso continuam fora do despacho protegido. A identificação fornecida pelo cliente não comprova autorização comercial nem o estado da cobrança extra. A classificação de texto público depende do operador. Instalações com livros independentes não compartilham limites.
 
@@ -29,7 +29,7 @@ A interface aceita Codex e Claude Code em modalidade assinatura. Os demais meios
 Windows, Python 3.12.10, Node 25.9.0, Edge 159.0.4402.55. Projetos temporários, senhas aleatórias e clientes de assinatura simulados. Nenhuma credencial real, consulta externa de conta ou inferência de provedor.
 
 ```powershell
-node --check estudio/contas.js
+node --check apps/studio/web/contas.js
 python -E -s -B -S -m unittest -v tests.test_contas_ui
 python -E -s -B -S -m tests.test_contas_ui
 ```

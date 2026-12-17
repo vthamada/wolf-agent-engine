@@ -1,6 +1,6 @@
 # Mesa de revisão local de dois relatórios
 
-Prova funcional de 12/12/2026. A [mesa](../../wolf_local/mesa.py) usa dois especialistas para conferir relatórios já aprovados do mesmo projeto. A [fila](../../wolf_local/fila.py) guarda as rodadas e os pareceres. A análise não consulta a fonte outra vez.
+Prova funcional de 12/12/2026. A [mesa](../../apps/desktop/mesa.py) usa dois especialistas para conferir relatórios já aprovados do mesmo projeto. A [fila](../../packages/orchestration/fila.py) guarda as rodadas e os pareceres. A análise não consulta a fonte outra vez.
 
 ## Como operar
 
@@ -18,7 +18,7 @@ No exemplo, os especialistas selecionam quatro itens. SKU-001, SKU-006 e SKU-011
 
 ## Regras disponíveis
 
-Os [analistas locais](../../ensaios/extensoes/analistas.py) recebem referências internas. O especialista de integridade verifica a presença e a qualidade dos registros. O de variação recebe pares de valores conhecidos.
+Os [analistas locais](../../extensions/local/analistas.py) recebem referências internas. O especialista de integridade verifica a presença e a qualidade dos registros. O de variação recebe pares de valores conhecidos.
 
 | Especialista | Regra | O que sinaliza |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Os [analistas locais](../../ensaios/extensoes/analistas.py) recebem referências
 | Variação | Limiar | Mudanças envolvendo zero ou sinal, e altas ou quedas de pelo menos 50%. |
 | Variação | Robusto | Também sinaliza mudanças envolvendo zero ou sinal. Para os outros pares, considera a mediana das variações e o desvio absoluto mediano. Se houver menos de cinco pares comparáveis, usa o limiar de 50%. |
 
-A [coordenação](../../wolf_local/analise.py) registra os dois pareceres antes da decisão. Os pedidos identificam a versão exibida. Diante de uma recusa, atualize a mesa antes de agir. A interface evita disparos repetidos, executa o trabalho fora da thread gráfica e aguarda sua conclusão antes de fechar. A ação de cancelamento atua entre etapas.
+A [coordenação](../../packages/agents/analise.py) registra os dois pareceres antes da decisão. Os pedidos identificam a versão exibida. Diante de uma recusa, atualize a mesa antes de agir. A interface evita disparos repetidos, executa o trabalho fora da thread gráfica e aguarda sua conclusão antes de fechar. A ação de cancelamento atua entre etapas.
 
 ## Verificação
 

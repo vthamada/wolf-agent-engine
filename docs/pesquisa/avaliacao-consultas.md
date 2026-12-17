@@ -8,14 +8,14 @@ A [avaliação anterior](../decisoes/005-revisao-local.md) deixou uma dúvida. U
 
 ## Desenho da comparação
 
-O [ensaio](../../ensaios/avaliar_consultas.py) gera três CSV com dois campos, item e valor, e varia a ordem das linhas. A [fila](../../wolf_local/fila.py) importa, autoriza, processa e aprova os lotes histórico, anterior e atual em sequência. Eles têm 22, 23 e 23 linhas, respectivamente, num universo de 24 identificadores fictícios. Os CSV são removidos depois da coleta. Cada execução começa com uma restauração da mesma cópia do projeto, antes da primeira revisão. As aprovações de preparação são simuladas.
+O [ensaio](../../ensaios/avaliar_consultas.py) gera três CSV com dois campos, item e valor, e varia a ordem das linhas. A [fila](../../packages/orchestration/fila.py) importa, autoriza, processa e aprova os lotes histórico, anterior e atual em sequência. Eles têm 22, 23 e 23 linhas, respectivamente, num universo de 24 identificadores fictícios. Os CSV são removidos depois da coleta. Cada execução começa com uma restauração da mesma cópia do projeto, antes da primeira revisão. As aprovações de preparação são simuladas.
 
 O verificador define doze incidentes a investigar. Apenas a função `pontuar` conhece essa classificação. Eles incluem mudanças pequenas, um item que desaparece e valores que voltam depois de uma ausência. Também há alterações legítimas de pelo menos 50%, um novo identificador e zeros estáveis. Todos os tratamentos comparam o lote anterior ao atual. Dois deles consultam também o histórico.
 
 | Tratamento | Procedimento após a coleta |
 | --- | --- |
 | Regra direta | Lê os relatórios aprovados pela fila e percorre a união dos IDs. Destaca entrada, saída, valor atual ausente e mudanças numéricas de pelo menos 50%. Quando o valor anterior está ausente, usa o histórico se disponível. Um zero só recebe alerta numérico se o outro número for diferente. O código independe dos especialistas. |
-| Dupla local | Abre e processa uma rodada da equipe publicada com Cadastro e Limiar, ambos no aplicativo e sem alternativa. Com histórico, [Integridade pede a conferência](../../wolf_local/consultas.py) e [Variação responde](../../ensaios/extensoes/analistas.py) sobre os pares numéricos disponíveis. As duas tentativas terminam confirmadas e a rodada aguarda supervisão. |
+| Dupla local | Abre e processa uma rodada da equipe publicada com Cadastro e Limiar, ambos no aplicativo e sem alternativa. Com histórico, [Integridade pede a conferência](../../packages/orchestration/consultas.py) e [Variação responde](../../extensions/local/analistas.py) sobre os pares numéricos disponíveis. As duas tentativas terminam confirmadas e a rodada aguarda supervisão. |
 
 ## Qualidade
 

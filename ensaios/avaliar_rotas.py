@@ -36,11 +36,13 @@ def cenario(fase):
 
     app = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(app))
-    from ensaios.extensoes import triagem
+    from extensions.local import triagem
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, acp, analise
-    from wolf_local.copia import restaurar, salvar
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO
+    from packages.providers import acp
+    from packages.agents import analise
+    from packages.memory.copia import restaurar, salvar
+    from packages.orchestration.fila import Fila
 
     assert Path(analise.__file__).is_relative_to(app)
     atual = fase == "desvio"
@@ -243,7 +245,8 @@ def preparar(tmp, anterior):
 
 def verificar(arquivo, esperado):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     if (PureWindowsPath(arquivo).drive.startswith("\\\\") or arquivo.is_symlink()
             or not arquivo.is_file() or arquivo.stat().st_size > 1024 * 1024):

@@ -9,10 +9,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local.cli import main
-from wolf_local.copia import restaurar, salvar
-from wolf_local.fila import Fila, _chave
-from wolf_local.processo import despachar
+from apps.cli.cli import main
+from packages.memory.copia import restaurar, salvar
+from packages.orchestration.fila import Fila, _chave
+from packages.providers.processo import despachar
 
 
 PAR = ("anterior", "atual")
@@ -49,7 +49,7 @@ class ConsultasTest(unittest.TestCase):
         return self.f.analise(*PAR, acao, pedido=s["pedido"], **opcoes)
 
     def test_somente_pares_solicitados_sem_identificador_ou_dados_do_projeto(self):
-        with patch("wolf_local.analise.despachar", wraps=despachar) as enviar:
+        with patch("packages.agents.analise.despachar", wraps=despachar) as enviar:
             s = self.agir(self.criar(), "passo")
             self.assertEqual([p["item"] for p in s["consultas"]], list("ABCDZ"))
             self.assertEqual([p["estado"] for p in s["consultas"]],
@@ -77,19 +77,19 @@ class ConsultasTest(unittest.TestCase):
 
     def test_recuperacao_apos_pedido_e_resposta_sem_reexecutar_confirmados(self):
         with patch("wolf_engine.LocalConnector.call", side_effect=AssertionError("fonte")), \
-                patch("wolf_local.fila.importar", side_effect=AssertionError("CSV")):
+                patch("packages.orchestration.fila.importar", side_effect=AssertionError("CSV")):
             parcial = self.agir(self.criar(), "passo")
             self.f.configurar_time("dupla", PERFIS, 4, versao=1)
             salvar(self.f, self.pasta / "copia")
             restaurar(self.pasta / "copia", self.pasta / "nova", *self.f.escopo)
             self.f = self.abrir(pasta=self.pasta / "nova")
             self.assertEqual(self.f.analise(*PAR), parcial)
-            with patch("wolf_local.analise.despachar", wraps=despachar) as enviar:
+            with patch("packages.agents.analise.despachar", wraps=despachar) as enviar:
                 resposta = self.agir(parcial, "passo")
                 self.assertEqual([c.args[1] for c in enviar.call_args_list], ["variacao"])
             self.f = self.abrir(pasta=self.pasta / "nova")
-            with patch("ensaios.extensoes.analistas._variacao", side_effect=AssertionError("recálculo")), \
-                    patch("wolf_local.analise.despachar", side_effect=AssertionError("reenvio")):
+            with patch("extensions.local.analistas._variacao", side_effect=AssertionError("recálculo")), \
+                    patch("packages.agents.analise.despachar", side_effect=AssertionError("reenvio")):
                 self.assertEqual(self.f.analise(*PAR), resposta)
                 final = self.agir(self.agir(resposta), "aprovar")
                 self.assertEqual((final["versao"], final["saldo"]), (1, 1))
@@ -131,7 +131,7 @@ class ConsultasTest(unittest.TestCase):
     def test_erro_de_resposta_nao_dispara_alternativa_ou_aceita_outros_pedidos(self):
         s = self.agir(self.criar(), "passo")
         invalida = dict(achados=[dict(ref="r00005", motivo="queda")], respostas=[])
-        with patch("wolf_local.analise.despachar", return_value=invalida) as enviar:
+        with patch("packages.agents.analise.despachar", return_value=invalida) as enviar:
             s = self.agir(s)
         self.assertEqual((s["estado"], s["impedimento"], enviar.call_count), ("bloqueada", "rejeitada", 1))
         self.assertEqual(s["consultas"][0]["estado"], "pendente")
@@ -139,11 +139,11 @@ class ConsultasTest(unittest.TestCase):
 
     def test_retomada_na_alternativa_mesmos_pedidos_sem_segunda_resposta(self):
         s = self.agir(self.criar(), "passo")
-        with patch("wolf_local.analise.despachar", side_effect=TimeoutError()) as primeira:
+        with patch("packages.agents.analise.despachar", side_effect=TimeoutError()) as primeira:
             s = self.agir(s, "passo")
         self.assertEqual(s["proximo_provedor"], "processo")
         self.f = self.abrir()
-        with patch("wolf_local.analise.despachar", wraps=despachar) as segunda:
+        with patch("packages.agents.analise.despachar", wraps=despachar) as segunda:
             s = self.agir(s)
         self.assertEqual(primeira.call_args.kwargs, segunda.call_args.kwargs)
         self.assertEqual((s["saldo"], len(s["achados"]), s["pareceres"]), (0, 3, 2))

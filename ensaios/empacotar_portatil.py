@@ -16,7 +16,8 @@ from zipfile import ZipFile
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ensaios import avaliar_rodadas, empacotar, preparar_coleta, preparar_demonstracao, preparar_lote, preparar_treino
+from scripts import empacotar
+from ensaios import avaliar_rodadas, preparar_coleta, preparar_demonstracao, preparar_lote, preparar_treino
 
 
 # Pasta de dados, projeto inicial, quantidade de missões e nome do atalho na raiz.
@@ -269,7 +270,7 @@ def _iniciar_provedores():
 
     programa = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(programa))
-    from wolf_local import fila
+    from packages.orchestration import fila
 
     assert Path(fila.__file__).is_relative_to(programa)
     f = fila.Fila("dados", "local", "rotas")
@@ -298,7 +299,7 @@ def _iniciar_recibos():
 
     programa = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(programa))
-    from wolf_local import fila
+    from packages.orchestration import fila
 
     assert Path(fila.__file__).is_relative_to(programa)
     agora = int(time()) - 120
@@ -329,7 +330,7 @@ def _iniciar_recuperacao():
 
     programa = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(programa))
-    from wolf_local import fila
+    from packages.orchestration import fila
 
     assert Path(fila.__file__).is_relative_to(programa)
     agora = int(time()) - 120

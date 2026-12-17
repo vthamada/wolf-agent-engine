@@ -1,6 +1,6 @@
 # Equipes de análise por projeto
 
-O [catálogo local](../../wolf_local/times.py) guarda versões da configuração de dois especialistas. A [fila](../../wolf_local/fila.py) verifica a sessão e controla a transação do índice SQLite. Em projetos protegidos, a publicação cabe ao gestor. O operador escolhe uma equipe para a rodada e o supervisor decide sobre o resultado.
+O [catálogo local](../../packages/agents/times.py) guarda versões da configuração de dois especialistas. A [fila](../../packages/orchestration/fila.py) verifica a sessão e controla a transação do índice SQLite. Em projetos protegidos, a publicação cabe ao gestor. O operador escolhe uma equipe para a rodada e o supervisor decide sobre o resultado.
 
 ## O que uma versão fixa
 
@@ -9,9 +9,9 @@ O [catálogo local](../../wolf_local/times.py) guarda versões da configuração
 | Integridade | `cobertura` ou `cadastro` | `local`, `processo` ou `acp` |
 | Variação | `limiar` ou `robusto` | `local`, `processo` ou `acp` |
 
-Cada etapa define um provedor, um dos [modelos locais](../../ensaios/extensoes/analistas.py), um prazo de 1 a 60 segundos e uma alternativa opcional. A alternativa precisa ser outro provedor e conserva o modelo. A configuração recusa campos extras, inclusive endereços, comandos e credenciais. O [perfil ACP desta prova](../../wolf_local/acp.py) usa um processo local com os analistas incluídos no pacote.
+Cada etapa define um provedor, um dos [modelos locais](../../extensions/local/analistas.py), um prazo de 1 a 60 segundos e uma alternativa opcional. A alternativa precisa ser outro provedor e conserva o modelo. A configuração recusa campos extras, inclusive endereços, comandos e credenciais. O [perfil ACP desta prova](../../packages/providers/acp.py) usa um processo local com os analistas incluídos no pacote.
 
-O teto de 2 a 4 tentativas vale para toda a rodada. O [controle da execução](../../wolf_local/roteamento.py) contabiliza reservas e preserva saldo para a próxima etapa. Uma nova publicação passa a valer para as próximas rodadas. A rodada em andamento mantém a versão escolhida, inclusive após reabrir a fila.
+O teto de 2 a 4 tentativas vale para toda a rodada. O [controle da execução](../../packages/agents/roteamento.py) contabiliza reservas e preserva saldo para a próxima etapa. Uma nova publicação passa a valer para as próximas rodadas. A rodada em andamento mantém a versão escolhida, inclusive após reabrir a fila.
 
 ## Publicação e restauração
 
@@ -19,7 +19,7 @@ O teto de 2 a 4 tentativas vale para toda a rodada. O [controle da execução](.
 
 `listar` mostra a versão vigente de cada nome. `obter` consulta uma versão específica. Cada registro expõe somente `nome`, `versao`, `perfis`, `teto`, `instante` e `usuario`. O usuário fica nulo no projeto aberto. `validar` confere a estrutura sem alterar a entrada.
 
-A tabela opcional `perfis_equipe` surge na primeira publicação. A fila muda a versão do índice na mesma transação. O catálogo não executa commits. Cada resumo SHA-256 inclui a organização, o projeto, a versão serializada e o resumo da publicação anterior daquela equipe. A [verificação de cópia](../../wolf_local/copia.py) chama `conferir` para validar a estrutura, a ordem dos registros, os instantes e os resumos de todas as versões.
+A tabela opcional `perfis_equipe` surge na primeira publicação. A fila muda a versão do índice na mesma transação. O catálogo não executa commits. Cada resumo SHA-256 inclui a organização, o projeto, a versão serializada e o resumo da publicação anterior daquela equipe. A [verificação de cópia](../../packages/memory/copia.py) chama `conferir` para validar a estrutura, a ordem dos registros, os instantes e os resumos de todas as versões.
 
 Essa cadeia detecta alterações acidentais, lacunas intermediárias e cópia de uma linha entre projetos. Uma pessoa com controle dos arquivos pode recalcular resumos ou restaurar um estado anterior. A cadeia isolada também pode perder a última versão sem detectar o corte se nenhuma outra referência exigir aquela versão. Proteja a pasta e mantenha cópias confiáveis.
 

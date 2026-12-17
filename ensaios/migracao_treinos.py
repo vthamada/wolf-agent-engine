@@ -26,7 +26,10 @@ CORTES = {"antes_commit": 73, "apos_commit": 74}
 
 
 def _abrir(senhas=None, papel="operador", raiz="dados"):
-    from wolf_local.fila import Fila
+    if "wolf_local" in sys.modules:
+        from wolf_local.fila import Fila
+    else:
+        from packages.orchestration.fila import Fila
 
     fila = Fila(raiz, "local", "treino")
     if senhas:
@@ -88,8 +91,8 @@ def _preparar(senhas):
 
 
 def _copiar(senhas, destino):
-    from wolf_local.copia import restaurar, salvar
-    from wolf_local.cofre import restaurar_cifrada, salvar_cifrada
+    from packages.memory.copia import restaurar, salvar
+    from packages.security.cofre import restaurar_cifrada, salvar_cifrada
 
     gestor = _abrir(senhas, "gestor")
     if senhas:
@@ -181,15 +184,20 @@ def _filho():
     fase, dados = json.load(sys.stdin)
     legado = fase in ("preparar", "conferir", "recusar")
     sys.path.insert(0, str(Path("WOLF.pyzw" if legado else "novo.pyzw").resolve()))
-    from wolf_local import VERSAO, analise
-    from ensaios.extensoes import triagem
+    if legado:
+        from wolf_local import VERSAO, analise
+        from ensaios.extensoes import triagem
+    else:
+        from packages.core import VERSAO
+        from packages.agents import analise
+        from extensions.local import triagem
 
     assert VERSAO == ("0.12.0" if legado else "0.22.0")
     if fase == "preparar":
         return _preparar(dados["senhas"])
     # SystemExit impede que o tratamento de falha da triagem esconda um reenvio.
     with patch("wolf_engine.LocalConnector.call", side_effect=SystemExit(69)), \
-            patch("wolf_local.fila.importar", side_effect=SystemExit(70)):
+            patch("wolf_local.fila.importar" if legado else "packages.orchestration.fila.importar", side_effect=SystemExit(70)):
         if fase == "retomar":
             # As únicas duas classificações permitidas são as de Variação, uma por cópia.
             with patch.object(analise, "despachar", wraps=analise.despachar) as despachos, \
@@ -206,7 +214,8 @@ def _filho():
 
 
 def verificar(antigo):
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
 
     anterior = antigo.read_bytes()
     if sha256(anterior).hexdigest() != ANTERIOR:

@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from wolf_local import cli
-from wolf_local.fila import Fila
+from apps.cli import cli
+from packages.orchestration.fila import Fila
 
 
 class Relogio:
@@ -32,7 +32,7 @@ class Lotes(unittest.TestCase):
     def setUp(self):
         self.raiz = Path(self.enterContext(TemporaryDirectory()))
         self.relogio = Relogio()
-        self.enterContext(patch("wolf_local.lote.time", self.relogio))
+        self.enterContext(patch("packages.orchestration.lote.time", self.relogio))
         self.fila = self.abrir()
 
     def abrir(self, projeto="alpha"):

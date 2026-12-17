@@ -5,10 +5,11 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from wolf_local import custodia, governanca, homologacao, implantacao
-from wolf_local.consumo import Consumo, Rota
-from wolf_local.fila import Fila, _chave
-from wolf_local.empresa_ui import Central
+from packages.security import custodia, governanca
+from packages.enterprise import homologacao, implantacao
+from packages.providers.consumo import Consumo, Rota
+from packages.orchestration.fila import Fila, _chave
+from apps.studio.empresa_ui import Central
 
 
 class CustodiaOrganizacao(TestCase):

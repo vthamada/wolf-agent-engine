@@ -31,11 +31,12 @@ def prova(nova, caso):
 
     pacote = Path("WOLF.pyzw").resolve()
     sys.path.insert(0, str(pacote))
-    from ensaios.extensoes.analistas import analisar
+    from extensions.local.analistas import analisar
     from wolf_engine import LocalConnector
-    from wolf_local import VERSAO, analise, execucao
-    from wolf_local.copia import restaurar, salvar
-    from wolf_local.fila import Fila
+    from packages.core import VERSAO, execucao
+    from packages.agents import analise
+    from packages.memory.copia import restaurar, salvar
+    from packages.orchestration.fila import Fila
 
     assert VERSAO == ("0.22.0" if nova else "0.20.0")
     assert Path(analise.__file__).is_relative_to(pacote)
@@ -238,7 +239,8 @@ def preparar(pasta, pacote):
 
 def avaliar(arquivo, esperado):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from empacotar import aplicativo
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from scripts.empacotar import aplicativo
     if (PureWindowsPath(arquivo).drive.startswith("\\\\") or arquivo.is_symlink()
             or not arquivo.is_file() or arquivo.stat().st_size > 1024 * 1024):
         raise ValueError("Pacote anterior inválido.")

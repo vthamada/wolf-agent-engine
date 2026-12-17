@@ -1,6 +1,6 @@
 # WOLF Evolution · Pareceres de pesquisa e ensaio de engenharia
 
-**14/12/2026 · Demonstração local das trilhas [23 e 24](../roadmap.md#versão-23)** · [Ferramenta](../../ensaios/evolution_pesquisa.py) · [Seis testes](../../tests/test_evolution_pesquisa.py)
+**14/12/2026 · Demonstração local das trilhas [23 e 24](../roadmap.md#versão-23)** · [Ferramenta](../../packages/evolution/evolution_pesquisa.py) · [Seis testes](../../tests/test_evolution_pesquisa.py)
 
 ## O que a prova cobre
 
@@ -14,8 +14,8 @@ A partir da raiz do repositório, com Python 3.12.10 no Windows, escolha duas pa
 
 ```powershell
 python -E -s -B -S -m unittest -v tests.test_evolution_pesquisa
-python -I -B -S ensaios/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-01"
-python -I -B -S ensaios/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-02" --anterior "$env:TEMP/wolf-pesquisa-01"
+python -I -B -S packages/evolution/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-01"
+python -I -B -S packages/evolution/evolution_pesquisa.py "$env:TEMP/wolf-pesquisa-02" --anterior "$env:TEMP/wolf-pesquisa-01"
 ```
 
 Na rodada original de 16 referências, nos dois testes da linha de comando, rodados em pastas temporárias e ambiente filtrado, houve 16 pareceres na primeira execução e nenhum novo na segunda. Passaram os seis testes Python. Entre eles, uma cópia modificada da ficha MCP gerou exatamente um novo parecer. Ao voltar ao conteúdo original, a execução seguinte produziu zero novos pareceres. A volta a uma versão já conhecida exige encadear os inventários com `--anterior`.

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from wolf_local.revisao049 import observar, validar_pasta
+from packages.browser.revisao049 import observar, validar_pasta
 
 
 class RevisaoLocal(TestCase):

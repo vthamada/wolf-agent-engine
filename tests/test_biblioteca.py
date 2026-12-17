@@ -7,7 +7,7 @@ from unittest import TestCase
 import json
 import sqlite3
 
-from wolf_local.biblioteca import executar, manifesto
+from packages.memory.biblioteca import executar, manifesto
 
 
 class BibliotecaTest(TestCase):
