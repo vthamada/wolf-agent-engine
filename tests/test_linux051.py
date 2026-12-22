@@ -69,7 +69,11 @@ class DesktopLinux(unittest.TestCase):
                            check=True, timeout=25)
             p = s.executar(dict(acao="painel"))
             self.assertEqual(len(p["avisos"]), 1)
-            self.assertEqual(p["rotinas"][0]["estado"], "concluida")
+            r, = p["rotinas"]
+            self.assertEqual(r["estado"], "concluida")
+            historico = Rotinas().executar(dict(acao="historico", id=r["id"], versao=r["versao"]))
+            item, = historico["execucoes"]
+            self.assertEqual((item["numero"], item["situacao"], item["respostas"]), (1, "aviso", []))
 
     def test_conversa(self):
         from estudio import preparar, Estudio

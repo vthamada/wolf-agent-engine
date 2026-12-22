@@ -1,6 +1,6 @@
 # Roadmap de implementação do WOLF Agent Engine
 
-**Atualização de 17/12/2026 · Estúdio 18 em homologação · Versões 13 a 24**
+**Atualização de 22/12/2026 · Estúdio 18 em homologação · Versões 13 a 24**
 
 O [WOLF Evolution](#wolf-evolution) atravessa as versões 13 a 22 e acrescenta dois marcos de engenharia e pesquisa. Veja os [seis níveis de autonomia](#níveis-de-autonomia) e as [entregas transversais](#entregas-transversais).
 
@@ -22,7 +22,7 @@ A [decisão 049](decisoes/049-rotinas.md) registra o primeiro recorte funcional 
 | --- | --- | --- | --- |
 | P0.1 | Continuidade sem janela para todos | Executor independente com supervisor, recuperação após queda ou falta de progresso do filho, início optativo no login | Provar 24 h, reinício do Windows, recuperação do próprio supervisor e continuidade em outra máquina com o computador pessoal desligado |
 | P0.2 | Navegador para pesquisa e acompanhamento | Leitura pública e rotinas. No Windows, roteiro Playwright após login humano com até quatro destinos, busca de título, parada por ambiguidade, expiração ou 429. Duas sessões testadas em portal local. Pesquisa pública autônoma em até três páginas por autorização com reserva e reconhecimento de interrupções | Validar duas contas autorizadas em serviço real, recibo durável e reconciliação de interrupções e limites entre sessões |
-| P0.3 | Iniciativa por objetivo | Lembretes, página e Git, vínculo autorizado a agente ou grupo, pareceres locais, avisos na conversa e evento único pela CLI | Medir utilidade e omissões com usuários, notificações fora da janela e fontes recorrentes autenticadas |
+| P0.3 | Iniciativa por objetivo | Lembretes, página e Git, vínculo autorizado a agente ou grupo, pareceres locais, avisos na conversa, evento único pela CLI e histórico local por rotina com recibos e tokens por agente | Medir utilidade e omissões com usuários, notificações fora da janela e fontes recorrentes autenticadas |
 | P0.4 | Permissões e supervisão | Pausa geral, revisão por ação, rascunho, leitor paginado Win32 em processo separado, perfil web e análise isolada. Controles de sessão e aplicativo por agente no Linux gráfico. Mediana de 465 ms para pausa do leitor Win32 sob carga na prova 053 | Definir meta de latência, validar aplicativos independentes autorizados e recuperar encerramentos abruptos |
 | P1 | Computadores próprios e coordenação | [Estudo de arquitetura](pesquisa/agentes-continuos.md) e estação Docker com volume por agente, nota cifrada e retomada após corte antes e depois do commit. [Linux gráfico](pesquisa/linux053.md) em QEMU, sem rede direta, com disco por agente. Duas VMs retomadas no painel após queda do controlador | Validar host Linux nativo, cópia e restauração em outra estação, política de descarte, programas independentes e coordenação de sessões por modelos com permissões explícitas |
 | P2 | Assistência em tempo real | Pesquisa | Controle de janela autorizada, voz, demonstração de tarefas e distribuição entre máquinas com revisão independente |

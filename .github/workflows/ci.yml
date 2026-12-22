@@ -48,9 +48,9 @@ jobs:
         run: python -B -m unittest -v tests.test_linux051 tests.test_desktop053 tests.test_pesquisa053
       - name: Transferência e despacho protegido no Windows
         if: runner.os == 'Windows'
-        run: python -BS -m unittest -v tests.test_custodia tests.test_custodia_org tests.test_despacho tests.test_implantacao
+        run: python -BS -m unittest -v tests.test_consumo tests.test_custodia tests.test_custodia_org tests.test_despacho tests.test_implantacao
       - name: Desktop e coordenação no Windows
         if: runner.os == 'Windows'
-        run: python -BS -m unittest -v tests.test_rotinas049 tests.test_supervisao050 tests.test_desktop053 tests.test_coordenacao tests.test_atualizacao
+        run: python -BS -m unittest -v tests.test_rotinas049 tests.test_vinculos050 tests.test_supervisao050 tests.test_desktop053 tests.test_coordenacao tests.test_atualizacao
       - name: Reconstruir pacotes em cópia limpa
         run: python -IBS scripts/desktop/verificar_pacotes.py

@@ -8,6 +8,7 @@ Execute os comandos na raiz do checkout com Python 3.12. Para o Linux, use o int
 | [Dependências e instaladores](test_arquitetura.py) | `python -B -S -m unittest tests.test_arquitetura` |
 | [Contratos de custódia e distribuição](test_contratos056.py) | `python -BS -m unittest tests.test_contratos056` |
 | Transferência e despacho no Windows | `python -BS -m unittest tests.test_custodia tests.test_custodia_org tests.test_despacho tests.test_implantacao` |
+| Histórico e retomada de rotinas no Windows | `python -BS -m unittest tests.test_rotinas049 tests.test_vinculos050` e `python -IBS ensaios/desktop/verificar_limites.py --rotinas` |
 | [Contratos internos](test_contratos_core.py) | `python -BS -m unittest tests.test_contratos_core` |
 | [Reconstrução de pacotes](../scripts/desktop/verificar_pacotes.py) | `python -IBS scripts/desktop/verificar_pacotes.py` |
 | Apenas um caso | `python -B -S -m unittest tests.test_wolf_engine.WolfEngineTest.test_cli_resume_and_replay` |

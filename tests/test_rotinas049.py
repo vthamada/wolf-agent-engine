@@ -94,6 +94,53 @@ class RotinasDesktop(unittest.TestCase):
         self.assertEqual(self.unica()["estado"], "concluida")
         self.assertNotIn("Em breve", json.dumps(self.painel()))
 
+    def test_historico_completo_sem_reler_ou_acordar_executor(self):
+        d = pedido(tipo="pagina", alvo="https://example.org/", intervalo=5, limite=4)
+        self.s.executar(d)
+        self.ver.side_effect = ["conteudo privado", "conteudo privado", OSError(), OSError()]
+        for _ in range(4):
+            self.assertTrue(self.passo())
+            self.t += 300
+        r = self.unica()
+        consulta = dict(acao="historico", id=r["id"], versao=r["versao"])
+        novo = rotinas.Rotinas(relogio=lambda: self.t)
+        with patch.object(novo, "iniciar", side_effect=AssertionError):
+            historico = novo.executar(consulta)
+            self.assertEqual(historico, novo.executar(consulta))
+        self.assertEqual([a["situacao"] for a in historico["execucoes"]], ["falha", "falha", "estavel", "aviso"])
+        self.assertEqual([a["numero"] for a in historico["execucoes"]], [4, 3, 2, 1])
+        self.assertEqual(self.ver.call_count, 4)
+        self.assertEqual(len(self.painel()["avisos"]), 2)
+        self.assertNotIn("conteudo privado", json.dumps(historico))
+        self.assertNotIn(d["alvo"], json.dumps(historico))
+        for delta in (dict(versao=1), dict(id=str(uuid4())), dict(versao=True), dict(mais=True)):
+            with self.assertRaises(rotinas.Recusa):
+                novo.executar(consulta | delta)
+        with novo._banco() as db:
+            db.execute("DELETE FROM recibos WHERE numero=2")
+        with self.assertRaises(rotinas.Recusa):
+            novo.executar(consulta)
+
+    def test_historico_anterior_e_interrupcao_sem_conciliacao_implicita(self):
+        self.s.executar(pedido(intervalo=5, limite=2))
+        self.passo()
+        self.t += 300
+        with self.s._banco() as db:
+            r = self.s._reservar(db)
+            chave = r["id"] + "/1"
+            antigo = self.s._abrir(chave, db.execute("SELECT dados FROM recibos").fetchone()[0])
+            antigo.pop("situacao")
+            db.execute("UPDATE recibos SET dados=?", (self.s._selar(chave, antigo),))
+        def consultar(r):
+            return self.s.executar(dict(acao="historico", id=r["id"], versao=r["versao"]))
+        self.assertTrue(consultar(r)["executando"])
+        incerta = self.unica()
+        self.assertEqual(consultar(incerta)["estado"], "incerta")
+        self.assertEqual(len(consultar(incerta)["execucoes"]), 1)
+        self.agir("conciliar", incerta)
+        self.assertEqual([x["situacao"] for x in consultar(self.unica())["execucoes"]],
+                         ["conciliada", "anterior"])
+
     def test_revogar_durante_leitura(self):
         self.s.executar(pedido(tipo="pagina", alvo="https://example.org/"))
         def interromper(url, continuar):

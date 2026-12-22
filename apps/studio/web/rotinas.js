@@ -40,7 +40,7 @@ const wolfRotinas=(()=>{
  function card(r){
   const active=r.estado==='ativa', paused=r.estado==='pausada', uncertain=r.estado==='incerta';
   const kind=types[r.tipo][0];
-  let actions='';
+  let actions=op('historico','Histórico');
   if(active)actions+=op('pausar','Pausar');
   if(paused)actions+=op('retomar','Retomar');
   if(uncertain)actions+=op('conciliar','Conferir');
@@ -278,6 +278,31 @@ const wolfRotinas=(()=>{
   };
  }
 
+ async function history(payload,title){
+  dialog('Histórico de execuções','<section id="rtHistory" aria-live="polite">Consultando recibos…</section>');
+  const host=$('rtHistory');
+  try{
+   const data=await post(payload,'/rotinas');
+   if(!host.isConnected)return;
+   const states={aviso:'Aviso',estavel:'Sem mudança',falha:'Falha na leitura',conciliada:'Conciliada sem repetir',anterior:'Registro anterior'};
+   const pending=data.estado==='incerta'?'Há uma ocorrência a conferir. O consumo pode ser desconhecido.':
+    data.executando?'A execução atual ainda não tem recibo.':'';
+   const list=data.execucoes.map(r=>{
+    const meta=r.respostas.map(m=>{
+     const usage=m.entrada!=null&&m.saida!=null?esc(m.entrada)+' de entrada · '+esc(m.saida)+' de saída':'consumo desconhecido';
+     return '<small>'+esc(m.nome||'Sugestão')+' · '+esc(m.modelo)+' · '+usage+'</small>';
+    }).join('');
+    return `<li><div class="rtLine"><strong>#${esc(r.numero)} · ${esc(states[r.situacao]||states.anterior)}</strong><time>${esc(when(r.quando))}</time></div>
+     <p>${esc(r.resumo)}</p><small>Prevista para ${esc(when(r.prevista))}${r.duracao_ms!=null?' · '+esc(r.duracao_ms)+' ms':''}</small>
+     ${meta?'<b>Tokens das respostas registradas</b>'+meta:''}</li>`;
+   }).join('');
+   host.innerHTML='<strong>'+esc(title)+'</strong>'+(pending?'<p>'+esc(pending)+'</p>':'')+
+    (list?'<ol reversed>'+list+'</ol>':'<p>Nenhuma execução encerrada.</p>');
+  }catch(e){
+   if(host.isConnected)host.textContent=e.message||'Histórico indisponível.';
+  }
+ }
+
  function handle(event){
   const button=event.target.closest('[data-routine]');
   if(!button)return;
@@ -287,6 +312,7 @@ const wolfRotinas=(()=>{
   if(acao==='parar'||acao==='iniciar')return save({acao});
   const row=button.closest('[data-id]');
   const payload={acao,id:row.dataset.id,versao:Number(row.dataset.version)};
+  if(acao==='historico')return history(payload,row.querySelector('h3').textContent);
   if(acao==='pausar')return save(payload);
   const [verb,detail]=({
    conciliar:['Conciliar','A ocorrência incerta será consumida sem repetir a consulta. Se houver execuções restantes, a rotina ficará pausada até você retomá-la.'],

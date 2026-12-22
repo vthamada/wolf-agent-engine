@@ -51,3 +51,12 @@ html[data-desktop] #side{overflow-y:auto}
  #routinesPage .rtLine h1{font-size:26px}
  #routinesPage .rtLine .primary{padding:8px 12px}
 }
+#modal:has(#rtHistory){width:min(540px,95vw)}
+#rtHistory{overflow-wrap:anywhere}
+#rtHistory ol{list-style:none;padding:0;margin:12px 0 0}
+#rtHistory li{padding:14px 0;border-top:1px solid var(--line)}
+#rtHistory .rtLine{font-size:14px;gap:4px 12px}
+#rtHistory time,#rtHistory small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#rtHistory p{margin:6px 0}
+#rtHistory b,#rtHistory small{display:block}
+#rtHistory b{font-size:13px;margin:10px 0 4px}

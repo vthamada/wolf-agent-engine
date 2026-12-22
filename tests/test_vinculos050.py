@@ -98,6 +98,21 @@ class Vinculos(unittest.TestCase):
         self.salvar("grupo", dict(id=self.grupo, nome="Estudos", membros=self.ids[::-1]))
         self.assertFalse(self.avisos())
 
+    def test_historico_de_grupo_reaberto_sem_reenvio(self):
+        d = self.criar()
+        self.s.executar(d)
+        self.s.trabalhar()
+        r, = self.painel()["rotinas"]
+        nova = rotinas.Rotinas(relogio=lambda: self.t)
+        consulta = dict(acao="historico", id=r["id"], versao=r["versao"])
+        item, = nova.executar(consulta)["execucoes"]
+        self.assertEqual([(m["entrada"], m["saida"]) for m in item["respostas"]], [(12, 6), (12, 6)])
+        self.assertEqual(nova.executar(consulta)["execucoes"], [item])
+        for privado in ("Parecer", "instrucoes", "objetivo", "referencia", "vinculos"):
+            self.assertNotIn(privado, json.dumps(item))
+        self.assertEqual(self.modelo.call_count, 2)
+        self.assertEqual(len(self.avisos()), 1)
+
     def test_retirada_entre_chamadas(self):
         def retirar(*args, **kwargs):
             self.editar(permissoes=["enviar"])

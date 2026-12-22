@@ -14,6 +14,19 @@ from estudio import Estudio, navegador, preparar
 from packages.orchestration.rotinas import Rotinas
 
 
+class PerfilTemporario(TemporaryDirectory):
+    def cleanup(self):
+        # Subprocessos do Edge podem liberar o perfil após o processo principal.
+        prazo = time.monotonic() + 10
+        while True:
+            try:
+                return super().cleanup()
+            except PermissionError as erro:
+                if getattr(erro, "winerror", None) != 32 or time.monotonic() >= prazo:
+                    raise
+                time.sleep(0.2)
+
+
 def preparar_desktop(pasta):
     base = Path(pasta) / "WOLF" / "Desktop"
     base.mkdir(parents=True)
@@ -28,7 +41,7 @@ def main():
         modo = "--desktop-computador"
     if sys.argv[1:] == ["--vm"]:
         modo = "--desktop-vm"
-    with TemporaryDirectory(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
+    with PerfilTemporario(dir=ROOT / ".private") as pasta, patch.dict(os.environ, LOCALAPPDATA=pasta), \
             patch("packages.providers.modelos_http._trocar", side_effect=AssertionError) as rede, \
             patch("packages.orchestration.turno._enviar", side_effect=AssertionError) as envio, \
             Estudio(preparar_desktop(pasta), desktop=True) as servidor:

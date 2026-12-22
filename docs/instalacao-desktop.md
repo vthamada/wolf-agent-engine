@@ -5,7 +5,7 @@ Na revisão 048, vincule cada assinatura ou conexão de API em **Agentes → Ver
 ## Primeira instalação
 
 1. Use uma conta individual em uma estação Windows x64 com Microsoft Edge ou Google Chrome em Arquivos de Programas. Não precisa de Python, terminal de desenvolvimento, Docker nem administrador.
-2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-056.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
+2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-056.1.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
 3. Extraia todo o conteúdo em uma pasta local nova e curta, fora de sincronização. Abra **Instalar ou atualizar.cmd** e aguarde a confirmação. Guarde o ZIP para manutenção.
 4. Abra **WOLF Desktop** pelo menu Iniciar. Se o atalho estiver indisponível, abra **%LOCALAPPDATA%\Programs\WOLF-Desktop\WOLF Desktop.cmd**. Mantenha a janela do terminal aberta enquanto usa o programa.
 5. Abra **Provedores** e configure seu próprio provedor antes de conversar. Para modelos locais, execute seu servidor no mesmo computador e carregue um modelo. Para assinatura, instale o cliente oficial e entre na sua conta. APIs exigem chave pessoal e podem cobrar por uso. Verifique o modelo e o destino antes de enviar conteúdo.
@@ -20,6 +20,8 @@ Nenhum modelo, cliente de assinatura, conta ou histórico acompanha a instalaç�
 Na atualização de agentes anteriores com API, use **Ver modelos** e salve o vínculo. Uma mudança da conexão exige nova confirmação. Antes de atualizar, termine as rodadas pagas em andamento. As versões anteriores não aplicam os limites por período. Suspenda envios pagos se precisar voltar de versão.
 
 ## Rotinas pessoais, estudos, desenvolvimento e trabalho
+
+Em **Rotinas → Histórico**, consulte os horários previstos, os resultados, a duração e os tokens informados por agente. Verificações sem mudança também têm recibo. Uma ocorrência incerta só entra na lista após a conferência. Conciliar encerra a ocorrência sem nova consulta e não comprova o custo no provedor. Registros antigos preservam o resumo original. Abrir o histórico não aciona o executor nem os modelos.
 
 No Desktop 053, abra **Rotinas** mesmo sem configurar um modelo. Escolha um lembrete, o acompanhamento de uma página pública estática HTTPS ou uma pasta local com repositório Git. A primeira consulta cria uma referência. O painel registra mudanças e falhas. Não use segredos ou endereços privados. O navegador usa uma cópia filtrada sem sessão, estilos remotos ou scripts da página. O Git acompanha a revisão HEAD, sem buscar alterações remotas.
 

@@ -12,18 +12,24 @@
 Execute no checkout confiável do commit desejado, com Python 3.12 ou superior, Git e os arquivos de Python incorporado e Playwright indicados no [empacotador Windows](../../scripts/desktop/empacotar.py) e no [roteiro](../../packages/browser/roteiro052.py) em `.private`. As duas entradas têm hashes fixados. Escolha um destino novo em uma pasta local privada existente.
 
 ```sh
-python -IBS scripts/desktop/preparar_distribuicao.py 056 .private/distribuicao-056
-python -IBS scripts/desktop/preparar_distribuicao.py 056 .private/distribuicao-056 --verificar DIGEST_CONFIAVEL
+python -IBS scripts/desktop/preparar_distribuicao.py 056.1 .private/distribuicao-056.1
+python -IBS scripts/desktop/preparar_distribuicao.py 056.1 .private/distribuicao-056.1 --verificar DIGEST_CONFIAVEL
 ```
 
 O [preparador](../../scripts/desktop/preparar_distribuicao.py) usa o conteúdo do commit HEAD, excluindo alterações locais. Ele monta os três ZIPs duas vezes, a partir do Git e da exportação de fontes, compara os bytes, valida os inventários e exige o mesmo aplicativo em Windows e Linux. O diretório final contém apenas os ZIPs, `manifesto.json` e `SHA256SUMS`. O manifesto registra commit, versão, tamanho, hash e condição de homologação sem assinatura. A reprodução vale para a mesma cadeia de ferramentas.
 
 ## Antes de abrir
 
-Substitua `DIGEST_CONFIAVEL` pelo SHA-256 do próprio arquivo `SHA256SUMS`, recebido por canal independente. O verificador precisa vir de uma instalação confiável. Para conferência manual, compare primeiro o digest da lista e depois o do ZIP escolhido com a linha correspondente. No Windows use `Get-FileHash .\SHA256SUMS` e `Get-FileHash .\WOLF-Desktop-056.zip`. No Linux use `sha256sum SHA256SUMS` e, com o conjunto completo, `sha256sum -c SHA256SUMS`. Pare se houver divergência.
+Substitua `DIGEST_CONFIAVEL` pelo SHA-256 do próprio arquivo `SHA256SUMS`, recebido por canal independente. O verificador precisa vir de uma instalação confiável. Para conferência manual, compare primeiro o digest da lista e depois o do ZIP escolhido com a linha correspondente. No Windows use `Get-FileHash .\SHA256SUMS` e `Get-FileHash .\WOLF-Desktop-056.1.zip`. No Linux use `sha256sum SHA256SUMS` e, com o conjunto completo, `sha256sum -c SHA256SUMS`. Pare se houver divergência.
 
 A lista sozinha não autentica o autor. A publicação ainda exige revisão de direitos e avisos, assinatura de distribuição, canal confiável, teste em máquinas de destino e aceite dos critérios do [roadmap](../roadmap.md). O fluxo de CI não publica instaladores nem envia dados a clientes de IA.
 
 ## Regressões
 
 Os [contratos](../../tests/test_contratos056.py) cobrem anexos, caminhos, limites entre módulos, seleção do cliente e integridade externa. Os testes de [despacho](../../tests/test_despacho.py), [implantação](../../tests/test_implantacao.py), [custódia](../../tests/test_custodia.py) e [organização](../../tests/test_custodia_org.py) usam dados sintéticos. Os comandos estão no [guia de testes](../../tests/README.md).
+
+## Revisão 056.1
+
+Na disputa por orçamento entre oito trabalhadores, o SQLite podia remover o journal entre duas consultas de metadados. O livro agora confere tipo e quantidade de links com uma única leitura sem seguir referências. A [regressão](../../tests/test_consumo.py) simula o desaparecimento e exige recusa de hard links e diretórios.
+
+O [histórico de rotinas](../../packages/orchestration/rotinas.py) consulta até 100 recibos cifrados da rotina selecionada. A projeção local mostra horário, resultado, duração e tokens informados por resposta. A leitura rejeita versões defasadas e lacunas na sequência. Ela não envia conteúdo a modelos, não retoma o executor e não concilia ocorrências. O painel mantém a classificação de registros antigos como anterior, sem inferir estados que a versão original não gravou.

@@ -215,7 +215,10 @@ class Rotinas:
 
     def _recibo(self, db, r, agora, aviso):
         numero = r["limite"] - r["restantes"] + 1
+        situacao = ("conciliada" if r["estado"] == "incerta" else "falha" if r["falhou"]
+                    else "aviso" if aviso else "estavel")
         dados = dict(id=r["id"], nome=r["nome"], agente=r["agente"], tipo=r["tipo"],
+                     situacao=situacao,
                      quando=agora, resumo=r["ultimo"], prevista=r["proxima"], numero=numero,
                      duracao_ms=r.get("duracao_ms"), versao=r["versao"], sugestao=r.get("sugestao"))
         if "vinculo" in r:
@@ -236,6 +239,36 @@ class Rotinas:
         else:
             r["estado"] = "pausada" if pausar else "ativa"
         self._salvar(db, r)
+
+    def _historico(self, d):
+        """Projeção local dos recibos. Nunca acorda, recupera ou concilia o executor."""
+        _exigir(set(d) == {"acao", "id", "versao"} and type(d["versao"]) is int)
+        chave = _texto(d["id"], 36, 36)
+        _exigir(self.arquivo.is_file())
+        with self._banco() as db:
+            r = self._ler(db, chave)
+            _exigir(r and r["versao"] == d["versao"], "A rotina mudou. Atualize o painel.")
+            total = r["limite"] - r["restantes"]
+            _exigir(0 <= total <= 100)
+            itens = []
+            linhas = db.execute("SELECT numero,dados FROM recibos WHERE id=? ORDER BY numero DESC LIMIT 101",
+                                (chave,))
+            for numero, blob in linhas:
+                _exigir(numero == total - len(itens) and numero > 0, "Histórico incompleto.")
+                recibo = self._abrir(f"{chave}/{numero}", blob)
+                _exigir(recibo["id"] == chave and recibo["numero"] == numero)
+                item = {k: recibo[k] for k in ("numero", "quando", "prevista", "resumo", "duracao_ms")}
+                item["situacao"] = recibo.get("situacao", "anterior")
+                # Só medições de respostas registradas. Nunca projetar prompts ou respostas.
+                respostas = list(recibo.get("equipe", []))
+                sugestao = recibo.get("sugestao")
+                if sugestao and not sugestao.get("incerta"):
+                    respostas.append(sugestao)
+                item["respostas"] = [{k: m.get(k) for k in ("nome", "modelo", "entrada", "saida")}
+                                      for m in respostas]
+                itens.append(item)
+            _exigir(len(itens) == total, "Histórico incompleto.")
+        return dict(estado=r["estado"], executando=r["executando"], execucoes=itens)
 
     def _canal(self, d):
         _exigir(set(d) == {"acao", "canal", "id"} and d["canal"] in ("grupo", "direto"))
@@ -388,6 +421,8 @@ class Rotinas:
 
     def executar(self, d):
         _exigir(type(d) is dict and type(d.get("acao")) is str)
+        if d["acao"] == "historico":
+            return self._historico(d)
         if d["acao"] == "canal":
             return self._canal(d)
         if d == {"acao": "painel"}:

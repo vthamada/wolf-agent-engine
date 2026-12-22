@@ -78,12 +78,19 @@ Corte().trabalhar()
         if not i:
             recibo = avisos[0]
         exigir(avisos[0] == recibo)
+        rotina, = s.executar(dict(acao="painel"))["rotinas"]
+        historico = s.executar(dict(acao="historico", id=rotina["id"], versao=rotina["versao"]))
+        item, = historico["execucoes"]
+        exigir(item["numero"] == recibo["numero"] and item["situacao"] == "aviso")
+        exigir([(m["entrada"], m["saida"]) for m in item["respostas"]] ==
+               [(m["entrada"], m["saida"]) for m in recibo["equipe"]])
+        exigir(all("texto" not in m for m in item["respostas"]))
     for a in c["agentes"]:
         exigir(not s.executar(dict(acao="canal", canal="direto", id=a["id"]))["avisos"])
     exigir(all(m["texto"] and m["entrada"] and m["saida"] for m in recibo["equipe"]))
     print(json.dumps(dict(modelo=contas._MODELO, corte=77, confirmados_antes=1, avisos=len(avisos),
         tokens=[[m["entrada"],m["saida"]] for m in recibo["equipe"]], duracao_ms=recibo["duracao_ms"],
-        recibo_preservado=True, avisos_em_outros_canais=0)))
+        recibo_preservado=True, historico_verificado=True, avisos_em_outros_canais=0)))
 
 
 def provar(equipe=False):

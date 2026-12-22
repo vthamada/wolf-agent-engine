@@ -463,6 +463,12 @@ async function desktopRoutines(){
  await press('nova');
  await js("const f050=$('rtForm').elements;f050.nome.value='Teste de aviso';f050.confirmar.click();$('rtForm').requestSubmit()");
  await wait("!$('modal').open&&!!document.querySelector('.rtNotices')&&$('rtData').textContent.includes('Concluída')");
+ await size(360,760);
+ await press('historico');
+ await wait("!!document.querySelector('#rtHistory li')");
+ await check('histórico local em tela estreita',fit+"&&$('rtHistory').textContent.includes('#1')&&$('rtHistory').textContent.includes('Teste de aviso')&&studioGroups.catalog().uso.tentativas===0");
+ await click('close');
+ await size(1280,840);
  await check('lembrete executado e aviso no painel',fit+"&&$('rtData').textContent.includes('Teste de aviso')&&studioGroups.catalog().uso.tentativas===0");
  await click('go:talk');
  await click('go:routines');
@@ -885,4 +891,15 @@ async function main(){
  await conversation(false);
  if(err.length)throw Error('runtime errors '+err.length);
 }
-main().then(()=>{process.exitCode=0}).catch(e=>{console.log(e.name, e.message.startsWith('Timeout')?'Tempo excedido':e.message.startsWith('UI JS')?'Falha de execução JS':'Erro'); console.log('Falha no navegador. Verifique a última etapa concluída.');process.exitCode=1}).finally(async()=>{if(ws?.readyState===1)ws.send(JSON.stringify({id:++n,method:'Browser.close'}));await sleep(1000);ws?.close();chrome.kill()});
+main().then(()=>{process.exitCode=0}).catch(e=>{console.log(e.name, e.message.startsWith('Timeout')?'Tempo excedido':e.message.startsWith('UI JS')?'Falha de execução JS':'Erro'); console.log('Falha no navegador. Verifique a última etapa concluída.');process.exitCode=1}).finally(async()=>{
+ // O navegador precisa fechar o banco do perfil antes de a pasta temporária ser removida.
+ if(ws?.readyState===1)ws.send(JSON.stringify({id:++n,method:'Browser.close'}));
+ const encerrado=()=>chrome.exitCode!==null||chrome.signalCode!==null;
+ for(let i=0;i<80&&!encerrado();i++)await sleep(100);
+ ws?.close();
+ if(!encerrado()){
+  chrome.kill();
+  process.exitCode=1;
+  console.log('O navegador de teste não encerrou normalmente.');
+ }
+});
