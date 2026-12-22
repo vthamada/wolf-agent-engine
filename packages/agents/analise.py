@@ -10,7 +10,7 @@ from packages.orchestration import conferencia, prioridades, treinos
 from packages.core import execucao
 from packages.orchestration.comparacao import indices, _tipo
 from packages.orchestration.consultas import Consultas, referencia
-from packages.orchestration.fila import _chave
+from packages.core.identidade import chave_registro
 from packages.providers.processo import _Omissao, _conferir, _conferir_remoto, despachar
 from packages.agents.roteamento import Rota, selecionar
 from packages.agents.times import obter, usa_hermes
@@ -110,7 +110,7 @@ class Revisao:
         origem, destino = indices(anterior, atual)
         self.indices = (origem, destino)
         self.par = (anterior["codigo"], atual["codigo"])
-        self.contexto = _chave(["analise-v1", anterior["pedido"], atual["pedido"]])
+        self.contexto = chave_registro(["analise-v1", anterior["pedido"], atual["pedido"]])
         self.itens = {}
         self.mudancas = {}
         self.linhas = {"integridade": [], "variacao": []}
@@ -258,7 +258,7 @@ class Revisao:
         if resumo["estado"] in ("bloqueada", "incerta"):
             etapas[resumo["tentativas"][-1]["etapa"]] = resumo["estado"]
         return dict(anterior=self.par[0], atual=self.par[1], rodada=rodada, **resumo, etapas=etapas,
-                    pedido=_chave(registro), perfis=perfis, historico=historico, achados=achados,
+                    pedido=chave_registro(registro), perfis=perfis, historico=historico, achados=achados,
                     outras_mudancas=outros, inclusoes=len(inclusoes),
                     validade=validade, expirou=estado == "revisao" and agora >= validade,
                     leituras=0, chamadas_externas=0, pareceres=len(recibos), itens=len(self.itens))
@@ -272,7 +272,7 @@ class Revisao:
         for esperado, (rodada, dados, resumo) in enumerate(linhas, 1):
             _exigir(encerrada and rodada == esperado)
             registro = json.loads(dados)
-            _exigir(_chave(registro) == resumo)
+            _exigir(chave_registro(registro) == resumo)
             s = self._projetar(registro, rodada, agora)
             _exigir(ultimo <= s["historico"][0]["instante"])
             ultimo = s["historico"][-1]["instante"]
@@ -281,7 +281,7 @@ class Revisao:
             yield registro, s
 
     def _salvar(self, registro, evento, corte, *, inclusoes=()):
-        anterior = _chave(registro)
+        anterior = chave_registro(registro)
         # Uma seleção de inclusões produz eventos individuais compatíveis com a
         # versão anterior e um único UPDATE condicionado ao pedido original.
         for novo in (evento, *inclusoes):

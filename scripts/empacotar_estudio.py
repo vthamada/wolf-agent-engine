@@ -12,6 +12,7 @@ from scripts.empacotar import ROOT, MODULOS, aplicativo, com_pacotes, incluir
 
 ESTUDIO = com_pacotes(("packages/computer/desktop053.py", "packages/computer/maquina053.py", "packages/computer/convidado053.py",
            "packages/evolution/pesquisa053.py", "packages/computer/controle052.py", "packages/computer/estacao052.py", "packages/browser/roteiro052.py",
+           "packages/core/estado.py", "packages/platforms/windows.py",
            "packages/browser/roteiro052.cjs", "packages/platforms/linux051.py", "estudio.py", "apps/studio/web/index.html", "apps/studio/web/estilo.css", "apps/studio/web/app.js", "apps/studio/web/serra.svg",
            "integrations/mcp/missao_mcp.py",
            "packages/memory/conhecimento.py", "packages/evolution/laboratorio.py", "packages/evolution/evolution.py",

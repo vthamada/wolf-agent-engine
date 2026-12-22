@@ -11,10 +11,11 @@ import subprocess
 import time
 from xml.etree import ElementTree
 
-from packages.memory import copia, recuperacao
+from packages.core.caminhos import caminho_local
+from packages.memory import recuperacao
 from packages.agents import catalogo_grupos as grupos
 from packages.security import protecao_local
-from packages.orchestration.fila import _chave
+from packages.core.identidade import chave_registro
 from packages.enterprise.operacao import _exigir
 
 
@@ -72,9 +73,9 @@ def _comparar(anterior, atual):
 
 def _instantaneo(pasta):
     """Lê uma única transação. Não abre a fila, recupera tarefas ou dispara chamadas."""
-    banco = pasta / ("projeto-" + _chave(grupos._ESCOPO) + ".grupos.sqlite")
+    banco = pasta / ("projeto-" + chave_registro(grupos._ESCOPO) + ".grupos.sqlite")
     for sufixo in ("", "-wal", "-shm", "-journal", ".v1"):
-        copia._local(banco.with_name(banco.name + sufixo))
+        caminho_local(banco.with_name(banco.name + sufixo))
     _exigir(banco.is_file() and banco.with_suffix(".sqlite.v1").is_file())
     with closing(sqlite3.connect(banco.as_uri() + "?mode=ro", uri=True, timeout=5)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
@@ -101,29 +102,29 @@ def _instantaneo(pasta):
             seq, estado, iniciado, resultado = linha[0], linha[13], linha[12], linha[-1]
             _exigir(estado in ("confirmada", "conciliada", "pendente"))
             # Um histórico apagado pode deixar recibos sem o passo associado.
-            fixos[seq] = _chave(linha[:9])
+            fixos[seq] = chave_registro(linha[:9])
             if estado == "pendente":
                 _exigir(iniciado in (0, 1) and resultado is None)
                 reservados += 1 - iniciado
                 incertos += iniciado
             elif estado == "confirmada":
                 _exigir(iniciado is None or (iniciado == 1 and resultado and linha[1] == linha[11]))
-                confirmados[seq] = _chave([*linha[:-1], sha256(resultado).hexdigest() if resultado else None])
+                confirmados[seq] = chave_registro([*linha[:-1], sha256(resultado).hexdigest() if resultado else None])
         _exigir(len(fixos) == total)
         return dict(identidade=identidade, fixos=fixos, confirmados=confirmados,
                     reservados=reservados, sem_confirmacao=incertos)
 
 
 def _resumo(dados, chaves):
-    return _chave([(k, dados.get(k)) for k in chaves])
+    return chave_registro([(k, dados.get(k)) for k in chaves])
 
 
 def _diagnosticar(pasta, marco):
-    pasta = copia._local(pasta)
+    pasta = caminho_local(pasta)
     _exigir(pasta.is_dir())
     codigo = marco if marco is not None else secrets.token_hex(16)
     _exigir(re.fullmatch("[a-f0-9]{32}", codigo))
-    caminho = copia._local(pasta / ("continuidade-" + codigo + ".bin"))
+    caminho = caminho_local(pasta / ("continuidade-" + codigo + ".bin"))
     contexto = b"wolf-desktop-continuidade-v1/" + codigo.encode()
     inicio = time.monotonic_ns()
     dados = _instantaneo(pasta)

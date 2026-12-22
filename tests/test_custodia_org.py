@@ -8,7 +8,8 @@ from unittest.mock import patch
 from packages.security import custodia, governanca
 from packages.enterprise import homologacao, implantacao
 from packages.providers.consumo import Consumo, Rota
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from apps.studio.empresa_ui import Central
 
 
@@ -65,7 +66,7 @@ class CustodiaOrganizacao(TestCase):
         digest = info["sha256"]
         self.assertEqual(info["bases"], 6)
         self.assertEqual(self.restaurar(digest)["projetos"], 3)
-        self.assertEqual((self.volta / "WOLF-organizacao").read_text(), _chave("org"))
+        self.assertEqual((self.volta / "WOLF-organizacao").read_text(), chave_registro("org"))
         self.assertEqual(len(list(self.volta.glob("consumo-*.sqlite"))), 1)
         livro = Consumo(self.volta, "org")
         self.assertEqual(livro.resumo("mes")["turnos"], 2)
@@ -199,7 +200,7 @@ class CustodiaOrganizacao(TestCase):
         self.addCleanup(d.doCleanups)
         d.setUp()
         (d.raiz / "leitura.html").unlink()  # insumo do teste, fora da raiz dedicada
-        (d.raiz / "WOLF-organizacao").write_bytes(_chave("empresa").encode())
+        (d.raiz / "WOLF-organizacao").write_bytes(chave_registro("empresa").encode())
         adm = Fila(d.raiz, "empresa", "administracao", relogio=lambda: d.t)
         adm.proteger("gestor", self.senha)
         gestor, sup = d.usuarios["gestor"], d.usuarios["supervisor"]

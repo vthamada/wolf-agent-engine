@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from packages.security import acesso
-from packages.orchestration.fila import _chave
+from packages.core.identidade import chave_registro
 
 
 def _exigir(ok):
@@ -29,7 +29,7 @@ class Vinculos:
         linha = self.db.execute("""SELECT revisao,sal FROM operadores
                                   WHERE nome=? AND papel='operador' AND ativo=1""", (nome,)).fetchone()
         if linha:
-            return _chave((self.fila.escopo, nome, linha[0], sha256(linha[1]).hexdigest()))
+            return chave_registro((self.fila.escopo, nome, linha[0], sha256(linha[1]).hexdigest()))
 
     def _abrir(self, m, nome):
         conta = self.conta(nome)
@@ -74,7 +74,7 @@ class Vinculos:
                 or canal["conta"] != destino["conta"]):
             return
         versao = m["versao"] + 1
-        recibo = _chave(("retorno-v1", self.fila.escopo, mid, versao, destino, consulta))
+        recibo = chave_registro(("retorno-v1", self.fila.escopo, mid, versao, destino, consulta))
         _exigir(not any(x["versao"] == versao for x in r["recibos"]))
         r["recibos"].append(dict(id=recibo, versao=versao, instante=agora, consulta=consulta,
                                  titular=nome, geracao=destino["geracao"]))

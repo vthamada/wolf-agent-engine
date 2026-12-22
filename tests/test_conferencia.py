@@ -13,7 +13,8 @@ from unittest.mock import patch
 
 from apps.cli.cli import main
 from packages.memory.copia import salvar, restaurar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from apps.desktop.painel_avaliacao import _linha, _detalhe
 
 
@@ -193,7 +194,7 @@ class TestConferencia(unittest.TestCase):
             with closing(sqlite3.connect(self.fila.indice)) as db, db:
                 registro = json.loads(db.execute("SELECT dados FROM analises").fetchone()[0])
                 registro["eventos"][-1]["acao"] = "marcar-alta"
-                db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(registro), _chave(registro)))
+                db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(registro), chave_registro(registro)))
             with self.assertRaises(ValueError):
                 self.abrir().analise(*PAR)
             with self.assertRaises(ValueError):

@@ -16,7 +16,8 @@ from tempfile import TemporaryDirectory
 import time
 
 from packages.security import cifra, custodia, protecao_local
-from packages.memory import conhecimento, copia
+from packages.core.caminhos import caminho_local
+from packages.memory import conhecimento
 from packages.providers.consumo import Consumo, Rota
 from packages.orchestration.fila import Fila
 from packages.enterprise.operacao import _simular
@@ -47,7 +48,7 @@ def _gravar(p, dados):
 
 
 def _ler(p):
-    copia._local(p)
+    caminho_local(p)
     _exigir(p.is_file() and p.stat().st_nlink == 1 and p.stat().st_size <= 16384)
     return p.read_bytes()
 
@@ -84,7 +85,7 @@ class _Fonte:
 
     def _abrir(self):
         for fim in ("", "-journal", "-shm", "-wal"):
-            p = copia._local(self.arquivo.with_name(self.arquivo.name + fim))
+            p = caminho_local(self.arquivo.with_name(self.arquivo.name + fim))
             _exigir(not p.exists() or (p.is_file() and p.stat().st_nlink == 1))
         db = sqlite3.connect(self.arquivo.as_uri() + "?mode=rw", uri=True)
         db.execute("PRAGMA trusted_schema=OFF")
@@ -116,7 +117,7 @@ class _Fonte:
 
 def preparar(pasta, *, dias=1):
     _exigir(type(dias) is int and 1 <= dias <= 7)
-    pasta = copia._local(pasta)
+    pasta = caminho_local(pasta)
     pasta.mkdir(mode=0o700)
     sal = token_urlsafe(24)
     maquina = _maquina(sal)
@@ -171,7 +172,7 @@ def _janela(meta, agora):
 
 def situacao(pasta):
     """Diagnóstico do marco protegido, sem abrir a fila ou a fonte."""
-    meta = _marco(copia._local(pasta))
+    meta = _marco(caminho_local(pasta))
     return dict(sintetico=True, estado=_janela(meta, int(time.time())),
                 verificar_apos=meta["corte"]+61, validade=meta["validade"])
 
@@ -197,7 +198,7 @@ def _conferir(s, respostas):
 
 def retomar(pasta):
     inicio = time.monotonic_ns()
-    pasta = copia._local(pasta)
+    pasta = caminho_local(pasta)
     meta = _marco(pasta)
     _exigir(_janela(meta, int(time.time())) == "pode_verificar")
     fonte = _Fonte(pasta)
@@ -243,7 +244,7 @@ def _somar(livro, chave):
 
 
 def exportar(pasta, senha):
-    raiz = copia._local(pasta)
+    raiz = caminho_local(pasta)
     raiz.mkdir(mode=0o700)
     troca = raiz / "transferencia"
     troca.mkdir(mode=0o700)
@@ -299,7 +300,7 @@ def _validar_destino(meta):
 
 def restaurar(troca, destino, senha, digest):
     inicio = time.monotonic_ns()
-    troca, destino = copia._local(troca), copia._local(destino)
+    troca, destino = caminho_local(troca), caminho_local(destino)
     dados = _ler(troca / "prova.bin")
     _exigir(sha256(dados).hexdigest() == digest.lower())
     meta = json.loads(cifra.decifrar(dados, senha))

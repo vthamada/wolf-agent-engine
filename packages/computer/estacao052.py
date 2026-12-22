@@ -16,7 +16,7 @@ from time import monotonic
 from uuid import UUID
 
 from packages.computer.ambientes051 import _cliente, _chamar, _descartar, _IMAGEM, _LIMITES
-from packages.memory.copia import _local
+from packages.core.caminhos import caminho_local
 from packages.security.protecao_local import abrir, selar
 
 
@@ -63,9 +63,9 @@ def _validar(ok):
 
 
 def _perfil(agente):
-    raiz = _local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop" / "estacoes052")
+    raiz = caminho_local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop" / "estacoes052")
     raiz.mkdir(mode=0o700, parents=True, exist_ok=True)
-    identidade = _local(raiz / "instalacao")
+    identidade = caminho_local(raiz / "instalacao")
     if not identidade.exists():
         tmp = raiz / secrets.token_hex(24)
         with tmp.open("xb") as f:
@@ -80,7 +80,7 @@ def _perfil(agente):
             tmp.unlink()
     _validar(identidade.stat().st_size == 32)
     marca = sha256(identidade.read_bytes() + agente.encode("ascii")).hexdigest()
-    return marca, _local(raiz / marca)
+    return marca, caminho_local(raiz / marca)
 
 
 def _volume(chamar, marca, registro, criar):

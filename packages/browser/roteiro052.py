@@ -13,7 +13,7 @@ from threading import RLock, Thread
 from time import monotonic, sleep
 from secrets import token_hex
 
-from packages.providers.contas import _isolar
+from packages.platforms.windows import isolar_processo
 from packages.browser.sessao051 import _Proxy, _comando, _exigir, _agente, validar_url
 
 PACOTE = "playwright-core-1.66.0.tgz"
@@ -96,7 +96,7 @@ class _Roteiro:
         self.proc = subprocess.Popen([str(_NODE), "roteiro052.cjs"], cwd=pasta, env=env,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
-        self.job = _isolar(self.proc)
+        self.job = isolar_processo(self.proc)
         self.enviar(cfg)
 
     def cortar(self):

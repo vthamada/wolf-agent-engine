@@ -14,6 +14,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from estudio import Estudio, preparar
+from packages.core.estado import trava_rotinas
 from packages.orchestration import rotinas
 
 
@@ -103,7 +104,7 @@ class RotinasDesktop(unittest.TestCase):
             self.assertFalse(continuar())
             return "chegou tarde"
         self.ver.side_effect = interromper
-        with rotinas._trava(self.s.raiz):
+        with trava_rotinas(self.s.raiz):
             self.passo()
         self.assertEqual(self.unica()["estado"], "revogada")
         self.assertFalse(self.painel()["avisos"])
@@ -139,7 +140,7 @@ class RotinasDesktop(unittest.TestCase):
     def test_pausa_geral(self):
         self.s.executar(pedido())
         self.s.executar(pedido())
-        with rotinas._trava(self.s.raiz) as livre:
+        with trava_rotinas(self.s.raiz) as livre:
             self.assertTrue(livre)
             with self.s._banco() as db:
                 self.s._reservar(db)
@@ -152,9 +153,10 @@ class RotinasDesktop(unittest.TestCase):
         script = """
 import os, sys
 sys.path.insert(0, sys.argv[1])
-from packages.orchestration.rotinas import Rotinas, _trava
+from packages.orchestration.rotinas import Rotinas
+from packages.core.estado import trava_rotinas
 s = Rotinas()
-with _trava(s.raiz) as livre:
+with trava_rotinas(s.raiz) as livre:
     assert livre
     with s._banco() as db:
         r = s._reservar(db)

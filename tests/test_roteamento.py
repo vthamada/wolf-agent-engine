@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 from apps.cli.cli import main
 from packages.memory.copia import restaurar, salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from apps.desktop.mesa import _acoes, _operar
 from packages.providers.processo import despachar
 from packages.agents.roteamento import consumo
@@ -296,7 +297,7 @@ class RoteamentoTest(unittest.TestCase):
         with closing(sqlite3.connect(self.f.indice)) as db, db:
             dados = json.loads(db.execute("SELECT dados FROM analises").fetchone()[0])
             dados["eventos"][1]["provedor"] = "local"
-            db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(dados), _chave(dados)))
+            db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(dados), chave_registro(dados)))
         with self.assertRaises(ValueError):
             self.atuar(s)
         with self.assertRaises(ValueError):

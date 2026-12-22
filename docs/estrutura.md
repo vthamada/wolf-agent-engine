@@ -26,6 +26,10 @@ A [entrada local](../wolf.py) e o [atalho Windows](../WOLF.pyw) pertencem ao flu
 - [tests/](../tests/README.md) contém a regressão automática. Os [dados de referência](../fixtures/) são sintéticos. [ensaios/](../ensaios/README.md) reúne procedimentos de homologação, comparações e cortes deliberados.
 - [docs/](README.md) concentra guias, [decisões](decisoes/README.md), [pesquisas](pesquisa/README.md) e [planejamento](roadmap.md).
 
+## Contratos compartilhados
+
+Use as [interfaces da etapa 055](decisoes/055-contratos.md) para identidade persistente, validação de caminhos, estado do Desktop e ciclo de vida de processos Windows. Evite importar auxiliares privados de outro domínio.
+
 ## Empacotar uma mudança
 
 O [manifesto portátil](../scripts/empacotar.py) é a base. O [Estúdio](../scripts/empacotar_estudio.py) acrescenta serviços, conectores e a interface web. Windows e Linux recebem o mesmo aplicativo. O [pacote de fontes](../scripts/desktop/empacotar_fontes.py) acrescenta guias, scripts de montagem e testes selecionados. Um arquivo novo só entra pela lista explícita. Os inicializadores de pacotes Python são derivados dos módulos selecionados.

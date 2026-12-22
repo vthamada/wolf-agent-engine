@@ -13,7 +13,7 @@ from threading import Event, Lock
 from time import monotonic
 from uuid import UUID
 
-from packages.memory.copia import _local
+from packages.core.caminhos import caminho_local
 
 
 _CLI = "1aaf3dd59c24ff4c83d930bc51ecac8bf6f6f4e7a310573ee69d14ca3a7ef85c"
@@ -86,7 +86,7 @@ def _cliente(pasta):
         env = dict(HOME=pasta, TMPDIR=pasta, DOCKER_CONFIG=pasta)
     else:
         _exigir(os.name == "nt")
-        cli = _local(Path(os.environ["ProgramFiles"]) / "Docker/Docker/resources/bin/docker.exe")
+        cli = caminho_local(Path(os.environ["ProgramFiles"]) / "Docker/Docker/resources/bin/docker.exe")
         _exigir(0 < cli.stat().st_size <= 256 * 1024 * 1024)
         with cli.open("rb") as arquivo:
             _exigir(file_digest(arquivo, "sha256").hexdigest() == _CLI)

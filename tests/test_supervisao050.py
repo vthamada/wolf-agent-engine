@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
+from packages.core.estado import trava_rotinas
 from packages.orchestration import rotinas
 from packages.browser import supervisao050 as vigia
 
@@ -46,7 +47,7 @@ class SupervisaoDesktop(unittest.TestCase):
                 self.assertTrue(vigia.supervisionando(self.s))
                 self.assertEqual(vigia.supervisionar(self.s), 0)
             self.assertFalse(vigia.supervisionando(self.s))
-            with rotinas._trava(self.s.raiz) as livre:
+            with trava_rotinas(self.s.raiz) as livre:
                 self.assertTrue(livre)
                 self.assertEqual(vigia.supervisionar(self.s), 0)
             criar.assert_not_called()
@@ -92,9 +93,10 @@ class SupervisaoDesktop(unittest.TestCase):
         script = """
 import os, sys
 sys.path.insert(0, sys.argv[1])
-from packages.orchestration.rotinas import Rotinas, _trava
+from packages.orchestration.rotinas import Rotinas
+from packages.core.estado import trava_rotinas
 s = Rotinas()
-with _trava(s.raiz) as livre:
+with trava_rotinas(s.raiz) as livre:
     assert livre
     with s._banco() as db:
         r = s._reservar(db)
@@ -115,9 +117,10 @@ with _trava(s.raiz) as livre:
         script = """
 import os, sys, time
 sys.path.insert(0, sys.argv[1])
-from packages.orchestration.rotinas import Rotinas, _trava
+from packages.orchestration.rotinas import Rotinas
+from packages.core.estado import trava_rotinas
 s = Rotinas()
-with _trava(s.raiz) as livre:
+with trava_rotinas(s.raiz) as livre:
     assert livre
     with s._banco() as db:
         s._reservar(db)

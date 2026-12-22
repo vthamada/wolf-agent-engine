@@ -6,12 +6,12 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from packages.memory.copia import _local
+from packages.core.caminhos import caminho_local
 from packages.computer.maquina053 import _arquivos, conferir
 
 
 def instalar():
-    destino = _local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop" / "vm053")
+    destino = caminho_local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop" / "vm053")
     destino.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     with TemporaryDirectory(dir=destino.parent) as p:
         pasta = Path(p) / "vm053"
@@ -20,7 +20,7 @@ def instalar():
         instalado = destino.exists()
         for origem, soma in _arquivos():
             nome = origem.relative_to(ROOT / ".private")
-            arquivo = _local(destino / nome if instalado else origem)
+            arquivo = caminho_local(destino / nome if instalado else origem)
             if not arquivo.is_file() or not 0 < arquivo.stat().st_size <= 240000000:
                 raise ValueError("Arquivo local inválido.")
             dados = conferir(arquivo.read_bytes(), soma)

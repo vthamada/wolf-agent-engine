@@ -14,6 +14,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from packages.platforms.windows import isolar_processo
 from packages.providers import config_modelos, contas
 from packages.orchestration import rotinas
 
@@ -108,7 +109,7 @@ def provar(equipe=False):
                                 creationflags=subprocess.CREATE_NO_WINDOW)
         terminar = None
         try:
-            terminar = contas._isolar(proc)
+            terminar = isolar_processo(proc)
             for _ in range(30):
                 exigir(proc.poll() is None)
                 try:

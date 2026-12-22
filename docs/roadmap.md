@@ -8,6 +8,8 @@ O WOLF deve ajudar pessoas, desenvolvedores, profissionais independentes e equip
 
 ## Organização do código e distribuição
 
+A [etapa 055](decisoes/055-contratos.md) extraiu contratos de identidade, caminhos, estado e processos. A integração contínua verifica os dois sistemas e a reprodução dos pacotes. Ainda faltam separar os contratos de custódia e despacho.
+
 A [etapa 054](decisoes/054-arquitetura.md) separou as aplicações dos pacotes internos, das integrações e dos ensaios. Windows e Linux usam a mesma montagem do aplicativo. A [regressão de arquitetura](../tests/test_arquitetura.py) acompanha a Issue #1. Os critérios de aceite operacional e de produção permanecem abertos conforme as trilhas abaixo.
 
 ## Rotinas e agentes em operação contínua

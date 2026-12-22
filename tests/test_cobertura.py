@@ -13,7 +13,8 @@ from unittest.mock import patch
 from packages.orchestration import cobertura, conferencia
 from apps.cli.cli import main
 from packages.memory.copia import restaurar, salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 
 
 PAR = ("antes", "depois")
@@ -207,7 +208,7 @@ class CoberturaTest(unittest.TestCase):
         with closing(sqlite3.connect(self.f.indice)) as db, db:
             s = json.loads(db.execute("SELECT dados FROM analises WHERE rodada=2").fetchone()[0])
             s["contexto"] = "0" * 64
-            db.execute("UPDATE analises SET dados=?,resumo=? WHERE rodada=2", (json.dumps(s), _chave(s)))
+            db.execute("UPDATE analises SET dados=?,resumo=? WHERE rodada=2", (json.dumps(s), chave_registro(s)))
         with self.assertRaises(ValueError):
             self.ver(a)
 

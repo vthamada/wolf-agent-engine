@@ -17,7 +17,7 @@ from queue import Queue, Empty
 from time import monotonic
 
 from packages.computer.ambientes051 import _IMAGEM, _cliente, _chamar, _descartar
-from packages.memory.copia import _local
+from packages.core.caminhos import caminho_local
 from packages.computer.estacao052 import _perfil
 
 _QEMU = "e8b19c1e11f418dde2bb943173db3c324c75a51ca80a70edc53cd7099240d477"
@@ -175,7 +175,7 @@ class Linux:
         _ok(info == b"linux amd64 null")
         self.marca = _perfil(self.agente)[0]
         self.volume = _volume(chamar, self.marca, novo)
-        registro = _local(_perfil(self.agente)[1].with_suffix(".vm053"))
+        registro = caminho_local(_perfil(self.agente)[1].with_suffix(".vm053"))
         if registro.exists():
             chave = registro.read_text("ascii")
             _ok(re.fullmatch("[a-f0-9]{48}", chave))
@@ -185,7 +185,7 @@ class Linux:
                 # A posse exclusiva do Desktop exclui outra instância viva.
                 _ok(_descartar(self.cli, self.op, selo, anterior))
         chave = secrets.token_hex(24)
-        temporario = _local(registro.with_suffix("." + chave + ".tmp"))
+        temporario = caminho_local(registro.with_suffix("." + chave + ".tmp"))
         with temporario.open("x", encoding="ascii") as f:
             f.write(chave)
             f.flush()
@@ -205,7 +205,7 @@ class Linux:
     def _arranque(self):
         canal = self.processo.stdin
         for arquivo, soma in _arquivos():
-            _ok(0 < _local(arquivo).stat().st_size <= 240000000)
+            _ok(0 < caminho_local(arquivo).stat().st_size <= 240000000)
             dados = conferir(arquivo.read_bytes(), soma)
             canal.write(b"%d\n" % len(dados))
             canal.write(dados)

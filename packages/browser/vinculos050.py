@@ -8,7 +8,7 @@ from wolf_engine import WorkerBusy
 
 from packages.providers import config_modelos, modelos_http
 from packages.agents import catalogo_grupos
-from packages.memory.copia import _local
+from packages.core.caminhos import caminho_local
 from packages.orchestration.fila import Fila
 
 _MUDOU = "O perfil, as permissões ou a conexão mudaram. Confira o cadastro e crie uma nova rotina."
@@ -24,7 +24,7 @@ def _catalogo(raiz):
 
 
 def _ler_catalogo(raiz):
-    pasta = _local(raiz / "dados-estudio-18")
+    pasta = caminho_local(raiz / "dados-estudio-18")
     if not pasta.is_dir():
         return []
     catalogo = catalogo_grupos.Catalogo(Fila(pasta, "local", "piloto", existente=True))

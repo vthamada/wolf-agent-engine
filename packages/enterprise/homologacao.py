@@ -13,8 +13,9 @@ import sys
 from integrations.olist.conferir_avaliacao import Linhas, conferir
 from integrations.olist.triagem_olist import ensaiar
 from packages.security import acesso
-from packages.memory import copia
-from packages.orchestration.fila import Fila, _chave, _id
+from packages.core.caminhos import caminho_local
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro, validar_identificador
 
 
 _PERMISSOES = {"estado": "ler", "preparar": "configurar", "iniciar": "operar",
@@ -54,7 +55,7 @@ def _unicos(pares):
 
 
 def _arquivo(p, teto):
-    alvo = copia._local(p)
+    alvo = caminho_local(p)
     _exigir(alvo.is_file() and alvo.stat().st_nlink == 1 and 0 < alvo.stat().st_size <= teto)
     with alvo.open("rb") as f:
         dados = f.read(teto + 1)
@@ -64,14 +65,14 @@ def _arquivo(p, teto):
 
 def _ativo(indice, nome, papel):
     linha = indice.execute("SELECT revisao,sal FROM operadores WHERE nome=? AND papel=? AND ativo=1",
-                           (_id(nome), papel)).fetchone()
+                           (validar_identificador(nome), papel)).fetchone()
     if not linha:
         raise PermissionError("Responsável indisponível.")
-    return _chave([papel, nome, linha[0], linha[1].hex()])
+    return chave_registro([papel, nome, linha[0], linha[1].hex()])
 
 
 def _revalidar(indice, equipe):
-    ativos = {_chave([papel, nome, rev, sal.hex()]) for nome, papel, rev, sal in
+    ativos = {chave_registro([papel, nome, rev, sal.hex()]) for nome, papel, rev, sal in
               indice.execute("SELECT nome,papel,revisao,sal FROM operadores WHERE ativo=1")}
     if not set(equipe.values()) <= ativos:
         raise PermissionError("Revisão do cadastro exige nova homologação.")
@@ -130,7 +131,7 @@ def _conferencia(e, d, arquivos, escopo, agora):
     html, dados = arquivos
     _exigir(type(html) is bytes and 0 < len(html) <= 2**20)
     _exigir(type(dados) is bytes and 0 < len(dados) <= 16384)
-    vinculo = _chave([escopo, d["versao"], e["relatorio"], sha256(dados).hexdigest(), custo])
+    vinculo = chave_registro([escopo, d["versao"], e["relatorio"], sha256(dados).hexdigest(), custo])
     if "previa" in d:
         _exigir(_soma(d["previa"]) == vinculo)
     resumo = conferir(html, dados, e["relatorio"])
@@ -140,7 +141,7 @@ def _conferencia(e, d, arquivos, escopo, agora):
     if e["modo"] == "empresarial":
         # O relógio da fila tem resolução de segundos. O HTML usa milissegundos.
         _exigir(instante < agora + 1)
-    resumo.update(custo_micros_usd=custo, avaliacao=_chave([manual["referencia"], instante]))
+    resumo.update(custo_micros_usd=custo, avaliacao=chave_registro([manual["referencia"], instante]))
     m = resumo["metricas"]
     cobertura = (m["acertos"] + m["omissoes"] + m["falsos_positivos"]) * 10000 // resumo["total"]
     resumo.update(cobertura_bp=cobertura)
@@ -278,10 +279,10 @@ def executar(fila, pedido, *, arquivos=None):
         agora = fila._agora(indice)
         s = fila._sessao
         acesso.exigir(indice, s, agora, _PERMISSOES[a])
-        chave = _chave(fila.escopo)
+        chave = chave_registro(fila.escopo)
         arquivo = fila.pasta.parent / ("homologacao-"+chave+".sqlite")
         for sufixo in ("", "-wal", "-shm", "-journal"):
-            alvo = copia._local(arquivo.with_name(arquivo.name+sufixo))
+            alvo = caminho_local(arquivo.with_name(arquivo.name+sufixo))
             _exigir(not alvo.exists() or alvo.is_file() and alvo.stat().st_nlink == 1)
         marco = indice.execute("""SELECT alvo FROM auditoria WHERE acao='exigir_aceite'
                                   ORDER BY seq DESC LIMIT 1""").fetchone()
@@ -296,7 +297,7 @@ def executar(fila, pedido, *, arquivos=None):
             linha = db.execute("SELECT versao,escopo,instante,estado FROM eventos ORDER BY versao DESC LIMIT 1").fetchone()
             _exigir(not linha or (linha[1] == chave and agora >= linha[2]))
             v, e = (linha[0], json.loads(linha[3])) if linha else (0, {"estado":"inicial"})
-            if marco and marco[0] != _chave([v, e]):
+            if marco and marco[0] != chave_registro([v, e]):
                 raise PermissionError("O diário diverge da última avaliação. Confira a cópia.")
             if a == "estado":
                 _exigir(pedido.keys() <= {"acao","evento"})

@@ -5,8 +5,9 @@ from threading import Lock
 import time
 
 from packages.security import acesso
-from packages.memory import copia
-from packages.orchestration.fila import Fila, _chave, _id
+from packages.core.caminhos import caminho_local
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro, validar_identificador
 
 
 class Encerrada(PermissionError):
@@ -41,7 +42,7 @@ class Central:
 
     def _nova(self, org, projeto, usuario, senha):
         _exigir(acesso._codificar(senha) is not None)
-        destino = self.raiz / ("projeto-" + _chave((org, projeto)))
+        destino = self.raiz / ("projeto-" + chave_registro((org, projeto)))
         # mkdir exclusivo impede que a ativação capture um índice existente.
         destino.mkdir(mode=0o700)
         fila = Fila(self.raiz, org, projeto)
@@ -50,8 +51,8 @@ class Central:
 
     def _abrir(self, pedido):
         _campos(pedido, "organizacao", "projeto", "usuario", "senha")
-        org, projeto, usuario = (_id(pedido[k]) for k in ("organizacao", "projeto", "usuario"))
-        copia._local(self.raiz)
+        org, projeto, usuario = (validar_identificador(pedido[k]) for k in ("organizacao", "projeto", "usuario"))
+        caminho_local(self.raiz)
         if pedido["acao"] == "instalar":
             _exigir(projeto == "administracao")
             _exigir(acesso._codificar(pedido["senha"]) is not None)
@@ -59,7 +60,7 @@ class Central:
             _exigir(not any(self.raiz.iterdir()))
             # Arbitragem entre duas instâncias que viram a mesma raiz vazia.
             with (self.raiz / "WOLF-organizacao").open("xb") as f:
-                f.write(_chave(org).encode("ascii"))
+                f.write(chave_registro(org).encode("ascii"))
             fila = self._nova(org, projeto, usuario, pedido["senha"])
         else:
             fila = Fila(self.raiz, org, projeto, existente=True)
@@ -150,10 +151,10 @@ class Central:
             return dict(eventos=fila.auditoria())
         if acao == "projeto":
             _campos(pedido, "projeto", "usuario", "senha")
-            projeto = _id(pedido["projeto"])
-            with fila._conexao("administrar", "abrir_projeto", _chave(projeto)):
+            projeto = validar_identificador(pedido["projeto"])
+            with fila._conexao("administrar", "abrir_projeto", chave_registro(projeto)):
                 _exigir(fila.escopo[1] == "administracao" and projeto != "administracao")
-                nova = self._nova(fila.escopo[0], projeto, _id(pedido["usuario"]), pedido["senha"])
+                nova = self._nova(fila.escopo[0], projeto, validar_identificador(pedido["usuario"]), pedido["senha"])
                 nova.sair()
             return dict(projeto=projeto)
         if acao == "equipe":

@@ -16,6 +16,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
+from packages.platforms.windows import isolar_processo
 from packages.security import acesso
 from packages.providers.consumo import Consumo, Rota, _exigir, _hash, _json, _numero
 from packages.orchestration.fila import Fila
@@ -72,25 +73,6 @@ def _local(porta, caminho, pedido=None):
         canal.close()
 
 
-def _isolar(proc):
-    import ctypes as c
-    from ctypes import wintypes as w
-    biblioteca = c.WinDLL("kernel32")
-    biblioteca.CreateJobObjectW.restype = w.HANDLE
-    job = w.HANDLE(biblioteca.CreateJobObjectW(None, None))
-    _exigir(job.value)
-    try:
-        dados = c.create_string_buffer(144)
-        w.DWORD.from_buffer(dados, 16).value = 0x2000
-        _exigir(c.sizeof(w.HANDLE) == 8 and
-                biblioteca.SetInformationJobObject(job, 9, c.byref(dados), c.sizeof(dados)) and
-                biblioteca.AssignProcessToJobObject(job, w.HANDLE(proc._handle)))
-        return lambda: biblioteca.CloseHandle(job)
-    except BaseException:
-        biblioteca.CloseHandle(job)
-        raise
-
-
 def provar_ollama(pasta, executavel, soma):
     """Uma cópia do modelo e um executável previamente conferido. Nenhum texto do usuário."""
     _arquivo(executavel, 512 * 1024 * 1024)
@@ -113,7 +95,7 @@ def provar_ollama(pasta, executavel, soma):
                                 creationflags=subprocess.CREATE_NO_WINDOW)
         finalizar = None
         try:
-            finalizar = _isolar(proc)
+            finalizar = isolar_processo(proc)
             for _ in range(20):
                 _exigir(proc.poll() is None)
                 try:

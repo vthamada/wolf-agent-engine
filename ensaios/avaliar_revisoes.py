@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from packages.agents.analise import Revisao
 from packages.orchestration.comparacao import comparar
-from packages.orchestration.fila import _chave
+from packages.core.identidade import chave_registro
 
 
 def gerar(nome, numero):
@@ -42,7 +42,7 @@ def gerar(nome, numero):
                  for i, r in enumerate(linhas) if r[posicao] != "fora"]
         codigo = ("inicial", "atual")[posicao]
         return dict(estado="concluida", consolidacoes=1, resultados=dados, fonte="arquivo",
-                    codigo=codigo, escopo=["sintetica", nome, codigo, "v1"], pedido=_chave(dados))
+                    codigo=codigo, escopo=["sintetica", nome, codigo, "v1"], pedido=chave_registro(dados))
 
     return relatorio(0), relatorio(1), esperado
 

@@ -14,11 +14,13 @@ from tempfile import TemporaryDirectory
 import time
 
 from packages.security import acesso, cifra, protecao_local
+from packages.core.caminhos import caminho_local
 from packages.memory import biblioteca, conhecimento, copia
 from packages.providers import consumo
 from packages.agents import equipes
 from packages.orchestration import turnos
-from packages.orchestration.fila import Fila, _chave, _id
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro, validar_identificador
 
 _COFRE = "segredos.sqlite"
 _IGNORAR = {_COFRE, _COFRE + ".v1", "governanca.sqlite", "controle.runner.sqlite",
@@ -55,10 +57,10 @@ def _cofre(fila, acao, agente=None):
         if acao == "rotacionar":
             _exigir(indice.execute("SELECT 1 FROM operadores WHERE nome=? AND papel='operador' AND ativo=1",
                                    (agente,)).fetchone())
-        p = copia._local(fila.pasta / _COFRE)
+        p = caminho_local(fila.pasta / _COFRE)
         for fim in ("-wal", "-shm", "-journal"):
-            copia._local(p.with_name(p.name + fim))
-        marca = copia._local(p.with_suffix(".sqlite.v1"))
+            caminho_local(p.with_name(p.name + fim))
+        marca = caminho_local(p.with_suffix(".sqlite.v1"))
         _exigir(marca.exists() == p.exists())
         with closing(sqlite3.connect(p, timeout=0)) as db, db:
             db.execute("PRAGMA trusted_schema=OFF")
@@ -67,13 +69,13 @@ def _cofre(fila, acao, agente=None):
             db.execute("BEGIN IMMEDIATE")
             if not marca.exists():
                 db.execute("CREATE TABLE projeto(escopo TEXT) STRICT")
-                db.execute("INSERT INTO projeto VALUES(?)", (_chave(fila.escopo),))
+                db.execute("INSERT INTO projeto VALUES(?)", (chave_registro(fila.escopo),))
                 db.execute("""CREATE TABLE referencias(agente TEXT, nome TEXT, revisao INTEGER,
                               ate INTEGER, segredo BLOB, PRIMARY KEY(agente,nome)) STRICT""")
                 db.commit()
                 marca.touch(exist_ok=False)
                 db.execute("BEGIN IMMEDIATE")
-            _exigir(db.execute("SELECT * FROM projeto").fetchall() == [(_chave(fila.escopo),)])
+            _exigir(db.execute("SELECT * FROM projeto").fetchall() == [(chave_registro(fila.escopo),)])
             agora = _agora(indice)
             db.execute("UPDATE referencias SET segredo=NULL WHERE ate<=? AND segredo IS NOT NULL", (agora,))
             yield db, agora
@@ -85,14 +87,14 @@ class Cofre:
         self.fila = fila
 
     def estado(self, agente, nome):
-        chave = (_id(agente), _id(nome))
+        chave = (validar_identificador(agente), validar_identificador(nome))
         with _cofre(self.fila, "estado") as (db, _):
             r = db.execute("""SELECT revisao,ate,segredo IS NOT NULL FROM referencias
                               WHERE agente=? AND nome=?""", chave).fetchone() or (0, 0, 0)
             return dict(revisao=r[0], validade=r[1], ativa=bool(r[2]))
 
     def _alterar(self, agente, nome, revisao, segredo, dias):
-        chave = (_id(agente), _id(nome))
+        chave = (validar_identificador(agente), validar_identificador(nome))
         _exigir(type(revisao) is int and revisao >= 0)
         acao = "revogar" if segredo is None else "rotacionar"
         with _cofre(self.fila, acao, agente) as (db, agora):
@@ -123,7 +125,7 @@ class Cofre:
             agente = self.fila._sessao.nome
             r = db.execute("""SELECT ate,segredo FROM referencias WHERE agente=? AND nome=?
                               AND revisao=? AND ate>? AND segredo IS NOT NULL""",
-                           (agente, _id(nome), revisao, agora)).fetchone()
+                           (agente, validar_identificador(nome), revisao, agora)).fetchone()
             if not r:
                 raise PermissionError("Referência não autorizada.")
             claro = bytearray(protecao_local.abrir(r[1], _vinculo(self.fila, agente, nome, revisao, r[0])))
@@ -136,7 +138,7 @@ class Cofre:
 
 
 def _partes(escopo):
-    projeto = "projeto-" + _chave(escopo)
+    projeto = "projeto-" + chave_registro(escopo)
     return {
         "equipe": "equipes-" + sha256(equipes._bytes(escopo)).hexdigest() + ".sqlite",
         "biblioteca": "biblioteca-" + biblioteca._hash(*escopo) + ".sqlite",
@@ -158,8 +160,8 @@ def _classe(escopo, nome):
 
 def _local(raiz, escopo, nome):
     tipo = _classe(escopo, nome)
-    pasta = raiz if tipo in ("livro", "grupo") else raiz / ("projeto-" + _chave(escopo))
-    return copia._local(pasta / nome)
+    pasta = raiz if tipo in ("livro", "grupo") else raiz / ("projeto-" + chave_registro(escopo))
+    return caminho_local(pasta / nome)
 
 
 def _listar(fila, *, organizacao=False):
@@ -168,10 +170,10 @@ def _listar(fila, *, organizacao=False):
     nomes = set()
     filhos = list(pasta.iterdir())
     for p in filhos:
-        copia._local(p)
+        caminho_local(p)
     travas = turnos.controles_inativos(filhos)
     for p in pasta.rglob("*"):
-        copia._local(p)
+        caminho_local(p)
         nome = p.relative_to(pasta).as_posix()
         if organizacao and nome == "governanca.sqlite":
             _exigir(p.is_file())
@@ -188,12 +190,12 @@ def _listar(fila, *, organizacao=False):
         return nomes
     for tipo in ("livro", "grupo"):
         p = _local(pasta.parent, escopo, partes[tipo])
-        marca = copia._local(p.with_suffix(".sqlite.v1"))
+        marca = caminho_local(p.with_suffix(".sqlite.v1"))
         _exigir(p.exists() == marca.exists())
         if p.exists():
             nomes.add(p.name)
         for fim in ("-wal", "-shm", "-journal"):
-            _exigir(not copia._local(p.with_name(p.name + fim)).exists())
+            _exigir(not caminho_local(p.with_name(p.name + fim)).exists())
     # O catálogo de conversas é exclusivo do piloto. A raiz empresarial não deve combinar projetos.
     _exigir(not any(p != pasta for p in pasta.parent.glob("projeto-*") if p.is_dir()))
     _exigir(not any((pasta.parent / n).exists() for n in
@@ -254,7 +256,7 @@ def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
             if novo:
                 nome_novo, senha = novo
                 db.execute("INSERT INTO operadores(nome,papel,sal,derivada) VALUES (?,'gestor',?,?)",
-                           (_id(nome_novo), *acesso._credencial(senha)))
+                           (validar_identificador(nome_novo), *acesso._credencial(senha)))
                 acesso.conferir(db)
         elif tipo == "livro":
             _exigir(db.execute("SELECT org FROM controle").fetchall() == [(consumo._hash(escopo[0]),)])
@@ -274,7 +276,7 @@ def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
                 db.execute("UPDATE piloto SET estado='suspenso',versao=versao+1")
                 db.execute("UPDATE propostas SET estado='cancelada',origem=NULL WHERE estado IN ('proposta','aprovada')")
         elif tipo == "diario":
-            _exigir(not db.execute("SELECT 1 FROM eventos WHERE escopo IS NOT ?", (_chave(escopo),)).fetchone())
+            _exigir(not db.execute("SELECT 1 FROM eventos WHERE escopo IS NOT ?", (chave_registro(escopo),)).fetchone())
         elif tipo == "biblioteca":
             _exigir(db.execute("SELECT escopo FROM controle").fetchall() == [(biblioteca._hash(*escopo),)])
         elif tipo == "evolucao":
@@ -288,7 +290,7 @@ def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
 
 def exportar(fila, destino, senha, *, dias=7):
     """Cópia integral do projeto empresarial e recibos. Offline, sob exclusividade das bases."""
-    destino = copia._local(destino)
+    destino = caminho_local(destino)
     _exigir(destino.suffix == ".wolf15" and not destino.exists() and destino.parent.is_dir()
             and not destino.is_relative_to(fila.pasta) and type(dias) is int and 1 <= dias <= 90)
     with fila._conexao("copiar", "custodia_exportar") as indice, ExitStack() as stack:
@@ -338,13 +340,13 @@ def _abrir(origem, escopo, senha, digest):
 def excluir(fila, arquivo, senha, *, digest, confirmar=False):
     """Remove apenas uma cópia autenticada do próprio projeto, inclusive após expiração."""
     _exigir(confirmar is True)
-    arquivo = copia._local(arquivo)
+    arquivo = caminho_local(arquivo)
     _exigir(not arquivo.is_relative_to(fila.pasta))
     with fila._conexao("copiar", "custodia_excluir") as db:
         _protegido(db)
         antes = arquivo.stat()
         _abrir(arquivo, fila.escopo, senha, digest)
-        depois = copia._local(arquivo).stat()
+        depois = caminho_local(arquivo).stat()
         _exigir(os.path.samestat(antes, depois) and antes.st_mtime_ns == depois.st_mtime_ns)
         arquivo.unlink()
         return dict(excluida=True)
@@ -352,8 +354,8 @@ def excluir(fila, arquivo, senha, *, digest, confirmar=False):
 
 def restaurar(origem, destino, organizacao, projeto, senha, *, digest, gestor, nova_senha):
     """Publica a nova raiz apenas depois de proteger novamente os dados e verificar a fila."""
-    escopo = _id(organizacao), _id(projeto)
-    origem, destino = copia._local(origem), copia._local(destino)
+    escopo = validar_identificador(organizacao), validar_identificador(projeto)
+    origem, destino = caminho_local(origem), caminho_local(destino)
     _exigir(not destino.exists() and destino.parent.is_dir() and senha != nova_senha)
     obj = _abrir(origem, escopo, senha, digest)
     _exigir(obj["criado"] <= int(time.time()) < obj["validade"] <= obj["criado"] + 90*86400)
@@ -388,29 +390,29 @@ _MARCA = "WOLF-organizacao"
 
 
 def _diario(escopo):
-    return "homologacao-" + _chave(escopo) + ".sqlite"
+    return "homologacao-" + chave_registro(escopo) + ".sqlite"
 
 
 def _inventario(filas):
     """Organização exclusiva. A lista declarada deve cobrir a raiz por inteiro."""
     admin = filas[_ADMIN]
-    raiz, org = copia._local(admin.pasta.parent), admin.escopo[0]
-    marca = copia._local(raiz / _MARCA)
-    _exigir(marca.is_file() and marca.stat().st_size == 64 and marca.read_bytes() == _chave(org).encode())
+    raiz, org = caminho_local(admin.pasta.parent), admin.escopo[0]
+    marca = caminho_local(raiz / _MARCA)
+    _exigir(marca.is_file() and marca.stat().st_size == 64 and marca.read_bytes() == chave_registro(org).encode())
     livro = _partes(admin.escopo)["livro"]
     permitidos = {_MARCA, livro, livro + ".v1"}
-    _exigir(copia._local(raiz / livro).is_file() and copia._local(raiz / (livro + ".v1")).is_file())
+    _exigir(caminho_local(raiz / livro).is_file() and caminho_local(raiz / (livro + ".v1")).is_file())
     nomes = {}
     for projeto, f in filas.items():
-        _exigir(f.escopo == (org, projeto) and f.pasta == raiz / ("projeto-" + _chave(f.escopo)))
+        _exigir(f.escopo == (org, projeto) and f.pasta == raiz / ("projeto-" + chave_registro(f.escopo)))
         permitidos.add(f.pasta.name)
         # O exercício de continuidade tem estado transitório preso à estação.
-        rec = copia._local(raiz / ("rec-" + _chave(f.escopo)[:32]))
+        rec = caminho_local(raiz / ("rec-" + chave_registro(f.escopo)[:32]))
         if rec.is_dir():
             permitidos.add(rec.name)
         nomes[projeto] = _listar(f, organizacao=True)
         diario = _diario(f.escopo)
-        if copia._local(raiz / diario).is_file():
+        if caminho_local(raiz / diario).is_file():
             permitidos.add(diario)
             nomes[projeto].add(diario)
     _exigir({p.name for p in raiz.iterdir()} == permitidos)
@@ -420,9 +422,9 @@ def _inventario(filas):
 
 def _caminho(raiz, escopo, nome):
     if nome == _diario(escopo):
-        return copia._local(raiz / nome)
+        return caminho_local(raiz / nome)
     if nome == "governanca.sqlite":
-        return copia._local(raiz / ("projeto-" + _chave(escopo)) / nome)
+        return caminho_local(raiz / ("projeto-" + chave_registro(escopo)) / nome)
     _exigir(_classe(escopo, nome) not in ("livro", "grupo"))
     return _local(raiz, escopo, nome)
 
@@ -435,14 +437,14 @@ def _conferir_diario(indice, diario, escopo):
         return
     tabelas = {t for t, in diario.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
     _exigir(tabelas in ({"eventos"}, {"eventos", "liberacoes"}))
-    chave = _chave(escopo)
+    chave = chave_registro(escopo)
     v, ultimo, estado = 0, 0, None
     for numero, projeto, instante, bruto in diario.execute(
             "SELECT versao,escopo,instante,estado FROM eventos ORDER BY versao"):
         _exigir(projeto == chave and numero == v + 1 and ultimo <= instante <= _agora(indice))
         v, ultimo, estado = numero, instante, json.loads(bruto)
         _exigir(estado["modo"] in ("treino", "empresarial"))
-    esperado = (_chave([v, estado]),) if estado and estado["modo"] == "empresarial" else None
+    esperado = (chave_registro([v, estado]),) if estado and estado["modo"] == "empresarial" else None
     _exigir(marco == esperado)
     selecoes = {a for a, in indice.execute(
         "SELECT alvo FROM auditoria WHERE acao='implantacao_selecao' AND resultado='concluida'")}
@@ -454,8 +456,8 @@ def _conferir_diario(indice, diario, escopo):
             anterior = json.loads(bruto)
             _exigir(anterior["modo"] == "empresarial" and anterior["estado"] in ("piloto", "concluida")
                     and anterior["decisao"] == "aceitar" and anterior["publico"] == equipe
-                    and etapa == _chave([chave, versao, anterior]))
-            recibo = _chave((etapa, equipe, titulares, quando))
+                    and etapa == chave_registro([chave, versao, anterior]))
+            recibo = chave_registro((etapa, equipe, titulares, quando))
             # Antes da vinculação de seleções, havia liberações sem esse marco.
             if anterior.get("instalacao"):
                 _exigir(recibo in selecoes)
@@ -489,7 +491,7 @@ def exportar_organizacao(filas, destino, senha, *, dias=7):
     filas = _particoes(filas)
     admin = filas[_ADMIN]
     raiz, org = admin.pasta.parent, admin.escopo[0]
-    destino = copia._local(destino)
+    destino = caminho_local(destino)
     _exigir(destino.suffix == ".wolforg" and not destino.exists() and destino.parent.is_dir()
             and not destino.is_relative_to(raiz) and type(dias) is int and 1 <= dias <= 90)
     with ExitStack() as stack:
@@ -551,7 +553,7 @@ def _abrir_org(origem, org, senha, digest, projetos):
     pacote = origem.read_bytes()
     _exigir(type(digest) is str and compare_digest(sha256(pacote).hexdigest(), digest))
     o = json.loads(cifra.decifrar(pacote, senha))
-    _exigir(o["formato"] == _ORG and o["organizacao"] == _id(org))
+    _exigir(o["formato"] == _ORG and o["organizacao"] == validar_identificador(org))
     _exigir(type(o["projetos"]) is dict and o["projetos"].keys() == projetos
             and _ADMIN in projetos and 1 <= len(projetos) <= 64)
     return o
@@ -561,7 +563,7 @@ def excluir_organizacao(filas, arquivo, senha, *, digest, confirmar=False):
     _exigir(confirmar is True)
     filas = _particoes(filas)
     admin = filas[_ADMIN]
-    arquivo = copia._local(arquivo)
+    arquivo = caminho_local(arquivo)
     _exigir(not arquivo.is_relative_to(admin.pasta.parent))
     with ExitStack() as stack:
         for f in filas.values():
@@ -569,7 +571,7 @@ def excluir_organizacao(filas, arquivo, senha, *, digest, confirmar=False):
             _protegido(stack.enter_context(f._conexao("copiar", "custodia_excluir_org")))
         antes = arquivo.stat()
         _abrir_org(arquivo, admin.escopo[0], senha, digest, set(filas))
-        depois = copia._local(arquivo).stat()
+        depois = caminho_local(arquivo).stat()
         _exigir(os.path.samestat(antes, depois) and antes.st_mtime_ns == depois.st_mtime_ns)
         arquivo.unlink()
     return dict(excluida=True)
@@ -596,7 +598,7 @@ def _comparar(antes, depois, consulta, *, admite_acrescimo=False):
 @contextmanager
 def _reler(caminho, bruto):
     """A cópia autenticada já teve segredos, cache e permissões revogados na exportação."""
-    uri = copia._local(caminho).as_uri() + "?mode=ro"
+    uri = caminho_local(caminho).as_uri() + "?mode=ro"
     with closing(sqlite3.connect(":memory:")) as antes, closing(sqlite3.connect(uri, uri=True)) as depois:
         antes.deserialize(b64decode(bruto, validate=True))
         for db in (antes, depois):
@@ -613,8 +615,8 @@ def _conferir_restauracao(raiz, obj, gestores):
     org = obj["organizacao"]
     admin = org, _ADMIN
     livro = _local(raiz, admin, _partes(admin)["livro"])
-    _exigir(copia._local(raiz / _MARCA).read_bytes() == _chave(org).encode("ascii")
-            and copia._local(livro.with_suffix(".sqlite.v1")).is_file())
+    _exigir(caminho_local(raiz / _MARCA).read_bytes() == chave_registro(org).encode("ascii")
+            and caminho_local(livro.with_suffix(".sqlite.v1")).is_file())
     with _reler(livro, obj["livro"]) as (antes, depois):
         recibos = _comparar(antes, depois, "SELECT * FROM recibos ORDER BY id")
         limites = _comparar(antes, depois, "SELECT * FROM limites ORDER BY filtro,periodo")
@@ -652,7 +654,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
     """Com ensaio=True, valida uma restauração inteira sem publicar a nova raiz."""
     inicio = time.monotonic_ns()
     _exigir(type(ensaio) is bool and type(exigir_outra_estacao) is bool)
-    origem, destino = copia._local(origem), copia._local(destino)
+    origem, destino = caminho_local(origem), caminho_local(destino)
     _exigir(not destino.exists() and destino.parent.is_dir() and type(gestores) is dict)
     obj = _abrir_org(origem, organizacao, senha, digest, set(gestores))
     _vigente(obj)
@@ -667,7 +669,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
     with TemporaryDirectory(dir=destino.parent) as tmp:
         raiz = Path(tmp) / "conferida"
         raiz.mkdir(mode=0o700)
-        _gravar_novo(raiz / _MARCA, _chave(organizacao).encode("ascii"))
+        _gravar_novo(raiz / _MARCA, chave_registro(organizacao).encode("ascii"))
         nome = _partes(admin)["livro"]
         alvo = _local(raiz, admin, nome)
         dados = _preparar(nome, b64decode(obj["livro"], validate=True), admin, projetos=set(projetos))
@@ -676,7 +678,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
         with consumo.Consumo(raiz, organizacao)._db():
             pass
         for projeto, arquivos in projetos.items():
-            escopo = organizacao, _id(projeto)
+            escopo = organizacao, validar_identificador(projeto)
             gestor, segredo = gestores[projeto]
             _exigir(segredo != senha and type(arquivos) is dict and "indice.sqlite" in arquivos)
             for nome, b64 in arquivos.items():
@@ -691,7 +693,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
             finally:
                 f.sair()
         conferencia = _conferir_restauracao(raiz, obj, gestores)
-        _exigir(not copia._local(destino).exists())
+        _exigir(not caminho_local(destino).exists())
         fim = _vigente(obj)
         if not ensaio:
             raiz.rename(destino)
@@ -704,7 +706,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
 def _reabrir(fila):
     """Preserva a trilha histórica, mas exige nova homologação para o novo cadastro."""
     with fila._conexao("administrar", "custodia_restaurar_org") as indice, ExitStack() as stack:
-        arquivo = copia._local(fila.pasta.parent / _diario(fila.escopo))
+        arquivo = caminho_local(fila.pasta.parent / _diario(fila.escopo))
         diario = _banco_org(stack, arquivo, [0]) if arquivo.exists() else None
         estado = _conferir_diario(indice, diario, fila.escopo)
         if estado and estado["estado"] not in ("incidente", "suspensa", "interromper"):
@@ -714,7 +716,7 @@ def _reabrir(fila):
             estado.update(estado="suspensa", alerta="acesso", parada=agora)
             implantacao.registrar(indice, estado, agora, fila._sessao, v)
             diario.execute("INSERT INTO eventos VALUES(?,?,?,?,?,?,NULL)",
-                           (v, _chave(fila.escopo), agora, "gestor", "restaurar", json.dumps(estado, sort_keys=True)))
+                           (v, chave_registro(fila.escopo), agora, "gestor", "restaurar", json.dumps(estado, sort_keys=True)))
             _conferir_diario(indice, diario, fila.escopo)
             diario.commit()
 
@@ -723,8 +725,8 @@ def _cli_org(args, confirmar):
     _exigir(args.projeto == _ADMIN)
     responsaveis = {_ADMIN: args.gestor}
     for projeto, nome in args.projetos:
-        _exigir(_id(projeto) not in responsaveis)
-        responsaveis[projeto] = _id(nome)
+        _exigir(validar_identificador(projeto) not in responsaveis)
+        responsaveis[projeto] = validar_identificador(nome)
     if args.acao == "restaurar-org":
         senha = getpass.getpass("Senha da cópia: ")
         gestores = {p: (nome, token_urlsafe(24) if args.ensaio else confirmar(f"Nova senha de gestão de {p}: "))
@@ -735,7 +737,7 @@ def _cli_org(args, confirmar):
     with ExitStack() as stack:
         filas = []
         for projeto, gestor in responsaveis.items():
-            f = Fila(copia._local(args.raiz), args.organizacao, projeto, existente=True)
+            f = Fila(caminho_local(args.raiz), args.organizacao, projeto, existente=True)
             f.entrar(gestor, getpass.getpass(f"Senha de gestão de {projeto}: "))
             stack.callback(f.sair)
             filas.append(f)
@@ -801,7 +803,7 @@ def main(argv=None):
                                   getpass.getpass("Senha da cópia: "), digest=args.sha256,
                                   gestor=args.gestor, nova_senha=confirmar("Senha do novo gestor: "))
         else:
-            fila = Fila(copia._local(args.raiz), args.organizacao, args.projeto, existente=True)
+            fila = Fila(caminho_local(args.raiz), args.organizacao, args.projeto, existente=True)
             fila.entrar(args.gestor, getpass.getpass("Senha do gestor: "))
             try:
                 c = Cofre(fila)

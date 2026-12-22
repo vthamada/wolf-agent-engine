@@ -33,6 +33,7 @@ MODULOS = com_pacotes((
     "packages/core/execucao.py",
     "packages/orchestration/consultas.py",
     "wolf.py", "wolf_engine.py", "fixtures/estudo-001.json",
+    "packages/core/identidade.py", "packages/core/caminhos.py",
     "packages/core/__init__.py", "packages/core/arquivos.py", "apps/cli/cli.py",
     "packages/security/acesso.py", "packages/security/cifra.py", "apps/desktop/operadores.py", "packages/security/cofre.py",
     "packages/agents/times.py", "packages/agents/roteamento.py", "apps/desktop/painel_times.py", "packages/providers/acp.py",

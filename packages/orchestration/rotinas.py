@@ -13,7 +13,8 @@ from uuid import UUID
 from packages.providers import config_modelos, modelos_http
 from packages.browser import navegador049, revisao049, vinculos050
 from packages.security import protecao_local
-from packages.memory.copia import _local
+from packages.core.estado import conectar_estado, trava_rotinas
+from packages.core.caminhos import caminho_local
 
 
 class Recusa(ValueError):
@@ -104,29 +105,6 @@ def _validar(d):
             raise Recusa("Escolha uma pasta local com diretório .git regular.") from None
 
 
-def _conectar(arquivo):
-    for sufixo in ("-journal", "-shm", "-wal"):
-        _local(arquivo.with_name(arquivo.name + sufixo))
-    db = sqlite3.connect(_local(arquivo), isolation_level=None, timeout=3)
-    db.execute("PRAGMA trusted_schema=OFF")
-    return db
-
-
-@contextmanager
-def _trava(raiz, *, espera=0):
-    # A posse pertence ao processo, inclusive durante uma visita lenta. A queda a libera.
-    with closing(_conectar(raiz / "WOLF-rotinas-lock.sqlite")) as db:
-        db.execute(f"PRAGMA busy_timeout={espera}")
-        try:
-            db.execute("BEGIN EXCLUSIVE")
-        except sqlite3.OperationalError as erro:
-            if erro.sqlite_errorcode != sqlite3.SQLITE_BUSY:
-                raise
-            yield False
-        else:
-            yield True
-
-
 def _config(d, agora):
     primeira = agora + d["atraso"] * 60
     fim = primeira + (d["limite"] - 1) * d["intervalo"] * 60 + 86400
@@ -164,13 +142,13 @@ def _resultado(r, texto):
 
 class Rotinas:
     def __init__(self, *, relogio=time.time):
-        self.raiz = _local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop")
+        self.raiz = caminho_local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop")
         self.arquivo = self.raiz / "rotinas-049.sqlite"
         self.relogio = relogio
 
     @contextmanager
     def _banco(self):
-        with closing(_conectar(self.arquivo)) as db, db:
+        with closing(conectar_estado(self.arquivo)) as db, db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""CREATE TABLE IF NOT EXISTS rotinas(
                 id TEXT PRIMARY KEY, dados BLOB NOT NULL, pendente INTEGER NOT NULL)""")
@@ -337,7 +315,7 @@ class Rotinas:
         vazio = dict(agora=agora, executor=False, rotinas=[], avisos=[], destinos=destinos, supervisor=False)
         if not self.arquivo.exists():
             return vazio
-        with _trava(self.raiz) as livre, self._banco() as db:
+        with trava_rotinas(self.raiz) as livre, self._banco() as db:
             if livre:
                 self._recuperar(db)
             filas = self._abertas(db)
@@ -430,7 +408,7 @@ class Rotinas:
     def iniciar(self):
         if not self.arquivo.exists():
             return
-        with _trava(self.raiz, espera=250) as livre:
+        with trava_rotinas(self.raiz, espera=250) as livre:
             if not livre:
                 return
             with self._banco() as db:
@@ -466,7 +444,7 @@ class Rotinas:
         return r
 
     def _vigente(self, r):
-        with closing(_conectar(self.arquivo)) as db:
+        with closing(conectar_estado(self.arquivo)) as db:
             atual = self._ler(db, r["id"])
             return bool(atual and atual["versao"] == r["versao"] and atual["executando"]
                         and atual["estado"] == "ativa" and self.relogio() < atual["validade"]
@@ -529,7 +507,7 @@ class Rotinas:
     def trabalhar(self):
         if not self.arquivo.exists():
             return
-        with _trava(self.raiz, espera=1500) as livre:
+        with trava_rotinas(self.raiz, espera=1500) as livre:
             if not livre:
                 return
             while True:

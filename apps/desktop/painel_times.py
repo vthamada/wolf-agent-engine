@@ -4,7 +4,7 @@ from datetime import datetime
 
 from extensions.local.analistas import MODELOS
 from packages.agents.analise import PADRAO
-from packages.orchestration.fila import _id
+from packages.core.identidade import validar_identificador
 from apps.desktop.mesa import _ETAPAS, _MODELOS, _PROVEDORES, _TRIAGEM
 from packages.agents.times import usa_hermes
 
@@ -71,7 +71,7 @@ def _origem(treino, etapa):
 
 def _dados(nome, campos, teto, *, hermes=False, treinos=()):
     """Traduz somente escolhas do formulário. Nada do rascunho altera uma versão salva."""
-    _id(nome)
+    validar_identificador(nome)
     if campos.keys() != MODELOS.keys():
         raise ValueError("Configure os dois especialistas.")
     perfis = {}

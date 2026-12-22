@@ -15,7 +15,7 @@ from time import monotonic, sleep
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from packages.providers.contas import _isolar
+from packages.platforms.windows import isolar_processo
 from packages.browser.navegador049 import _enderecos, validar_url
 
 
@@ -177,7 +177,7 @@ class _Janela:
         self.proc = subprocess.Popen(_comando(exe, pasta, self.proxy.server_address[1], url),
                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                      stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
-        self.job = _isolar(self.proc)
+        self.job = isolar_processo(self.proc)
 
     def terminar(self):
         if self.proxy:

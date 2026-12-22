@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 from apps.cli.cli import main
 from packages.memory.copia import restaurar, salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from packages.providers.processo import despachar
 
 
@@ -183,7 +184,7 @@ class ConsultasTest(unittest.TestCase):
         with closing(sqlite3.connect(self.f.indice)) as db, db:
             a, b = [json.loads(r[0]) for r in db.execute("SELECT dados FROM analises ORDER BY rodada")]
             b["eventos"][4] = a["eventos"][4]
-            db.execute("UPDATE analises SET dados=?,resumo=? WHERE rodada=2", (json.dumps(b), _chave(b)))
+            db.execute("UPDATE analises SET dados=?,resumo=? WHERE rodada=2", (json.dumps(b), chave_registro(b)))
         for operacao in (self.f.revisoes, lambda: self.f.analise(*PAR), lambda: salvar(self.f, self.pasta / "copia")):
             with self.assertRaises(ValueError):
                 operacao()

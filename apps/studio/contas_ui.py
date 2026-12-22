@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 
 from packages.security import acesso, protecao_local
 from packages.providers import assinaturas, claude
-from packages.memory import copia
+from packages.core.caminhos import caminho_local
 from packages.providers.consumo import Rota, _exigir, _hash, _nome, _numero
 from packages.providers.contas import Contas, _Livro, _digest, _identidade
 from packages.orchestration.despacho import Despacho
@@ -36,7 +36,7 @@ _MAX_MEDICOES = 32
 
 def _arquivo(fila):
     # Cache descartável por instalação. A custódia nunca o transporta.
-    return copia._local(fila.pasta.parent / ("franquias-" + _hash(*fila.escopo) + ".bin"))
+    return caminho_local(fila.pasta.parent / ("franquias-" + _hash(*fila.escopo) + ".bin"))
 
 
 def _contexto(fila):

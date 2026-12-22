@@ -2,7 +2,7 @@
 
 from extensions.local.analistas import MOTIVOS
 from packages.orchestration.comparacao import indices
-from packages.orchestration.fila import _chave, _id
+from packages.core.identidade import chave_registro, validar_identificador
 
 
 def _exigir(condicao):
@@ -12,12 +12,12 @@ def _exigir(condicao):
 
 def referencia(codigo, ler, atual, par):
     """Confere autorização, tipo, escopo e conteúdo da base sob a trava da fila."""
-    if _id(codigo) in par:
+    if validar_identificador(codigo) in par:
         raise ValueError("Escolha um terceiro relatório como base.")
     base = ler(codigo)
     indice, _ = indices(base, atual)
     _exigir(base["codigo"] == codigo)
-    return dict(codigo=codigo, resumo=_chave([base["pedido"], indice])), indice
+    return dict(codigo=codigo, resumo=chave_registro([base["pedido"], indice])), indice
 
 
 class Consultas:
@@ -25,7 +25,7 @@ class Consultas:
 
     def __init__(self, registro, itens, indice):
         self.codigo = registro["base"]["codigo"]
-        self.vinculo = _chave(["consultas-v1", registro["contexto"], registro["rodada"],
+        self.vinculo = chave_registro(["consultas-v1", registro["contexto"], registro["rodada"],
                                registro["equipe"], registro["base"]])
         self.itens = itens
         self.indice = indice
@@ -41,7 +41,7 @@ class Consultas:
                 for ref in self.enviadas]
 
     def recibo(self, etapa, resultado):
-        return dict(**resultado, vinculo=_chave([self.vinculo, etapa, resultado]))
+        return dict(**resultado, vinculo=chave_registro([self.vinculo, etapa, resultado]))
 
     def confirmar(self, evento):
         etapa = evento["etapa"]

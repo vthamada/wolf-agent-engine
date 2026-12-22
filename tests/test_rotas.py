@@ -17,7 +17,8 @@ from tests.test_treinos import modelos, TESTE
 from packages.core import execucao
 from apps.cli.cli import main
 from packages.memory.copia import restaurar, salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from packages.agents.roteamento import consumo
 
 
@@ -212,7 +213,7 @@ class TestRotas(unittest.TestCase):
                         self.assertEqual(registro, original)
                         continue
                     with db:
-                        db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(registro), _chave(registro)))
+                        db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(registro), chave_registro(registro)))
                     with self.assertRaises(ValueError):
                         self.f.analise(*PAR)
 

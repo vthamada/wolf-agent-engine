@@ -5,7 +5,7 @@ import re
 
 from extensions.local import triagem
 from packages.orchestration.avaliacao import _entradas
-from packages.orchestration.fila import _chave, _id
+from packages.core.identidade import chave_registro, validar_identificador
 
 
 _SQL = """CREATE TABLE treinos (
@@ -38,7 +38,7 @@ def _escopo(db):
 
 
 def _selo(db, linha):
-    return _chave(["treino-v1", _escopo(db), *linha])
+    return chave_registro(["treino-v1", _escopo(db), *linha])
 
 
 def conferir(db, versao):
@@ -57,7 +57,7 @@ def conferir(db, versao):
 
 def assinatura(indice):
     # Ordem do CSV, 1 e 1.0 não distinguem dois relatórios. A qualidade faz parte da identidade.
-    return _chave([[k, q, None if v is None else v.as_integer_ratio()] for k, (q, v) in sorted(indice.items())])
+    return chave_registro([[k, q, None if v is None else v.as_integer_ratio()] for k, (q, v) in sorted(indice.items())])
 
 
 def _evidencias(revisao, s):
@@ -86,14 +86,14 @@ def _ler(db, numero):
                        "WHERE numero=?", (numero,)).fetchone()
     _exigir(linha and _selo(db, linha[:-1]) == linha[-1])
     _, a, b, rodada, pedido, dados, resumo = linha
-    _exigir(_id(a) != _id(b) and rodada > 0 and _digest(pedido))
+    _exigir(validar_identificador(a) != validar_identificador(b) and rodada > 0 and _digest(pedido))
     try:
         d = json.loads(dados)
         _exigir(type(d) is dict and d.keys() == {"instante", "base", "fontes", "exemplos"} and _json(d) == dados)
     except (ValueError, RecursionError):
         raise ValueError("Formato de treino inválido.") from None
     base = d["base"]
-    _exigir(base is None or _id(base) not in (a, b))
+    _exigir(base is None or validar_identificador(base) not in (a, b))
     _exigir(type(d["fontes"]) is list and len(d["fontes"]) == 2 + int(base is not None)
             and all(_digest(h) for h in d["fontes"]))
     _exigir(type(d["instante"]) is int and 0 <= d["instante"] <= db.execute(
@@ -106,7 +106,7 @@ def _ler(db, numero):
     _exigir(origem and origem[1] == pedido)
     try:
         registro = json.loads(origem[0])
-        _exigir(_chave(registro) == pedido and registro["rodada"] == rodada)
+        _exigir(chave_registro(registro) == pedido and registro["rodada"] == rodada)
         _exigir(registro["eventos"][-1]["acao"] == "aprovar")
         anteriores = {}
         for evento in registro["eventos"]:

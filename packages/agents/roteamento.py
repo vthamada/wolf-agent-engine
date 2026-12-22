@@ -3,7 +3,7 @@
 from packages.core import execucao
 from packages.orchestration import prioridades, treinos
 from packages.agents import times
-from packages.orchestration.fila import _chave
+from packages.core.identidade import chave_registro
 from packages.providers.processo import _conferir
 
 ETAPAS = ("integridade", "variacao")
@@ -15,7 +15,7 @@ def _exigir(condicao):
 
 
 def referencia(equipe):
-    return dict(nome=equipe["nome"], versao=equipe["versao"], resumo=_chave(equipe))
+    return dict(nome=equipe["nome"], versao=equipe["versao"], resumo=chave_registro(equipe))
 
 
 def selecionar(db, nome, versao):

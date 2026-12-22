@@ -13,9 +13,9 @@ from uuid import UUID
 from packages.computer import maquina053
 from packages.evolution import pesquisa053
 from packages.computer.convidado053 import APPS, _validar, _calcular
-from packages.memory.copia import _local
+from packages.core.caminhos import caminho_local
 from packages.security.protecao_local import abrir, selar
-from packages.orchestration.rotinas import _conectar, _trava
+from packages.core.estado import conectar_estado, trava_rotinas
 
 _CAMPOS = {"aplicativo": {"app"}, "anotar": {"nota"}, "calcular": {"conta"},
            "pesquisar": {"url", "termo"}, "conciliar": set()}
@@ -57,12 +57,12 @@ class _Diario:
     """Um dono por instalação e agente. Nunca repetir leitura após perder o retorno."""
     def __init__(self, pasta, agente):
         self.agente = agente
-        self.arquivo = _local(pasta / "desktop.sqlite")
+        self.arquivo = caminho_local(pasta / "desktop.sqlite")
         self.novo = not self.arquivo.exists()
         _exigir(not self.novo or not (pasta / "disco").exists())
 
     def _db(self):
-        db = _conectar(self.arquivo)
+        db = conectar_estado(self.arquivo)
         db.execute("PRAGMA synchronous=FULL")
         return db
 
@@ -178,9 +178,9 @@ class _Sessao:
         dados = diario.ler()
         vm = maquina053.Linux(self.agente, self.fim)
         try:
-            vm.iniciar(not _local(pasta / "disco").exists())
+            vm.iniciar(not caminho_local(pasta / "disco").exists())
             self._exibir(vm, dados)
-            _local(pasta / "disco").touch(exist_ok=True)
+            caminho_local(pasta / "disco").touch(exist_ok=True)
             limite = monotonic() + _TEMPO
             while not self.fim.is_set() and monotonic() < limite:
                 try:
@@ -203,9 +203,9 @@ class _Sessao:
     def _rodar(self):
         desfecho = "desligada"
         try:
-            pasta = _local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop" / "linux053" / self.agente)
+            pasta = caminho_local(Path(os.environ["LOCALAPPDATA"]) / "WOLF" / "Desktop" / "linux053" / self.agente)
             pasta.mkdir(mode=0o700, parents=True, exist_ok=True)
-            with _trava(pasta) as dono:
+            with trava_rotinas(pasta) as dono:
                 _exigir(dono)
                 self._operar(pasta)
         except Exception:

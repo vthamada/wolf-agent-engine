@@ -13,7 +13,8 @@ from unittest.mock import patch
 from packages.orchestration import rodadas
 from apps.cli.cli import main
 from packages.memory.copia import restaurar, salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from packages.agents.roteamento import consumo
 
 
@@ -165,7 +166,7 @@ class RodadasTest(unittest.TestCase):
         with closing(sqlite3.connect(self.f.indice)) as db, db:
             registro = json.loads(db.execute("SELECT dados FROM analises WHERE rodada=3").fetchone()[0])
             registro["contexto"] = "0" * 64
-            db.execute("UPDATE analises SET dados=?,resumo=? WHERE rodada=3", (json.dumps(registro), _chave(registro)))
+            db.execute("UPDATE analises SET dados=?,resumo=? WHERE rodada=3", (json.dumps(registro), chave_registro(registro)))
         with self.assertRaises(ValueError):
             self.comparar()
 

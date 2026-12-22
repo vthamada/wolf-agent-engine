@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 from packages.core import VERSAO_EXECUTOR, execucao
 from packages.memory.copia import salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from packages.agents.roteamento import consumo
 
 
@@ -178,7 +179,7 @@ class ExecucaoTest(unittest.TestCase):
                 trecho = dados if alvo is None else dados["eventos"][alvo]
                 trecho[chave] = valor
                 with db:
-                    db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(dados), _chave(dados)))
+                    db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(dados), chave_registro(dados)))
                 with self.subTest(chave=chave), self.assertRaises(ValueError):
                     self.abrir().conferir_tentativa(*PAR, 1, s["tentativas"][0]["reserva"])
                 with self.assertRaises(ValueError):

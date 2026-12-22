@@ -8,7 +8,7 @@ import time
 from threading import Event, Thread
 from time import monotonic
 
-from packages.orchestration.rotinas import _conectar, _trava
+from packages.core.estado import conectar_estado, trava_rotinas
 
 
 _ARQUIVO = "WOLF-supervisao-lock.sqlite"
@@ -18,7 +18,7 @@ _ESPERAS = (1, 2, 4)
 @contextmanager
 def _posse(servico):
     # O instalador também precisa desta trava nos intervalos entre processos.
-    with closing(_conectar(servico.raiz / _ARQUIVO)) as db:
+    with closing(conectar_estado(servico.raiz / _ARQUIVO)) as db:
         db.execute("PRAGMA busy_timeout=250")
         try:
             db.execute("BEGIN EXCLUSIVE")
@@ -35,7 +35,7 @@ def supervisionando(servico):
     arquivo = servico.raiz / _ARQUIVO
     if not arquivo.exists():
         return False
-    with closing(_conectar(arquivo)) as db:
+    with closing(conectar_estado(arquivo)) as db:
         db.execute("PRAGMA busy_timeout=0")
         try:
             db.execute("SELECT count(*) FROM sqlite_schema").fetchone()
@@ -50,7 +50,7 @@ def _pendente(servico):
     # Nenhuma conclusão se baseia somente no código de saída ou em um PID.
     if not servico.arquivo.exists():
         return False
-    with _trava(servico.raiz, espera=1500) as livre:
+    with trava_rotinas(servico.raiz, espera=1500) as livre:
         if not livre:
             return False
         with servico._banco() as db:

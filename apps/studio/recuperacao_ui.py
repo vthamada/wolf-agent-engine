@@ -11,8 +11,9 @@ from tempfile import TemporaryDirectory
 import time
 
 from packages.security import acesso, cifra
-from packages.memory import copia, recuperacao as rec
-from packages.orchestration.fila import _chave
+from packages.core.caminhos import caminho_local
+from packages.memory import recuperacao as rec
+from packages.core.identidade import chave_registro
 
 
 _MAX = 6 * 1024 * 1024
@@ -38,7 +39,7 @@ def _exportar(escopo, senha):
         dados = rec.exportar(pasta, senha)
         troca = pasta / "transferencia"
         prova = rec._ler(troca / "prova.bin")
-        arquivo = copia._local(troca / "amostra.wolf15")
+        arquivo = caminho_local(troca / "amostra.wolf15")
         _exigir(sha256(prova).hexdigest() == dados["sha256"] and arquivo.stat().st_size <= _MAX)
         claro = b"WOLFREC1" + bytes.fromhex(escopo) + len(prova).to_bytes(4) + prova + arquivo.read_bytes()
         pacote = cifra.cifrar(claro, senha)
@@ -93,15 +94,15 @@ def executar(fila, pedido):
     campos = _CAMPOS[acao] | {"acao"}
     _exigir(pedido.keys() == campos or acao == "preparar" and pedido.keys() == campos | {"dias"})
     permis = "ler" if acao == "estado" else "copiar"
-    escopo = _chave(fila.escopo)
+    escopo = chave_registro(fila.escopo)
     with fila._conexao(permis, "recuperacao_" + acao) as indice:
         if not acesso.protegido(indice) or fila._sessao is None:
             raise PermissionError("Projeto protegido necessário.")
-        pasta = copia._local(fila.pasta.parent / ("rec-" + escopo[:32]))
+        pasta = caminho_local(fila.pasta.parent / ("rec-" + escopo[:32]))
         pasta.mkdir(exist_ok=True, mode=0o700)
         arquivo = pasta / "provas.sqlite"
         for sufixo in ("", "-journal", "-wal", "-shm"):
-            p = copia._local(arquivo.with_name(arquivo.name + sufixo))
+            p = caminho_local(arquivo.with_name(arquivo.name + sufixo))
             _exigir(not p.exists() or p.is_file())
         with closing(sqlite3.connect(arquivo)) as db, db:
             agora = int(time.time())

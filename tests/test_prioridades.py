@@ -16,7 +16,8 @@ from extensions.local import triagem
 from packages.orchestration import prioridades
 from apps.cli.cli import main
 from packages.memory.copia import restaurar, salvar
-from packages.orchestration.fila import Fila, _chave
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro
 from packages.agents.roteamento import consumo
 
 
@@ -193,7 +194,7 @@ class PrioridadesTest(unittest.TestCase):
         with closing(sqlite3.connect(self.fila.indice)) as db, db:
             dados = json.loads(db.execute("SELECT dados FROM analises").fetchone()[0])
             dados["eventos"][2]["triagem"]["total"] += 1
-            db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(dados), _chave(dados)))
+            db.execute("UPDATE analises SET dados=?,resumo=?", (json.dumps(dados), chave_registro(dados)))
         with self.assertRaises(ValueError):
             self.fila.conferir_tentativa(*PAR, 1, s["tentativas"][0]["recibo"])
         with self.assertRaises(ValueError):

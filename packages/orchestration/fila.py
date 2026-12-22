@@ -2,7 +2,6 @@
 
 from contextlib import closing, contextmanager
 from dataclasses import asdict, replace
-from hashlib import sha256
 import json
 from pathlib import Path, PureWindowsPath
 import re
@@ -15,6 +14,7 @@ from packages.missions.cenarios import carregar
 from packages.missions.cotas import Cotas
 from packages.missions.fluxo import Missao, Plano, TERMINAIS
 from wolf_engine import Job, SCOPE, WorkerBusy, chave_cota, exclusive_worker
+from packages.core.identidade import chave_registro, validar_identificador
 from packages.core.arquivos import importar, validar
 from packages.security import acesso
 from packages.orchestration import conferencia, turnos
@@ -32,16 +32,6 @@ _TRILHA = """CREATE TABLE auditoria(seq INTEGER PRIMARY KEY, instante INTEGER NO
     CHECK(resultado IN ('iniciada','concluida','negada','erro'))) STRICT"""
 
 
-def _id(x):
-    if type(x) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", x):
-        raise ValueError("Use até 32 caracteres com letras minúsculas, números e hífen.")
-    return x
-
-
-def _chave(dados):
-    return sha256(json.dumps(dados, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-
-
 class Fila:
     """Uma pasta local por partição. O sistema operacional controla o acesso à pasta."""
 
@@ -50,13 +40,13 @@ class Fila:
         if hermes is not None and not callable(hermes):
             raise ValueError("Canal Hermes inválido.")
         self._hermes = hermes
-        self.escopo = (_id(organizacao), _id(projeto))
+        self.escopo = (validar_identificador(organizacao), validar_identificador(projeto))
         self._sessao = None
         self._uso = Lock()
         self.relogio = relogio
         if PureWindowsPath(raiz).drive.startswith("\\\\"):
             raise ValueError("Escolha uma raiz de dados local.")
-        self.pasta = Path(raiz).resolve() / ("projeto-" + _chave(self.escopo))
+        self.pasta = Path(raiz).resolve() / ("projeto-" + chave_registro(self.escopo))
         if self.pasta.is_symlink() or self.pasta.is_junction():
             raise PermissionError("Diretório de projeto inválido.")
         self.indice = self.pasta / "indice.sqlite"
@@ -286,7 +276,7 @@ class Fila:
     def operador(self, acao, nome, papel=None, senha=None):
         if acao not in ("criar", "senha", "suspender", "reativar"):
             raise ValueError("Ação de acesso inválida.")
-        with self._conexao("administrar" if acao != "senha" else "ler", "acesso_" + acao, _id(nome)) as db:
+        with self._conexao("administrar" if acao != "senha" else "ler", "acesso_" + acao, validar_identificador(nome)) as db:
             propria = acao == "senha" and self._sessao is not None and nome == self._sessao.nome
             agora = self._agora(db)
             db.execute("BEGIN IMMEDIATE")
@@ -313,7 +303,7 @@ class Fila:
     def nova(self, codigo, *, arquivo=None, fonte="transitoria", modo="deterministico", adaptador="direto",
              provedor="direto", alternativa=None, falha=None, teto=3, perfil="qualidade", prioridade=2,
              depende=None, duracao=7 * 86400, perfis=None):
-        _id(codigo)
+        validar_identificador(codigo)
         if type(prioridade) is not int or prioridade not in (1, 2, 3):
             raise ValueError("Prioridade inválida.")
         if type(duracao) is not int or not 1 <= duracao <= 365 * 86400:
@@ -321,7 +311,7 @@ class Fila:
         if perfil not in ("qualidade", "disponibilidade"):
             raise ValueError("Perfil de triagem inválido.")
         if depende is not None:
-            _id(depende)
+            validar_identificador(depende)
         with self._conexao("operar") as db:
             linhas = importar(arquivo) if arquivo is not None else None
         if linhas is not None:
@@ -350,11 +340,11 @@ class Fila:
             if depende and not db.execute("SELECT 1 FROM fila WHERE codigo=?", (depende,)).fetchone():
                 raise ValueError("A dependência deve existir no projeto antes da missão.")
             linha = db.execute("SELECT resumo FROM fila WHERE codigo=?", (codigo,)).fetchone()
-            if linha and linha[0] != _chave(dados):
+            if linha and linha[0] != chave_registro(dados):
                 raise ValueError("Este código já tem uma entrada diferente. Crie outra missão.")
             if not linha:
                 db.execute("INSERT INTO fila VALUES (?,?,?,?,?,?,NULL)",
-                           (codigo, _chave(dados), json.dumps(dados), agora, prioridade, depende))
+                           (codigo, chave_registro(dados), json.dumps(dados), agora, prioridade, depende))
                 db.commit()
             return self._ver(db, codigo, agora)
 
@@ -381,15 +371,15 @@ class Fila:
 
     def _abrir(self, db, codigo, *, consulta_exemplo=False):
         linha = db.execute("SELECT resumo,entrada,criada,pronta,anterior,prioridade FROM fila WHERE codigo=?",
-                           (_id(codigo),)).fetchone()
+                           (validar_identificador(codigo),)).fetchone()
         if not linha:
             raise ValueError("Missão inexistente neste projeto.")
         resumo, entrada, criada, pronta, anterior, prioridade = linha
         d = json.loads(entrada)
-        if (_chave(d) != resumo or tuple(d["escopo"]) != self.escopo or d["codigo"] != codigo
+        if (chave_registro(d) != resumo or tuple(d["escopo"]) != self.escopo or d["codigo"] != codigo
                 or d["depende"] != anterior or d["prioridade"] != prioridade):
             raise ValueError("Entrada da missão inconsistente.")
-        pasta = self.pasta / _chave(codigo)
+        pasta = self.pasta / chave_registro(codigo)
         if consulta_exemplo and (pronta is None or d["linhas"] is not None
                                  or d["fonte"] not in ("nenhuma", "transitoria", "permanente")):
             raise PermissionError("Exemplo indisponível.")
@@ -515,7 +505,7 @@ class Fila:
     def recuperar_leitura(self, codigo, pedido, comprovante, *, corte=None):
         """Decisão explícita sobre uma única leitura sintética atestada pela cota."""
         from packages.orchestration.coleta import recuperar
-        with self._conexao("decidir", "recuperar_leitura", _id(codigo)) as db:
+        with self._conexao("decidir", "recuperar_leitura", validar_identificador(codigo)) as db:
             agora = self._agora(db)
             m, _ = self._abrir(db, codigo)
             if self._sessao:
@@ -544,7 +534,7 @@ class Fila:
         """O pedido é a revisão exibida. Uma janela antiga não pode aprovar outra entrega."""
         if acao not in _EXECUCAO + _DECISAO:
             raise PermissionError("Ação inválida.")
-        with self._conexao("operar" if acao in _EXECUCAO else "decidir", acao, _id(codigo)) as db:
+        with self._conexao("operar" if acao in _EXECUCAO else "decidir", acao, validar_identificador(codigo)) as db:
             agora = self._agora(db)
             s = self._ver(db, codigo, agora)
             if pedido != s["pedido"] or acao not in s["acoes"]:
@@ -610,7 +600,7 @@ class Fila:
         return executadas
 
     def equipe(self, codigo, acao=None, etapa=None, pedido=None, destino=None):
-        with self._conexao("operar", "equipe", _id(codigo)) as db:
+        with self._conexao("operar", "equipe", validar_identificador(codigo)) as db:
             return self._equipe(db, codigo, acao, etapa, pedido, destino)
 
     def _equipe(self, db, codigo, acao=None, etapa=None, pedido=None, destino=None):
@@ -652,7 +642,7 @@ class Fila:
         from packages.orchestration.comparacao import indices
         with self._conexao() as db:
             agora = self._agora(db)
-            a, b = (self._ver(db, _id(c), agora) for c in (anterior, atual))
+            a, b = (self._ver(db, validar_identificador(c), agora) for c in (anterior, atual))
             indices(a, b)
             elegiveis = []
             for codigo, in db.execute("SELECT codigo FROM fila WHERE codigo NOT IN (?,?) ORDER BY codigo",
@@ -671,7 +661,7 @@ class Fila:
 
     def configurar_time(self, nome, perfis, teto, versao=0):
         from packages.agents.times import salvar
-        with self._conexao("configurar", "publicar_equipe", _id(nome)) as db:
+        with self._conexao("configurar", "publicar_equipe", validar_identificador(nome)) as db:
             agora = self._agora(db)
             db.execute("BEGIN IMMEDIATE")
             equipe = salvar(db, nome, perfis, teto, versao, agora, self._sessao and self._sessao.nome,
@@ -688,7 +678,7 @@ class Fila:
         if acao is not None and acao not in _ANALISE:
             raise ValueError("Ação de revisão inválida.")
         with self._conexao(_ANALISE.get(acao, "ler"), acao and "analise_" + acao,
-                           _id(anterior) + "/" + _id(atual)) as db:
+                           validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
             par = anterior, atual
             if acao and turnos.ocupado(self.pasta, *par):
                 raise WorkerBusy("O especialista ainda está executando esta revisão. Atualize a rodada.")
@@ -732,7 +722,7 @@ class Fila:
         if (type(rodada) is not int or not 1 <= rodada < 2**63 or type(pedido) is not str
                 or not re.fullmatch("[a-f0-9]{64}", pedido)):
             raise ValueError("Indique uma rodada e o identificador completo da revisão aprovada.")
-        with self._conexao("configurar", "treinar", _id(anterior) + "/" + _id(atual)) as db:
+        with self._conexao("configurar", "treinar", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
             agora = self._agora(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
@@ -749,7 +739,7 @@ class Fila:
         from packages.orchestration.avaliacao import avaliar
         if type(rodada) is not int or not 1 <= rodada < 2**63:
             raise ValueError("Indique uma rodada aprovada.")
-        with self._conexao("ler", "avaliar_triagem", _id(anterior) + "/" + _id(atual)) as db:
+        with self._conexao("ler", "avaliar_triagem", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
             agora = self._agora(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
@@ -764,7 +754,7 @@ class Fila:
         """Confere as mudanças da rodada contra o histórico aprovado do mesmo par."""
         from packages.orchestration import cobertura
         from packages.agents.analise import Revisao
-        with self._conexao("ler", "cobertura", _id(anterior) + "/" + _id(atual)) as db:
+        with self._conexao("ler", "cobertura", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
             agora = self._agora(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
@@ -783,7 +773,7 @@ class Fila:
         """Compara duas revisões deste projeto sem redespachar agentes ou consultar a fonte."""
         from packages.orchestration import rodadas
         from packages.agents.analise import Revisao
-        with self._conexao("ler", "comparar_rodadas", _id(anterior) + "/" + _id(atual)) as db:
+        with self._conexao("ler", "comparar_rodadas", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
             agora = self._agora(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
@@ -829,7 +819,7 @@ class Fila:
     def exportar_analise(self, anterior, atual, destino, *, rodada=None, pedido=None):
         from packages.core.arquivos import exportar_analise
         from packages.agents.analise import Revisao
-        with self._conexao("exportar", "exportar_analise", _id(anterior) + "/" + _id(atual)) as db:
+        with self._conexao("exportar", "exportar_analise", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
             agora = self._agora(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
@@ -841,7 +831,7 @@ class Fila:
 
     def exportar(self, codigo, destino, *, pedido=None):
         from packages.core.arquivos import exportar
-        with self._conexao("exportar", "exportar", _id(codigo)) as db:
+        with self._conexao("exportar", "exportar", validar_identificador(codigo)) as db:
             s = self._ver(db, codigo, self._agora(db))
             if pedido is not None and pedido != s["pedido"]:
                 raise PermissionError("Relatório desatualizado.")

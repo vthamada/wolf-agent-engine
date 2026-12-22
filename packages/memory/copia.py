@@ -3,16 +3,18 @@
 from contextlib import closing
 from hashlib import file_digest
 import json
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import re
 from shutil import copyfile
 import sqlite3
 from tempfile import TemporaryDirectory
 
+from packages.core.caminhos import caminho_local, verificar_entrada
 from packages.missions.cotas import _identidade
 from packages.missions.equipe import _hash as chave_equipe
 from packages.missions.fluxo import _hash as chave_missao
-from packages.orchestration.fila import Fila, _chave, _id
+from packages.orchestration.fila import Fila
+from packages.core.identidade import chave_registro, validar_identificador
 from packages.security import acesso
 from packages.agents import times
 from packages.orchestration import treinos, turnos
@@ -36,25 +38,10 @@ def _exigir(condicao):
         raise ValueError("Cópia incompleta, incompatível ou alterada.")
 
 
-def _sem_link(p):
-    _exigir(not p.is_symlink() and not p.is_junction())
-    if p.exists() and not p.is_dir():
-        _exigir(p.is_file() and p.stat().st_nlink == 1)
-
-
-def _local(p):
-    p = Path(p)
-    _exigir(".." not in p.parts and not PureWindowsPath(p).drive.startswith("\\\\"))
-    p = p.absolute()
-    for parte in (*reversed(p.parents), p):
-        _sem_link(parte)
-    return p
-
-
 def _conferir_journal(caminho):
     """Sob a trava do projeto, deixe o SQLite recuperar e conferir o arquivo associado."""
     banco = caminho.with_name(caminho.name.removesuffix("-journal"))
-    _sem_link(banco)
+    verificar_entrada(banco)
     _exigir(banco.is_file() and caminho.is_file())
     uri = banco.resolve().as_uri() + "?mode=rw"
     with closing(sqlite3.connect(uri, uri=True, timeout=0)) as db:
@@ -74,14 +61,14 @@ def _arquivos(raiz, *, ativo=False):
         # o journal da trava aparece antes dela na enumeração, até o fim do turno.
         filhos = list(raiz.iterdir())
         for p in filhos:
-            _sem_link(p)
+            verificar_entrada(p)
         controles = turnos.controles_inativos(filhos)
 
     def visitar(pasta, nivel):
         filhos = list(pasta.iterdir())
         _exigir(filhos)
         for p in filhos:
-            _sem_link(p)
+            verificar_entrada(p)
             rel = p.relative_to(raiz).as_posix()
             if p.is_dir():
                 _exigir(nivel < 2 and (rel == "equipes" or re.fullmatch("[a-f0-9]{64}", p.name)))
@@ -151,10 +138,10 @@ def _catalogo(db, escopo, arquivos):
         esperados.add(cota)
     missoes = []
     for codigo, pronta, entrada in db.execute("SELECT codigo, pronta, entrada FROM fila"):
-        _exigir(pronta == chave_missao(org, (projeto, _id(codigo), "v1")))
+        _exigir(pronta == chave_missao(org, (projeto, validar_identificador(codigo), "v1")))
         _exigir(cota is not None or json.loads(entrada)["fonte"] == "arquivo")
         missoes.append(codigo)
-        pasta = f"{_chave(codigo)}/{pronta}"
+        pasta = f"{chave_registro(codigo)}/{pronta}"
         esperados.add(f"{pasta}/missao.sqlite")
         if f"{pasta}/provedor.sqlite" in arquivos:
             esperados.add(f"{pasta}/provedor.sqlite")
@@ -168,7 +155,7 @@ def _catalogo(db, escopo, arquivos):
 
 def _validar(raiz, escopo, arquivos):
     """Exercita as verificações de identidade da fila em uma área descartável."""
-    pasta = raiz / ("projeto-" + _chave(escopo))
+    pasta = raiz / ("projeto-" + chave_registro(escopo))
     for nome in arquivos:
         with closing(sqlite3.connect((pasta / nome).as_uri() + "?mode=ro", uri=True)) as db:
             tipo = Path(nome).stem.split("-")[0]
@@ -212,8 +199,8 @@ def salvar(fila: Fila, destino: Path) -> dict:
 
 
 def _salvar(fila, db, destino):
-    destino = _local(destino)
-    _exigir(not destino.exists() and not destino.is_relative_to(_local(fila.pasta)))
+    destino = caminho_local(destino)
+    _exigir(not destino.exists() and not destino.is_relative_to(caminho_local(fila.pasta)))
     arquivos = _arquivos(fila.pasta, ativo=True)
     _catalogo(db, fila.escopo, arquivos)
     with TemporaryDirectory(dir=destino.parent) as tmp:
@@ -240,16 +227,16 @@ def _salvar(fila, db, destino):
 
 
 def restaurar(origem: Path, raiz: Path, organizacao: str, projeto: str) -> dict:
-    escopo = (_id(organizacao), _id(projeto))
-    origem, raiz = _local(origem), _local(raiz)
+    escopo = (validar_identificador(organizacao), validar_identificador(projeto))
+    origem, raiz = caminho_local(origem), caminho_local(raiz)
     _exigir(not raiz.is_relative_to(origem) and (not raiz.exists() or not any(raiz.iterdir())))
     _exigir({p.name for p in origem.iterdir()} == {"manifesto.json", "dados"})
     dados, manifesto = origem / "dados", origem / "manifesto.json"
-    _sem_link(dados)
-    _sem_link(manifesto)
+    verificar_entrada(dados)
+    verificar_entrada(manifesto)
     arquivos = _arquivos(dados)
     with TemporaryDirectory(dir=raiz.parent) as tmp:
-        pasta = Path(tmp) / ("projeto-" + _chave(escopo))
+        pasta = Path(tmp) / ("projeto-" + chave_registro(escopo))
         pasta.mkdir(mode=0o700)
         for nome in arquivos:
             (pasta / nome).parent.mkdir(parents=True, exist_ok=True)

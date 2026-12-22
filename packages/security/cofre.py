@@ -7,7 +7,8 @@ from struct import Struct
 from tempfile import TemporaryDirectory
 
 from packages.security import cifra
-from packages.memory.copia import _arquivos, _BANCO, _exigir, _local, _salvar, restaurar
+from packages.memory.copia import _arquivos, _BANCO, _exigir, _salvar, restaurar
+from packages.core.caminhos import caminho_local
 
 
 # Cada entrada tem dois tamanhos em bytes, nome ASCII e conteúdo sem compressão.
@@ -56,9 +57,9 @@ def _abrir(conteudo, pasta):
 
 def salvar_cifrada(fila, destino, senha):
     with fila._conexao("copiar", "copiar_cifrada") as db:
-        destino = _local(destino)
+        destino = caminho_local(destino)
         _exigir(destino.suffix.lower() == ".wolf" and not destino.exists()
-                and not destino.is_relative_to(_local(fila.pasta)))
+                and not destino.is_relative_to(caminho_local(fila.pasta)))
         if not cifra.disponivel():
             raise RuntimeError("Cifra local indisponível.")
         with TemporaryDirectory(prefix="wolf-recuperacao-") as tmp:
@@ -77,7 +78,7 @@ def salvar_cifrada(fila, destino, senha):
 
 
 def restaurar_cifrada(origem, raiz, organizacao, projeto, senha):
-    origem = _local(origem)
+    origem = caminho_local(origem)
     _exigir(origem.suffix.lower() == ".wolf" and origem.is_file()
             and 0 < origem.stat().st_size <= cifra.MAX_CIFRADO)
     with origem.open("rb") as arquivo:

@@ -384,10 +384,10 @@ def main():
             with sessao(pasta):
                 _iniciar(pasta, desktop=True)
         elif sys.argv[1:2] == ["--projetos"]:
-            from packages.memory.copia import _local
+            from packages.core.caminhos import caminho_local
             if len(sys.argv) != 3 or not Path(sys.argv[2]).is_absolute():
                 raise ValueError()
-            projetos = _local(Path(sys.argv[2]))
+            projetos = caminho_local(Path(sys.argv[2]))
             if projetos.is_relative_to(pasta) or pasta.is_relative_to(projetos):
                 raise ValueError()
             iniciar(pasta, projetos=projetos)
