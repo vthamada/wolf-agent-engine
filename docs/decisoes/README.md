@@ -6,6 +6,7 @@ Cada documento registra a revisão, as evidências disponíveis e as limitaçõe
 
 ## Desktop, rotinas e computador
 
+- [056 · Custódia, despacho e preparação da distribuição](056-custodia-despacho.md)
 - [055 · Contratos compartilhados e integração contínua](055-contratos.md)
 - [054 · Separação do produto, dos ensaios e dos instaladores](054-arquitetura.md)
 - [053 · Uma estação Linux gráfica por agente](053-linux.md)

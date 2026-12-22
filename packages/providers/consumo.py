@@ -9,6 +9,7 @@ import re
 import sqlite3
 import time
 
+from packages.core.estado import exigir_copia_em_memoria
 from packages.security import protecao_local
 
 
@@ -118,6 +119,25 @@ def _saldo(db, agora, dados, excluir=""):
     return global_definido
 
 
+def nome_banco(organizacao):
+    return "consumo-" + _hash(organizacao) + ".sqlite"
+
+
+def preparar_copia(db, organizacao, projetos):
+    """Preserva recibos históricos e descarta autorizações e respostas da cópia."""
+    exigir_copia_em_memoria(db)
+    _exigir(db.execute("SELECT org FROM controle").fetchall() == [(_hash(organizacao),)])
+    _exigir(all(p in projetos for p, in db.execute("SELECT DISTINCT projeto FROM recibos")))
+    _exigir(not db.execute("SELECT 1 FROM recibos WHERE estado IN ('enviada','reservada')").fetchone())
+    db.execute("UPDATE recibos SET resultado=NULL,validade=0")
+    db.execute("DELETE FROM politicas")
+    if db.execute("PRAGMA user_version").fetchone()[0] == 2:
+        db.execute("DELETE FROM vinculos")
+    for filtro, in db.execute("SELECT filtro FROM limites"):
+        dados = json.loads(filtro)
+        _exigir(type(dados) is dict and ("projeto" not in dados or dados["projeto"] in projetos))
+
+
 class Consumo:
     """Transações centralizadas. Chamadas a provedores e contratação de planos ficam no controlador."""
 
@@ -127,6 +147,11 @@ class Consumo:
         self.org = _hash(_nome(organizacao))
         self.arquivo = raiz / ("consumo-" + self.org + ".sqlite")
         self.relogio = relogio
+
+    def conferir_restauracao(self):
+        _exigir(self.arquivo.is_file() and self.arquivo.with_suffix(".sqlite.v1").is_file())
+        with self._db():
+            pass
 
     @contextmanager
     def _db(self):

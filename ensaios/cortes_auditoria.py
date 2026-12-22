@@ -124,7 +124,7 @@ def interromper(alvo, senha, indice, n):
 
 
 def recuperar(gestor, canal):
-    from packages.security.cofre import restaurar_cifrada, salvar_cifrada
+    from packages.memory.copia import restaurar_cifrada, salvar_cifrada
     from packages.core.execucao import CanalPreparavel
     from packages.orchestration.fila import Fila
 

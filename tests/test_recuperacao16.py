@@ -142,7 +142,7 @@ r.retomar(r.Path(sys.argv[2]))"""
             rec.restaurar(origem, destino, senha, "0"*64)
         with self.assertRaises(ValueError):
             rec.restaurar(origem, destino, senha, soma)
-        with patch.object(rec, "_maquina", return_value="f"*64):
+        with patch.object(rec.estacao, "identidade", return_value="f"*64):
             with self.assertRaises(ValueError):
                 rec.restaurar(origem, destino, senha, soma)
             self.assertFalse(destino.exists())
@@ -150,7 +150,7 @@ r.retomar(r.Path(sys.argv[2]))"""
             abrir = rec.protecao_local.abrir
 
             def outra_protecao(blob, contexto):
-                if blob.hex() == meta["desafio"] and contexto == rec._CONTEXT:
+                if blob.hex() == meta["desafio"] and contexto == rec.estacao.CONTEXTO:
                     raise ValueError()
                 return abrir(blob, contexto)
 

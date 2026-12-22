@@ -92,7 +92,7 @@ def _preparar(senhas):
 
 def _copiar(senhas, destino):
     from packages.memory.copia import restaurar, salvar
-    from packages.security.cofre import restaurar_cifrada, salvar_cifrada
+    from packages.memory.copia import restaurar_cifrada, salvar_cifrada
 
     gestor = _abrir(senhas, "gestor")
     if senhas:

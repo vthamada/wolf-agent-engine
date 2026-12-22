@@ -10,6 +10,7 @@ import sqlite3
 import time
 import unicodedata
 
+from packages.core.estado import exigir_copia_em_memoria
 from packages.security import protecao_local
 
 
@@ -296,3 +297,16 @@ def executar(pasta, pedido, *, identidade, agora=None):
         if acao == "contexto":
             return _contexto_limitado(itens, termos, pedido["limite"])
         return dict(itens=itens[:25], total=len(itens))
+
+
+def transferir_copia(db, escopo, *, restaurando):
+    """Converte somente uma cópia em memória, com o formato nativo do módulo."""
+    exigir_copia_em_memoria(db)
+    converter = protecao_local.selar if restaurando else protecao_local.abrir
+    db.execute("DELETE FROM indice")
+    db.execute("DELETE FROM fatos WHERE expira<=?", (int(time.time()),))
+    for codigo, chave, rev, expira, blob in db.execute("SELECT * FROM fatos").fetchall():
+        base = chave.removesuffix(":pendente")
+        _exigir(base == escopo[0] or base == "/".join(escopo) or base.startswith("/".join(escopo)+"/"))
+        dados = converter(blob, _contexto(chave, codigo, rev, expira))
+        db.execute("UPDATE fatos SET conteudo=? WHERE codigo=?", (dados, codigo))

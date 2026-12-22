@@ -221,7 +221,7 @@ def _executar(args):
         raise _UsoInvalido
 
     if comando == "restaurar-cifrada":
-        from packages.security.cofre import restaurar_cifrada
+        from packages.memory.copia import restaurar_cifrada
         return restaurar_cifrada(args.origem, args.pasta, args.organizacao, args.projeto, _senha("Senha da cópia"))
     if comando == "restaurar":
         from packages.memory.copia import restaurar
@@ -287,7 +287,7 @@ def _executar(args):
         fila.operador(args.acao, args.nome, args.papel, nova)
         return {"alterado": True}
     if comando == "copiar-cifrada":
-        from packages.security.cofre import salvar_cifrada
+        from packages.memory.copia import salvar_cifrada
         return salvar_cifrada(fila, args.destino, _senha("Senha da cópia", True))
     if comando == "copiar":
         from packages.memory.copia import salvar

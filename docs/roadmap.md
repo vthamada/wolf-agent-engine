@@ -8,7 +8,9 @@ O WOLF deve ajudar pessoas, desenvolvedores, profissionais independentes e equip
 
 ## Organização do código e distribuição
 
-A [etapa 055](decisoes/055-contratos.md) extraiu contratos de identidade, caminhos, estado e processos. A integração contínua verifica os dois sistemas e a reprodução dos pacotes. Ainda faltam separar os contratos de custódia e despacho.
+A [etapa 056](decisoes/056-custodia-despacho.md) separa custódia, recibos e transporte e prepara os instaladores com inventário externo, origem por commit e reconstrução a partir das fontes. A candidata continua sem assinatura.
+
+A [etapa 055](decisoes/055-contratos.md) extraiu contratos de identidade, caminhos, estado e processos. A integração contínua verifica os dois sistemas e a reprodução dos pacotes.
 
 A [etapa 054](decisoes/054-arquitetura.md) separou as aplicações dos pacotes internos, das integrações e dos ensaios. Windows e Linux usam a mesma montagem do aplicativo. A [regressão de arquitetura](../tests/test_arquitetura.py) acompanha a Issue #1. Os critérios de aceite operacional e de produção permanecem abertos conforme as trilhas abaixo.
 
@@ -27,7 +29,7 @@ A [decisão 049](decisoes/049-rotinas.md) registra o primeiro recorte funcional 
 
 ### Distribuição e compatibilidade
 
-A versão 053 tem pacotes locais de Windows, Linux e fontes. Para liberar a prévia Linux, validar sessão gráfica, servidor de modelos local real, dependências na máquina de destino, atualização e recuperação da chave. Antes da publicação pública, revisar dados e direitos do material escolhido, definir o canal de segurança e publicar somas verificáveis. O pacote de fontes seleciona arquivos individualmente e preserva os logotipos originais. Não publique o histórico privado do desenvolvimento como parte dele.
+A revisão 056 prepara em conjunto Windows, Linux e fontes. Para liberar a prévia Linux, validar sessão gráfica, servidor de modelos local real, dependências na máquina de destino, atualização e recuperação da chave. Antes da publicação pública, revisar dados e direitos do material escolhido, definir o canal de segurança e publicar somas verificáveis. O pacote de fontes seleciona arquivos individualmente e preserva os logotipos originais. Não publique o histórico privado do desenvolvimento como parte dele.
 
 ### Experiências a validar
 

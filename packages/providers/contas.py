@@ -348,6 +348,12 @@ def _unicos(pares):
     return d
 
 
+def ler_pedido(caminho):
+    caminho = caminho.absolute()
+    _arquivo(caminho, 8192)
+    return json.loads(caminho.read_bytes(), object_pairs_hook=_unicos)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -370,8 +376,7 @@ def main():
             r = provar_ollama(args.modelos, args.executavel, args.sha256.lower())
         else:
             _exigir(sys.stdin.isatty())
-            _arquivo(args.pedido.absolute(), 8192)
-            pedido = json.loads(args.pedido.read_bytes(), object_pairs_hook=_unicos)
+            pedido = ler_pedido(args.pedido)
             f = Fila(args.raiz, args.organizacao, args.projeto, existente=True)
             f.entrar(args.usuario, getpass.getpass("Senha da sessão: "))
             try:

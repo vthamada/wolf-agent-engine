@@ -5,7 +5,7 @@ Na revisão 048, vincule cada assinatura ou conexão de API em **Agentes → Ver
 ## Primeira instalação
 
 1. Use uma conta individual em uma estação Windows x64 com Microsoft Edge ou Google Chrome em Arquivos de Programas. Não precisa de Python, terminal de desenvolvimento, Docker nem administrador.
-2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-053.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
+2. Receba o ZIP e o SHA-256 esperado por um canal confiável. Compare com a saída de `Get-FileHash .\WOLF-Desktop-056.zip -Algorithm SHA256` antes de abrir. Pare se faltar o valor de referência, se ele divergir ou se o sistema bloquear a execução. O pacote do WOLF ainda não tem assinatura de distribuição.
 3. Extraia todo o conteúdo em uma pasta local nova e curta, fora de sincronização. Abra **Instalar ou atualizar.cmd** e aguarde a confirmação. Guarde o ZIP para manutenção.
 4. Abra **WOLF Desktop** pelo menu Iniciar. Se o atalho estiver indisponível, abra **%LOCALAPPDATA%\Programs\WOLF-Desktop\WOLF Desktop.cmd**. Mantenha a janela do terminal aberta enquanto usa o programa.
 5. Abra **Provedores** e configure seu próprio provedor antes de conversar. Para modelos locais, execute seu servidor no mesmo computador e carregue um modelo. Para assinatura, instale o cliente oficial e entre na sua conta. APIs exigem chave pessoal e podem cobrar por uso. Verifique o modelo e o destino antes de enviar conteúdo.

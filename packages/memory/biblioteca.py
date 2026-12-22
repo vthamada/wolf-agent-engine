@@ -115,6 +115,14 @@ def _aprender(nome, exemplos):
     return min(range(1, 101), key=perda)
 
 
+def nome_banco(escopo):
+    return f"biblioteca-{_hash(*escopo)}.sqlite"
+
+
+def conferir_escopo(db, escopo):
+    _exigir(db.execute("SELECT escopo FROM controle").fetchall() == [(_hash(*escopo),)])
+
+
 @contextmanager
 def _abrir(pasta, chave):
     raiz = Path(pasta)

@@ -8,6 +8,8 @@ from secrets import compare_digest, token_bytes
 from threading import Lock
 from weakref import WeakKeyDictionary
 
+from packages.core.estado import exigir_copia_em_memoria
+
 
 TABELAS = frozenset({"operadores"})
 PAPEIS = ("gestor", "operador", "supervisor", "auditor")
@@ -232,3 +234,17 @@ def listar(db, sessao, agora):
     exigir(db, sessao, agora, "administrar")
     return [dict(nome=nome, papel=papel, ativo=bool(ativo))
             for nome, papel, ativo in db.execute("SELECT nome,papel,ativo FROM operadores ORDER BY nome")]
+
+
+def preparar_copia(db, novo):
+    """Invalida operadores na cópia e cria apenas o gestor do destino indicado."""
+    exigir_copia_em_memoria(db)
+    # Nunca entregar o banco de autenticação antigo ao novo projeto.
+    db.execute("UPDATE operadores SET ativo=0,sal=randomblob(16),derivada=randomblob(32),revisao=revisao+1")
+    if novo:
+        nome_novo, senha = novo
+        if not _nome(nome_novo):
+            raise ValueError("Nome de gestor inválido.")
+        db.execute("INSERT INTO operadores(nome,papel,sal,derivada) VALUES (?,'gestor',?,?)",
+                   (nome_novo, *_credencial(senha)))
+        conferir(db)

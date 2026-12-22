@@ -217,7 +217,7 @@ class CoberturaTest(unittest.TestCase):
         s = self.rodada()
         def executar(*args, rc=0):
             out, err = StringIO(), StringIO()
-            with patch.object(Fila, "_agora", return_value=100), redirect_stdout(out), redirect_stderr(err):
+            with patch.object(Fila, "atualizar_instante", return_value=100), redirect_stdout(out), redirect_stderr(err):
                 self.assertEqual(main(["--pasta", str(self.raiz), *args]), rc)
             if not rc:
                 return json.loads(out.getvalue())

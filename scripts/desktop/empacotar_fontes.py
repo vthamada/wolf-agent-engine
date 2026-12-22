@@ -18,6 +18,7 @@ EXTRAS = (
     "infrastructure/windows/gerenciar.py", "scripts/desktop/empacotar.py",
     "scripts/desktop/empacotar_linux.py", "tests/test_wolf_engine.py", "tests/test_linux051.py",
     "tests/test_ambientes051.py", "tests/test_aplicativo051.py", "tests/test_sessao051.py", "tests/test_computador051.py",
+    "scripts/desktop/preparar_distribuicao.py", "scripts/desktop/verificar_pacotes.py",
     "scripts/desktop/empacotar_fontes.py", "tests/test_controle052.py", "tests/test_estacao052.py",
     "tests/test_convidado053.py", "tests/test_pesquisa053.py", "tests/test_desktop053.py",
     "ensaios/desktop/provar_vm052.py", "ensaios/desktop/preparar_linux053.py",

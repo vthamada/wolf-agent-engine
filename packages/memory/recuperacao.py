@@ -15,7 +15,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from packages.security import cifra, custodia, protecao_local
+from packages.security import cifra, custodia, estacao, protecao_local
 from packages.core.caminhos import caminho_local
 from packages.memory import conhecimento
 from packages.providers.consumo import Consumo, Rota
@@ -26,7 +26,6 @@ from packages.orchestration.servico import Servico, _referencia
 
 _ESCOPO = ("treino", "continuidade")
 _AGENTE = ("continuidade", "equipe", "lia")
-_CONTEXT = b"wolf-continuidade-16"
 _META = 300
 
 
@@ -51,15 +50,6 @@ def _ler(p):
     caminho_local(p)
     _exigir(p.is_file() and p.stat().st_nlink == 1 and p.stat().st_size <= 16384)
     return p.read_bytes()
-
-
-def _maquina(sal):
-    import winreg
-    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography", 0,
-                        winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as k:
-        valor, tipo = winreg.QueryValueEx(k, "MachineGuid")
-    _exigir(tipo == winreg.REG_SZ and len(valor) >= 32)
-    return sha256(_json([sal, valor.lower()])).hexdigest()
 
 
 def _uptime():
@@ -120,7 +110,7 @@ def preparar(pasta, *, dias=1):
     pasta = caminho_local(pasta)
     pasta.mkdir(mode=0o700)
     sal = token_urlsafe(24)
-    maquina = _maquina(sal)
+    maquina = estacao.identidade(sal)
     s = Servico(pasta)
     agora = int(time.time())
     validade = agora + dias*86400
@@ -146,14 +136,14 @@ Servico(raiz,fonte_local=_Fonte(raiz,True)).executar(ciclos=1)
     _exigir(r.returncode == 74 and len(recibos) == 1)
     corte = int(time.time())
     meta = dict(sal=sal, maquina=maquina, corte=corte, validade=validade, recibos=recibos)
-    _gravar(pasta / "corte.bin", protecao_local.selar(_json(meta), _CONTEXT))
+    _gravar(pasta / "corte.bin", protecao_local.selar(_json(meta), estacao.CONTEXTO))
     return dict(sintetico=True, estado="aguarda_reinicio", chamadas=1, verificar_apos=corte+61,
                 validade=meta["validade"])
 
 
 def _marco(pasta):
-    meta = json.loads(protecao_local.abrir(_ler(pasta / "corte.bin"), _CONTEXT))
-    _exigir(meta["maquina"] == _maquina(meta["sal"]))
+    meta = json.loads(protecao_local.abrir(_ler(pasta / "corte.bin"), estacao.CONTEXTO))
+    _exigir(meta["maquina"] == estacao.identidade(meta["sal"]))
     _exigir(0 < meta["validade"]-meta["corte"] <= 7*86400)
     return meta
 
@@ -249,7 +239,7 @@ def exportar(pasta, senha):
     troca = raiz / "transferencia"
     troca.mkdir(mode=0o700)
     sal = token_urlsafe(24)
-    maquina = _maquina(sal)
+    maquina = estacao.identidade(sal)
     dados = raiz / "origem"
     gestor = Fila(dados, *_ESCOPO)
     gestor.proteger("gestor", token_urlsafe(24))
@@ -277,25 +267,13 @@ def exportar(pasta, senha):
         raise ValueError("Revogação não comprovada.")
     op.sair()
     gestor.sair()
-    prova = protecao_local.selar(sal.encode(), _CONTEXT)
-    _exigir(protecao_local.abrir(prova, _CONTEXT) == sal.encode())
+    prova = protecao_local.selar(sal.encode(), estacao.CONTEXTO)
+    _exigir(protecao_local.abrir(prova, estacao.CONTEXTO) == sal.encode())
     # A conta fictícia é descartada. O manifesto cifrado transporta só o necessário à prova.
     meta = dict(sal=sal, maquina=maquina, desafio=prova.hex(), recibo=recibo,
                 soma=info["sha256"], marco=int(time.time()), validade=info["validade"])
     digest = _gravar(troca / "prova.bin", cifra.cifrar(_json(meta), senha))
     return dict(sintetico=True, estado="aguarda_destino", sha256=digest, validade=info["validade"])
-
-
-def _validar_destino(meta):
-    _exigir(meta["maquina"] != _maquina(meta["sal"]))
-    try:
-        protecao_local.abrir(bytes.fromhex(meta["desafio"]), _CONTEXT)
-    except ValueError:
-        # Uma segunda operação deve funcionar com a proteção local do destino.
-        selado = protecao_local.selar(b"destino", _CONTEXT)
-        _exigir(protecao_local.abrir(selado, _CONTEXT) == b"destino")
-        return
-    raise ValueError("O destino ainda consegue abrir o desafio da origem.")
 
 
 def restaurar(troca, destino, senha, digest):
@@ -305,7 +283,7 @@ def restaurar(troca, destino, senha, digest):
     _exigir(sha256(dados).hexdigest() == digest.lower())
     meta = json.loads(cifra.decifrar(dados, senha))
     _exigir(meta["marco"] <= int(time.time()) < meta["validade"] <= meta["marco"]+86400)
-    _validar_destino(meta)
+    estacao.validar_destino(meta)
     _exigir(not destino.exists() and destino.parent.is_dir())
     # Um erro ao verificar a nota ou o livro não pode publicar uma cópia parcial.
     with TemporaryDirectory(dir=destino.parent) as tmp:

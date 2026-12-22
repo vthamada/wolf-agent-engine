@@ -53,20 +53,20 @@ def criar(destino):
     itens["LEIA-ME.txt"] = (ROOT / "docs/instalacao-desktop.md").read_bytes()
     itens["PROVEDORES.txt"] = (ROOT / "docs/modelos-http.md").read_bytes()
     itens["SHA256SUMS.txt"] = manifesto(itens)
+    externos = {"programa/" + nome: dados for nome, dados in itens.items()}
     with ZipFile(destino, "x") as pacote:
-        for nome, conteudo in sorted(itens.items()):
-            incluir(pacote, "programa/" + nome, conteudo)
         for nome, comando in COMANDOS.items():
             script = INICIAR.format(comando)
             if comando == "ativar-login":
                 script = script.replace("setlocal\n", "setlocal\n"
                     "choice /C SN /N /M \"Iniciar rotinas autorizadas ao entrar no Windows? [S/N]\"\n"
                     "if not \"%errorlevel%\"==\"1\" exit /b 1\n")
-            incluir(pacote, nome + ".cmd", script.replace("\n", "\r\n").encode("ascii"))
-        incluir(pacote, "LEIA-ME.txt", itens["LEIA-ME.txt"])
-        incluir(pacote, "PROVEDORES.txt", itens["PROVEDORES.txt"])
-        for nome in AVISOS:
-            incluir(pacote, nome, itens[nome])
+            externos[nome + ".cmd"] = script.replace("\n", "\r\n").encode("ascii")
+        for nome in ("LEIA-ME.txt", "PROVEDORES.txt", *AVISOS):
+            externos[nome] = itens[nome]
+        externos["SHA256SUMS.txt"] = manifesto(externos)
+        for nome, conteudo in sorted(externos.items()):
+            incluir(pacote, nome, conteudo)
     print(sha256(destino.read_bytes()).hexdigest())
 
 

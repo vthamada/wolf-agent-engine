@@ -321,7 +321,7 @@ class ConversaLivre:
                 individual = perfil["teto"]
                 _exigir(uso["agentes"].get(agente, 0) < individual, "Limite de turnos reais atingido.")
                 seq = db.execute("""INSERT INTO turnos_livres(agente,canal,alvo,instante,modelo,limite,individual,estado)
-                    VALUES(?,?,?,?,?,?,?,'pendente')""", (agente, d["canal"], d["id"], self.catalogo.fila._agora(indice),
+                    VALUES(?,?,?,?,?,?,?,'pendente')""", (agente, d["canal"], d["id"], self.catalogo.fila.atualizar_instante(indice),
                                                           perfil["modelo"], d["teto"], individual)).lastrowid
                 db.execute("INSERT INTO provedores_livres VALUES(?,?)", (seq, perfil.get("provedor", "codex")))
                 if etapa:
@@ -367,7 +367,7 @@ class ConversaLivre:
             db.execute("UPDATE conversas_livres SET pedido=? WHERE rodada=?", (novo, rodada))
             db.execute("UPDATE turnos_livres SET estado='conciliada' WHERE seq=?", (seq,))
             reserva = db.execute("""INSERT INTO turnos_livres(agente,canal,alvo,instante,modelo,limite,individual,estado)
-                VALUES(?,?,?,?,?,?,?,'pendente')""", (agente, canal, alvo, self.catalogo.fila._agora(indice),
+                VALUES(?,?,?,?,?,?,?,'pendente')""", (agente, canal, alvo, self.catalogo.fila.atualizar_instante(indice),
                                                     modelo, r.pedido["teto"], p["teto"])).lastrowid
             db.execute("INSERT INTO provedores_livres VALUES(?,?)", (reserva, provedor))
             db.execute("INSERT INTO etapas_livres VALUES(?,?,'parecer')", (reserva, rodada))

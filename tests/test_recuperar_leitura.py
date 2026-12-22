@@ -210,7 +210,7 @@ class RecuperacaoTest(unittest.TestCase):
         c = self.cortar()
         ref = c["recuperavel"]["comprovante"]
         args = ["--pasta", str(self.raiz), "recuperar-leitura", "a", "--pedido", c["pedido"]]
-        with patch("packages.orchestration.fila.Fila._agora", return_value=100), redirect_stderr(StringIO()), \
+        with patch("packages.orchestration.fila.Fila.atualizar_instante", return_value=100), redirect_stderr(StringIO()), \
                 redirect_stdout(StringIO()) as out:
             for extra in ([], ["--comprovante", ref] * 2, ["--comprovante", "x"]):
                 self.assertNotEqual(main(args + extra), 0)

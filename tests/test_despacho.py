@@ -11,7 +11,8 @@ from packages.providers.assinaturas import responder_chatgpt
 from packages.providers.claude import responder
 from packages.providers.consumo import Consumo, Rota
 from packages.providers.contas import Contas
-from packages.orchestration.despacho import Despacho, _Turno
+from packages.orchestration.despacho import Despacho
+from packages.providers.recibos import LivroDespacho
 from packages.orchestration.fila import Fila
 
 
@@ -82,7 +83,7 @@ class DespachoTeste(TestCase):
         self.codex.assert_called_once()
 
     def test_queda_antes_do_commit_de_envio(self):
-        with patch.object(_Turno, "despachar", side_effect=Queda), self.assertRaises(Queda):
+        with patch.object(LivroDespacho, "despachar", side_effect=Queda), self.assertRaises(Queda):
             self.despacho.executar(self.pedido)
         self.codex.assert_not_called()
         self.assertEqual(self.despacho.executar(self.consulta)["estado"], "reservada")
@@ -90,7 +91,7 @@ class DespachoTeste(TestCase):
         self.codex.assert_called_once()
 
     def test_queda_antes_de_gravar_resposta(self):
-        with patch.object(_Turno, "confirmar", side_effect=Queda), self.assertRaises(Queda):
+        with patch.object(LivroDespacho, "confirmar", side_effect=Queda), self.assertRaises(Queda):
             self.despacho.executar(self.pedido)
         outro = Despacho(self.entrar("leo"))
         self.assertEqual(outro.executar(self.pedido)["estado"], "enviada")

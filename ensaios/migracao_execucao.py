@@ -117,7 +117,7 @@ def _interromper(fase, dados):
 
 def _copiar(senhas):
     from packages.memory.copia import restaurar, salvar
-    from packages.security.cofre import restaurar_cifrada, salvar_cifrada
+    from packages.memory.copia import restaurar_cifrada, salvar_cifrada
 
     gestor = _abrir(senhas, "gestor")
     destino = Path("recuperada")

@@ -221,7 +221,7 @@ class TestRotas(unittest.TestCase):
         s = self.criar()
         args = ["--pasta", str(self.pasta), "analise", *PAR, "redirecionar",
                 "--pedido", s["pedido"], "--rodada", "1"]
-        with redirect_stderr(StringIO()), patch("packages.orchestration.fila.Fila._agora", return_value=100):
+        with redirect_stderr(StringIO()), patch("packages.orchestration.fila.Fila.atualizar_instante", return_value=100):
             for extras in ([], ["--item", "integridade"], ["--etapa", "acp"],
                            ["--etapa", "integridade", "--rodada", "1"],
                            ["--etapa", "integridade"] * 2):

@@ -532,7 +532,7 @@ class Catalogo:
                 if d["acao"] in ("conversa", "mensagem"):
                     from packages.agents import mensagens_grupo
                     return mensagens_grupo.executar(db, d, agentes, grupos, versao,
-                                                self.fila._agora(indice) if gravar else None)
+                                                self.fila.atualizar_instante(indice) if gravar else None)
                 if gravar:
                     if d["acao"] in ("exemplo", "equipe_livre", "equipe_mista"):
                         _exemplo(db, agentes, grupos, d["acao"] == "equipe_livre", d["acao"] == "equipe_mista")
@@ -543,7 +543,7 @@ class Catalogo:
                     elif d["acao"] == "reiniciar_grupo":
                         db.execute("UPDATE grupos SET rodada=rodada+1,lote=NULL WHERE id=?", (d["grupo"],))
                     else:
-                        _avancar(db, grupos[d["grupo"]], agentes, self.fila._agora(indice))
+                        _avancar(db, grupos[d["grupo"]], agentes, self.fila.atualizar_instante(indice))
                     versao += 1
                     db.execute("UPDATE origem SET versao=?", (versao,))
                     agentes, grupos = _estado(db)

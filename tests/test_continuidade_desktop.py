@@ -36,7 +36,7 @@ class Continuidade(TestCase):
         self.arquivo = self.mesa.livre.catalogo.arquivo
         self.boot = self.enterContext(patch.object(c, "_inicializacao", return_value=dict(
             numero=42, inicio=100, agora=900, ligado=800)))
-        self.maquina = self.enterContext(patch.object(c.recuperacao, "_maquina", return_value="a"))
+        self.maquina = self.enterContext(patch.object(c.estacao, "identidade", return_value="a"))
         self.enterContext(patch.object(turno, "_enviar", turno.processar))
         self.conta = "a" * 32
         self.catalogo = self.enterContext(patch("packages.agents.livre.catalogo_assinatura",

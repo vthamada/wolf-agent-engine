@@ -145,11 +145,19 @@ class Fila:
                           (agora, nome, acao, alvo, resultado)).lastrowid
 
     @contextmanager
+    def operacao_protegida(self, permissao, acao, alvo="-"):
+        """Índice e sessão autenticada sob a trava e auditoria da fila."""
+        with self._conexao(permissao, acao, alvo) as db:
+            if not acesso.protegido(db) or self._sessao is None:
+                raise PermissionError("Ative a proteção de operadores antes desta operação.")
+            yield db, self._sessao
+
+    @contextmanager
     def _conexao(self, permissao="ler", acao=None, alvo="-"):
         """Verifica o acesso sob a mesma trava usada pela operação, inclusive após reabertura."""
         with self._banco() as db:
             protegida = acesso.protegido(db)
-            agora = self._agora(db) if protegida else db.execute("SELECT instante FROM projeto").fetchone()[0]
+            agora = self.atualizar_instante(db) if protegida else db.execute("SELECT instante FROM projeto").fetchone()[0]
             sessao = self._sessao
             nome = sessao.nome if sessao else "-"
             try:
@@ -226,7 +234,7 @@ class Fila:
             protegida = acesso.protegido(db)
             if self._sessao:
                 try:
-                    acesso.exigir(db, self._sessao, self._agora(db), "ler")
+                    acesso.exigir(db, self._sessao, self.atualizar_instante(db), "ler")
                 except PermissionError:
                     self._encerrar()
             s = self._sessao
@@ -243,7 +251,7 @@ class Fila:
 
     def proteger(self, nome, senha):
         with self._banco() as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             db.execute("BEGIN IMMEDIATE")
             sessao = acesso.ativar(db, nome, senha, agora)
             db.execute(_TRILHA)
@@ -256,7 +264,7 @@ class Fila:
             self._encerrar()
             if not acesso.protegido(db):
                 raise PermissionError("Projeto sem proteção ativa.")
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             db.execute("BEGIN IMMEDIATE")
             try:
                 sessao = acesso.autenticar(db, nome, senha, agora)
@@ -271,14 +279,14 @@ class Fila:
 
     def operadores(self):
         with self._conexao("administrar") as db:
-            return acesso.listar(db, self._sessao, self._agora(db))
+            return acesso.listar(db, self._sessao, self.atualizar_instante(db))
 
     def operador(self, acao, nome, papel=None, senha=None):
         if acao not in ("criar", "senha", "suspender", "reativar"):
             raise ValueError("Ação de acesso inválida.")
         with self._conexao("administrar" if acao != "senha" else "ler", "acesso_" + acao, validar_identificador(nome)) as db:
             propria = acao == "senha" and self._sessao is not None and nome == self._sessao.nome
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             db.execute("BEGIN IMMEDIATE")
             acesso.manter(db, self._sessao, agora, acao, nome, papel=papel, senha=senha)
             if propria:
@@ -290,7 +298,7 @@ class Fila:
             return [dict(zip(campos, r)) for r in db.execute(
                 "SELECT instante,usuario,acao,alvo,resultado FROM auditoria ORDER BY seq DESC LIMIT 100")]
 
-    def _agora(self, db):
+    def atualizar_instante(self, db):
         instante = int(self.relogio())
         ultimo, = db.execute("SELECT instante FROM projeto").fetchone()
         if instante < ultimo:
@@ -336,7 +344,7 @@ class Fila:
                      perfis=perfis)
         plano.validar(self._job(dados))
         with self._conexao("operar", "criar_missao", codigo) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             if depende and not db.execute("SELECT 1 FROM fila WHERE codigo=?", (depende,)).fetchone():
                 raise ValueError("A dependência deve existir no projeto antes da missão.")
             linha = db.execute("SELECT resumo FROM fila WHERE codigo=?", (codigo,)).fetchone()
@@ -491,14 +499,14 @@ class Fila:
 
     def ver(self, codigo):
         with self._conexao() as db:
-            return self._ver(db, codigo, self._agora(db))
+            return self._ver(db, codigo, self.atualizar_instante(db))
 
     def coleta(self, codigo):
         """Exibe apenas as referências internas e a evidência de cada tentativa."""
         from packages.orchestration.coleta import inspecionar
 
         with self._conexao() as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             m, _ = self._abrir(db, codigo)
             return inspecionar(m, agora)
 
@@ -506,7 +514,7 @@ class Fila:
         """Decisão explícita sobre uma única leitura sintética atestada pela cota."""
         from packages.orchestration.coleta import recuperar
         with self._conexao("decidir", "recuperar_leitura", validar_identificador(codigo)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             m, _ = self._abrir(db, codigo)
             if self._sessao:
                 acesso.exigir(db, self._sessao, agora, "decidir")
@@ -516,7 +524,7 @@ class Fila:
 
     def listar(self):
         with self._conexao() as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             nomes = db.execute("SELECT codigo FROM fila ORDER BY prioridade, criada, codigo").fetchall()
             lista = []
             for (codigo,) in nomes:
@@ -528,14 +536,14 @@ class Fila:
 
     def cota(self):
         with self._conexao() as db:
-            return self._cota(db).resumo(self._agora(db))
+            return self._cota(db).resumo(self.atualizar_instante(db))
 
     def agir(self, codigo, acao, pedido, *, corte=None, em_lote=False):
         """O pedido é a revisão exibida. Uma janela antiga não pode aprovar outra entrega."""
         if acao not in _EXECUCAO + _DECISAO:
             raise PermissionError("Ação inválida.")
         with self._conexao("operar" if acao in _EXECUCAO else "decidir", acao, validar_identificador(codigo)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             s = self._ver(db, codigo, agora)
             if pedido != s["pedido"] or acao not in s["acoes"]:
                 raise PermissionError("Etapa alterada ou indisponível. Atualize a fila.")
@@ -552,7 +560,7 @@ class Fila:
     def processar(self, codigo, pedido, *, pausa=None, progresso=None):
         """Executa somente etapas previamente autorizadas, sem aprovar ou adiantar o relógio."""
         with self._conexao("operar") as db:
-            s = self._ver(db, codigo, self._agora(db))
+            s = self._ver(db, codigo, self.atualizar_instante(db))
         if s["pedido"] != pedido or "avancar" not in s["acoes"]:
             raise PermissionError("Etapa alterada ou indisponível. Atualize a fila.")
         confirmados = len(s["resultados"])
@@ -634,14 +642,14 @@ class Fila:
     def comparar(self, anterior, atual):
         from packages.orchestration.comparacao import comparar
         with self._conexao() as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             return comparar(self._ver(db, anterior, agora), self._ver(db, atual, agora))
 
     def bases(self, anterior, atual):
         """Relatórios elegíveis. Somente o operador sabe a ordem real dos arquivos importados."""
         from packages.orchestration.comparacao import indices
         with self._conexao() as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             a, b = (self._ver(db, validar_identificador(c), agora) for c in (anterior, atual))
             indices(a, b)
             elegiveis = []
@@ -662,7 +670,7 @@ class Fila:
     def configurar_time(self, nome, perfis, teto, versao=0):
         from packages.agents.times import salvar
         with self._conexao("configurar", "publicar_equipe", validar_identificador(nome)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             db.execute("BEGIN IMMEDIATE")
             equipe = salvar(db, nome, perfis, teto, versao, agora, self._sessao and self._sessao.nome,
                             hermes_disponivel=self.hermes_disponivel)
@@ -682,12 +690,12 @@ class Fila:
             par = anterior, atual
             if acao and turnos.ocupado(self.pasta, *par):
                 raise WorkerBusy("O especialista ainda está executando esta revisão. Atualize a rodada.")
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             anterior, atual = self._ver(db, anterior, agora), self._ver(db, atual, agora)
             sessao = self._sessao
 
             def revalidar():
-                instante = self._agora(db)
+                instante = self.atualizar_instante(db)
                 acesso.exigir(db, sessao, instante, _ANALISE[acao])
                 return instante
 
@@ -723,13 +731,13 @@ class Fila:
                 or not re.fullmatch("[a-f0-9]{64}", pedido)):
             raise ValueError("Indique uma rodada e o identificador completo da revisão aprovada.")
         with self._conexao("configurar", "treinar", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
             s = r.operar(agora, None, None, None, rodada, None)
             if not s or s["pedido"] != pedido:
                 raise PermissionError("Revisão ausente ou desatualizada.")
-            instante = self._agora(db)
+            instante = self.atualizar_instante(db)
             acesso.exigir(db, self._sessao, instante, "configurar")
             return salvar(db, r, s, instante, corte)
 
@@ -740,14 +748,14 @@ class Fila:
         if type(rodada) is not int or not 1 <= rodada < 2**63:
             raise ValueError("Indique uma rodada aprovada.")
         with self._conexao("ler", "avaliar_triagem", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
             s = r.operar(agora, None, None, None, rodada, None)
             if not s or pedido is not None and pedido != s["pedido"]:
                 raise PermissionError("Revisão ausente ou desatualizada.")
             resultado = avaliar(s, r.linhas, r.itens, limite=limite)
-            acesso.exigir(db, self._sessao, self._agora(db), "ler")
+            acesso.exigir(db, self._sessao, self.atualizar_instante(db), "ler")
             return resultado
 
     def cobertura(self, anterior, atual, rodada, *, pedido=None):
@@ -755,11 +763,11 @@ class Fila:
         from packages.orchestration import cobertura
         from packages.agents.analise import Revisao
         with self._conexao("ler", "cobertura", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
             resultado = cobertura.projetar(r, agora, rodada, pedido)
-            fim = self._agora(db)
+            fim = self.atualizar_instante(db)
             acesso.exigir(db, self._sessao, fim, "ler")
             if resultado["estado"] == "revisao" and fim >= resultado["validade"]:
                 resultado["expirou"] = True
@@ -774,12 +782,12 @@ class Fila:
         from packages.orchestration import rodadas
         from packages.agents.analise import Revisao
         with self._conexao("ler", "comparar_rodadas", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
             a, b = rodadas.selecionar(r, agora, referencia, candidata, pedido_referencia, pedido_candidata)
             resultado = rodadas.comparar(a, b)
-            fim = self._agora(db)
+            fim = self.atualizar_instante(db)
             acesso.exigir(db, self._sessao, fim, "ler")
             if b["estado"] == "revisao" and fim >= b["validade"]:
                 resultado["candidata"]["expirou"] = True
@@ -791,7 +799,7 @@ class Fila:
     def revisoes(self):
         from packages.agents.analise import revisoes
         with self._conexao() as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             linhas = revisoes(db, lambda codigo: self._ver(db, codigo, agora), agora)
             return [turnos.projetar(self.pasta, s) for s in linhas]
 
@@ -820,7 +828,7 @@ class Fila:
         from packages.core.arquivos import exportar_analise
         from packages.agents.analise import Revisao
         with self._conexao("exportar", "exportar_analise", validar_identificador(anterior) + "/" + validar_identificador(atual)) as db:
-            agora = self._agora(db)
+            agora = self.atualizar_instante(db)
             r = Revisao(db, self._ver(db, anterior, agora), self._ver(db, atual, agora),
                         ler=lambda codigo: self._ver(db, codigo, agora))
             s = r.operar(agora, None, None, None, rodada, None)
@@ -832,7 +840,7 @@ class Fila:
     def exportar(self, codigo, destino, *, pedido=None):
         from packages.core.arquivos import exportar
         with self._conexao("exportar", "exportar", validar_identificador(codigo)) as db:
-            s = self._ver(db, codigo, self._agora(db))
+            s = self._ver(db, codigo, self.atualizar_instante(db))
             if pedido is not None and pedido != s["pedido"]:
                 raise PermissionError("Relatório desatualizado.")
             exportar(destino, s)

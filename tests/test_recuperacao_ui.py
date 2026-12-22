@@ -92,10 +92,10 @@ class ProvasUI(TestCase):
             executar(outra, pedido)
         abrir = rec.protecao_local.abrir
         def simular(blob, contexto):
-            if contexto == rec._CONTEXT and abrir(blob, contexto) != b"destino":
+            if contexto == rec.estacao.CONTEXTO and abrir(blob, contexto) != b"destino":
                 raise ValueError()
             return abrir(blob, contexto)
-        with patch.object(rec, "_maquina", return_value="a"*64), patch.object(rec.protecao_local, "abrir", simular):
+        with patch.object(rec.estacao, "identidade", return_value="a"*64), patch.object(rec.protecao_local, "abrir", simular):
             r = executar(destino, pedido)
             self.assertTrue(r["restauracao"]["nova_chamada_negada"])
             self.assertTrue(r["restauracao"]["credencial_antiga_recusada"])

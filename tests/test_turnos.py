@@ -13,7 +13,7 @@ from unittest.mock import patch
 from extensions.local.analistas import analisar
 from wolf_engine import WorkerBusy
 from packages.orchestration import turnos
-from packages.security.cofre import salvar_cifrada
+from packages.memory.copia import salvar_cifrada
 from packages.memory.copia import salvar, restaurar
 from packages.orchestration.fila import Fila
 

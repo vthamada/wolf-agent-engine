@@ -13,9 +13,9 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from packages.security import acesso, cifra, protecao_local
+from packages.security import acesso, cifra, estacao, protecao_local
 from packages.core.caminhos import caminho_local
-from packages.memory import biblioteca, conhecimento, copia
+from packages.memory import biblioteca, conhecimento, inventario
 from packages.providers import consumo
 from packages.agents import equipes
 from packages.orchestration import turnos
@@ -52,8 +52,7 @@ def _vinculo(fila, agente, nome, revisao, ate):
 
 @contextmanager
 def _cofre(fila, acao, agente=None):
-    with fila._conexao("operar" if acao == "usar" else "administrar", "cofre_" + acao) as indice:
-        _protegido(indice)
+    with fila.operacao_protegida("operar" if acao == "usar" else "administrar", "cofre_" + acao) as (indice, sessao):
         if acao == "rotacionar":
             _exigir(indice.execute("SELECT 1 FROM operadores WHERE nome=? AND papel='operador' AND ativo=1",
                                    (agente,)).fetchone())
@@ -78,7 +77,7 @@ def _cofre(fila, acao, agente=None):
             _exigir(db.execute("SELECT * FROM projeto").fetchall() == [(chave_registro(fila.escopo),)])
             agora = _agora(indice)
             db.execute("UPDATE referencias SET segredo=NULL WHERE ate<=? AND segredo IS NOT NULL", (agora,))
-            yield db, agora
+            yield db, agora, sessao.nome
 
 
 class Cofre:
@@ -88,7 +87,7 @@ class Cofre:
 
     def estado(self, agente, nome):
         chave = (validar_identificador(agente), validar_identificador(nome))
-        with _cofre(self.fila, "estado") as (db, _):
+        with _cofre(self.fila, "estado") as (db, _, _):
             r = db.execute("""SELECT revisao,ate,segredo IS NOT NULL FROM referencias
                               WHERE agente=? AND nome=?""", chave).fetchone() or (0, 0, 0)
             return dict(revisao=r[0], validade=r[1], ativa=bool(r[2]))
@@ -97,7 +96,7 @@ class Cofre:
         chave = (validar_identificador(agente), validar_identificador(nome))
         _exigir(type(revisao) is int and revisao >= 0)
         acao = "revogar" if segredo is None else "rotacionar"
-        with _cofre(self.fila, acao, agente) as (db, agora):
+        with _cofre(self.fila, acao, agente) as (db, agora, _):
             anterior = db.execute("SELECT revisao FROM referencias WHERE agente=? AND nome=?", chave).fetchone()
             _exigir((anterior or (0,))[0] == revisao)
             nova, ate, blob = revisao+1, agora, None
@@ -121,8 +120,7 @@ class Cofre:
     def usar(self, nome, revisao, adaptador):
         """Somente para adaptadores confiáveis no processo do controlador. Sem retorno do adaptador."""
         _exigir(callable(adaptador) and type(revisao) is int)
-        with _cofre(self.fila, "usar") as (db, agora):
-            agente = self.fila._sessao.nome
+        with _cofre(self.fila, "usar") as (db, agora, agente):
             r = db.execute("""SELECT ate,segredo FROM referencias WHERE agente=? AND nome=?
                               AND revisao=? AND ate>? AND segredo IS NOT NULL""",
                            (agente, validar_identificador(nome), revisao, agora)).fetchone()
@@ -140,17 +138,17 @@ class Cofre:
 def _partes(escopo):
     projeto = "projeto-" + chave_registro(escopo)
     return {
-        "equipe": "equipes-" + sha256(equipes._bytes(escopo)).hexdigest() + ".sqlite",
-        "biblioteca": "biblioteca-" + biblioteca._hash(*escopo) + ".sqlite",
+        "equipe": equipes.nome_banco(escopo),
+        "biblioteca": biblioteca.nome_banco(escopo),
         "memoria": "conhecimento.sqlite",
         "evolucao": "evolution.sqlite",
         "grupo": projeto + ".grupos.sqlite",
-        "livro": "consumo-" + consumo._hash(escopo[0]) + ".sqlite",
+        "livro": consumo.nome_banco(escopo[0]),
     }
 
 
 def _classe(escopo, nome):
-    if copia._BANCO.fullmatch(nome):
+    if inventario.banco_permitido(nome):
         return "fila"
     for tipo, caminho in _partes(escopo).items():
         if nome == caminho:
@@ -205,35 +203,6 @@ def _listar(fila, *, organizacao=False):
     return nomes
 
 
-def _memoria(db, tipo, escopo, restaurando):
-    """As conversões DPAPI ocorrem somente dentro de uma base SQLite em memória."""
-    converter = protecao_local.selar if restaurando else protecao_local.abrir
-    if tipo == "memoria":
-        db.execute("DELETE FROM indice")
-        db.execute("DELETE FROM fatos WHERE expira<=?", (int(time.time()),))
-        for codigo, chave, rev, expira, blob in db.execute("SELECT * FROM fatos").fetchall():
-            base = chave.removesuffix(":pendente")
-            _exigir(base == escopo[0] or base == "/".join(escopo) or base.startswith("/".join(escopo)+"/"))
-            dados = converter(blob, conhecimento._contexto(chave, codigo, rev, expira))
-            db.execute("UPDATE fatos SET conteudo=? WHERE codigo=?", (dados, codigo))
-    elif tipo == "equipe":
-        _exigir(db.execute("SELECT escopo FROM projeto").fetchall() == [(equipes._bytes(escopo),)])
-        _exigir(not db.execute("SELECT 1 FROM ocupacoes LIMIT 1").fetchone())
-        for mid, rev, blob in db.execute("SELECT * FROM missoes").fetchall():
-            dados = converter(blob, equipes._bytes(("equipes-v1", escopo, mid, rev)))
-            db.execute("UPDATE missoes SET dados=? WHERE id=?", (dados, mid))
-    elif tipo == "grupo":
-        from packages.memory import memoria_livre as m
-        _exigir(db.execute("SELECT org,projeto FROM origem").fetchall() == [escopo])
-        _exigir(db.execute("PRAGMA user_version").fetchone()[0] in (6, 7))
-        _exigir(not db.execute("SELECT 1 FROM turnos_livres WHERE estado='pendente'").fetchone())
-        for rodada, canal, alvo, pedido in db.execute("SELECT rodada,canal,alvo,pedido FROM conversas_livres").fetchall():
-            dados = converter(pedido, m._contexto(db, "pedido", canal, alvo, rodada))
-            db.execute("UPDATE conversas_livres SET pedido=? WHERE rodada=?", (dados, rodada))
-        for seq, blob in db.execute("SELECT seq,resultado FROM passos_memoria WHERE resultado IS NOT NULL").fetchall():
-            db.execute("UPDATE passos_memoria SET resultado=? WHERE seq=?", (converter(blob, m._material(db, seq)), seq))
-
-
 def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
     if nome == _diario(escopo):
         tipo = "diario"
@@ -251,24 +220,10 @@ def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
         if nome == "indice.sqlite":
             _exigir(db.execute("SELECT org,nome FROM projeto").fetchall() == [escopo])
             _protegido(db)
-            # Nunca entregar o banco de autenticação antigo ao novo projeto.
-            db.execute("UPDATE operadores SET ativo=0,sal=randomblob(16),derivada=randomblob(32),revisao=revisao+1")
-            if novo:
-                nome_novo, senha = novo
-                db.execute("INSERT INTO operadores(nome,papel,sal,derivada) VALUES (?,'gestor',?,?)",
-                           (validar_identificador(nome_novo), *acesso._credencial(senha)))
-                acesso.conferir(db)
+            acesso.preparar_copia(db, (validar_identificador(novo[0]), novo[1]) if novo else None)
         elif tipo == "livro":
-            _exigir(db.execute("SELECT org FROM controle").fetchall() == [(consumo._hash(escopo[0]),)])
             permitidos = projetos if projetos is not None else {escopo[1]}
-            _exigir(all(p in permitidos for p, in db.execute("SELECT DISTINCT projeto FROM recibos")))
-            _exigir(not db.execute("SELECT 1 FROM recibos WHERE estado IN ('enviada','reservada')").fetchone())
-            db.execute("UPDATE recibos SET resultado=NULL,validade=0")
-            db.execute("DELETE FROM politicas")
-            if db.execute("PRAGMA user_version").fetchone()[0] == 2:
-                db.execute("DELETE FROM vinculos")
-            for filtro, in db.execute("SELECT filtro FROM limites"):
-                _exigir(json.loads(filtro).get("projeto", escopo[1]) in permitidos)
+            consumo.preparar_copia(db, escopo[0], permitidos)
         elif tipo == "governanca":
             _exigir(db.execute("SELECT escopo FROM piloto").fetchall() ==
                     [(sha256(json.dumps(escopo).encode()).hexdigest(),)])
@@ -278,11 +233,18 @@ def _preparar(nome, dados, escopo, novo=None, *, projetos=None):
         elif tipo == "diario":
             _exigir(not db.execute("SELECT 1 FROM eventos WHERE escopo IS NOT ?", (chave_registro(escopo),)).fetchone())
         elif tipo == "biblioteca":
-            _exigir(db.execute("SELECT escopo FROM controle").fetchall() == [(biblioteca._hash(*escopo),)])
+            biblioteca.conferir_escopo(db, escopo)
         elif tipo == "evolucao":
             db.execute("UPDATE limites SET nivel=0, revisao=(SELECT coalesce(max(seq),0)+1 FROM evolucao)")
+        elif tipo == "grupo":
+            from packages.memory import memoria_livre
+            memoria_livre.transferir_copia(db, escopo, restaurando=novo is not None)
+        elif tipo == "equipe":
+            equipes.transferir_copia(db, escopo, restaurando=novo is not None)
+        elif tipo == "memoria":
+            conhecimento.transferir_copia(db, escopo, restaurando=novo is not None)
         else:
-            _memoria(db, tipo, escopo, novo is not None)
+            _exigir(tipo == "fila")
         db.commit()
         db.execute("VACUUM")
         return db.serialize()
@@ -293,10 +255,9 @@ def exportar(fila, destino, senha, *, dias=7):
     destino = caminho_local(destino)
     _exigir(destino.suffix == ".wolf15" and not destino.exists() and destino.parent.is_dir()
             and not destino.is_relative_to(fila.pasta) and type(dias) is int and 1 <= dias <= 90)
-    with fila._conexao("copiar", "custodia_exportar") as indice, ExitStack() as stack:
-        _protegido(indice)
+    with fila.operacao_protegida("copiar", "custodia_exportar") as (indice, _), ExitStack() as stack:
         nomes = _listar(fila)
-        copia._catalogo(indice, fila.escopo, {n for n in nomes if copia._BANCO.fullmatch(n)})
+        inventario.conferir_catalogo(indice, fila.escopo, {n for n in nomes if inventario.banco_permitido(n)})
         _exigir(len(nomes) <= 256)
         bancos = {"indice.sqlite": indice}
         total = 0
@@ -342,8 +303,7 @@ def excluir(fila, arquivo, senha, *, digest, confirmar=False):
     _exigir(confirmar is True)
     arquivo = caminho_local(arquivo)
     _exigir(not arquivo.is_relative_to(fila.pasta))
-    with fila._conexao("copiar", "custodia_excluir") as db:
-        _protegido(db)
+    with fila.operacao_protegida("copiar", "custodia_excluir"):
         antes = arquivo.stat()
         _abrir(arquivo, fila.escopo, senha, digest)
         depois = caminho_local(arquivo).stat()
@@ -374,10 +334,10 @@ def restaurar(origem, destino, organizacao, projeto, senha, *, digest, gestor, n
                 os.fsync(f.fileno())
             if _classe(escopo, nome) in ("grupo", "livro"):
                 alvo.with_suffix(".sqlite.v1").touch(exist_ok=False)
-        copia._validar(raiz, escopo, {n for n in arquivos if copia._BANCO.fullmatch(n)})
+        inventario.validar_projeto(raiz, escopo, {n for n in arquivos if inventario.banco_permitido(n)})
         conferida = Fila(raiz, *escopo, existente=True)
         conferida.entrar(gestor, nova_senha)
-        with conferida._conexao("administrar", "custodia_restaurar"):
+        with conferida.operacao_protegida("administrar", "custodia_restaurar"):
             pass
         conferida.sair()
         raiz.rename(destino)
@@ -496,10 +456,10 @@ def exportar_organizacao(filas, destino, senha, *, dias=7):
             and not destino.is_relative_to(raiz) and type(dias) is int and 1 <= dias <= 90)
     with ExitStack() as stack:
         bancos = {}
+        sessoes = {}
         for projeto, f in filas.items():
             _exigir(f.pasta.parent == raiz and f.escopo[0] == org)
-            indice = stack.enter_context(f._conexao("copiar", "custodia_exportar_org"))
-            _protegido(indice)
+            indice, sessoes[projeto] = stack.enter_context(f.operacao_protegida("copiar", "custodia_exportar_org"))
             indice.execute("BEGIN IMMEDIATE")
             bancos[projeto] = {"indice.sqlite": indice}
         nomes = _inventario(filas)
@@ -510,7 +470,7 @@ def exportar_organizacao(filas, destino, senha, *, dias=7):
             for nome in sorted(nomes[projeto] - grupo.keys()):
                 grupo[nome] = _banco_org(stack, _caminho(raiz, f.escopo, nome), total)
             indice = grupo["indice.sqlite"]
-            copia._catalogo(indice, f.escopo, {n for n in grupo if copia._BANCO.fullmatch(n)})
+            inventario.conferir_catalogo(indice, f.escopo, {n for n in grupo if inventario.banco_permitido(n)})
             _conferir_diario(indice, grupo.get(_diario(f.escopo)), f.escopo)
         dados = _preparar(_partes(admin.escopo)["livro"], livro.serialize(), admin.escopo, projetos=set(filas))
         arquivos = {}
@@ -519,11 +479,7 @@ def exportar_organizacao(filas, destino, senha, *, dias=7):
             arquivos[projeto] = {n: b64encode(_preparar(n, b.serialize(), escopo)).decode()
                                  for n, b in grupo.items()}
         criado = int(time.time())
-        from packages.memory import recuperacao
-        sal = token_urlsafe(24)
-        desafio = protecao_local.selar(sal.encode(), recuperacao._CONTEXT)
-        _exigir(protecao_local.abrir(desafio, recuperacao._CONTEXT) == sal.encode())
-        prova = dict(sal=sal, maquina=recuperacao._maquina(sal), desafio=desafio.hex())
+        prova = estacao.prova_origem()
         meta = dict(formato=_ORG, organizacao=org, criado=criado, validade=criado+dias*86400, prova=prova)
         pacote = cifra.cifrar(_bytes(dict(meta, projetos=arquivos, livro=b64encode(dados).decode())), senha)
         _exigir(_inventario(filas) == nomes)
@@ -531,7 +487,7 @@ def exportar_organizacao(filas, destino, senha, *, dias=7):
             indice = bancos[projeto]["indice.sqlite"]
             agora = int(f.relogio())
             _exigir(agora >= _agora(indice))
-            acesso.exigir(indice, f._sessao, agora, "copiar")
+            acesso.exigir(indice, sessoes[projeto], agora, "copiar")
         with TemporaryDirectory(dir=destino.parent) as tmp:
             pronto = Path(tmp) / "copia"
             _gravar_novo(pronto, pacote)
@@ -568,7 +524,7 @@ def excluir_organizacao(filas, arquivo, senha, *, digest, confirmar=False):
     with ExitStack() as stack:
         for f in filas.values():
             _exigir(f.pasta.parent == admin.pasta.parent and f.escopo[0] == admin.escopo[0])
-            _protegido(stack.enter_context(f._conexao("copiar", "custodia_excluir_org")))
+            stack.enter_context(f.operacao_protegida("copiar", "custodia_excluir_org"))
         antes = arquivo.stat()
         _abrir_org(arquivo, admin.escopo[0], senha, digest, set(filas))
         depois = caminho_local(arquivo).stat()
@@ -659,9 +615,8 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
     obj = _abrir_org(origem, organizacao, senha, digest, set(gestores))
     _vigente(obj)
     if exigir_outra_estacao:
-        from packages.memory import recuperacao
         _exigir(type(obj.get("prova")) is dict)
-        recuperacao._validar_destino(obj["prova"])
+        estacao.validar_destino(obj["prova"])
     projetos = obj["projetos"]
     bases = 1 + sum(map(len, projetos.values()))
     _exigir(bases <= 256)
@@ -675,8 +630,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
         dados = _preparar(nome, b64decode(obj["livro"], validate=True), admin, projetos=set(projetos))
         _gravar_novo(alvo, dados)
         alvo.with_suffix(".sqlite.v1").touch(exist_ok=False)
-        with consumo.Consumo(raiz, organizacao)._db():
-            pass
+        consumo.Consumo(raiz, organizacao).conferir_restauracao()
         for projeto, arquivos in projetos.items():
             escopo = organizacao, validar_identificador(projeto)
             gestor, segredo = gestores[projeto]
@@ -685,7 +639,7 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
                 alvo = _caminho(raiz, escopo, nome)
                 dados = _preparar(nome, b64decode(b64, validate=True), escopo, (gestor, segredo))
                 _gravar_novo(alvo, dados)
-            copia._validar(raiz, escopo, {n for n in arquivos if copia._BANCO.fullmatch(n)})
+            inventario.validar_projeto(raiz, escopo, {n for n in arquivos if inventario.banco_permitido(n)})
             f = Fila(raiz, *escopo, existente=True)
             f.entrar(gestor, segredo)
             try:
@@ -705,16 +659,16 @@ def restaurar_organizacao(origem, destino, organizacao, senha, *, digest, gestor
 
 def _reabrir(fila):
     """Preserva a trilha histórica, mas exige nova homologação para o novo cadastro."""
-    with fila._conexao("administrar", "custodia_restaurar_org") as indice, ExitStack() as stack:
+    with fila.operacao_protegida("administrar", "custodia_restaurar_org") as (indice, sessao), ExitStack() as stack:
         arquivo = caminho_local(fila.pasta.parent / _diario(fila.escopo))
         diario = _banco_org(stack, arquivo, [0]) if arquivo.exists() else None
         estado = _conferir_diario(indice, diario, fila.escopo)
         if estado and estado["estado"] not in ("incidente", "suspensa", "interromper"):
             from packages.enterprise import implantacao
             v = diario.execute("SELECT max(versao) FROM eventos").fetchone()[0]+1
-            agora = fila._agora(indice)
+            agora = fila.atualizar_instante(indice)
             estado.update(estado="suspensa", alerta="acesso", parada=agora)
-            implantacao.registrar(indice, estado, agora, fila._sessao, v)
+            implantacao.registrar(indice, estado, agora, sessao, v)
             diario.execute("INSERT INTO eventos VALUES(?,?,?,?,?,?,NULL)",
                            (v, chave_registro(fila.escopo), agora, "gestor", "restaurar", json.dumps(estado, sort_keys=True)))
             _conferir_diario(indice, diario, fila.escopo)

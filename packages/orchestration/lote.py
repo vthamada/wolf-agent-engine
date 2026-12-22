@@ -20,7 +20,7 @@ def _linha(s):
 
 def planejar(fila, selecao=None):
     with fila._conexao("operar") as db:
-        agora = fila._agora(db)
+        agora = fila.atualizar_instante(db)
         consulta = "SELECT codigo FROM fila"
         if selecao:
             consulta += " WHERE codigo IN (" + ",".join("?" for _ in selecao) + ")"

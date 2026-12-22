@@ -134,7 +134,7 @@ def executar(fila, pedido):
     a = pedido["acao"]
     with fila._conexao(_PERMISSOES[a], "piloto_"+a) as indice:
         _exigir(acesso.protegido(indice))
-        agora = fila._agora(indice)
+        agora = fila.atualizar_instante(indice)
         acesso.exigir(indice, fila._sessao, agora, _PERMISSOES[a])
         arquivo = fila.pasta / "governanca.sqlite"
         for sufixo in ("","-wal","-shm","-journal"):

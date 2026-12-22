@@ -7,6 +7,7 @@ import re
 import sqlite3
 import time
 
+from packages.core.estado import exigir_copia_em_memoria
 from packages.security import protecao_local
 
 
@@ -289,7 +290,7 @@ class Equipes:
     def __init__(self, pasta, empresa, projeto, *, concorrencia=1, relogio=time.time):
         self.raiz = Path(pasta)
         self.escopo = (_id(empresa), _id(projeto))
-        self.arquivo = self.raiz / ("equipes-" + sha256(_bytes(self.escopo)).hexdigest() + ".sqlite")
+        self.arquivo = self.raiz / nome_banco(self.escopo)
         self.relogio = relogio
         self.limite = _limite(concorrencia, 8)
 
@@ -430,3 +431,18 @@ class Equipes:
             m["versao"] += 1
             self._salvar(db, mid, m)
         return dict(_projecao(m, ator), repetido=repetido)
+
+
+def nome_banco(escopo):
+    return "equipes-" + sha256(_bytes(escopo)).hexdigest() + ".sqlite"
+
+
+def transferir_copia(db, escopo, *, restaurando):
+    """Converte somente uma cópia em memória, com o formato nativo do módulo."""
+    exigir_copia_em_memoria(db)
+    converter = protecao_local.selar if restaurando else protecao_local.abrir
+    _exigir(db.execute("SELECT escopo FROM projeto").fetchall() == [(_bytes(escopo),)])
+    _exigir(not db.execute("SELECT 1 FROM ocupacoes LIMIT 1").fetchone())
+    for mid, rev, blob in db.execute("SELECT * FROM missoes").fetchall():
+        dados = converter(blob, _bytes(("equipes-v1", escopo, mid, rev)))
+        db.execute("UPDATE missoes SET dados=? WHERE id=?", (dados, mid))

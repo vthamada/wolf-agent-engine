@@ -226,7 +226,7 @@ class RodadasTest(unittest.TestCase):
         b = self.agir(b, "processar")
         def executar(*argumentos, esperado=0):
             saida, erros = StringIO(), StringIO()
-            with patch.object(Fila, "_agora", return_value=100), redirect_stdout(saida), redirect_stderr(erros):
+            with patch.object(Fila, "atualizar_instante", return_value=100), redirect_stdout(saida), redirect_stderr(erros):
                 rc = main(["--pasta", str(self.raiz), "comparar-rodadas", *PAR, *argumentos])
             self.assertEqual(rc, esperado, erros.getvalue())
             if not esperado:

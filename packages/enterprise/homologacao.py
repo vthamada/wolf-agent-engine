@@ -276,7 +276,7 @@ def executar(fila, pedido, *, arquivos=None):
     _exigir((a in ("conferir", "prever") or a in _PROVAS) == (arquivos is not None))
     with fila._conexao(_PERMISSOES[a], "homologacao_"+a) as indice:
         _exigir(acesso.protegido(indice))
-        agora = fila._agora(indice)
+        agora = fila.atualizar_instante(indice)
         s = fila._sessao
         acesso.exigir(indice, s, agora, _PERMISSOES[a])
         chave = chave_registro(fila.escopo)

@@ -36,7 +36,7 @@ jobs:
       - name: Estrutura e documentação
         run: python -IBS ensaios/verificar_estrutura.py
       - name: Executor e contratos
-        run: python -BS -m unittest -v tests.test_wolf_engine tests.test_contratos_core tests.test_arquitetura
+        run: python -BS -m unittest -v tests.test_wolf_engine tests.test_contratos_core tests.test_contratos056 tests.test_arquitetura
       - name: Fila, cópia e distribuição
         run: python -BS -m unittest -v tests.test_fila tests.test_copia tests.test_distribuicao
       - name: Dependências verificadas do Linux
@@ -46,6 +46,9 @@ jobs:
       - name: Desktop no Linux
         if: runner.os == 'Linux'
         run: python -B -m unittest -v tests.test_linux051 tests.test_desktop053 tests.test_pesquisa053
+      - name: Transferência e despacho protegido no Windows
+        if: runner.os == 'Windows'
+        run: python -BS -m unittest -v tests.test_custodia tests.test_custodia_org tests.test_despacho tests.test_implantacao
       - name: Desktop e coordenação no Windows
         if: runner.os == 'Windows'
         run: python -BS -m unittest -v tests.test_rotinas049 tests.test_supervisao050 tests.test_desktop053 tests.test_coordenacao tests.test_atualizacao

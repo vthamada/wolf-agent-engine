@@ -6,6 +6,14 @@ import sqlite3
 from packages.core.caminhos import caminho_local
 
 
+def exigir_copia_em_memoria(db):
+    """Aceita a base principal e o schema temporário criado por quick_check."""
+    bancos = [tuple(linha) for linha in db.execute("PRAGMA database_list")]
+    if (db.execute("PRAGMA temp_store").fetchone()[0] != 2 or
+            bancos not in ([(0, "main", "")], [(0, "main", ""), (1, "temp", "")])):
+        raise ValueError("A transferência exige uma cópia em memória sem anexos.")
+
+
 def conectar_estado(arquivo: Path) -> sqlite3.Connection:
     """O chamador fecha a conexão. Valida também os arquivos auxiliares."""
     for sufixo in ("-journal", "-shm", "-wal"):

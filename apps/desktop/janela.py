@@ -451,7 +451,7 @@ class Janela:
             return
         from packages.memory.copia import salvar, restaurar
         from packages.security.cifra import disponivel
-        from packages.security.cofre import salvar_cifrada, restaurar_cifrada
+        from packages.memory.copia import salvar_cifrada, restaurar_cifrada
         tela = self._dialogo("Cópias do projeto")
         _texto(tela, "Uma cópia contém todos os dados deste projeto.\nUse uma pasta local protegida.",
                10, NEUTRO).pack(anchor="w", pady=(0, 12))

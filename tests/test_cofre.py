@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from packages.security import cifra
-from packages.security.cofre import restaurar_cifrada, salvar_cifrada
+from packages.memory.copia import restaurar_cifrada, salvar_cifrada
 from packages.memory.copia import salvar
 from packages.orchestration.fila import Fila
 

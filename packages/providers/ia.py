@@ -200,7 +200,7 @@ class Homologacao:
                         formato = 3
                     if acao and not marca.exists():
                         marca.touch(exist_ok=False)
-                    yield db, vinculo, _painel(db, equipe, versao, vinculo, formato), self.fila._agora(indice)
+                    yield db, vinculo, _painel(db, equipe, versao, vinculo, formato), self.fila.atualizar_instante(indice)
 
     def painel(self, equipe):
         with self._abrir(equipe) as (_, _, painel, _):

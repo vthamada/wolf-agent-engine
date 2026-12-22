@@ -216,7 +216,7 @@ class Lotes(unittest.TestCase):
                 return json.loads(saida.getvalue())
             self.assertFalse(saida.getvalue())
             self.assertNotIn(p, erro.getvalue())
-        with patch.object(Fila, "_agora", return_value=100):
+        with patch.object(Fila, "atualizar_instante", return_value=100):
             a, = terminal("planejar-lote")
             self.assertEqual(a["pedido"], p)
             cmd = ["executar-lote", "--missao", "a", p]

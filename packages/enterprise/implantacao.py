@@ -77,7 +77,7 @@ def observar(fila, indice, versao, recibo):
     if versao is not None:
         nome = fila._sessao.nome
         alvo = chave_registro([versao, _publico(indice)[nome], recibo])
-        fila._registrar(indice, fila._agora(indice), nome, "implantacao_envio", alvo, "concluida")
+        fila._registrar(indice, fila.atualizar_instante(indice), nome, "implantacao_envio", alvo, "concluida")
 
 
 def observar_etapa(fila, indice, db, linha, e, agora):
@@ -154,7 +154,7 @@ def _ler(fila, indice, pedido):
             _exigir(not liberar and not _marcado(indice))
             return simples
         v, escopo, instante, bruto = linha
-        agora = fila._agora(indice)
+        agora = fila.atualizar_instante(indice)
         _exigir(escopo == chave_registro(fila.escopo) and agora >= instante)
         e = json.loads(bruto)
         if e["modo"] == "treino":

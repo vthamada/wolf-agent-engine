@@ -14,7 +14,7 @@ from xml.etree import ElementTree
 from packages.core.caminhos import caminho_local
 from packages.memory import recuperacao
 from packages.agents import catalogo_grupos as grupos
-from packages.security import protecao_local
+from packages.security import estacao, protecao_local
 from packages.core.identidade import chave_registro
 from packages.enterprise.operacao import _exigir
 
@@ -129,7 +129,7 @@ def _diagnosticar(pasta, marco):
     inicio = time.monotonic_ns()
     dados = _instantaneo(pasta)
     boot = _inicializacao()
-    maquina = recuperacao._maquina(codigo)
+    maquina = estacao.identidade(codigo)
     fixos, confirmados = dados["fixos"], dados["confirmados"]
     comum = dict(marco=codigo, tentativas=len(fixos), confirmados=len(confirmados),
                  reservados=dados["reservados"], sem_confirmacao=dados["sem_confirmacao"])

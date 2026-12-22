@@ -3,6 +3,7 @@ from collections import deque
 from hashlib import sha256
 import json
 
+from packages.core.estado import exigir_copia_em_memoria
 from packages.agents import catalogo_grupos
 from packages.security import protecao_local
 from packages.orchestration.piloto import ErroMesa
@@ -259,3 +260,17 @@ def limpar(catalogo, canal, alvo, versao, *, apagar=False):
             sql = "DELETE FROM conversas_livres" if apagar else "UPDATE conversas_livres SET lembrar=0"
             db.execute(sql + " WHERE canal=? AND alvo=?", (canal, alvo))
             db.execute("UPDATE origem SET versao=versao+1")
+
+
+def transferir_copia(db, escopo, *, restaurando):
+    """Converte somente uma cópia em memória, com o formato nativo do módulo."""
+    exigir_copia_em_memoria(db)
+    converter = protecao_local.selar if restaurando else protecao_local.abrir
+    _exigir(db.execute("SELECT org,projeto FROM origem").fetchall() == [escopo])
+    _exigir(db.execute("PRAGMA user_version").fetchone()[0] in (6, 7))
+    _exigir(not db.execute("SELECT 1 FROM turnos_livres WHERE estado='pendente'").fetchone())
+    for rodada, canal, alvo, pedido in db.execute("SELECT rodada,canal,alvo,pedido FROM conversas_livres").fetchall():
+        dados = converter(pedido, _contexto(db, "pedido", canal, alvo, rodada))
+        db.execute("UPDATE conversas_livres SET pedido=? WHERE rodada=?", (dados, rodada))
+    for seq, blob in db.execute("SELECT seq,resultado FROM passos_memoria WHERE resultado IS NOT NULL").fetchall():
+        db.execute("UPDATE passos_memoria SET resultado=? WHERE seq=?", (converter(blob, _material(db, seq)), seq))
