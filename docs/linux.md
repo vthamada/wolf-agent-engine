@@ -1,4 +1,4 @@
-# WOLF Desktop para Linux x86_64 · prévia 056.1
+# WOLF Desktop para Linux x86_64 · prévia 056.2
 
 Primeiro alvo de teste com CPython 3.12, módulo venv, glibc 2.28 ou posterior e Chromium ou Google Chrome instalado pelo sistema. A sessão gráfica deve pertencer a uma conta comum. Não use sudo, contêiner privilegiado ou opções que desabilitem o sandbox do navegador. O WOLF busca o navegador em /usr/bin. Distribuições com navegador disponível apenas via Snap ou Flatpak ainda precisam de validação.
 
@@ -29,6 +29,6 @@ Prova executada em Linux amd64 sem rede externa, com processo auxiliar de conver
 
 A estação experimental mantém uma nota cifrada de até 1.000 bytes em volume Docker por agente. Fechar mantém o volume. A reabertura exige o identificador de instalação e a chave originais. A estação ainda aguarda teste em Docker nativo Linux. O roteiro autenticado e o leitor são exclusivos do Windows.
 
-A máquina virtual gráfica 053 é opcional. A prova com convidado Linux foi feita em host Windows. Docker nativo, renderização e recuperação em host Linux continuam pendentes. Para laboratório, use os fontes 056.1, o procedimento de `docs/pesquisa/linux053.md` e o Python do ambiente virtual com `-IB ensaios/desktop/instalar_vm053.py --instalar` na raiz dos fontes. A imagem local vai para `WOLF/Desktop/vm053` na pasta de dados XDG. O diário cifrado em `linux053`, a identidade em `estacoes052`, a chave do usuário e o volume Docker específico precisam ser preservados. O pacote não baixa a imagem.
+A máquina virtual gráfica 053 é opcional. A prova com convidado Linux foi feita em host Windows. Docker nativo, renderização e recuperação em host Linux continuam pendentes. Para laboratório, use os fontes 056.2, o procedimento de `docs/pesquisa/linux053.md` e o Python do ambiente virtual com `-IB ensaios/desktop/instalar_vm053.py --instalar` na raiz dos fontes. A imagem local vai para `WOLF/Desktop/vm053` na pasta de dados XDG. O diário cifrado em `linux053`, a identidade em `estacoes052`, a chave do usuário e o volume Docker específico precisam ser preservados. O pacote não baixa a imagem.
 
 O analisador opcional exige Docker instalado pelo sistema, daemon local acessível e a imagem Linux amd64 `python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604`. Não exponha o socket, não altere permissões do sistema e não conceda acesso ao Docker só para experimentar o WOLF. A análise é independente das conversas.

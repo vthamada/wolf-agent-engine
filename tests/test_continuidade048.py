@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -119,6 +120,23 @@ class Continuidade048(TestCase):
         with patch.object(self.s, "_painel", side_effect=[ValueError(), original(0)]) as validar:
             self.assertEqual(self.s.painel()["saude"], "ativo")
             self.assertEqual(validar.call_count, 2)
+
+    def test_reabre_so_painel_em_disputa_e_propaga_erros_persistentes(self):
+        ocupado = sqlite3.OperationalError("ocupado")
+        ocupado.sqlite_errorcode = sqlite3.SQLITE_BUSY_RECOVERY
+        falha = sqlite3.OperationalError("erro de leitura")
+        falha.sqlite_errorcode = sqlite3.SQLITE_IOERR
+        with patch.object(servico.time, "sleep"), patch.object(self.s, "_painel") as consultar:
+            consultar.side_effect = [ocupado, {"saude": "ativo"}]
+            self.assertEqual(self.s.painel(depois=8), {"saude": "ativo"})
+            self.assertEqual([c.args for c in consultar.call_args_list], [(8,), (8,)])
+            for erro, vezes in ((ocupado, 3), (falha, 1), (sqlite3.OperationalError(), 1)):
+                consultar.reset_mock()
+                consultar.side_effect = erro
+                with self.assertRaises(sqlite3.OperationalError) as resultado:
+                    self.s.painel()
+                self.assertIs(resultado.exception, erro)
+                self.assertEqual(consultar.call_count, vezes)
 
     def test_parada_durante_espera(self):
         sinal = self._posse()

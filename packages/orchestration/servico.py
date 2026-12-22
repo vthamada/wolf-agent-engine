@@ -164,14 +164,19 @@ class Servico:
 
     def painel(self, *, depois=0):
         _exigir(_numero(depois, 0))
-        # O Windows pode mostrar o journal em remoção durante um commit.
-        # Revalidar a consulta inteira, sem liberar arquivo reprovado.
+        # O journal pode desaparecer durante um commit. A recuperação do SQLite
+        # também pode retornar BUSY imediatamente ao configurar a conexão.
+        # Reabrir somente o painel, sem repetir comandos ou despachos.
         for tentativa in range(3):
             try:
                 return self._painel(depois)
-            except (PermissionError, ValueError):
+            except (PermissionError, ValueError, sqlite3.OperationalError) as erro:
                 if tentativa == 2:
                     raise
+                if isinstance(erro, sqlite3.OperationalError):
+                    codigo = getattr(erro, "sqlite_errorcode", 0)
+                    if (codigo & 0xff) != sqlite3.SQLITE_BUSY:
+                        raise
                 time.sleep(.05)
 
     def _painel(self, depois):
