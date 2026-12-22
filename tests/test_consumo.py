@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from packages.providers.consumo import Consumo, Rota
 
@@ -61,6 +62,33 @@ class ConsumoTest(TestCase):
         with self.assertRaises(ValueError):
             self.reservar()
         self.assertEqual(self.c.resumo("mes")["turnos"], 0)
+
+    def test_journal_desaparece_entre_operacoes_sem_aceitar_links(self):
+        self.c.limitar("dia", 20)
+        journal = self.c.arquivo.with_name(self.c.arquivo.name + "-journal")
+        journal.touch()
+        original = Path.stat
+        leituras = []
+
+        def observar(p, *, follow_symlinks=True):
+            info = original(p, follow_symlinks=follow_symlinks)
+            if p == journal:
+                leituras.append(follow_symlinks)
+                journal.unlink()
+            return info
+
+        with patch.object(Path, "stat", observar):
+            self.assertEqual(self.c.resumo("dia")["turnos"], 0)
+        self.assertEqual(leituras, [False])
+        outro = self.pasta / "outro"
+        outro.touch()
+        journal.hardlink_to(outro)
+        with self.assertRaises(ValueError):
+            self.c.resumo("dia")
+        journal.unlink()
+        journal.mkdir()
+        with self.assertRaises(ValueError):
+            self.c.resumo("dia")
 
     def test_carga_e_desconexao_apos_envio(self):
         self.c.limitar("dia", 20)

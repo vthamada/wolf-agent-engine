@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import stat
 import time
 
 from packages.core.estado import exigir_copia_em_memoria
@@ -157,7 +158,14 @@ class Consumo:
     def _db(self):
         for sufixo in ("", "-journal", "-wal", "-shm", ".v1"):
             p = self.arquivo.with_name(self.arquivo.name + sufixo)
-            _exigir(not p.is_symlink() and (not p.exists() or p.is_file() and p.stat().st_nlink == 1))
+            # O SQLite pode apagar o journal ao concluir outra transação.
+            # Uma única leitura sem seguir links evita disputar exists/is_file/stat.
+            try:
+                info = p.lstat()
+            except FileNotFoundError:
+                continue
+            _exigir(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                    and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
         marca = self.arquivo.with_name(self.arquivo.name + ".v1")
         _exigir(not marca.exists() or self.arquivo.is_file())
         with closing(sqlite3.connect(self.arquivo, timeout=10)) as db, db:
